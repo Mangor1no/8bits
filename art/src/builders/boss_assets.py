@@ -30,7 +30,7 @@ import os
 from PIL import Image
 
 from builders.common import out, gif
-from builders import art_assets, windows
+from builders import page_data, windows
 
 BOSS_DIRS = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east']
 
@@ -174,4 +174,4 @@ def build(only=None):
     from builders import lpc_assets
     if os.path.isdir(lpc_assets.SHEETS):
         lpc_assets.write_credits()                   # the LPC items the bosses use are credited with the rest
-    art_assets.page_data()
+    page_data.page_data()

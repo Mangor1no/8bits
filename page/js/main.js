@@ -76,7 +76,7 @@ async function main() {
   const D = window.PAGE_DATA;
   if (STALE) return new Promise(() => {});              // the new index.html is on its way (core.js)
   if (!D) throw new Error('art/previews/page-data.js is missing: rebuild the art (python3 build.py arts)');
-  [ARTS, PROJ, SPAWN] = [D.arts, D.projectiles, D.spawns];
+  [ARTS, PROJ, SPAWN, POINTS] = [D.arts, D.projectiles, D.spawns, D.points];
   VFX = D.vfx ? D.vfx.effects : {};
   SHADOWS = D.shadows || {};
   if (!Object.keys(SHADOWS).length) for (const k of Object.keys(SHADOW_GROUPS)) $('cbFoe').querySelector(`[value=${k}]`).remove();

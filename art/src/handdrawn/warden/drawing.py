@@ -63,6 +63,7 @@ class Eye:
         deep = {(x, y) for (x, y), (d, ch, n, kept) in at.items()
                 if not kept and any(o and o[2] == n and o[0] - d > JUMP for o in (at.get((x + 1, y)), at.get((x - 1, y)), at.get((x, y + 1)), at.get((x, y - 1))))}
         deep = {q for line in patches(deep, AROUND) if len(line) > 6 for q in line}           # a crease is a line: a few dark pixels alone are dirt
+        px = {n: (p.ink.load(), p.mask.load(), p.kept.load()) for n, p in out.items()}
         for (x, y), (d, ch, n, kept) in at.items():
             X, Y = self.cv.cx + x, self.cv.gy - 1 - y
             if not (0 <= X < self.cv.w and 0 <= Y < self.cv.h):
@@ -71,10 +72,10 @@ class Eye:
                 ch = self.dark.get(ch, ch)
             elif n in far:
                 ch = self.deep.get(ch, ch)
-            out[n].ink.putpixel((X, Y), ord(ch))
-            out[n].mask.putpixel((X, Y), 255)
+            ink, mask, mark = px[n]
+            ink[X, Y], mask[X, Y] = ord(ch), 255
             if kept:
-                out[n].kept.putpixel((X, Y), 255)
+                mark[X, Y] = 255
         return out
 
 

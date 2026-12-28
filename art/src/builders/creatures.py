@@ -831,8 +831,8 @@ def build_all():
         json.dump({}, fh)
     lpc_assets.build()
     build()
-    from . import art_assets
-    art_assets.page_data()                           # the page reads shadows.json through page-data.js
+    from . import page_data
+    page_data.page_data()                            # the page reads shadows.json through page-data.js
 
 
 # the hand-drawn surfaces the modelled kinds' palettes get (sculpt.render finish 'mats')

@@ -262,15 +262,18 @@ function cbDrawDummy(ctx, e) {
   if (g < e.tauntUntil) { ctx.fillStyle = '#ffd45a'; ctx.fillRect(x + w + 2, y - 3, 1, 3); ctx.fillRect(x + w + 2, y + 1, 1, 1); }
 }
 function cbHeroPose() {
-  const h = cb.hero, g = h.held?.by.still ?? cb.g, M = cbMoves();         // (frozen in ice he doesn't stir)
+  const h = cb.hero, g = h.held?.by.still ?? cb.g, M = cbMoves(), all = DRAWN.has(cbStance());         // (frozen in ice he doesn't stir). all: he has a drawing for everything
   let action = h.moving ? 'run' : 'idle', f = Math.floor(g / (h.moving ? 90 : 140)) % (h.moving ? 8 : 10), dir = h.face;
-  if (cb.charging) { const e = g - cb.charging.t0; action = M.charge.action; f = e < 360 ? Math.floor(e / 90) : 2 + Math.floor((e - 360) / 90) % 2; }
-  else if (h.seq) {
-    let acc = h.t0, done = true;
-    for (const [a, i, ms] of h.seq) { if (g < acc + ms) { action = a; f = i; done = false; break; } acc += ms; }
-    if (done) h.seq = null;
-    if (action === 'attack' && h.moving) action = 'run_attack';
-  }
+  if (cb.charging) {
+    const e = g - cb.charging.t0; action = M.charge.action;
+    if (!all) f = e < 360 ? Math.floor(e / 90) : 2 + Math.floor((e - 360) / 90) % 2;
+    else if (h.moving) { action = 'hold'; f = Math.floor(g / 90) % 8; } else f = e < 180 ? Math.floor(e / 90) : 2 + Math.floor((e - 180) / 167) % 2;
+  } else if (h.seq) {
+    let acc = h.t0, done = true, turn = 0;
+    for (const [a, i, ms, by = 0] of h.seq) { if (g < acc + ms) { action = a; f = i; turn = by; done = false; break; } acc += ms; }
+    if (done) h.seq = null; else if (turn) dir = dirOf8(DEG[dir] + 45 * turn);
+    if (h.moving && ACT['run_' + action] && (all || action === 'attack')) action = 'run_' + action;
+  } else if (all && g - cb.lastStep < (h.moving ? 220 : 300)) { const s = g - cb.lastStep; action = 'step'; f = s < 40 ? 0 : s < 110 ? 1 : s < 180 ? 2 : s < 240 ? 3 : 4; }
   if (h.mode === 'blizzard') { action = 'attack'; f = 4; dir = DIRS[[2, 0, 1, 3][Math.floor(g / 70) % 4]]; }
   if (g - h.hurtAt < 300) { action = 'hurt'; f = Math.min(4, Math.floor((g - h.hurtAt) / 60)); }
   return [action, f, dir];
@@ -370,7 +373,8 @@ function cbDraw() {
     ctx.globalAlpha = cb.dim.amt * VFX_TONE.dim * Math.max(0, k); ctx.fillStyle = '#05070c'; cbFill(ctx); ctx.globalAlpha = 1;
   }
   const vx = a => a.follow ? h.x : a.x, vy = a => a.follow ? h.y : a.y;
-  for (const a of cb.anims) if (a.vfx) vfxFrame(ctx, a.name, 'back', cbVfxK(a), a.dir, vx(a), vy(a));
+  for (const a of cb.anims) if (a.vfx) vfxFrame(ctx, a.name, 'back', cbVfxK(a), a.dir, vx(a), vy(a), a);
+  for (const s of cb.shots) { const p = PROJ.projectiles[s.name]; if (p.vfx) waveFrame(ctx, p, ['back'], s.deg, s.x, s.y, g - s.t0, s.doneAt ? 1 - (g - s.doneAt) / SHOT_FADE_MS : 1); }
   if (cb.moon && g < cb.moon.until) {                // Pack Hunt's red moon over the wall
     const k = Math.min(1, (g - (cb.moon.until - 3500)) / 400);
     ctx.fillStyle = '#5a0a14'; ctx.beginPath(); ctx.arc(CB.MID, CB.TOP - 2 + 12 * (1 - k), 13, 0, 7); ctx.fill();
@@ -440,8 +444,8 @@ function cbDraw() {
     const f = Math.floor((g - a.g0) / (1000 / PROJ.impacts[a.name].fps)), x = Math.round(a.x), y = Math.round(a.y);
     if (a.name === 'step-dust' && (sgWetAt(x, y) || bwWetAt(x, y))) bdTint(ctx, x - 40, y - 40, 80, 80, '#8ee4de', p => impactFrame(p, a.name, f, x, y)); else impactFrame(ctx, a.name, f, a.x, a.y);       // (out of the water, no dust)
   }
-  for (const a of cb.anims) if (a.vfx && !a.under) vfxFrame(ctx, a.name, 'front', cbVfxK(a), a.dir, vx(a), vy(a));
-  for (const a of cb.anims) if (a.vfx) vfxFrame(ctx, a.name, 'light', cbVfxK(a), a.dir, vx(a), vy(a));
+  for (const a of cb.anims) if (a.vfx && !a.under) vfxFrame(ctx, a.name, 'front', cbVfxK(a), a.dir, vx(a), vy(a), a);
+  for (const a of cb.anims) if (a.vfx) vfxFrame(ctx, a.name, 'light', cbVfxK(a), a.dir, vx(a), vy(a), a);
   for (const o of cb.objs) if (o.lights) for (const [n, k, x, y] of o.lights()) vfxFrame(ctx, n, 'light', k, null, x, y);
   if (cb.charging && M.charge.effect === 'arcane-charge') { const [sx, sy] = cbHand(), held = g - cb.charging.from; cbArcaneCharge(ctx, sx, sy, held, held >= M.charge.full.at_ms); }
   else if (cb.charging && M.charge.effect) { const [sx, sy] = cbHand(); effectFrame(ctx, M.charge.effect, 'front', Math.floor(g / 66) % 8, 0, sx, sy); }

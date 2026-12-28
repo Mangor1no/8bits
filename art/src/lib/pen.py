@@ -462,8 +462,12 @@ def settle(layers, least, tones):
         tone, seen, own, kept = ink.load(), mk.load(), part.mask.load(), part.kept.load()
         for q in ((x, y) for y in range(y0, y1) for x in range(x0, x1) if seen[x, y]):
             top[q] = chr(tone[q]), ink, bool(own[q]) and not kept[q], bool(kept[q])
+    by, order = {}, {}
+    for q, it in top.items():
+        by.setdefault(it[0], set()).add(q)
+        order[q] = len(order)
     for ch in tones:
-        for patch in patches((q for q in top if top[q][0] == ch), AROUND):
+        for patch in patches(sorted(by.get(ch, ()), key=order.get), AROUND):     # always in the same order: of two specks side by side the first one takes the other's tone
             if len(patch) >= least or not all(top[q][2] for q in patch):
                 continue
             rim = [(top[x, y][1] is top[n][1] and top[n][2], *top[n][::3]) for x, y in patch for n in ((x + i, y + j) for i, j in SIDES)
@@ -474,6 +478,8 @@ def settle(layers, least, tones):
                                                     # claw is no tone to take: between two of them they ran into one dash)
             if near:
                 best = max(sorted(set(near)), key=near.count)
+                by[ch].difference_update(patch)
+                by.setdefault(best, set()).update(patch)
                 for q in patch:
                     top[q][1].putpixel(q, ord(best))
                     top[q] = best, *top[q][1:]
@@ -488,7 +494,8 @@ def colour(ink, mk, pal):
 
 def flat(layers, pal):
     """The whole drawing as one image."""
-    out = Image.new('RGBA', layers[0][1].size)
+    top, solid = (Image.new('L', layers[0][1].size) for _ in range(2))
     for _, ink, mk in layers:
-        out.alpha_composite(colour(ink, mk, pal))
-    return out
+        top.paste(ink, (0, 0), mk)
+        solid = ImageChops.lighter(solid, mk)
+    return colour(top, solid, pal)

@@ -143,7 +143,7 @@ function cbImpact(name, x, y, delay = 0) {        // a pixelfx effect when one h
   if (PROJ.impacts[name]) cb.anims.push({ imp: true, name, x, y, g0: cb.g + delay }); }
 function cbVfx(name, x, y, o = {}) {           // a pixelfx effect at (x, y) on the ground; returns its anim
   const v = VFX[name]; if (!v) return null;
-  const a = { vfx: true, name, x, y, g0: cb.g + (o.delay || 0), dir: o.dir || null, follow: !!o.follow, hold: !!o.hold, under: !!o.under,
+  const a = { vfx: true, name, x, y, g0: cb.g + (o.delay || 0), dir: o.dir || null, follow: !!o.follow, hold: !!o.hold, under: !!o.under, his: !!o.his, while: o.while,
     until: o.until ?? cb.g + (o.delay || 0) + (v.loop ? 1e9 : v.frames * 1000 / v.fps) };
   cb.anims.push(a); return a;
 }
@@ -159,6 +159,16 @@ function cbPlay(action, from, to, ms) {
   const seq = [];
   for (let i = from; i <= to; i++) seq.push([action, i, ms]);
   cb.hero.seq = seq; cb.hero.t0 = cb.g; cb.charging = null;
+}
+// the light a blow draws in the air: it begins with the drawing in which the blade comes down, and goes where he goes. from, ms: which drawing he begins with, and how long each stands
+function cbSwing(m, from, ms) {
+  if (!m.swing) return; const h = cb.hero, [name, at] = m.swing;
+  cbVfx(name, h.x, h.y, { his: true, follow: true, delay: Math.max(0, at - from) * ms, dir: dir8(h.aim) });
+}
+// Dawn Wheel: he draws back, goes round once with the blade at full stretch (from his right, over his left, and on: as its light does), and stands where he faced. [action, drawing, ms, eighths he is turned by]
+function cbWheel(ms) {
+  cb.hero.seq = [['back', 6, ms, 0], ['attack', 2, ms, 1], ...[2, 1, 0, -1, -2, -3, -4, -5, -6, -7].map(k => ['attack', 3, 28, k]), ['attack', 5, 60, 0], ['attack', 6, 60, 0], ['attack', 7, 60, 0]];
+  cb.hero.t0 = cb.g; cb.charging = null;
 }
 function cbSlide(tx, ty, ms, o = {}) {
   const h = cb.hero; cbSettle();
@@ -361,6 +371,12 @@ function cbShot(o) {
     v: (o.speed || p.speed) * 16 / 1000, idx: 0 };
   cb.shots.push(s); return s;
 }
+// does it meet what stands there? A wave (wide: half its width) does all along its front, which lies on the ground as it is drawn
+const WAVE_LIE = 0.56;
+function cbMeets(s, x, y, r) {
+  const dx = x - s.x, dy = y - s.y; if (!s.wide) return Math.hypot(dx, dy) < r;
+  const [ux, uy] = uv(s.deg); return Math.abs(dx * ux + dy * uy) < r + 2 && Math.abs(dy * ux - dx * uy) < s.wide * Math.hypot(uy, WAVE_LIE * ux) + r - 8;
+}
 function cbShotStep(s, dt) {
   const [ux, uy] = uv(s.deg);
   let left = s.v * dt;
@@ -370,13 +386,13 @@ function cbShotStep(s, dt) {
     if (s.carry) for (const e of s.carry) { e.x = s.x - ux * 6; e.y = s.y + 16 - uy * 6; }
     if (s.travelled >= s.range) { s.done = true; if (s.onEnd) s.onEnd(s, false); break; }
     if (!s.ghost && blocked(s.x, s.y + 16, 0)) { s.done = true; if (s.onEnd) s.onEnd(s, true); else cbImpact('arrow-hit', s.x, s.y); break; }
-    for (const ob of cb.objs) if (ob.struck && !s.hits.has(ob)) { const q = cbAtObj(ob, s.x, s.y + 14); if (Math.hypot(q.x - s.x, q.y - 14 - s.y) < 10) { s.hits.add(ob); ob.struck(); if (s.onHit && ob.halts?.(s)) s.done = true; } }          // (halts: nothing gets through one of the Vanguard's shields)
+    for (const ob of cb.objs) if (ob.struck && !s.hits.has(ob)) { const q = cbAtObj(ob, s.x, s.y + 14); if (cbMeets(s, q.x, q.y - 14, 10)) { s.hits.add(ob); ob.struck(); if (s.onHit && ob.halts?.(s)) s.done = true; } }          // (halts: nothing gets through one of the Vanguard's shields)
     if (s.done && s.onEnd) s.onEnd(s, true);
     if (!s.onHit || s.done) continue;                // a shot that only lands where it is aimed flies over bodies
     for (const e of alive()) {
       if (s.hits.has(e) || s.carry && s.carry.includes(e)) continue;
       const [bx, by] = body(e, s);
-      if (Math.hypot(bx - s.x, by - s.y) < (s.radius || 11) + (e.r || 0)) {
+      if (cbMeets(s, bx, by, (s.radius || 11) + (e.r || 0))) {
         s.hits.add(e);
         if (s.onHit) s.onHit(e, s, s.idx++);
         if (s.pierce === false || (typeof s.pierce === 'number' && s.idx > s.pierce)) { s.done = true; break; }
@@ -398,9 +414,9 @@ function cbDo(m, opt = {}) {
     (m.fan || [0]).forEach((off, k) => {
       const [hx, hy] = cbHand();
       cbShot({ name: (m.projectiles || ['arrow'])[k] || m.projectiles[0], look: SHOT_LOOK[m.name], x: hx, y: hy, deg: cbShotDeg(hx, hy, m.range_tiles || 7) + off, range,
-        pierce: m.pierce ? true : false,
+        pierce: m.pierce ? true : false, wide: m.width_px,
         onHit: (e, s, idx) => {
-          cbImpact(m.impact || PROJ.projectiles[s.name].impact, s.x, s.y);
+          cbImpact(m.impact || PROJ.projectiles[s.name].impact, ...(s.wide ? body(e, s) : [s.x, s.y]));
           if (m.area_tiles) for (const o of alive()) if (o !== e && dist(o, e) <= T(m.area_tiles)) cbHit(o, { ...base, what: m.name + ' blast', gauge: false, src: [e.x, e.y], quiet: true });
           cbHit(e, { ...base, src: [h.x, h.y], pierceIdx: idx, gauge: base.gauge && idx === 0 });
         } });
@@ -501,7 +517,8 @@ function cbTap() {
   if (m.crowd && alive().filter(e => dist(h, e) <= T(m.crowd.reach_tiles) + 8).length >= m.crowd.min_enemies) m = { ...m, ...m.crowd };
   const pre = (m.finisher ? 4 : 3) * m.ms;
   if (m.kind !== 'shot') cbAim(m.kind === 'dash' ? m.tiles + 1.5 : 3); else cbAim(m.range_tiles || 7);
-  cbPlay(m.action, m.from_frame, 7, m.ms);
+  if (m.action === 'wheel') cbWheel(m.ms); else cbPlay(m.action, m.from_frame, 7, m.ms);
+  cbSwing(m, m.from_frame, m.ms);
   const rel = cb.g + pre;
   h.busyUntil = rel + 40;
   cb.comboUntil = m.finisher ? -1 : rel + M.combo_window_ms;
@@ -511,7 +528,7 @@ function cbCounter() {                               // after a Perfect Step: at
   const M = cbMoves(), st = cbStance(), h = cb.hero;
   const m = st === 'staff' || st === 'bow' ? M.charge.full : M.combo[2];
   cbLog(`COUNTER         ${m.name}`);
-  cbPlay(m.action || 'attack', 3, 7, 50); h.busyUntil = cb.g + 120; cb.combo = 0; cb.comboUntil = -1;
+  cbAim(3); cbPlay(m.action || 'attack', 3, 7, 50); cbSwing(m, 4, 50); h.busyUntil = cb.g + 120; cb.combo = 0; cb.comboUntil = -1;
   cbDo(m, { crit: true, full: m === M.charge.full });
 }
 function cbDown() {
@@ -520,7 +537,8 @@ function cbDown() {
   const start = () => {
     if (!cb.down || cb.charging) return;
     if (cb.g < cb.hero.busyUntil) { cbAt(cb.hero.busyUntil, start); return; }
-    cb.charging = { t0: cb.g, from: cb.down.g }; cb.hero.seq = null;
+    const c = cb.charging = { t0: cb.g, from: cb.down.g }, G = cbMoves().charge.gather; cb.hero.seq = null;
+    if (G && cb.hero.mode !== 'titan') cbVfx(G, cb.hero.x, cb.hero.y, { his: true, follow: true, while: () => cb.charging === c });
   };
   cbAt(cb.g + cbFlow().tap_or_hold_ms, start);
 }
@@ -531,7 +549,8 @@ function cbUp() {
   if (!cb.charging || held < C.half.at_ms) { cb.charging = null; cbTap(); return; }
   cb.charging = null;
   if (h.mode === 'titan') { cbTitanBreath(); return; }
-  cbPlay(C.action, C.release_frame, 7, 70);
+  if (C.half.swing) cbAim(C.full.range_tiles || 3);           // (where he looks as he lets go: the light goes that way)
+  cbPlay(C.action, C.release_frame, 7, 70); cbSwing(held >= C.full.at_ms ? C.full : C.half, C.release_frame, 70);
   h.busyUntil = cb.g + 120; cb.comboUntil = -1; cb.combo = 0;
   if (held >= C.full.at_ms) cbDo(C.full, { full: true }); else cbDo(C.half);
 }
@@ -549,6 +568,7 @@ function cbStep() {
   if (st === 'staff' || st === 'daggers') h.hidden = { from: cb.g, to: cb.g + 170 };
   const lift = n => ({ 'shadow-step': 14, 'smoke-hop': 14, 'cp-blink': 14 })[n] || 0;
   if (S.leave) cbImpact(S.leave, from.x, from.y - lift(S.leave));
+  if (S.trail) { const back = !moving, k = back ? T(S.tiles) : 0; cbVfx(S.trail, from.x + ux * k, from.y + uy * k, { his: true, dir: dir8(back ? h.aim : deg) }); if (!back) h.face = dirOf8(deg); }          // (back, without a look: his shield stays before him)
   cbSlide(from.x + ux * T(S.tiles), from.y + uy * T(S.tiles), S.ms, { onEnd: () => { if (S.arrive) cbImpact(S.arrive, h.x, h.y - lift(S.arrive)); } });
   const A = S.attack || {};
   if (st === 'knight' || st === 'heavy') {          // the shield edge / the shoulder hits what he passes

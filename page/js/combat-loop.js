@@ -139,13 +139,14 @@ function cbFrame(dt) {
   for (const s of cb.shots) if (!s.done && !frozenTime) cbShotStep(s, step);
   for (const o of cb.objs) if (o.update && cb.g < o.until && !frozenTime) o.update(step);
   if (cb.charging && !cb.fullShown && cb.g - cb.charging.from >= cbMoves().charge.full.at_ms) {
-    const [sx, sy] = cbHand(); cb.fullShown = true; cbImpact('light-hit', sx, sy);
+    const [sx, sy] = cbHand(), C = cbMoves().charge, at = POINTS[cbWeapon()]?.[h.face]; cb.fullShown = true;
+    if (C.ready && at && h.mode !== 'titan') cbVfx(C.ready, h.x + at[0], h.y + at[1], { his: true }); else cbImpact('light-hit', sx, sy);          // a star at the point of his sword
   }
   for (const s of cb.shots) if (s.done && s.doneAt == null) s.doneAt = cb.g;
-  cb.shots = cb.shots.filter(s => !s.done || SHOT_FX[s.look || s.name] && cb.g - s.doneAt < SHOT_FADE_MS);   // a tail draws in after it stops
+  cb.shots = cb.shots.filter(s => !s.done || (SHOT_FX[s.look || s.name] || PROJ.projectiles[s.name].vfx) && cb.g - s.doneAt < SHOT_FADE_MS);   // a tail draws in after it stops
   cb.objs = cb.objs.filter(o => cb.g < o.until);
   cb.bolts = cb.bolts.filter(b => cb.g < b.until);
-  cb.anims = cb.anims.filter(a => a.until ? cb.g < a.until : cb.g - a.g0 < 2500);
+  cb.anims = cb.anims.filter(a => (a.until ? cb.g < a.until : cb.g - a.g0 < 2500) && (!a.while || a.while()));
   cb.nums = cb.nums.filter(n => cb.g - n.g0 < 900);
   cb.ghosts = cb.ghosts.filter(gh => cb.g - gh.g0 < gh.ms);
   cb.spirits = cb.spirits.filter(sp => cb.real - sp.real0 < sp.ms);

@@ -116,7 +116,7 @@ The weapon still decides the active class ([`hero-builds.md`](hero-builds.md#3-t
 
 | Class | Combo (finisher) | Full charge | Step · Perfect Step | Gauge | Reaction |
 |---|---|---|---|---|---|
-| **Knight** | Slash, Backslash, **Shield Bash** (stun, Dazzle) or **Dawn Wheel** on a crowd | **Dawn Burst**: a spear of light 3 tiles from where he stands (no lunge), Dazzle and taunt | Guard Step (shield clip) · **Parry** (attacker staggered) | Vow | **Judgement**: a pillar of light on a Dazzled enemy |
+| **Knight** | Slash, Backslash, **Shield Bash** (stun, Dazzle) or **Dawn Wheel** on a crowd | **Dawn Burst**: he brings the lit sword down and a crescent wave of light runs 5 tiles over the ground, through all it meets (no lunge), Dazzle and taunt | Guard Step (shield clip) · **Parry** (attacker staggered) | Vow | **Judgement**: a pillar of light on a Dazzled enemy |
 | **Breaker** | Chop, Sweep, **Shoulder Charge** (a 2-tile dash that carries them into walls) | **Glacier Breaker**: leap and land, ring of ice, Freezes the Chilled | Shoulder Check (knocks aside) · **Brace** (free Heavy chop) | Rime | **Crash**: knocked into another enemy or a wall; always crits |
 | **Assassin** | Cut, Cut, **Fang Dash** (through to their back, 2 Rend) | **Pounce**: 3 tiles through the line | Shadow Step (the puff cuts; 3 charges) · **Ghost** (he's behind the attacker) | Frenzy | **Bloodlet**: 5 Rend burst at once |
 | **Archer** | Arrow, Arrow, **Starshot** (pierces, Marks); full power on the run | **Comet Draw**: starlight across the screen | Backflip (an arrow mid-air) · **Hawk Eye** (instant Comet Draw) | Focus | **Starburst**: pop a Mark, shards split off |
@@ -144,7 +144,7 @@ Lio's **rank** (Wick → Keeper, [`progression.md`](progression.md)) is the stor
 
 Flickering is not weaker, it is *unstable*: the same strength as Torch, but the light keeps failing, like his aura. **Hit-stop** (the frames freeze for a moment on the hit frame), **screen shake** and the **damage-number size** grow with rank too; the numbers above are starting points for the feel pass. The rank's look is cosmetic: the damage itself comes from the build.
 
-Art: three layers on top of the class's own sheets (rank power is never baked into them, so any weapon goes with any rank): a **melee / release overlay** per weapon and rank over the attack, a **trail** under each projectile the hero shoots, and a **hit overlay** over the impact or melee hit ([`art/sprites/README.md`](../../art/sprites/README.md), `rank-power.json`).
+Art: three layers on top of the class's own sheets (rank power is never baked into them, so any weapon goes with any rank). **The Knight, redrawn on 2026-12-28,** needs no overlay: his strikes are effects of their own (`fx/vfx.json`: `dawn-cut`, `dawn-cut-back`, `shield-burst`, `dawn-wheel`, `dawn-cleave`, `dawn-wave`), and his rank says how strong their light is and in which tone (`RANK_LIGHT` in `page/js/core.js`: plain steel at Wick, full gold at Torch, a violet that keeps failing at Flickering, white at Keeper). The other classes still have the three layers: a **melee / release overlay** per weapon and rank over the attack, a **trail** under each projectile the hero shoots, and a **hit overlay** over the impact or melee hit ([`art/sprites/README.md`](../../art/sprites/README.md), `rank-power.json`).
 
 ---
 

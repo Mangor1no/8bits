@@ -1077,31 +1077,43 @@
      "tier": "light",
      "reach_tiles": 1.5,
      "arc_deg": 150,
-     "impact_on_target": "slash-hit"
+     "impact_on_target": "slash-hit",
+     "swing": [
+      "dawn-cut",
+      3
+     ]
     },
     {
      "name": "Backslash",
      "kind": "melee",
-     "action": "attack",
+     "action": "back",
      "from_frame": 1,
      "ms": 55,
      "damage": 1.0,
      "tier": "light",
      "reach_tiles": 1.5,
      "arc_deg": 150,
-     "impact_on_target": "slash-hit"
+     "impact_on_target": "slash-hit",
+     "swing": [
+      "dawn-cut-back",
+      3
+     ]
     },
     {
      "name": "Shield Bash",
      "kind": "melee",
-     "action": "attack",
+     "action": "third",
      "from_frame": 0,
      "ms": 70,
      "damage": 1.8,
      "tier": "heavy",
      "reach_tiles": 1.5,
      "arc_deg": 120,
-     "impact_on_target": "shield-bash",
+     "impact_on_target": "slash-hit",
+     "swing": [
+      "shield-burst",
+      4
+     ],
      "knockback_tiles": 1,
      "stun_ms": 500,
      "applies": "Dazzle",
@@ -1110,10 +1122,14 @@
      "crowd": {
       "min_enemies": 3,
       "name": "Dawn Wheel",
+      "action": "wheel",
       "arc_deg": 360,
-      "reach_tiles": 1.6,
+      "reach_tiles": 1.9,
       "damage": 1.5,
-      "effect": "dawn-wheel",
+      "swing": [
+       "dawn-wheel",
+       2
+      ],
       "impact_on_target": "slash-hit",
       "applies": "Dazzle"
      },
@@ -1133,13 +1149,19 @@
     ],
     "release_frame": 4,
     "effect": null,
+    "gather": "dawn-gather",
+    "ready": "dawn-ready",
     "half": {
-     "name": "Overhead",
+     "name": "Dawn Cleave",
      "kind": "melee",
      "at_ms": 250,
      "damage": 1.5,
      "tier": "heavy",
-     "reach_tiles": 1.5,
+     "swing": [
+      "dawn-cleave",
+      4
+     ],
+     "reach_tiles": 2.2,
      "arc_deg": 90,
      "impact_on_target": "smash-hit"
     },
@@ -1149,6 +1171,10 @@
      "at_ms": 600,
      "damage": 2.4,
      "tier": "crushing",
+     "swing": [
+      "dawn-cleave",
+      4
+     ],
      "projectiles": [
       "dawn-thrust"
      ],
@@ -1156,11 +1182,12 @@
       0
      ],
      "pierce": true,
-     "range_tiles": 3,
+     "range_tiles": 5,
+     "width_px": 26,
      "impact": "light-hit",
      "applies": "Dazzle, taunt 3 s",
      "gauge": 1,
-     "notes": "the spear of light flies 3 tiles from where he stands: no lunge"
+     "notes": "the cleave throws a wave of morning light 5 tiles along the ground, more than 3 tiles wide, through everything: no lunge"
     }
    },
    "step": {
@@ -1171,7 +1198,7 @@
     "perfect_window_ms": 150,
     "name": "Guard Step",
     "tiles": 2,
-    "leave": "step-dust",
+    "trail": "guard-step",
     "attack": {
      "what": "shield clip",
      "damage": 0.4,
@@ -1222,7 +1249,7 @@
      "name": "Dawn Shield",
      "slot": "II",
      "cooldown_s": 8,
-     "action": "attack",
+     "action": "third",
      "projectiles": [
       "dawn-shield"
      ],

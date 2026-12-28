@@ -330,7 +330,7 @@ class Footprints extends Node2D:
 		var hero := get_tree().get_first_node_in_group("hero") as Hero
 		if hero and hero.anim == "run":
 			var f := (hero.anim_time() / 90) % 8
-			if f != last_frame and (f == 2 or f == 5):
+			if f != last_frame and (f == 1 or f == 5):         # (a foot lies flat under him)
 				near = not near
 				var at := (hero.global_position + Vector2(-2 if near else 2, -1)).round()
 				if on_snow.call(at):

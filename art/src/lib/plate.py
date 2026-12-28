@@ -6,8 +6,19 @@ plates are pen.compose's.
 
 A plate stands on whole pixels (`snap` in look, sentinel/drawing.spot): as long as it doesn't turn it is the same drawing wherever it goes, and it can't
 swim or shimmer.
+
+Asking every pixel is slow in Python, so plate.c does it where there is a C compiler (python3 -m lib.plate checks that both see the same).
 """
+import ctypes
+import hashlib
 import math
+import os
+import platform
+import struct
+import subprocess
+from array import array
+from itertools import chain
+from pathlib import Path
 
 LIGHT = (-.56, .62, .55)                            # where the light comes from: across, up, and from our side
 
@@ -84,10 +95,55 @@ class Seen:
     __slots__ = 'a', 't', 'p', 'n', 'cap', 'light', 'near'
 
 
+def compiled():
+    """plate.c, compiled once and kept beside Python's own; None where that can't be done."""
+    src = Path(__file__).with_name('plate.c')
+    lib = src.parent / '__pycache__' / f'plate-{platform.system()}-{platform.machine()}-{hashlib.md5(src.read_bytes()).hexdigest()[:10]}.so'
+    try:
+        if not lib.exists():
+            lib.parent.mkdir(exist_ok=True)
+            new = lib.with_suffix(f'.{os.getpid()}')
+            subprocess.run(['cc', '-O2', '-ffp-contract=off', '-shared', '-fPIC', '-o', str(new), str(src), '-lm'], check=True, capture_output=True)
+            os.replace(new, lib)
+        f = ctypes.CDLL(str(lib)).look
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    p, d, i = ctypes.c_void_p, ctypes.c_double, ctypes.c_int
+    f.argtypes = [p, p, i, i, p, d, d, d, d, d, i, i, i, p, i]
+    return f
+
+
+FAST = compiled()
+ROOM = 1 << 16
+BUFFER = ctypes.create_string_buffer(80 * ROOM) if FAST else None
+PIXEL = struct.Struct('10d')
+
+
 def look(view, frame, rings, depth, snap=(0, 0), hard=False, caps=True, inside=False, placed=None):
     """The pixels that see a plate: {(column, row up): Seen}, in whole pixels from the creature's foot. depth: how much of the
     ground's depth shows up the picture. hard: flat facets (a blade), or else round. inside: its inner side is seen, too.
     placed: where each point of the rings is, if the piece is bent (a back) and no frame can say it."""
+    n = len(rings[0])
+    if not FAST or any(len(r) != n for r in rings):
+        return slow(view, frame, rings, depth, snap, hard, caps, inside, placed)
+    points = lambda rs: array('d', chain.from_iterable(chain.from_iterable(rs)))
+    a, w, f = points(rings), placed and points(placed), array('d', (*frame.o, *frame.f, *frame.r, *frame.u))
+    at = lambda v: v.buffer_info()[0]
+    got = FAST(at(a), at(w) if w else None, len(rings), n, at(f), view.c, view.s, depth, *snap, hard, caps, inside, BUFFER, ROOM)
+    if got < 0:
+        return slow(view, frame, rings, depth, snap, hard, caps, inside, placed)
+    out, (lx, ly, lz) = {}, LIGHT
+    for x, y, near, px, py, pz, nx, ny, nz, cap in PIXEL.iter_unpack(memoryview(BUFFER)[:80 * got]):
+        s = Seen()
+        s.p, s.t, s.cap, s.near, s.n = (px, py, pz), pz, int(cap), near, (nx, ny, nz)
+        s.a = math.degrees(math.atan2(py, px))
+        s.light = nx * lx + ny * ly + nz * lz
+        out[int(x), int(y)] = s
+    return out
+
+
+def slow(view, frame, rings, depth, snap=(0, 0), hard=False, caps=True, inside=False, placed=None):
+    """look, in Python."""
     across, to_us = (view.c, view.s, 0), (-view.s, view.c, 0)
     world = placed or [[frame(*p) for p in r] for r in rings]
     m, n = len(rings), len(rings[0])
@@ -161,3 +217,26 @@ def look(view, frame, rings, depth, snap=(0, 0), hard=False, caps=True, inside=F
 def step(v, *at):
     """Which band v falls in: 0 below the first of `at`, len(at) above the last."""
     return sum(v >= q for q in at)
+
+
+if __name__ == '__main__':
+    import random
+    import time
+    R, V, took = random.Random(7), type('View', (), {}), [0.0, 0.0]
+    for k in range(400):
+        v, yaw = V(), math.radians(R.choice((-90, -45, 0, 45, 90, 135, 180, 225, R.uniform(0, 360))))
+        v.c, v.s = round(math.cos(yaw), 6), round(math.sin(yaw), 6)
+        g = lambda s: R.uniform(-s, s)
+        f = Frame((g(9), g(9), g(20))).turned(yaw=g(180), pitch=g(90), roll=g(90))
+        rings = [ring(i * R.uniform(.5, 4), R.uniform(.2, 7), R.uniform(.2, 7), R.uniform(.2, 7), n=R.choice((8, 12, 20)) if not i else len(rings0)) for i in range(R.randint(2, 7)) for rings0 in [locals().get('rings0') or [0] * 12]]
+        n = min(len(r) for r in rings)
+        rings = [r[:n] for r in rings]
+        way = dict(snap=(g(1), g(1)), hard=R.random() < .4, caps=R.random() < .7, inside=R.random() < .3, placed=[[tuple(c * 1.1 for c in f(*p)) for p in r] for r in rings] if R.random() < .4 else None)
+        got = []
+        for i, do in enumerate((look, slow)):
+            t = time.perf_counter()
+            got.append(do(v, f, rings, .5, **way))
+            took[i] += time.perf_counter() - t
+        a, b = ({q: tuple(getattr(s, n) for n in Seen.__slots__) for q, s in g.items()} for g in got)
+        assert list(a.items()) == list(b.items()), (k, len(a), len(b))
+    print('the same, bit for bit' if FAST else 'no C compiler here', f'- C {took[0] * 1000:.0f} ms, Python {took[1] * 1000:.0f} ms')

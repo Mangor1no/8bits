@@ -244,7 +244,7 @@
    "notes": "falls straight down from the sky; every crit spawns another"
   },
   "dawn-thrust": {
-   "title": "Dawn Thrust",
+   "title": "Dawn Wave",
    "used_by": "Knight: full charge (sword)",
    "sheet": "projectiles/dawn-thrust.png",
    "frame": [
@@ -256,12 +256,13 @@
    "rows": 16,
    "fixed_dir": null,
    "lead": 30,
-   "speed": 14,
+   "speed": 12,
    "pierce": true,
    "chain": null,
+   "vfx": "dawn-wave",
    "lob_height_tiles": null,
    "impact": "light-hit",
-   "notes": "a spear of light out ahead of his lunge: it flies 2 tiles with him and is gone; Dazzles and taunts what it passes"
+   "notes": "a wave of morning light, more than 3 tiles wide, 5 tiles along the ground; Dazzles and taunts what it passes"
   },
   "starshot": {
    "title": "Starshot",

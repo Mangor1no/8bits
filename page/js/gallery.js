@@ -5,7 +5,7 @@
 const GALLERY_GROUPS = [['hero', 'The hero'], ['weapons', 'Weapons'], ['arts', 'Light Arts'], ['fx', 'Effects'], ['props', 'Props'],
                         ['companions', 'Companions'], ['npc', 'Townsfolk and the cleansed'], ['handdrawn', 'Hand-drawn foes'], ['enemies', 'Shadows and bosses'], ['overworld', 'Maps']];
 const GALLERY_NAMES = {                              // the captions that say more than the file name
-  'hero/anim/attack.gif': 'Attack, every rank', 'hero/anim/cast.gif': 'Cast, every rank', 'hero/anim/idle.gif': 'Idle, every rank',
+  ...Object.fromEntries(ACTIONS.map(([a, , , , name]) => [`hero/anim/${a}.gif`, `${name}, every rank`])), 'weapons/knight.gif': 'The Knight, every action',
   'props/dummy-attacks.gif': 'Every class on the dummy, Wick and Keeper', 'fx/rank-power.gif': 'Rank power',
   'fx/projectiles.gif': 'Projectiles and impacts', 'arts/summons.png': 'What the Arts summon', 'hero/ranks.png': 'Every rank',
   'hero/hair.png': 'Hair styles', 'weapons/lineup.png': 'Every weapon', 'enemies/deaths.png': 'How each one dies',

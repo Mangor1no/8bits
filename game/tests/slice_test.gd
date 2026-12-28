@@ -116,6 +116,41 @@ func road() -> void:
 	await frames(2)
 	check(not get_tree().paused, "closing the showcase resumes the game")
 
+	# each blow of his has drawings and a light of its own, and so has the Step
+	var gate := hero.position
+	var lit := func(on: Node) -> Array: return on.get_children().filter(func(n): return n is FX.Vfx and not n.is_queued_for_deletion()).map(func(n): return n.info["name"])
+	var blows := []
+	var took := []
+	for i in 3:
+		hero.touch_attack = true
+		await until(func(): return not hero.swing.is_empty(), 10)
+		var from := Game.now()
+		await until(func(): return hero.swing_hit, 40)
+		took.append(Game.now() - from)
+		blows.append([hero.anim, lit.call(hero)[-1], hero.sprite.frame % hero.sprite.hframes])
+		await until(func(): return hero.swing.is_empty(), 60)
+	check(blows == [["attack", "Dawn cut", 3], ["back", "Dawn cut, back", 13], ["third", "Shield burst", 14]], "his three blows are drawn and lit each in its own way %s" % [blows])
+	check(took[0] <= 130 and took[1] <= 130 and took[2] <= 230, "and they land as soon as they are seen to %s ms" % [took])
+	hero.touch_move = Vector2(-1, 0)
+	hero.touch_attack = true
+	await until(func(): return not hero.swing.is_empty(), 10)
+	await frames(4)
+	var going := hero.anim
+	hero.touch_move = Vector2.ZERO
+	await frames(2)
+	check(going == "run_attack" and hero.anim == "attack" and hero.sprite.frame / hero.sprite.hframes == 2 * 8 + Hero.ROW_OF_DIR8[4], "his legs go on under a blow, and stand when he does")
+	await until(func(): return hero.swing.is_empty(), 60)
+	hero.position = Vector2(250, 236)                  # in the open
+	var there := hero.position
+	hero.touch_step = true
+	await frames(8)
+	check(hero.anim == "step" and hero.sprite.frame % hero.sprite.hframes == 12 and lit.call(hero.get_parent()) == ["Guard step"], "and so is the Step (%s, %d, %s)" % [hero.anim, hero.sprite.frame % hero.sprite.hframes, lit.call(hero.get_parent())])
+	await frames(8)
+	check(hero.anim == "step" and hero.sprite.frame % hero.sprite.hframes == 14 and absf(there.distance_to(hero.position) - 32.0) < 4.0, "two tiles on he stands up from it (%.0f px)" % there.distance_to(hero.position))
+	await frames(24)
+	check(hero.anim == "idle" and lit.call(hero.get_parent()).is_empty(), "and all its light is gone")
+	hero.position = gate
+
 	# the props that react: the lantern swings as he passes, the chest bumps, a rooster flees and comes home
 	var lan: Scenery.Lantern = l.world.get_children().filter(func(n): return n is Scenery.Lantern)[0]
 	hero.position = lan.position + Vector2(-30, 30)     # below the post's travel trigger
@@ -5670,10 +5705,11 @@ func codex() -> void:
 	check(pg.holes.all(func(h): return not pg.holds(Vector2(h.x + 14, h.y)) and pg.holds(Vector2(h.x + 22, h.y))), "where there is a hole there is no page")
 	ground.blot(Vector2(80, 250), 1)
 	writes.call(Vector2(60, 220), Vector2(105, 220), 6)
-	var was_ := ground.under.get_pixel(300, 249)
+	var there := Rect2i(270, 220, 60, 60)                # (a hole may lie on any one pixel of it, not on all)
+	var was_ := ground.under.get_region(there).get_data()
 	await until(func(): return hero.hp < 1000, 260)
 	check(hero.hp == 1000 - harm.call("page") and hero.toss_from > 0 and it.state == "turns", "it comes down on everybody (%d)" % (1000 - hero.hp))
-	check(ground.under.get_pixel(300, 249) != was_ and ground.blots.is_empty() and ground.prints.is_empty(), "and now they stand on it, and what was written is under it")
+	check(ground.under.get_region(there).get_data() != was_ and ground.blots.is_empty() and ground.prints.is_empty(), "and now they stand on it, and what was written is under it")
 	await until(func(): return it.state == "grips", 90)
 	await frames(2)
 	near = it.page.holes[0]

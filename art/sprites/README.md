@@ -13,7 +13,8 @@ Previews of all of it are in [`../previews/`](../previews/).
   for a quick look at frames on their own.
 - **Directions**, one row each. Companions, people and creatures have **four**, always in this
   order: **down, left, right, up**. **The hero has eight**: those four, then **down-left, down-right,
-  up-left, up-right** (three-quarter views; the left ones are the right ones mirrored).
+  up-left, up-right** (three-quarter views; the left ones are the right ones mirrored, but not the
+  Knight's: his eight are drawn each for itself).
 - **Hero and companion actions**, one block of rows each (8 for the hero, 4 for companions), in this
   order: idle 10, run 8, attack 8, run attack 8, hurt 5, death 7. Companions: 24 rows, 10 columns
   wide, unused cells empty. There is no walk: the hero always runs.
@@ -22,6 +23,10 @@ Previews of all of it are in [`../previews/`](../previews/).
   crouches, rises onto his toes with his weapon up, a ball of light gathering over his head, and
   releases it on frame index 4 (like an attack's hit) with a ring of light on the ground. Every
   stance has it. Companions keep the 24 rows.
+- **The Knight is drawn anew** (2026-12-28, `src/handdrawn/lio`; the other classes follow) and has 14
+  actions: `knight/`, his three swords in `weapons/` and `full/` are 20 columns wide, 7 blocks of 8 rows,
+  two actions side by side in a block, the second from column 10: idle 10 + step 5, run 8 + back 8,
+  attack 8 + third 8, run attack 8 + run back 8, hurt 5 + run third 8, death 7 + hold 8, cast 8 + run cast 8.
 - **Suggested frame times (ms):** idle 140, run 90, attack 80, run attack 80, hurt 100, death 140,
   cast 90.
 
@@ -29,11 +34,12 @@ Previews of all of it are in [`../previews/`](../previews/).
 
 | Path | What |
 |---|---|
-| `full/<face>-<rank>.png` | The whole hero, plain sword and his face's starting hair, all in one sheet (`male-wick` … `female-keeper`). Handy as a reference; the game builds him from the layers below. |
+| `full/<face>-<rank>.png` | The whole hero as a Knight with his broadsword and his face's starting hair, all in one sheet (`male-wick` … `female-keeper`): the game plays these. |
 | `<stance>/base/<face>-<rank>.png` | The body and that rank's outfit: no hair, no weapon. Stances: `sword` (no class), `knight`, `heavy`, `daggers`, `bow`, `staff`, `crossbow`. |
-| `<stance>/hair/<style>-<rank>.png` | One hair style alone, for either face. |
+| `<stance>/hair/<style>-<rank>.png` | One hair style alone, for either face. The Knight's goes with every rank: `knight/hair/<style>.png`. |
 | `weapons/<weapon>-back.png`, `weapons/<weapon>-front.png` | The weapon behind him and in front of him, with its own effects (slash arcs, cracks, the release of a shot). The same for every face, rank and hair. |
-| `power/<weapon>/<rank>.png` | Rank power over the attack and run-attack rows, from Spark up (Wick has none). Laid out like the hero sheets (56 rows). |
+| `power/<weapon>/<rank>.png` | Rank power over the attack and run-attack rows, from Spark up (Wick has none). Laid out like the hero sheets (56 rows). Not for the Knight: his rank is in the light of his effects. |
+| `points.json` | The Knight: where the tip of each sword is while he holds a charge, per direction, from the anchor: the star that says it is full sits there. |
 | `aura/<rank>.png` | The aura circle, Blaze up: 3 frames of 64 × 56, looping, drawn under the hero at the same anchor. |
 | `projectile-spawns.json` | For each ranged weapon, action and direction: the frame the shot leaves on, where its head starts (x, y in the cell) and which way it flies. |
 

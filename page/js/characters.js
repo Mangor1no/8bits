@@ -4,7 +4,7 @@
 'use strict';
 
 // One description per character: its sheet (a path, or a function of the controls for the heroes), frame size and
-// anchor (its feet), its directions in sheet-row order, its animations {name: [first row, frames, ms, other sheet?]}
+// anchor (its feet), its directions in sheet-row order, its animations {name: [first row, frames, ms, other sheet?, first drawing in the row?]}
 // (row = first row + the direction's index) and which direction looks at the viewer.
 let ROSTER = [];                                     // [[group title, [entry]]]
 let charC = null;                                    // the compass of the one that is picked (ui.js)
@@ -23,11 +23,11 @@ const brief = text => (text.match(/^.{40,}?[.!:;](?= |$)/) || [text])[0].replace
 
 function buildRoster(D) {
   const G = [], add = (title, list) => { if (list.length) G.push([title, list]); };
-  const heroAnims = Object.fromEntries(ACTIONS.map(([a, n, ms], i) => [a, [i * HERO_DIRS.length, n, ms]]));
+  const heroAnims = Object.fromEntries(ACTIONS.map(([a, n, ms, [block, first]]) => [a, [block * HERO_DIRS.length, n, ms, null, first]])), heroTitles = Object.fromEntries(ACTIONS.map(([a, , , , title]) => [a, title]));
   add('Heroes', [['Lio', 'male'], ['Lia', 'female']].map(([name, face]) => ({
     key: 'hero-' + face, name, sub: 'The Keeper of the Light', fw: W, fh: H, ax: AX, ay: AY, dirs: HERO_DIRS, front: 'down',
-    sheet: () => `hero/full/${face}-${$('rank').value.toLowerCase()}.png`, anims: heroAnims,
-    info: 'Shown at the rank picked above. The Hero tab has him with any weapon, hair and rank power.' })));
+    sheet: () => `hero/full/${face}-${$('rank').value.toLowerCase()}.png`, anims: heroAnims, titles: heroTitles,
+    info: 'A Knight, at the rank picked above. The Hero tab has him with any weapon, hair and rank power.' })));
   const cast = D.cast || { companions: [], people: [] };
   const shades = p => { const c = Object.values(BOSSES).find(B => B.cleansed?.sheet === p.sheet)?.cleansed; return c?.dry ?? c?.feet ?? (p.frame[0] > 64 ? [[0, 0, p.frame[0] * 5 / 16, 4]] : null); };      // (as in cbDrawFall)
   const person = (p, sub, info) => ({ key: 'npc-' + slug(p.name), name: p.name, sub, sheet: p.sheet, fw: p.frame[0], fh: p.frame[1],
@@ -83,13 +83,13 @@ const charShadow = (ctx, e, anim, dir, t, x, y) => e.feet ? e.feet.forEach(([ox,
 // one frame of a character: its feet at (x, y)
 function drawChar(ctx, e, anim, dir, t, x, y) {
   const A = e.anims[anim] || e.anims.idle || Object.values(e.anims)[0];
-  const [r0, , , other] = A;
+  const [r0, , , other, c0 = 0] = A, col = c0 + charCol(A, anim, t);
   const path = other || (typeof e.sheet === 'function' ? e.sheet() : e.sheet), im = img(path);
   if (!ready(im)) return;
   let row = r0 + Math.max(0, e.dirs.indexOf(dir));
   if ((row + 1) * e.fh > im.naturalHeight) row = r0;            // a one-direction animation (the baked deaths)
-  if (e.night) { kgSees(ctx, path, charCol(A, anim, t) * e.fw, row * e.fh, e.fw, e.fh, x - e.ax, y - e.ay, undefined, t, null); return; }             // (one looks through him, into the Night)
-  ctx.drawImage(im, charCol(A, anim, t) * e.fw, row * e.fh, e.fw, e.fh, Math.round(x - e.ax), Math.round(y - e.ay), e.fw, e.fh);
+  if (e.night) { kgSees(ctx, path, col * e.fw, row * e.fh, e.fw, e.fh, x - e.ax, y - e.ay, undefined, t, null); return; }             // (one looks through him, into the Night)
+  ctx.drawImage(im, col * e.fw, row * e.fh, e.fw, e.fh, Math.round(x - e.ax), Math.round(y - e.ay), e.fw, e.fh);
 }
 // the part of a frame worth showing: a boss's cell is drawn big for its attacks, but its figure (from `top` to its feet, up to
 // 17 px under its anchor, or `under`) is often much smaller: show that, with a margin for swings, so it isn't lost in empty space.
@@ -157,7 +157,7 @@ function selectChar(key) {
   document.querySelectorAll('#roster .who').forEach(b => b.classList.toggle('on', b.dataset.key === key));
   if (!e.anims[charView.anim]) charView.anim = e.anims.idle ? 'idle' : Object.keys(e.anims)[0];
   $('charHead').innerHTML = charHead(e); $('charAbout').innerHTML = charAbout(e);
-  $('charAnims').innerHTML = Object.keys(e.anims).map(a => chip(['a', a], titled(a), a === charView.anim)).join('');
+  $('charAnims').innerHTML = Object.keys(e.anims).map(a => chip(['a', a], e.titles?.[a] ?? titled(a), a === charView.anim)).join('');
   $('charAnims').scrollLeft = 0;
   state.t0 = state.clock;
   fitCharViews();
@@ -199,6 +199,6 @@ function charScene(ctx, c, e, anim, dir, t, shadowT = t) {
 function charsFrame(t) {
   const e = charView.e, A = e.anims[charView.anim];
   for (const V of compassViews(charC)) charScene(V.ctx, V.c, e, charView.anim, V.dir, t);
-  $('charInfo').textContent = `${titled(charView.anim)}, drawing ${charCol(A, charView.anim, t) + 1} of ${A[1]}. ${charC.hint}`;
+  $('charInfo').textContent = `${e.titles?.[charView.anim] ?? titled(charView.anim)}, drawing ${charCol(A, charView.anim, t) + 1} of ${A[1]}. ${charC.hint}`;
   for (const card of charView.cards) if (card.visible) charScene(card.ctx, card.c, card.e, 'idle', card.e.dirs.includes(card.e.front) ? card.e.front : card.e.dirs[0], state.clock + card.phase, 0);
 }

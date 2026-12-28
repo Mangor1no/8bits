@@ -11,7 +11,7 @@
 // and art/sprites/fx/vfx.json: frame size, anchor, frame count, fps, directions, the grid, cues.
 //
 // Frames are trimmed to what the effect ever draws. Directional effects (meta.dirs = 8) are drawn facing right
-// and rotated: one block of rows per direction, in DIRS8 order. A file that starts with "_" or whose meta says
+// and rotated: one block of rows per direction, in DIRS8 order; one with meta.views draws each direction itself (o.deg). A file that starts with "_" or whose meta says
 // export: false is a part for other effects, not exported on its own.
 
 import { readdirSync, writeFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
@@ -42,11 +42,11 @@ for (const name of names) {
   const n = Math.max(1, Math.round(meta.duration * fps) + (meta.loop ? 0 : 1));
   const dirs = meta.dirs === 8 ? 8 : 1;
   // a margin round the canvas, so rotated directions keep their corners
-  const M = dirs > 1 ? Math.ceil(Math.max(W, H) * 0.25) : 0, FW = W + 2 * M, FH = H + 2 * M;
+  const M = dirs > 1 && !meta.views ? Math.ceil(Math.max(W, H) * 0.25) : 0, FW = W + 2 * M, FH = H + 2 * M;
   const layers = { back: [], front: [], light: [] };
   let x0 = FW, y0 = FH, x1 = -1, y1 = -1;
   for (let d = 0; d < dirs; d++) {
-    const inst = createFx(mod, { x: OX + M, y: OY + M, angle: dirs > 1 ? (DEG8[d] * Math.PI) / 180 : 0 });
+    const inst = createFx(mod, { x: OX + M, y: OY + M, ...(meta.views ? { deg: DEG8[d] } : { angle: dirs > 1 ? (DEG8[d] * Math.PI) / 180 : 0 }) });
     const fb = createFrame(FW, FH), ff = createFrame(FW, FH);
     for (let i = 0; i < n; i++) {
       if (i > 0) inst.update(1 / fps);

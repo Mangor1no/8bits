@@ -10,6 +10,7 @@ const DIGITS := {
 	"8": ["111", "101", "111", "101", "111"], "9": ["111", "101", "111", "001", "111"],
 }
 const OUTLINE := Color8(0x2B, 0x22, 0x30)
+const DIRS := ["right", "down-right", "down", "down-left", "left", "up-left", "up", "up-right"]            # what Actor.dir is called on the sheets
 
 
 static func number(parent: Node, pos: Vector2, value: int, kill: bool) -> void:
@@ -32,6 +33,18 @@ static func impact(parent: Node, name: String, pos: Vector2, z := 40) -> Sprite2
 	s.z_index = z
 	parent.add_child(s)
 	return s
+
+
+static func vfx(on: Node, name: String, at: Vector2, facing := 0, from := 0) -> Vfx:
+	## One of the big effects (fx/vfx.json, drawn by art/src/pixelfx): a part of it lies behind everyone, a part before them, and
+	## its light is added to what is there. On a figure it goes with that figure.
+	var v := Vfx.new()
+	v.info = Game.data("fx/vfx.json")["effects"][name]
+	v.facing = facing
+	v.from = from
+	v.position = at.round()
+	on.add_child(v)
+	return v
 
 
 const AROUND := [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1),
@@ -98,6 +111,53 @@ class DamageNumber extends Node2D:
 
 	func _draw() -> void:
 		FX.draw_text(self, text, Vector2(0, -12), colour, true)
+
+
+class Vfx extends Node2D:
+	const LIGHT := 0.55                                # how much of its light is added (as on the page: VFX_TONE)
+	const SOFT := 4.0                                  # so many drawings long it fades
+	var info: Dictionary
+	var facing := 0                                    # which way it goes, as Actor.dir
+	var from := 0                                      # its first drawing
+	var born := 0
+	var parts: Array[Sprite2D] = []
+
+	static func sheets_of(name: String) -> Array:
+		## Its pictures, for whoever keeps them ready.
+		return Game.data("fx/vfx.json")["effects"][name]["sheets"].values().map(func(p: String) -> Texture2D: return Game.tex("fx/" + p))
+
+	func _ready() -> void:
+		born = Game.now()
+		for layer: String in ["back", "front", "light"]:
+			if not info["sheets"].has(layer):
+				continue
+			var s := Sprite2D.new()
+			var size := float(info["light_scale"]) if layer == "light" else 1.0                 # (the light's sheet is smaller: it is soft anyway)
+			s.texture = Game.tex("fx/" + info["sheets"][layer])
+			s.hframes = int(info["cols"])
+			s.vframes = s.texture.get_height() / ceili(float(info["frame"][1]) / size)
+			s.centered = false
+			s.offset = -Vector2(info["anchor"][0], info["anchor"][1]) / size
+			s.scale = Vector2(size, size)
+			s.z_index = -1 if layer == "back" else 3
+			if layer == "light":
+				var m := CanvasItemMaterial.new()
+				m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+				s.material = m
+				s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			parts.append(s)
+			add_child(s)
+		_process(0.0)
+
+	func _process(_dt: float) -> void:
+		var k := from + int((Game.now() - born) * float(info["fps"]) / 1000.0)
+		if k >= int(info["frames"]):
+			queue_free()
+			return
+		var row: int = maxi(0, info["dirs"].find(DIRS[facing])) * int(info["rows_per_dir"]) if info["dirs"] else 0
+		for s in parts:
+			s.frame = (row + k / s.hframes) * s.hframes + k % s.hframes
+			s.modulate.a = minf(1.0, (int(info["frames"]) - k) / SOFT) * (LIGHT if s.material else 1.0)
 
 
 class OneShot extends Sprite2D:

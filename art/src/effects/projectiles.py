@@ -212,10 +212,10 @@ def orb(f, o, r, cols, ink=None):
 # ---------------------------------------------------------------------------
 class Projectile:
     def __init__(self, name, title, owner, draw, frames, size=32, lead=0, dirs=16, fps=12,
-                 speed=10, impact=None, pierce=False, arc=0.0, fixed_dir=None, notes='', chain=0):
+                 speed=10, impact=None, pierce=False, arc=0.0, fixed_dir=None, notes='', chain=0, vfx=None):
         # draw is a drawing function, or 'pixellab': the frames come from src/pixellab/<name>
         self.name, self.title, self.owner, self.draw = name, title, owner, draw
-        self.chain = chain
+        self.chain, self.vfx = chain, vfx          # vfx: an effect of vfx.json that runs along the ground in place of the sheet
         self.frames, self.size, self.lead, self.dirs, self.fps = frames, size, lead, dirs, fps
         self.speed, self.impact, self.pierce, self.arc = speed, impact, pierce, arc
         self.fixed_dir, self.notes = fixed_dir, notes
@@ -398,10 +398,10 @@ PROJECTILES = [
     Projectile('starfall-arrow', 'Starfall arrow', 'Archer Affinity Art (Elves): Starfall Volley',
                'pixellab', 2, size=40, lead=8, dirs=1, fixed_dir=90.0, speed=14, impact='starfall-hit',
                notes='falls straight down from the sky; every crit spawns another'),
-    Projectile('dawn-thrust', 'Dawn Thrust', 'Knight: full charge (sword)', 'pixellab', 4, size=64, lead=30, fps=15,
-               speed=14, impact='light-hit', pierce=True,
-               notes='a spear of light out ahead of his lunge: it flies 2 tiles with him and is gone; Dazzles and '
-                     'taunts what it passes'),
+    Projectile('dawn-thrust', 'Dawn Wave', 'Knight: full charge (sword)', 'pixellab', 4, size=64, lead=30, fps=15,
+               speed=12, impact='light-hit', pierce=True, vfx='dawn-wave',
+               notes='a wave of morning light, more than 3 tiles wide, 5 tiles along the ground; Dazzles and taunts '
+                     'what it passes'),
     Projectile('starshot', 'Starshot', 'Archer: combo finisher (bow)', 'pixellab', 4, size=44, lead=18, fps=15, speed=15,
                impact='starfall-hit', pierce=True, notes='pierces the line; Marks each enemy it passes'),
     Projectile('comet-draw', 'Comet Draw', 'Archer: full charge (bow)', 'pixellab', 6, size=104, lead=48, fps=15,
@@ -463,7 +463,7 @@ def catalogue():
             'title': p.title, 'used_by': p.owner, 'sheet': f'projectiles/{p.name}.png',
             'frame': [p.size, p.size], 'frames': p.frames, 'fps': p.fps, 'rows': len(p.angles()),
             'fixed_dir': p.fixed_dir, 'lead': p.lead, 'speed': p.speed, 'pierce': p.pierce,
-            'chain': p.chain or None,
+            'chain': p.chain or None, **({'vfx': p.vfx} if p.vfx else {}),
             'lob_height_tiles': p.arc or None, 'impact': p.impact, 'notes': p.notes or None,
         } for p in PROJECTILES},
         'impacts': {imp.name: {'sheet': f'impacts/{imp.name}.png', 'frame': [imp.size, imp.size],

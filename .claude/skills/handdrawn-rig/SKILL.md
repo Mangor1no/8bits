@@ -1,6 +1,6 @@
 ---
 name: handdrawn-rig
-description: How mobs and bosses are drawn and animated now - shapes placed by hand with the pen tool, posed by one skeleton for every direction, rigged in Pixelorama with the Skeletor extension. Covers the user's five animation rules (12 fps, plan with shapes and paths, few frames with smears, anticipation and secondary motion, overshoot), the palette rules, the rig, the .pxo files, the build and how the game plays them. Use when drawing, redrawing or animating any creature, mob or boss, or touching art/handdrawn, art/src/handdrawn, lib/pen.py, lib/rig.py or lib/pxo.py.
+description: How the hero, mobs and bosses are drawn and animated now - shapes placed by hand with the pen tool, posed by one skeleton for every direction, rigged in Pixelorama with the Skeletor extension. Covers the user's five animation rules (12 fps, plan with shapes and paths, few frames with smears, anticipation and secondary motion, overshoot), the palette rules, the rig, the .pxo files, the build and how the game plays them. Use when drawing, redrawing or animating the hero, any creature, mob or boss, or touching art/handdrawn, art/src/handdrawn, lib/pen.py, lib/rig.py or lib/pxo.py.
 ---
 
 # Hand-drawn creatures, rigged in Pixelorama
@@ -975,6 +975,33 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
 - **Words stand beside him, on the calm floor**, and at the end over the two of them. The six stand round them in half a circle, open towards us, so that nobody is before the two faces.
 - **Read the story again before you write a number down.** "For three hundred years he has carried all of it" stood in three files. The story says that he died fifty years ago.
 
+## Lio himself (the Knight, 2026-12-28; the other classes follow)
+`src/handdrawn/lio/`: his body from solids as the last bosses' (`loft`, `rod`, `ball`), his head by the pixel, one set of poses for eight true views, 107 drawings a view. From `art/src`: `python3 -m handdrawn.lio.sheets knight` (a minute after
+a change of the drawing code, seconds after one of a pose), `python3 -m handdrawn.lio.order knight`, `python3 -m handdrawn.lio.points`. His size, his cell and his look are the old hero's: the user wants him better, not other.
+- **A head this small is painted, never worked out** (`heads.py`). The first one was made of solids: his hair was another heap of strands in each drawing, his eyes were pressed under a low fringe, and the verdict was "I hate that face" and
+  "It's worse than the old face". Now skull, hair and face are maps of letters, five turns of each, three of them mirrored, moved by whole pixels only. Bowed, hair and face come down over the skull and the chin stays; long hair swings row by row.
+- **A head is a ball** ("it's still flat like a rectangle from my perspective"). It had a level crown, straight sides, 21 px wide and 16 high over the scarf, one brown nearly everywhere: a box, though every feature on it was right by then.
+  - **The outline**: 8, 12, 14, 16, 18 wide on its way down from the crown, and it closes again towards the chin. Fill it with black and look at that alone, in every view; count the rows that are equally wide (ten in the box, three or four in a ball).
+    From the side the chin goes back and the back of the head curves into the nape. Tufts stick out of the ball, they don't replace it.
+  - **The chin lies on the scarf.** The scarf over the chin cut the face off level.
+  - **The light is laid over the drawing** (`heads.tone`): from the top left in all eight views, though half the drawings are the other way round. In the hair a letter says light strand, dark strand or neither, and the light on the ball says which tone
+    that is there: a lit patch at the top left, a third in shade on the right and below. On the skin only the far side of the jaw takes shade: a terminator across a face so small runs through an eye.
+- **Begin a new face with the old one beside it, and compare view by view.** What the old one did better stays: from the side the user wanted its eye back ("the eyes on the old face side views is significantly better").
+  - From the front: 2 wide, 4 high, navy at the top, one white glint on the left in both, blue, light blue; 12 px apart under a clear brow.
+  - From the side an eye is another drawing: a lash of 3 right across, the white behind, the iris at the front. The front's eye on a profile looks pasted on.
+  - Determined is a lid that comes down towards the nose, not a brow. A flat dark bar right under the fringe scowls. A mouth is level and two pixels wide; raised corners smirk. Open, it must not touch the eye.
+  - Skin is one tone with one shade. No line between hair and brow (`soft`), or the fringe is a checkerboard.
+- **Hair from the side** ("the side views hair looks weird"): five spikes stacked behind his head made a hedgehog. A round back, a nape that tapers, one tuft at the crown, locks that fall forward, the ear. The front quarter needs the same back,
+  or his hair changes shape as he turns. The front must be full: sloped from the tuft to the brow, the head is a wedge.
+- **The order of drawing is checked by script** ("the sword went through the head, etc."): 181 of 856 drawings were wrong although each had been looked at. `order.py` compares where hand, hilt, blade, head and body really are with what covers what: a
+  blade in pieces, a blade out of his head without a hand, a hilt behind his hair, a hand through the shield. His effects have an order as well: what flies off beyond him lies behind him, seen from behind no light of a strike lies on his back, and a ring on the ground is wholly under him. It proposes holds (`--mend`); look at what it found and set the odd one by hand (`holds.json`). After any change of hair or pose: 0.
+- **A hold is found per view.** What is right from the front can put the blade behind his head from the side: `seen` in the poses and `holds.json` give a view its own.
+- **He comes in layers** (body, hair, what he holds behind him, what before him), so nothing of one may take its tone from another: a layer that goes over any rank has a line of its own (`own` in `sheets.py`).
+- **His effects are drawn to his drawings**: the crescent begins where the blade is in the smear and ends where it stops, in all eight directions, its full shape for one or two drawings, then only scraps. The light of his rank is the only thing that
+  changes with it, never the size of what he holds.
+- **Slow Python** (the user: "Python is quite slow"): the loop over the pixels is in C (`lib/plate.c`, compiled at first use; without a compiler the Python one does the same, `python3 -m lib.plate` compares them), and only what changed is drawn.
+  The page's data file has a part of its own (`build.py page`, a second).
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -1197,4 +1224,7 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
 - 2026-12-28: the Hollow Keeper of Chapter 27 drawn anew, the last of the 27: 186 drawings a view, 1488 in all (idle 8, walk 8, run 6, cut_windup 2, cut 4, back_windup 1, back 4, fall_windup 2, fall 4, dawn_windup 3, dawn 6, reel 4, all of these also
   without his armour as `b_`; throw_windup 3, throw 4, e_walk 8, punch_windup 2, punch 4, catch 2, whirl_windup 3, whirl 8, slam 4, lights_windup 3, lights 4, home 3, tear 3, heave 3, hurl 4, break 4; only without it net_windup 3, net 2, sheath 4,
   call_windup 3, call 4, bring 4), in the game and on the page (cell 168, sixteen pages), and from the front alone as he sits on his throne and as he kneels. A fight of his own: Go Home, Stay Behind Me, Enough Light, It's Late, No More Mornings, I'll Carry
-  It, and six friends who run behind Lio. Waiting for the verdict.
+  It, and six friends who run behind Lio. "Very nice. I like the hollow keeper concept".
+- 2026-12-28: Lio himself, the Knight first: "Let's work on the main character, I think we need to upgrade its style & vfx like we did with the bosses". 107 drawings a view, 856 in all, in eight ranks, two faces, six kinds of hair and with three swords
+  (idle 10, step 5, run 8, attack 8, back 8, third 8, run_attack 8, run_back 8, run_third 8, hold 8, cast 8, run_cast 8, hurt 5, death 7), nine new effects. The face was turned down twice and painted anew by hand, then the side view's eye and hair, then
+  the whole head, "flat like a rectangle", as a ball with one light on it, in all six kinds of hair. The other classes are still the old hero.

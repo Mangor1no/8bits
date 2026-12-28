@@ -15,7 +15,12 @@ Every hit has a `kind`:
 - dash: he moves `tiles` along the aim and hits everything he passes (`impact_on_target` on each);
   `through` = he ends past the first enemy (behind it); `carry` = what he hits moves with him.
 The charge reuses `cast` (hold 0-3, loop 2-3, release on 4) and the combo reuses `attack` (`run_attack`
-while he moves) for every class (combat.md: animation reuse); no new hero frames.
+while he moves) for every class (combat.md: animation reuse); no new hero frames. The Knight has been drawn
+anew (handdrawn/lio): his second and third blow are `back` and `third`, each with a run_ of its own, he walks
+with a blow held back (`hold`), and his Step is drawn (`step`).
+`swing`: [the effect, the drawing it begins with]: the light his blow draws in the air, seen from his side and
+going where he goes. `gather` plays round him while he charges, `ready` at the point of his sword as it is full,
+`trail` where his Step set off, the way he went.
 
 Each Art: `slot` (I, II, III, Affinity), `cooldown_s`, what it looks like (`effects`, `projectiles`,
 `summon`), its numbers, `recast` (press again for its second act; it happens by itself after
@@ -65,25 +70,26 @@ MOVES = {
     'knight': {
         'class': 'Knight',
         'combo': [
-            _melee('Slash', 1.0, 1.5, 150, 'slash-hit'),
-            _melee('Backslash', 1.0, 1.5, 150, 'slash-hit'),
-            _melee('Shield Bash', 1.8, 1.5, 120, 'shield-bash', from_frame=0, ms=70, tier='heavy',
-                   knockback_tiles=1, stun_ms=500, applies='Dazzle', gauge=1, finisher=True,
-                   crowd={'min_enemies': 3, 'name': 'Dawn Wheel', 'arc_deg': 360, 'reach_tiles': 1.6,
-                          'damage': 1.5, 'effect': 'dawn-wheel', 'impact_on_target': 'slash-hit',
+            _melee('Slash', 1.0, 1.5, 150, 'slash-hit', swing=['dawn-cut', 3]),
+            _melee('Backslash', 1.0, 1.5, 150, 'slash-hit', action='back', swing=['dawn-cut-back', 3]),
+            _melee('Shield Bash', 1.8, 1.5, 120, 'slash-hit', action='third', from_frame=0, ms=70, tier='heavy',
+                   swing=['shield-burst', 4], knockback_tiles=1, stun_ms=500, applies='Dazzle', gauge=1, finisher=True,
+                   crowd={'min_enemies': 3, 'name': 'Dawn Wheel', 'action': 'wheel', 'arc_deg': 360, 'reach_tiles': 1.9,
+                          'damage': 1.5, 'swing': ['dawn-wheel', 2], 'impact_on_target': 'slash-hit',
                           'applies': 'Dazzle'},
                    notes='picks itself: Shield Bash on one enemy, Dawn Wheel (a full circle cut) with 3 or more '
                          'in reach'),
         ],
         'combo_window_ms': 450,
-        'charge': {**CHARGE, 'effect': None,
-                   'half': {'name': 'Overhead', 'kind': 'melee', 'at_ms': 250, 'damage': 1.5, 'tier': 'heavy',
-                            'reach_tiles': 1.5, 'arc_deg': 90, 'impact_on_target': 'smash-hit'},
+        'charge': {**CHARGE, 'effect': None, 'gather': 'dawn-gather', 'ready': 'dawn-ready',
+                   'half': {'name': 'Dawn Cleave', 'kind': 'melee', 'at_ms': 250, 'damage': 1.5, 'tier': 'heavy',
+                            'swing': ['dawn-cleave', 4], 'reach_tiles': 2.2, 'arc_deg': 90, 'impact_on_target': 'smash-hit'},
                    'full': {'name': 'Dawn Burst', 'kind': 'shot', 'at_ms': 600, 'damage': 2.4,
-                            'tier': 'crushing', 'projectiles': ['dawn-thrust'], 'fan': [0], 'pierce': True,
-                            'range_tiles': 3, 'impact': 'light-hit', 'applies': 'Dazzle, taunt 3 s', 'gauge': 1,
-                            'notes': 'the spear of light flies 3 tiles from where he stands: no lunge'}},
-        'step': {**STEP, 'name': 'Guard Step', 'tiles': 2, 'leave': 'step-dust',
+                            'tier': 'crushing', 'swing': ['dawn-cleave', 4], 'projectiles': ['dawn-thrust'], 'fan': [0], 'pierce': True,
+                            'range_tiles': 5, 'width_px': 26, 'impact': 'light-hit', 'applies': 'Dazzle, taunt 3 s', 'gauge': 1,
+                            'notes': 'the cleave throws a wave of morning light 5 tiles along the ground, more than 3 tiles '
+                                     'wide, through everything: no lunge'}},
+        'step': {**STEP, 'name': 'Guard Step', 'tiles': 2, 'trail': 'guard-step',
                  'attack': {'what': 'shield clip', 'damage': 0.4, 'applies': 'Dazzle', 'width_px': 14},
                  'perfect': 'Parry', 'perfect_effect': 'parry', 'stagger_ms': 1000},
         'position': 'crits on Dazzled enemies',
@@ -98,7 +104,7 @@ MOVES = {
                      'his feet, Dazzled and taunted 3 s; they land in a shockwave of light (a big enemy pulls him '
                      'to it instead): the set-up for a Dawn Wheel',
              'surged': 'five chains'},
-            {'id': 'dawn-shield', 'name': 'Dawn Shield', 'slot': 'II', 'cooldown_s': 8, 'action': 'attack',
+            {'id': 'dawn-shield', 'name': 'Dawn Shield', 'slot': 'II', 'cooldown_s': 8, 'action': 'third',
              'projectiles': ['dawn-shield'], 'vfx': ['dawn-disc', 'dawn-hit'], 'bounces': 5, 'damage': 1.2,
              'return_damage': 0.9, 'recast': True, 'auto_ms': 2000,
              'does': 'his shield flies as a spinning disc of sunlight, bouncing between 5 enemies (Dazzle, '

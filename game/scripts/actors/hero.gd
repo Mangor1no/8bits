@@ -1,7 +1,7 @@
 class_name Hero
 extends Actor
 ## Lio. Runs in 8 directions; the Knight's combo (Slash, Backslash, Shield Bash) and the Guard Step,
-## with numbers from art/sprites/fx/arts.json (moves.knight, flow, hit_tiers).
+## with numbers from art/sprites/fx/arts.json (moves.knight, flow, hit_tiers). Drawn by art/src/handdrawn/lio.
 
 signal swung(move: Dictionary)                         # his blade comes down
 
@@ -9,11 +9,15 @@ const CELL := Vector2i(64, 56)
 const ANCHOR := Vector2i(32, 46)
 ## Sheet rows per action block are down, left, right, up, down-left, down-right, up-left, up-right.
 const ROW_OF_DIR8 := [2, 5, 0, 4, 1, 6, 3, 7]
-const ACTIONS := {"idle": [0, 10, 140], "run": [1, 8, 90], "attack": [2, 8, 80], "run_attack": [3, 8, 80],
-	"hurt": [4, 5, 100], "death": [5, 7, 140], "cast": [6, 8, 90]}
+## [block of eight rows, drawings, ms each, the first one's column]
+const ACTIONS := {"idle": [0, 10, 140, 0], "run": [1, 8, 90, 0], "step": [0, 5, 60, 10],
+	"attack": [2, 8, 80, 0], "back": [1, 8, 80, 10], "third": [2, 8, 80, 10],
+	"run_attack": [3, 8, 80, 0], "run_back": [3, 8, 80, 10], "run_third": [4, 8, 80, 10],
+	"hurt": [4, 5, 60, 0], "death": [5, 7, 140, 0], "cast": [6, 8, 90, 0]}
+const STEPS := [40, 110, 180, 240, 300]                # ms: until then each drawing of the Step is up. He sets off, flies (two), brakes, stands up
 const SPEED := 76.0                                    # px/s
 const BASE_DAMAGE := 10
-const HIT_FRAME := 3                                   # the frame a swing lands on
+const HIT_FRAME := 3                                   # the drawing a swing lands on; the third blow of a combo comes one later (lands)
 const IFRAMES_MS := 800
 const TOSS_MS := 620                                   # thrown into the air (the Bramblebeast's tusks): so long, and so high
 const TOSS_HIGH := 34.0
@@ -25,6 +29,7 @@ var combo_i := -1
 var combo_end := 0
 var swing: Dictionary = {}
 var swing_hit := false
+var swing_lit := false                                 # his blade has left its light in the air
 var queued := false
 var step_until := 0
 var step_vec := Vector2.ZERO
@@ -37,6 +42,7 @@ var toss_way := Vector2.ZERO
 var touch_move := Vector2.ZERO
 var touch_attack := false
 var touch_step := false
+var kept: Array = []                                   # the pictures of his lights, so that none is loaded in a fight
 
 
 func _ready() -> void:
@@ -51,6 +57,15 @@ func _ready() -> void:
 	add_box(Vector2(10, 6), LIO)
 	dir = 2
 	play("idle")
+	for m: Dictionary in moves["combo"]:
+		_keeps(m["swing"][0])
+	_keeps(moves["step"]["trail"])
+
+
+func _keeps(light: String) -> void:
+	## Ready from the first: its last drawing, nearly nothing, is drawn once behind the closed screen (a blend first used in a fight halts it).
+	kept.append(FX.Vfx.sheets_of(light))
+	FX.vfx(self, light, Vector2.ZERO, 0, int(Game.data("fx/vfx.json")["effects"][light]["frames"]) - 1)
 
 
 func _physics_process(_dt: float) -> void:
@@ -82,7 +97,7 @@ func _physics_process(_dt: float) -> void:
 	if t < step_until:
 		velocity = step_vec
 		move_and_slide()
-		play("run")
+		play("step")
 		_animate()
 		return
 
@@ -99,7 +114,7 @@ func _physics_process(_dt: float) -> void:
 		if input.length() > 0.1:
 			dir = dir8(input)
 			play("run")
-		else:
+		elif anim != "step" or anim_time() >= STEPS[-1]:                                          # (he brakes, and stands up)
 			play("idle")
 	velocity += _eased_out()
 	move_and_slide()
@@ -145,9 +160,9 @@ func _start_step(input: Vector2) -> void:
 	swing = {}
 	queued = false
 	dir = dir8(v)
-	var imp: Dictionary = Game.data("fx/projectiles.json")["impacts"]
-	if imp.has("step-dust"):
-		FX.impact(get_parent(), "step-dust", global_position)
+	anim = ""
+	play("step")
+	FX.vfx(get_parent(), s["trail"], global_position, dir)
 
 
 func _start_swing(input: Vector2) -> void:
@@ -156,6 +171,7 @@ func _start_swing(input: Vector2) -> void:
 	combo_i = combo_i + 1 if t - combo_end < int(moves["combo_window_ms"]) and combo_i < 2 else 0
 	swing = moves["combo"][combo_i]
 	swing_hit = false
+	swing_lit = false
 	# auto-aim: face the nearest foe within reach (flow.auto_aim_tiles.melee)
 	var best := Vector2.ZERO
 	var most := float(flow["auto_aim_tiles"]["melee"]) * Game.TILE
@@ -172,17 +188,30 @@ func _start_swing(input: Vector2) -> void:
 		dir = dir8(best)
 	elif input.length() > 0.1:
 		dir = dir8(input)
-	var moving := input.length() > 0.1 and combo_i < 2
 	anim = ""
-	play("run_attack" if moving else "attack")
-	anim_from -= int(swing["from_frame"]) * int(swing["ms"])
+	play(_swings(input))
+	anim_from -= maxi(int(swing["from_frame"]), lands(swing) - HIT_FRAME) * int(swing["ms"])
+
+
+static func lands(m: Dictionary) -> int:
+	## The drawing that this blow lands with.
+	return HIT_FRAME + 1 if m.get("finisher", false) else HIT_FRAME
+
+
+func _swings(input: Vector2) -> String:
+	## His legs go on under a blow.
+	return ("run_" if input.length() > 0.1 else "") + String(swing["action"])
 
 
 func _update_swing(input: Vector2) -> void:
 	var ms: int = int(swing["ms"])
 	var f := anim_time() / ms
 	velocity = input * SPEED * float(flow["move_while_attacking"])
-	if not swing_hit and f >= HIT_FRAME:
+	anim = _swings(input)
+	if not swing_lit and f >= int(swing["swing"][1]):
+		swing_lit = true
+		FX.vfx(self, swing["swing"][0], Vector2.ZERO, dir)
+	if not swing_hit and f >= lands(swing):
 		swing_hit = true
 		_land(swing)
 	if f >= 8:
@@ -255,15 +284,17 @@ func on_death() -> void:
 
 func _animate() -> void:
 	var a: Array = ACTIONS[anim]
-	var ms: int = int(swing["ms"]) if (anim == "attack" or anim == "run_attack") and not swing.is_empty() else a[2]
+	var ms: int = int(swing["ms"]) if not swing.is_empty() and anim.trim_prefix("run_") == swing["action"] else a[2]
 	var f := anim_time() / ms
 	if anim == "idle" or anim == "run":
 		f = f % int(a[1])
 	else:
+		if anim == "step":
+			f = STEPS.filter(func(until: int) -> bool: return anim_time() >= until).size()
 		f = mini(f, int(a[1]) - 1)
 	if anim == "hurt" and Game.now() >= hurt_until:
 		play("idle")
-	set_frame(int(a[0]) * 8 + ROW_OF_DIR8[dir], f)
+	set_frame(int(a[0]) * 8 + ROW_OF_DIR8[dir], int(a[3]) + f)
 
 
 func _iframe_look() -> void:

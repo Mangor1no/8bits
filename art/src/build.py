@@ -10,6 +10,7 @@ Parts (each writes game-ready sheets to art/sprites/ and review sheets to art/pr
   props     the training dummy, and the hero attacking it
   cast      companions, and every region's people and creatures
   arts      the Light Arts: effect sheets, the summons, arts.json, every Art used on the dummy
+  page      the moves and projectiles in their catalogues, and the preview page's data file (a second; run it after editing effects/moves.py)
   vfx       the effects drawn with pixelfx (pixelfx/src/fx/8bits): sprites/fx/vfx/, vfx.json (needs Node)
   craftpix  the temple arena and the orc foes, from the CraftPix packs in art/vendor/craftpix/ (skipped without them)
   mobs      every shadow (shadows.json): the people from LPC (lpc_assets), the creatures modelled in 3D (creatures)
@@ -30,7 +31,7 @@ import time
 import importlib
 
 PARTS = {'hero': 'hero_assets', 'weapons': 'weapon_assets', 'fx': 'fx_assets', 'props': 'prop_assets',
-         'cast': 'cast_assets', 'arts': 'art_assets', 'vfx': 'vfx_assets', 'craftpix': 'craftpix_assets',
+         'cast': 'cast_assets', 'arts': 'art_assets', 'page': 'page_data', 'vfx': 'vfx_assets', 'craftpix': 'craftpix_assets',
          'mobs': 'creatures:build_all', 'bosses': 'boss_assets', 'lpc': 'lpc_assets', 'creatures': 'creatures',
          'overworld': 'overworld_assets', 'regions': 'regions', 'extras': 'extras', 'reprocess': 'reprocess',
          'handdrawn': 'handdrawn_assets'}    # each builder is imported only when its part runs (some need numpy)

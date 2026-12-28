@@ -4,6 +4,7 @@ helpers that fly a shot out of the frames (with_shot) and the rank overlays (pow
 the props builder uses too."""
 import json
 import math
+import os
 
 from PIL import Image
 
@@ -12,6 +13,9 @@ from hero.figure import HERO_ACTIONS as ACTIONS, DIRS, DIRS8, W, H, frames, imag
 from hero import figure, armory, power
 from hero.aura import FRAMES
 from effects import projectiles
+from lib import pixellab
+from handdrawn.lio.sheets import DONE
+from builders import hero_previews
 from builders.common import COLS, out, on_aura, stances, label_sheet, gif, clip_over
 
 
@@ -106,7 +110,7 @@ def power_sheets():
     """sprites/hero/power/<weapon>/<rank>.png (the hero grid, attack and run-attack rows) and
     sprites/fx/rank/: every rank's projectile trail and hit, rank-power.json."""
     for name, weapons in stances():
-        for w in weapons:
+        for w in weapons if name not in DONE else ():          # (a stance drawn anew carries his rank in its light: effects/moves.py)
             slug = w.name if w else 'plain-sword'
             for rk, ov in power_overlays(w).items():
                 img = Image.new('RGBA', (W * COLS, H * len(DIRS8) * len(ACTIONS)), (0, 0, 0, 0))
@@ -170,29 +174,14 @@ WEAPON_SHOTS = [('idle', 'down', 0), ('idle', 'right', 0), ('idle', 'up', 0), ('
 
 
 def weapon_previews():
-    """previews/weapons/lineup.png: every weapon base in his hands (key frames), and one GIF per
-    stance (previews/weapons/<stance>.gif: rows down, left, right, up; one column per action)."""
-    rows = []
-    for name, weapons in stances():
-        for w in weapons:
-            title = w.title if w else 'Plain sword'
-            sp = spawn_points(w) if w else {}
-            rows.append((title, [with_shot([image(c) for c in frames('male', 'Wick', a, d, w)],
-                                           sp.get(a, {}).get(d), 110)[i] for a, d, i in WEAPON_SHOTS]))
-    label_sheet(out('previews', 'weapons', 'lineup.png'), 'WEAPONS  (Wick, male)', rows, 3)
-    for name, weapons in stances():
-        if name == 'sword':
-            continue
-        w = weapons[1]
-        sp = spawn_points(w)
-        cache = {(a, d): with_shot([image(c) for c in frames('male', 'Wick', a, d, w)], sp.get(a, {}).get(d), 110)
-                 for a, n, _ in ACTIONS for d in DIRS}
-        grid = [[(lambda i, a=a, d=d, n=n: cache[(a, d)][i % n]) for a, n, _ in ACTIONS] for d in DIRS]
-        gif(out('previews', 'weapons', f'{name}.gif'), grid, 40, ms=110)
+    """previews/weapons/lineup.png: every weapon base in his hands (key frames; hero_previews). The GIF of each
+    stance is hero_previews' as well, from the day it is drawn anew; the older ones stay as they are till then."""
+    hero_previews.lineup([(name, w.name if w else 'plain-sword', w.title if w else 'Plain sword') for name, weapons in stances() for w in weapons], WEAPON_SHOTS)
 
 
 def build():
     projectile_spawns()
     power_sheets()
     weapon_previews()
-    rank_power_previews()
+    if os.path.isdir(pixellab.SRC):      # (its shots are drawn from the PixelLab files, which are gone; it stays as it is till every stance is drawn anew)
+        rank_power_previews()

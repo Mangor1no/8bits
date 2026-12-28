@@ -213,8 +213,8 @@ want the Archer to move even less, it becomes a **Sidestep** (a short roll sidew
 
 ## 4. What changes in what we've made
 
-- **Knight:** Dawn Thrust loses its lunge and becomes **Dawn Burst**. The `dawn-thrust` spear
-  effect still works as the shot. Riposte needs a block pose (the first `cast` frame could do).
+- **Knight:** Dawn Thrust loses its lunge and becomes **Dawn Burst**. Since 2026-12-28 it is a wave
+  of light that runs over the ground (`dawn-wave`), no longer the spear. Riposte needs a block pose (the first `cast` frame could do).
 - **Breaker:** the Shoulder Charge needs a dash look (`step-dust` behind him and the `crash` star
   on impact are already made).
 - **Assassin:** the Fang Dash reuses `fox-step` (the streak) and `fang-cross`.

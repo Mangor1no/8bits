@@ -4,50 +4,84 @@
 
 let heroC = null;                                    // his compass (ui.js)
 const heroSpawn = dir => { const w = SPAWN.weapons[$('weapon').value], a = w && w[state.action]; return a && a[dir]; };   // where his shot leaves from
-const heroStrikes = () => state.action === 'attack' || state.action === 'run_attack';
+const HERO_BLOWS = ['attack', 'back', 'third'];
+const heroStrikes = () => HERO_BLOWS.includes(state.action.replace('run_', ''));
+const heroHolds = () => ['cast', 'run_cast'].includes(state.action);
 const heroFar = () => heroStrikes() && !!heroSpawn('right');                      // he shoots: the dummy stands further off
 
 function setupHero() {
   heroC = makeCompass('heroStages', fitHero);
-  $('actions').innerHTML = ACTIONS.map(([a]) => chip(['a', a], titled(a), a === state.action)).join('');
+  $('actions').innerHTML = ACTIONS.map(([a, , , , title]) => chip(['a', a], title, a === state.action)).join('');
   $('actions').onclick = e => {
     const b = e.target.closest('[data-a]');
     if (!b) return;
     state.action = b.dataset.a; state.t0 = state.clock;
-    document.querySelectorAll('#actions button').forEach(q => q.classList.toggle('on', q === b));
-    fitHero();
+    heroChips(); fitHero();
   };
-  $('weapon').onchange = $('dummyOn').onchange = () => { state.t0 = state.clock; fitHero(); };
+  $('weapon').onchange = $('dummyOn').onchange = () => { state.t0 = state.clock; heroChips(); fitHero(); };
+  heroChips();
+}
+// what this weapon's hero can do: the ones that aren't drawn anew yet have fewer actions
+function heroChips() {
+  const st = STANCE[$('weapon').value]; state.action = actOf(st, state.action);
+  document.querySelectorAll('#actions button').forEach(b => { b.disabled = actOf(st, b.dataset.a) !== b.dataset.a; b.classList.toggle('on', b.dataset.a === state.action); });
+}
+// One round of an action, as the fight plays it. seq: [[action, drawing, ms], …]; fx: the light that goes with it [effect, from, until]; at: when it lands; go: how far he goes on [px, ms]; wave: when one flies
+const few = n => Array.from({ length: n }, (_, i) => i);
+function heroRound(st, action) {
+  const a = ACT[action], run = action.startsWith('run_'), blow = HERO_BLOWS.indexOf(action.replace('run_', '')), whole = few(a.n).map(i => [action, i, a.ms]);
+  if (!DRAWN.has(st)) return { seq: whole, fx: [], at: blow >= 0 ? 4 * a.ms : null };
+  const M = ARTS.moves[st], C = M.charge, rest = run ? few(8).map(i => ['run', i, 90]) : few(5).map(i => ['idle', i, 140]);
+  if (blow >= 0) {
+    const m = M.combo[blow]; return { seq: [...few(8).slice(m.from_frame).map(i => [action, i, m.ms]), ...rest], fx: [[m.swing[0], (m.swing[1] - m.from_frame) * m.ms]], at: (m.finisher ? 4 : 3) * m.ms };
+  }
+  if (action === 'cast' || action === 'run_cast') {
+    const held = run ? few(9).map(i => ['hold', i % 8, 90]) : [['cast', 0, 90], ['cast', 1, 90], ...few(4).map(i => ['cast', 2 + i % 2, 160])], t = held.reduce((n, [, , ms]) => n + ms, 0);
+    return { seq: [...held, ...few(4).map(i => [action, 4 + i, 70]), ...rest], fx: [[C.gather, 0, t], [C.ready, C.full.at_ms], [C.full.swing[0], t]], at: t, wave: t };
+  }
+  if (action === 'hold') return { seq: whole, fx: [[C.gather, 0, 1e9]] };
+  if (action === 'step') return { seq: [...[40, 70, 70, 60, 60].map((ms, i) => ['step', i, ms]), ...rest], fx: [[M.step.trail, 0]], go: [T(M.step.tiles), M.step.ms] };
+  return { seq: action === 'death' ? [...whole.slice(0, -1), [action, a.n - 1, 1200]] : action === 'hurt' ? [...whole, ...rest] : whole, fx: [] };
 }
 function fitHero() {
   if (state.tab === 'hero') fitCompass(heroC, rowRoom(56, 164), heroFar() ? [132, 136] : [88, 82]);
 }
 function heroFrame(t) {
-  const a = ACT[state.action];
-  $('heroInfo').textContent = `${titled(state.action)}, drawing ${Math.floor(t / a.ms) % a.n + 1} of ${a.n}. ${heroC.hint}`;
-  for (const V of compassViews(heroC)) heroScene(V.ctx, V.c.width, V.c.height, V.at, t);
+  const R = heroRound(STANCE[$('weapon').value], state.action), long = R.seq.reduce((n, [, , ms]) => n + ms, 0);
+  R.t = t % long; let left = R.t;
+  R.now = R.seq.find(([, , ms]) => (left -= ms) < 0) ?? R.seq[0];
+  const [action, f] = R.now, a = ACT[action];
+  $('heroInfo').textContent = `${a.title}, drawing ${f + 1} of ${a.n}. ${heroC.hint}`;
+  for (const V of compassViews(heroC)) heroScene(V.ctx, V.c.width, V.c.height, V.at, t, R);
 }
 // one view, w x h pixels of floor: he strikes the dummy in front of him, or shoots at it, with both in the picture
-function heroScene(ctx, w, h, dir, t) {
+function heroScene(ctx, w, h, dir, t, R) {
   fillGround(ctx, w, h);
-  const weapon = $('weapon').value, action = state.action, a = ACT[action], u = VEC[dir];
-  const f = Math.floor(t / a.ms) % a.n, loopT = t % (a.n * a.ms);
-  const sp = heroSpawn(dir), showDummy = $('dummyOn').checked && heroStrikes();
-  const gap = sp ? GAP.far : GAP.melee, ahead = showDummy ? gap / 2 : 0;
-  const hx = Math.round(w / 2 - u[0] * ahead), hy = Math.round(h / 2 + 18 - u[1] * ahead), tx = hx + u[0] * gap, ty = hy + u[1] * gap;
+  const weapon = $('weapon').value, [action, f] = R.now, a = ACT[state.action], u = VEC[dir], loopT = R.t;
+  const sp = heroSpawn(dir), showDummy = $('dummyOn').checked && (heroStrikes() || heroHolds() && DRAWN.has(STANCE[weapon]));
+  const gap = sp ? GAP.far : GAP.melee, ahead = showDummy ? gap / 2 : R.go ? R.go[0] / 2 : 0;
+  const x0 = Math.round(w / 2 - u[0] * ahead), y0 = Math.round(h / 2 + 18 - u[1] * ahead), tx = x0 + u[0] * gap, ty = y0 + u[1] * gap;
+  const on = R.go ? R.go[0] * (1 - (1 - Math.min(1, loopT / R.go[1])) ** 2) : 0, hx = Math.round(x0 + u[0] * on), hy = Math.round(y0 + u[1] * on);      // the Step takes him along
+  const light = layer => { if (!$('shots').checked) return;
+    for (const [name, from, until = 1e9] of R.fx) if (loopT >= from && loopT < until) { const at = name === 'dawn-ready' ? POINTS[weapon][dir] : [0, 0]; vfxFrame(ctx, name, layer, Math.floor((loopT - from) * VFX[name].fps / 1000), dir, x0 + at[0], y0 + at[1], { his: true }); }
+  };
+  const wave = layers => { const m = ARTS.moves[STANCE[weapon]].charge.full, p = PROJ.projectiles[m.projectiles[0]], ms = loopT - R.wave, d = ms * p.speed * 16 / 1000, far = T(m.range_tiles);
+    if (ms >= 0 && d < far + 20 && $('shots').checked) waveFrame(ctx, p, layers, DEG[dir], x0 + u[0] * (10 + d), y0 - 14 + u[1] * (7 + d), ms, Math.min(1, (far + 20 - d) / 20)); };
   const hits = [];
   let shot = null;
   if (sp && $('shots').checked) {
-    const x0 = hx - AX + sp.x, y0 = hy - AY + sp.y, start = sp.frame * a.ms;
-    const dist = Math.max(10, Math.abs((tx - x0) * u[0] + (ty - 18 - y0) * u[1]) - 4);
+    const sx = hx - AX + sp.x, sy = hy - AY + sp.y, start = sp.frame * a.ms;
+    const dist = Math.max(10, Math.abs((tx - sx) * u[0] + (ty - 18 - sy) * u[1]) - 4);
     const travel = dist / (PROJ.projectiles[sp.shot].speed * 16 / 1000);
-    shot = { x0, y0, start, dist, name: sp.shot };
+    shot = { x0: sx, y0: sy, start, dist, name: sp.shot };
     hits.push(start + travel);
-  } else if (!sp && heroStrikes()) hits.push(4 * a.ms);
+  } else if (!sp && R.at != null) hits.push(R.at);
   const dummy = () => drawDummy(ctx, tx, ty, hits, loopT, dir.includes('-') ? dir.split('-')[1] : dir);   // its hit rows are four-way
+  light('back'); if (R.wave != null) wave(['back']);
   if (showDummy && ty < hy) dummy();
   drawHero(ctx, weapon, action, dir, f, hx, hy, { aura: $('aura').checked, power: $('power').checked });
   if (showDummy && ty >= hy) dummy();
+  light('front'); light('light'); if (R.wave != null) wave(['front', 'light']);
   if (shot) {
     const q = flight(shot.name, shot.x0, shot.y0, DEG[dir], loopT - shot.start, shot.dist);
     if (q) shotFrame(ctx, shot.name, q.deg, q.k, q.x, q.y, q.d, q.ms);

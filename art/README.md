@@ -248,7 +248,8 @@ give its `Projectile`, `Impact` or `Effect` the drawing `'pixellab'` instead of 
 |---|---|---|
 | `lib/` | `px.py` | Pixel tools: sprites, palettes, labelled preview sheets, fonts |
 | | `pixellab.py` | Reads the PixelLab exports in `pixellab/`; turns and places their frames |
-| `hero/` | `outfits.py` | The hero facing down: the scarf and every rank's outfit |
+| `handdrawn/lio/` | `heads.py`, `drawing.py`, `outfits.py`, `gear.py`, `poses.py`, `views.py`, `sheets.py`, `order.py` | **The hero, drawn anew** (the Knight so far): his head by the pixel, his body, clothes and arms, every action planned once for eight views; `order.py` finds drawings in which a blade goes through him |
+| `hero/` | `outfits.py` | The old hero, for the stances not redone yet, and the skeleton of the companions. Facing down: the scarf and every rank's outfit |
 | | `hair.py` | Bald heads in every view; the hair styles and colours drawn over them |
 | | `figure.py` | The hero in 4 directions (front from `outfits.py`, side and back views), every action, the capelet and scarf; the shared skeleton, canvas and pose tools |
 | | `armory.py` | The 21 class weapons and a stance per weapon type: poses, effects, where shots leave |

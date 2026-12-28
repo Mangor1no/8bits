@@ -4,7 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from builders import art_assets
+from builders import page_data
 
 HERE = Path(__file__).resolve().parent.parent
 
@@ -13,4 +13,4 @@ def build(names=()):
     r = subprocess.run(['node', str(HERE / 'pixelfx' / 'tools' / 'export.mjs'), *names])
     if r.returncode:
         sys.exit('vfx export failed')
-    art_assets.page_data()
+    page_data.page_data()

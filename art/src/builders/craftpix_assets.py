@@ -320,5 +320,5 @@ def build():
     _temple()
     if os.path.isdir(os.path.join(VENDOR, 'explosions')):
         _effects()
-        from builders import art_assets
-        art_assets.page_data()                      # the page reads the effects from page-data.js
+        from builders import page_data
+        page_data.page_data()                       # the page reads the effects from page-data.js

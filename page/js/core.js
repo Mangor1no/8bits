@@ -4,7 +4,7 @@
 
 // Browsers may keep index.html for 10 minutes after a release, too. If it is older than these scripts, open it at an address that no
 // cache has seen. Raise the number here and in <html data-page> when a release changes what the scripts find in index.html.
-const PAGE = '47', FRESH = '?page=' + PAGE;
+const PAGE = '48', FRESH = '?page=' + PAGE;
 const STALE = document.documentElement.dataset.page !== PAGE && location.search !== FRESH;
 if (STALE) location.replace(location.pathname + FRESH + location.hash);
 else if (location.search === FRESH) history.replaceState(null, '', location.pathname + location.hash);
@@ -19,9 +19,18 @@ const R2 = Math.SQRT1_2;
 Object.assign(VEC, { 'down-right': [R2, R2], 'down-left': [-R2, R2], 'up-right': [R2, -R2], 'up-left': [-R2, -R2] });
 const DEG = { right: 0, down: 90, left: 180, up: 270 };
 Object.assign(DEG, { 'down-right': 45, 'down-left': 135, 'up-left': 225, 'up-right': 315 });
-const ACTIONS = [['idle', 10, 140], ['run', 8, 90], ['attack', 8, 80], ['run_attack', 8, 80], ['hurt', 5, 100],
-                 ['death', 7, 140], ['cast', 8, 90]];
-const ACT = Object.fromEntries(ACTIONS.map(([a, n, ms], i) => [a, { n, ms, i }]));
+// what he does: its drawings, ms to each, where it stands on his sheet [its block of eight rows, the first drawing in them], what a button says, and what
+// a stance shows instead that isn't drawn anew yet (art/src/handdrawn/lio): the older sheets have only the first drawings of each block
+const DRAWN = new Set(['knight']);
+const ACTIONS = [['idle', 10, 140, [0, 0], 'Idle'], ['run', 8, 90, [1, 0], 'Run'], ['step', 5, 60, [0, 10], 'Step', 'run'],
+  ['attack', 8, 80, [2, 0], 'Attack 1'], ['back', 8, 80, [1, 10], 'Attack 2', 'attack'], ['third', 8, 80, [2, 10], 'Attack 3', 'attack'],
+  ['run_attack', 8, 80, [3, 0], 'Running attack 1'], ['run_back', 8, 80, [3, 10], 'Running attack 2', 'run_attack'], ['run_third', 8, 80, [4, 10], 'Running attack 3', 'run_attack'],
+  ['cast', 8, 90, [6, 0], 'Charge'], ['hold', 8, 90, [5, 10], 'Charge, walking', 'cast'], ['run_cast', 8, 90, [6, 10], 'Charge, on the move', 'cast'],
+  ['hurt', 5, 100, [4, 0], 'Hurt'], ['death', 7, 140, [5, 0], 'Fall']];
+const ACT = Object.fromEntries(ACTIONS.map(([a, n, ms, at, title, like]) => [a, { n, ms, at, title, like }]));
+const actOf = (st, action) => DRAWN.has(st) ? action : ACT[action].like || action;
+const heroCell = (st, action, dir, f) => { const [block, first] = ACT[actOf(st, action)].at; return [(first + f) * W, (block * HERO_DIRS.length + Math.max(0, HERO_DIRS.indexOf(dir))) * H]; };
+const heroHair = (st, L) => `hero/${st}/hair/${L.hair}${DRAWN.has(st) ? '' : '-' + L.rank}.png`;
 const RANKS = ['Wick', 'Spark', 'Flame', 'Blaze', 'Torch', 'Flickering', 'Beacon', 'Keeper'];
 const AURA = ['Blaze', 'Torch', 'Flickering', 'Beacon', 'Keeper'];
 const HAIRS = ['short', 'long', 'bob', 'buzz', 'ponytail', 'spiky'];
@@ -50,7 +59,7 @@ function img(path) {                                  // one that didn't arrive 
 }
 const ready = im => im && im.complete && !im.bad && im.naturalWidth > 0;
 
-let ARTS = null, PROJ = null, SPAWN = null, VFX = {};
+let ARTS = null, PROJ = null, SPAWN = null, POINTS = null, VFX = {};      // (the catalogues: main.js)
 const state = { tab: 'hero', action: 'attack', art: 'chain-of-dawn', t0: performance.now(), clock: 0, last: performance.now() };
 
 // ---------------------------------------------------------------- drawing helpers
@@ -107,20 +116,19 @@ function look() {
 }
 // the hero: aura, weapon back, body, hair, weapon front, rank power
 function heroSheets(weapon) {                          // what drawHero can't do without
-  const L = look(), st = STANCE[weapon]; return [`hero/weapons/${weapon}-back.png`, `hero/${st}/base/${L.face}-${L.rank}.png`, ...(L.hair === 'none' ? [] : [`hero/${st}/hair/${L.hair}-${L.rank}.png`]), `hero/weapons/${weapon}-front.png`];
+  const L = look(), st = STANCE[weapon]; return [`hero/weapons/${weapon}-back.png`, `hero/${st}/base/${L.face}-${L.rank}.png`, ...(L.hair === 'none' ? [] : [heroHair(st, L)]), `hero/weapons/${weapon}-front.png`];
 }
 function drawHero(ctx, weapon, action, dir, f, x, y, opts, between) {
-  const L = look(), st = STANCE[weapon], a = ACT[action];
-  const row = a.i * HERO_DIRS.length + Math.max(0, HERO_DIRS.indexOf(dir)), sx = f * W, sy = row * H, dx = x - AX, dy = y - AY;
+  const L = look(), st = STANCE[weapon], [sx, sy] = heroCell(st, action, dir, f), dx = x - AX, dy = y - AY;
   const rank = $('rank').value;
   if (!opts.noShadow) groundShadow(ctx, x, y);
   if (opts.aura && AURA.includes(rank)) blit(ctx, `hero/aura/${L.rank}.png`, (Math.floor(state.clock / 140) % 3) * W, 0, W, H, dx, dy);
   if (between) between('under');
   blit(ctx, `hero/weapons/${weapon}-back.png`, sx, sy, W, H, dx, dy);
   blit(ctx, `hero/${st}/base/${L.face}-${L.rank}.png`, sx, sy, W, H, dx, dy);
-  if (L.hair !== 'none') blit(ctx, `hero/${st}/hair/${L.hair}-${L.rank}.png`, sx, sy, W, H, dx, dy);
+  if (L.hair !== 'none') blit(ctx, heroHair(st, L), sx, sy, W, H, dx, dy);
   blit(ctx, `hero/weapons/${weapon}-front.png`, sx, sy, W, H, dx, dy);
-  if (opts.power && rank !== 'Wick') blit(ctx, `hero/power/${weapon}/${L.rank}.png`, sx, sy, W, H, dx, dy);
+  if (opts.power && rank !== 'Wick' && !DRAWN.has(st)) blit(ctx, `hero/power/${weapon}/${L.rank}.png`, sx, sy, W, H, dx, dy);
 }
 function drawDummy(ctx, x, y, hitAt, t, dir) {
   // rows: idle 4, hit-right, hit-left, hit-up, hit-down (6 each)
@@ -140,7 +148,6 @@ function projFrame(ctx, name, deg, k, cx, cy) {
 // lines that stay where they were dropped, so the flight has life without the shape going stiff. The head is the plain
 // arrow or bolt (they read well at this size), the arcane orb, or a shard drawn pixel by pixel at the exact angle.
 const LANCE_SHARD = { len: 12, w: 2.4, mid: 0.3, out: '#2b1252', hi: '#ffffff', mid2: '#ecc8ff', lo: '#9a48ec' };
-const DAWN_SHARD = { len: 17, w: 3, mid: 0.3, out: '#8a4a14', hi: '#fffbe6', mid2: '#ffd864', lo: '#e39c2c' };
 const SHOT_FX = {
   'starshot':      { len: 24, w: 2, core: [255, 255, 255], glow: [150, 205, 255], spark: [225, 245, 255], flare: 3, sparks: true },
   'piercing-shot': { len: 30, w: 1, core: [255, 250, 230], glow: [230, 200, 120], spark: [255, 240, 190], flare: 2, lines: true },
@@ -155,7 +162,6 @@ const SHOT_FX = {
   'flare-bolt':     { head: 'flare-bolt', back: 6, len: 24, w: 2, glowA: 1.4, core: [255, 244, 200], glow: [250, 140, 40], spark: [255, 200, 90], embers: true },
   'ballista-bolt':  { head: 'ballista-bolt', back: 10, len: 40, w: 2, glowA: 1.3, core: [255, 236, 200], glow: [235, 120, 40], spark: [255, 180, 80], embers: true, lines: true },
   'spirit-fox':     { head: 'spirit-fox', side: true, ghosts: 3, back: 10, len: 26, w: 2, core: [255, 245, 225], glow: [255, 170, 90], spark: [255, 225, 170], sparks: true },
-  'dawn-thrust':    { head: DAWN_SHARD, len: 30, w: 2, core: [255, 250, 225], glow: [255, 196, 80], spark: [255, 236, 160], flare: 3, lines: true },
   'firebrand-bolt': { head: 'bolt', blaze: 3.6, glowA: 1.9, len: 38, w: 4, core: [255, 244, 190], glow: [250, 110, 30], spark: [255, 190, 70], flare: 2, embers: true, flicker: true },
   'charged-bolt':   { head: 'arcane-bolt', back: 4, len: 22, w: 2, zig: 1.2, core: [255, 240, 255], glow: [154, 72, 236], spark: [236, 200, 255], sparks: true, flicker: true },
   'cranked-bolt':   { head: 'bolt', len: 20, w: 1, core: [255, 250, 230], glow: [210, 190, 150], spark: [255, 235, 190], flare: 1, lines: true },
@@ -190,8 +196,14 @@ function blazeHead(ctx, x, y, u, r, ms) {
   }
 }
 // a shot by its tip (x, y): `d` is how far it has flown, `ms` how long; `fade` (1 to 0) once it has stopped
+// a shot that runs along the ground, as wide as it is drawn: the far half of it under who stands there, the near one over him
+function waveFrame(ctx, p, layers, deg, x, y, ms, fade = 1) {
+  const v = VFX[p.vfx], dir = dir8(deg), k = Math.max(0, Math.floor(ms * v.fps / 1000));
+  for (const l of layers) vfxFrame(ctx, p.vfx, l, k, dir, x, y + 14, { his: true, fade });
+}
 function shotFrame(ctx, name, deg, k, x, y, d, ms, look, fade = 1) {
   const p = PROJ.projectiles[name], fx = SHOT_FX[look || name];
+  if (p.vfx) { waveFrame(ctx, p, ['front', 'light'], deg, x, y, ms, fade); return; }
   const u = [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)];
   if (!fx) { projFrame(ctx, name, deg, k, x - u[0] * p.lead, y - u[1] * p.lead); return; }
   const n = [-u[1], u[0]], L = Math.min(fx.len, d) * fade, v = p.speed * 16 / 1000;
@@ -272,7 +284,21 @@ const DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up
 // how strong the pixelfx effects read: their added light, the field dimming under Arts, the hit flashes
 const VFX_TONE = { light: 0.55, dim: 0.7, flash: 0.3, shake: 0.5, shakeMax: 2, hitFlash: 1 };
 const dir8 = deg => DIR8[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
-function vfxFrame(ctx, name, layer, k, dir, x, y) {
+// His blows carry the light of his rank (docs/systems/combat.md): how much of it, and which tone has the place of the gold. A Wick's have none yet.
+const RANK_LIGHT = { Wick: [0, '#c6d2e6'], Spark: [0.3], Flame: [0.5], Blaze: [0.75], Torch: [1], Flickering: [1, '#a060ff'], Beacon: [1.3], Keeper: [1.5, '#fff6e4'] };
+function rankLight() {
+  const rank = $('power').checked ? $('rank').value : 'Wick', [much, tone] = RANK_LIGHT[rank];
+  return [rank === 'Flickering' && hash01(Math.floor(state.clock / 70)) < 0.3 ? 0.15 : much, tone];      // (it keeps failing)
+}
+// a drawing in another tone, as light and as dark as it was
+function inTone(im, sx, sy, w, h, tone) {
+  const p = glPad('tone', 256, 256);
+  p.drawImage(im, sx, sy, w, h, 0, 0, w, h); p.globalCompositeOperation = 'color'; p.fillStyle = tone; p.fillRect(0, 0, w, h);
+  p.globalCompositeOperation = 'destination-in'; p.drawImage(im, sx, sy, w, h, 0, 0, w, h);
+  return p.canvas;
+}
+// opts.his: one of his own blows, in the light of his rank; opts.fade: how much is left of it
+function vfxFrame(ctx, name, layer, k, dir, x, y, opts) {
   const v = VFX[name];
   if (!v || k < 0) return;
   if (v.loop) k %= v.frames; else if (k >= v.frames) return;
@@ -282,12 +308,14 @@ function vfxFrame(ctx, name, layer, k, dir, x, y) {
   if (!ready(im)) return;
   const d = v.dirs ? Math.max(0, v.dirs.indexOf(dir)) : 0, s = layer === 'light' ? v.light_scale : 1;
   const w = Math.ceil(v.frame[0] / s), h = Math.ceil(v.frame[1] / s);
-  const sx = (k % v.cols) * w, sy = (d * v.rows_per_dir + Math.floor(k / v.cols)) * h;
-  const dx = Math.round(x - v.anchor[0]), dy = Math.round(y - v.anchor[1]);
-  const fade = v.loop || v.soft_end === false ? 1 : Math.min(1, (v.frames - k) / 4);     // cut one-shots end softly (not those a loop takes over from)
-  if (layer !== 'light') { ctx.globalAlpha = fade; ctx.drawImage(im, sx, sy, w, h, dx, dy, w, h); ctx.globalAlpha = 1; return; }
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true; ctx.globalAlpha = fade * VFX_TONE.light;
-  ctx.drawImage(im, sx, sy, w, h, dx, dy, w * s, h * s);
+  let sx = (k % v.cols) * w, sy = (d * v.rows_per_dir + Math.floor(k / v.cols)) * h, from = im;
+  const dx = Math.round(x - v.anchor[0]), dy = Math.round(y - v.anchor[1]), [much, tone] = opts?.his ? rankLight() : [1];
+  const fade = (opts?.fade ?? 1) * (v.loop || v.soft_end === false ? 1 : Math.min(1, (v.frames - k) / 4));     // cut one-shots end softly (not those a loop takes over from)
+  if (layer === 'light' && !much) return;
+  if (tone) { from = inTone(im, sx, sy, w, h, tone); sx = sy = 0; }
+  if (layer !== 'light') { ctx.globalAlpha = fade; ctx.drawImage(from, sx, sy, w, h, dx, dy, w, h); ctx.globalAlpha = 1; return; }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true; ctx.globalAlpha = Math.min(1, fade * VFX_TONE.light * much);
+  ctx.drawImage(from, sx, sy, w, h, dx, dy, w * s, h * s);
   ctx.restore();
 }
 function summonFrame(ctx, name, action, i, dir, x, y) {

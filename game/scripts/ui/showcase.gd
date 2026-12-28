@@ -12,8 +12,9 @@ signal closed
 const TABS := ["Heroes", "Friends", "Folk", "Shadows", "Bosses"]
 const RANKS := ["wick", "spark", "flame", "blaze", "torch", "flickering", "beacon", "keeper"]
 const HERO_DIRS := ["down", "left", "right", "up", "down-left", "down-right", "up-left", "up-right"]
-const HERO_ANIMS := {"idle": [0, 10, 140], "run": [8, 8, 90], "attack": [16, 8, 80], "run_attack": [24, 8, 80],
-	"hurt": [32, 5, 100], "death": [40, 7, 140], "cast": [48, 8, 90]}
+const HERO_ANIMS := {"idle": [0, 10, 140], "run": [8, 8, 90], "step": [0, 5, 90, "", 10], "attack 1": [16, 8, 80], "attack 2": [8, 8, 80, "", 10], "attack 3": [16, 8, 80, "", 10],
+	"attack 1, running": [24, 8, 80], "attack 2, running": [24, 8, 80, "", 10], "attack 3, running": [32, 8, 80, "", 10],
+	"charge": [48, 8, 90], "charge, walking": [40, 8, 90, "", 10], "charge, moving": [48, 8, 90, "", 10], "hurt": [32, 5, 100], "fall": [40, 7, 140]}
 const ORC_ANIMS := {"idle": [0, 4, 150], "walk": [8, 8, 100], "attack": [16, 8, 80], "hurt": [24, 6, 90], "death": [32, 8, 110]}
 const EIGHT := ["right", "down-right", "down", "down-left", "left", "up-left", "up", "up-right"]
 const BG := Color8(0x12, 0x10, 0x17)
@@ -158,14 +159,14 @@ static func under_it(e: Dictionary) -> Sprite2D:
 
 
 static func region_of(e: Dictionary, sheet_i: int, anim: String, dir: int, t: int) -> Array:
-	## [texture, region] for an entry's frame at time t (ms). An animation may name its own sheet.
+	## [texture, region] for an entry's frame at time t (ms). An animation may name its own sheet, and the column that it begins in.
 	var a: Array = e["anims"][anim]
-	var path: String = a[3] if a.size() > 3 else e["sheets"][sheet_i][1]
+	var path: String = a[3] if a.size() > 3 and a[3] else e["sheets"][sheet_i][1]
 	var tex := Game.tex(path)
 	var fr: Vector2i = e["frame"]
 	var rows_per: int = 1 if e["dirs"].size() == 1 else e["dirs"].size()
 	var row := int(a[0]) + (dir if rows_per > 1 else 0)
-	var col := (t / maxi(1, int(a[2]))) % int(a[1])
+	var col := (int(a[4]) if a.size() > 4 else 0) + (t / maxi(1, int(a[2]))) % int(a[1])
 	return [tex, Rect2(col * fr.x, row * fr.y, fr.x, fr.y)]
 
 

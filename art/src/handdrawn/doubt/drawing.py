@@ -63,6 +63,8 @@ class Eye(Base):
 
 
 def loft(e, f, rings, snap=None, caps=True, hard=False, placed=None, inside=False, grow=1.0):
+    if e.k == grow == 1 and not placed:
+        return look(e.v, f, rings, DEPTH, e.spot(f.o) if snap is None else snap, hard=hard, caps=caps, inside=inside)
     there = placed or [[f(*(grow * c for c in p)) for p in r] for r in rings]
     return look(e.v, f, rings, DEPTH, e.spot(f.o) if snap is None else snap, hard=hard, caps=caps, placed=[[tuple(e.k * c for c in q) for q in r] for r in there], inside=inside)
 
