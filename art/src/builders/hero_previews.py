@@ -15,7 +15,7 @@ DIRS = ['down', 'left', 'right', 'up', 'down-left', 'down-right', 'up-left', 'up
 OLD = {'idle': (0, 10), 'run': (1, 8), 'attack': (2, 8), 'run_attack': (3, 8), 'hurt': (4, 5), 'death': (5, 7), 'cast': (6, 8)}
 MS = {'idle': 140, 'run': 90, 'hold': 110, 'step': 60, 'hurt': 100, 'death': 140}                       # the rest: 80
 HAIR = {'male': 'short', 'female': 'long'}
-SHOWN = {'knight': 'broadsword', 'heavy': 'great-axe'}                                             # what he holds in weapons/<stance>.gif
+SHOWN = {'knight': 'broadsword', 'heavy': 'great-axe', 'daggers': 'twin-knives'}                                             # what he holds in weapons/<stance>.gif
 assert len(ROWS) == len(DIRS)
 
 
@@ -69,7 +69,7 @@ def build():
     stances()
 
 
-def stances(which=('knight', 'heavy')):
+def stances(which=tuple(SHOWN)):
     """weapons/<stance>.gif: all that he does with what he holds, from every side."""
     for st in which:
         rows = [[lambda i, a=a, d=d: lio(st, SHOWN[st], a, d, i % where(st, a)[2], rank='Wick') for a in ('idle', 'run', 'step', 'attack', 'back', 'third', 'hold', 'cast', 'hurt', 'death')] for d in DIRS]

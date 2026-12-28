@@ -5735,7 +5735,8 @@ func codex() -> void:
 	check(is_instance_valid(pg) and pg.holes.size() == 4 and not pg.holds(hero.position), "or one cuts a hole oneself, when it is near")
 	hero.touch_attack = false
 	hero.touch_move = Vector2.ZERO
-	await until(func(): return not is_instance_valid(pg), 60)
+	var pg_ := pg.get_instance_id()
+	await until(func(): return not is_instance_id_valid(pg_), 60)
 	await frames(2)
 	check(hero.hp == 1000, "and is through")
 
@@ -9638,7 +9639,7 @@ func throne() -> void:
 	hero.safe_until = never
 	await until(func(): return it.state == "tugs", 30)
 	check(it.state == "tugs", "and is stuck.")
-	await until(func(): return it.spiral != null and it.spiral != turns_ and it.state == "whirl_up", 90)
+	await until(func(): return is_instance_valid(it.spiral) and it.spiral.back and it.state == "whirl_up", 90)
 	check(it.spiral.back and it.spiral.dir == -1.0 and it.spiral.spot(0.0)[2] > 290.0 and it.spiral.spot(it.spiral.ends())[2] < 20.0, "Once more, from outside in,")
 	await until(func(): return it.state == "rest", 700)
 	check(it.state == "rest" and it.times == 2, "and that is all")

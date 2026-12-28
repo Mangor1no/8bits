@@ -217,7 +217,8 @@ want the Archer to move even less, it becomes a **Sidestep** (a short roll sidew
   of light that runs over the ground (`dawn-wave`), no longer the spear. Riposte needs a block pose (the first `cast` frame could do).
 - **Breaker:** the Shoulder Charge needs a dash look. Since 2026-12-28 it has one: his shoulder pushes a bow of ice
   ahead of him (`frost-ram`).
-- **Assassin:** the Fang Dash reuses `fox-step` (the streak) and `fang-cross`.
+- **Assassin:** the Fang Dash has a look of its own since 2026-12-28: two crescents open behind his arms like wings (`fang-wings`),
+  the ground burns where he went (`fang-dash`), and an X stands on whom he went through (`fang-x`).
 - **Archer:** Spread reuses `arrow`; the perfect-release flash is a small new effect.
 - **Mage:** Undertow and Tidal Ring are new effects (Maelstrom's pool could be a base).
 - **Artificer:** the mine reuses `clockwork-mine`; a reload "crank" needs only a sound and a pause.
@@ -333,7 +334,7 @@ Each Art: **the fantasy**, what you see in three beats, the **twist**, and the *
 |---|---|---|---|
 | **I. Fox Step** | Dashes through a line of enemies. | **A kill resets it**: if Fox Step kills, he can cast it again at once. A good line becomes a chain of five dashes. | No cooldown for 4 s. |
 | **II. Thousand Cuts** (replaces Rend Flurry) | Wind-up: **time stops** (the field goes grey). He blinks between every enemy within 3 tiles, leaving red after-images. Payoff: time starts again and **every cut lands at once**, with a red flash and a single long hit-stop. | The "you're already cut" moment. Each cut adds Rend, so it sets up Bloodlet. | Twice the cuts; the after-images stay and strike once more. |
-| **III. Red Fox** (replaces Blood Rush) | **Transform** for 6 s: a shadow fox clone runs beside him and **copies every attack** he makes. A kill adds 1 s. | Your combo hits twice, so it's a damage window you build around. | Two clones. |
+| **III. Red Fox** (replaces Blood Rush) | For 6 s **a fox of fire** runs beside him and **leaps at whoever he hits**. A kill adds 1 s. | Your combo hits twice, so it's a damage window you build around. | Two foxes. |
 | **Affinity: Pack Hunt** (Chief Ashfang) | **Art moment.** A red moon rises behind the field; **Ashfang's spirit howls**; three spirit foxes run through the enemies. Each **execute** (enemy under 15%) gets its own short freeze and a red flash. | Every kill during the hunt sends a fox on another run. | Five foxes. |
 
 ### Archer: the patient shot

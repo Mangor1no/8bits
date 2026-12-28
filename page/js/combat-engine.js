@@ -93,7 +93,7 @@ function cbEnemy(i) {
 function cbReset() {
   const M = cbMoves(); cbPillars();
   cb = { g: 0, real: 0, stopUntil: 0, slowUntil: 0, shake: null, tint: null, flash: null, moment: null, timestopUntil: 0,
-    dark: null, moon: null, move: [0, 0],
+    dark: null, move: [0, 0],
     hero: { x: 120, y: 262, aim: -90, face: 'up', seq: null, t0: 0, busyUntil: 0, rootUntil: 0, slide: null, hidden: null,
       hurtAt: -1e9, inv: 0, mode: null, modeUntil: 0, ride: null, moving: false, spinDir: 0 },
     enemies: BOSSES[cbFoe()] ? [cbBoss(cbFoe())] : cbShadowGroup() ? cbShadowGroup().map(([k, el], i) => cbShadow(k, i, el)) : [0, 1, 2, 3, 4].map(cbEnemy),
@@ -134,9 +134,9 @@ function cbHand() {                               // shots leave from just in fr
   const h = cb.hero, [ux, uy] = uv(h.aim); return [h.x + ux * 10, h.y - 14 + uy * 7];
 }
 // older impact names that a pixelfx effect now plays
-const VFX_ALIAS = { 'shield-bash': 'dawn-hit', 'icebreak': 'ice-burst', 'fang-cross': 'blood-cuts',
+const VFX_ALIAS = { 'shield-bash': 'dawn-hit', 'icebreak': 'ice-burst',
   'arcane-hit': 'cp-arcane-pop', 'pierce-hit': 'star-hit', 'flare-hit': 'dawn-hit', 'ballista-hit': 'ember-hit',
-  'mine-blast': 'bomb-pop', 'bomb-blast': 'bomb-pop', 'cp-bomb': 'bomb-pop', 'fox-hit': 'blood-hit', 'comet-burst': 'ice-burst' };
+  'mine-blast': 'bomb-pop', 'bomb-blast': 'bomb-pop', 'cp-bomb': 'bomb-pop', 'comet-burst': 'ice-burst' };
 function cbImpact(name, x, y, delay = 0) {        // a pixelfx effect when one has the name (placed on the ground below the hit)
   const v = VFX[name] ? name : VFX[VFX_ALIAS[name]] ? VFX_ALIAS[name] : null;
   if (v) { cbVfx(v, x, y + 14, { delay, dir: VFX[v].dirs ? dir8(Math.atan2(y - (cb.hero.y - 14), x - cb.hero.x) * 180 / Math.PI) : null }); return; }
@@ -147,6 +147,7 @@ function cbVfx(name, x, y, o = {}) {           // a pixelfx effect at (x, y) on 
     until: o.until ?? cb.g + (o.delay || 0) + (v.loop ? 1e9 : v.frames * 1000 / v.fps) };
   cb.anims.push(a); return a;
 }
+const cbTrail = (name, len) => { const n = name + (len < 30 ? '-near' : len > 44 ? '-far' : ''); return VFX[n] ? n : name; };          // the one that is as long as the way he goes
 const cbVfxK = a => { const v = VFX[a.name], k = Math.floor((cb.g - a.g0) * v.fps / 1000); return a.hold && !v.loop ? Math.min(k, v.frames - 1) : k; };
 function cbDim(ms, amt = 0.5) { cb.dim = { from: cb.g, until: cb.g + ms, amt }; }
 function cbEffect(name, x, y, o = {}) {
@@ -224,7 +225,7 @@ const REACT = {
     const behind = h.src && (e.face[0] * (h.src[0] - e.x) + e.face[1] * (h.src[1] - e.y)) < -0.3 * Math.hypot(h.src[0] - e.x, h.src[1] - e.y);
     if ((h.finisher || h.full) && e.rend >= 5) {
       h.tier = 'crushing'; h.dmg = Math.round(h.dmg + e.rend * 30 * 1.5); e.rend = 0;
-      cbImpact('bloodlet', e.x, e.y - 16); n.push('BLOODLET: every Rend at once +50%');
+      const q = nearOn(e, cb.hero); cbImpact('fang-rend', q.x, q.y - 14); n.push('BLOODLET: every Rend at once +50%');
     }
     const r = has(h.m, '2 Rend') ? 2 : has(h.m, '1 Rend') ? 1 : 0;
     if (r) { e.rend = Math.min(9, e.rend + r); n.push(`Rend ${e.rend}`); }
@@ -293,7 +294,7 @@ function cbHit(e, h) {
   cb.nums.push({ v: h.dmg, x: bx + (Math.random() * 8 - 4), y: by - 20, g0: cb.g, el: h.el, big: t.number_scale > 1.1 });
   if (!h.quiet) cbLog(`${h.what.padEnd(15)} ${h.tier.padEnd(8)} ${String(h.dmg).padStart(4)}${notes.length ? '  · ' + notes.join(' · ') : ''}`);
   if (cb.redFox && cb.g < cb.redFox.until && h.basic && !h.echo) {      // the shadow fox repeats it
-    for (let k = 0; k < cb.redFox.clones; k++) cbAt(cb.g + 110 + k * 70, () => { if (!e.dead) { cbImpact('shadow-hit', e.x, e.y - 14); cbHit(e, { ...h, what: 'Red Fox echo', dmg: h.dmg * 0.6, crit: false, gauge: 0, echo: true, quiet: true }); } });
+    foxEchoes(e, h);
   }
   if (e.boss && BOSSES[e.boss].burden) { kgHad(e, h); return; }                        // (he has two ends, and what Lio carries goes home)
   if (e.boss && BOSSES[e.boss].party) { ldHad(e, h); return; }                         // (nobody strikes him down)
@@ -336,7 +337,7 @@ function cbKill(e, h) {
     cbLog(B.script ? `  ✦ ${B.cleansed.who}` : `  ✦ ${B.name} is cleansed: under the ${B.cleansed.under || 'smoke'}, ${B.cleansed.who}`);
   } else cbLog(`  ✕ ${e.shadow ? cbShadowName(e) : (e.big ? 'big ' : '') + (cbFoe() === 'orc' ? 'orc' : 'dummy')} down`);
   cb.killsSince = (cb.killsSince || 0) + 1;
-  if (cb.redFox && cb.g < cb.redFox.until) { cb.redFox.until += 1000; if (cb.redFox.fx) cb.redFox.fx.until = cb.redFox.until; }
+  if (cb.redFox && cb.g < cb.redFox.until) cb.redFox.until += 1000;
   if (e.venom > 0) {                                 // Venom Bloom contagion
     if (VFX['cp-venom-burst']) cbVfx('cp-venom-burst', e.x, e.y);      // a ring of gas as wide as the contagion's reach
     else cbEffect('venom-cloud', e.x, e.y, { ground: true, loop: true, until: cb.g + 1800, fps: 10 });
@@ -474,8 +475,7 @@ function cbDash(m, base) {
   const ms = 30 + len * 3;
   const hit = new Set(), carried = [];
   if (m.leave) cbImpact(m.leave, h.x, h.y - 6);
-  if (VFX[m.trail]) cbVfx(m.trail, h.x, h.y, { his: true, dir: dir8(h.aim) });
-  else if (m.trail && VFX['fox-dash']) cbVfx('fox-dash', h.x, h.y, { dir: dir8(h.aim) });
+  if (VFX[m.trail]) cbVfx(cbTrail(m.trail, len), h.x, h.y, { his: true, dir: dir8(h.aim) });
   else if (m.trail) cbEffect(m.trail, h.x, h.y, { follow: true, loop: true, until: cb.g + ms + 40, row: Math.round(((h.aim % 360) + 360) % 360 / 22.5) % 16, ground: true });
   h.inv = Math.max(h.inv, cb.g + ms);
   cbSlide(b.x, b.y, ms, { ease: false, onEnd: () => {
@@ -568,10 +568,13 @@ function cbStep() {
   h.seq = null; cb.charging = null; cb.down = null; h.busyUntil = cb.g; cb.queued = false;
   if (cb.combo > 0) cb.comboUntil = cb.g + S.ms + cbFlow().combo_carries_ms;     // the combo carries on
   cb.lastStep = cb.g; cb.stepFrom = from; h.inv = Math.max(h.inv, cb.g + S.untouchable_ms);
-  if (st === 'staff' || st === 'daggers') h.hidden = { from: cb.g, to: cb.g + 170 };
-  const lift = n => ({ 'shadow-step': 14, 'smoke-hop': 14, 'cp-blink': 14 })[n] || 0;
+  if (st === 'staff') h.hidden = { from: cb.g, to: cb.g + 170 };
+  const lift = n => ({ 'shade-puff': 14, 'shade-out': 14, 'smoke-hop': 14, 'cp-blink': 14 })[n] || 0;
   if (S.leave) cbImpact(S.leave, from.x, from.y - lift(S.leave));
-  if (S.trail) { const back = !moving, k = back ? T(S.tiles) : 0; cbVfx(S.trail, from.x + ux * k, from.y + uy * k, { his: true, dir: dir8(back ? h.aim : deg) }); if (!back) h.face = dirOf8(deg); }          // (back, without a look: his shield stays before him)
+  if (S.runs) {                                      // he is that, as long as he is under way: the Assassin's shadow has the shape of a fox
+    h.hidden = { from: cb.g, to: cb.g + S.ms - 5 }; cbVfx(S.runs, h.x, h.y, { follow: true, dir: dir8(deg), until: cb.g + S.ms - 5 }); if (moving) h.face = dirOf8(deg);
+    cbVfx(S.trail, from.x, from.y, { his: true, dir: dir8(deg) });
+  } else if (S.trail) { const back = !moving, k = back ? T(S.tiles) : 0; cbVfx(S.trail, from.x + ux * k, from.y + uy * k, { his: true, dir: dir8(back ? h.aim : deg) }); if (!back) h.face = dirOf8(deg); }          // (back, without a look: his shield stays before him)
   cbSlide(from.x + ux * T(S.tiles), from.y + uy * T(S.tiles), S.ms, { onEnd: () => { if (S.arrive) cbImpact(S.arrive, h.x, h.y - lift(S.arrive)); } });
   const A = S.attack || {};
   if (st === 'knight' || st === 'heavy') {          // the shield edge / the shoulder hits what he passes
@@ -627,7 +630,7 @@ function cbPerfect(e, s) {
   if (st === 'heavy') { cb.counter = false; cbAt(cb.g + 90, () => { cbAim(3); cbLetsGo(M.charge.half, { crit: true }); }); }
   if (st === 'daggers') cbAt(cb.g + 80, () => {     // Ghost: he is behind the attacker
     const [fx, fy] = Array.isArray(e.face) ? e.face : uv(angTo(e, h)), x = e.x - fx * 16, y = e.y - fy * 16;      // (one of the Mirror Knight's mirrors has no face)
-    if (!blocked(x, y, 4)) { cbImpact('shadow-step', h.x, h.y - 14); h.slide = null; h.x = x; h.y = y; h.aim = angTo(h, e); h.face = dirOf8(h.aim); cbImpact('shadow-step', x, y - 14); }
+    if (!blocked(x, y, 4)) { cbImpact('shade-puff', h.x, h.y - 14); h.slide = null; h.x = x; h.y = y; h.aim = angTo(h, e); h.face = dirOf8(h.aim); cbImpact('shade-out', x, y - 14); }
   });
   if (st === 'crossbow' && cb.lastMine && !cb.lastMine.done) cb.lastMine.blow();
 }
@@ -727,7 +730,7 @@ function cbCastArt(a) {
     cb.stopUntil = Math.max(cb.stopUntil, cb.real + cbFlow().art_moment_ms);
     cb.moment = { until: cb.real + cbFlow().art_moment_ms, name: a.name };
     const top = a.id === 'avalanche';
-    cb.spirits.push({ path: a.mentor, x: top ? CB.MID : h.x - 14, y: top ? CB.TOP + 40 : h.y - 6, real0: cb.real, ms: 2200 });
+    if (a.id !== 'pack-hunt') cb.spirits.push({ path: a.mentor, x: top ? CB.MID : h.x - 14, y: top ? CB.TOP + 40 : h.y - 6, real0: cb.real, ms: 2200 });
   }
   cbAt(cb.g + rel, () => ART[a.id](a, surged));
 }

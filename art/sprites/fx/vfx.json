@@ -144,96 +144,6 @@
    "place": "ground",
    "desc": "He turns as a storm: two arms of snow on the ground, the light of the axe round him, wind and broken ice over it."
   },
-  "blood-cuts": {
-   "name": "Blood cuts",
-   "frame": [
-    106,
-    86
-   ],
-   "anchor": [
-    8,
-    68
-   ],
-   "frames": 20,
-   "fps": 20,
-   "loop": false,
-   "duration": 0.95,
-   "dirs": null,
-   "cols": 20,
-   "rows_per_dir": 1,
-   "sheets": {
-    "back": null,
-    "front": "vfx/blood-cuts-front.png",
-    "light": "vfx/blood-cuts-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "A flurry of small quick crescents at every angle in front of the fighter, each with a flick of sparks, finished by one big cut that glints and bursts."
-  },
-  "blood-hit": {
-   "name": "Blood hit",
-   "frame": [
-    164,
-    136
-   ],
-   "anchor": [
-    69,
-    94
-   ],
-   "frames": 19,
-   "fps": 20,
-   "loop": false,
-   "duration": 0.9,
-   "dirs": [
-    "right",
-    "down-right",
-    "down",
-    "down-left",
-    "left",
-    "up-left",
-    "up",
-    "up-right"
-   ],
-   "cols": 19,
-   "rows_per_dir": 1,
-   "sheets": {
-    "back": null,
-    "front": "vfx/blood-hit-front.png",
-    "light": "vfx/blood-hit-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "A critical hit: a jagged starburst slams in white and overshoots, a ring breaks into flying arcs, sparks streak off, shards tumble to the floor under a big flare."
-  },
-  "bloodlet": {
-   "name": "Bloodlet",
-   "frame": [
-    247,
-    220
-   ],
-   "anchor": [
-    124,
-    178
-   ],
-   "frames": 27,
-   "fps": 20,
-   "loop": false,
-   "duration": 1.3,
-   "dirs": null,
-   "cols": 16,
-   "rows_per_dir": 2,
-   "sheets": {
-    "back": "vfx/bloodlet-back.png",
-    "front": "vfx/bloodlet-front.png",
-    "light": "vfx/bloodlet-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "Motes swirl into a pulsing core, a black star cuts across a violet-white flash, and a black sphere burns at the rim, throws lit shards and smoke, then collapses."
-  },
   "bolt-hit": {
    "name": "Bolt hit",
    "frame": [
@@ -830,47 +740,20 @@
    "place": "ground",
    "desc": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce."
   },
-  "execute": {
-   "name": "Execute",
+  "fang-bite": {
+   "name": "Fang bite",
    "frame": [
-    247,
-    221
+    126,
+    79
    ],
    "anchor": [
-    124,
-    179
+    61,
+    51
    ],
-   "frames": 37,
-   "fps": 20,
+   "frames": 10,
+   "fps": 24,
    "loop": false,
-   "duration": 1.8,
-   "dirs": null,
-   "cols": 16,
-   "rows_per_dir": 3,
-   "sheets": {
-    "back": "vfx/execute-back.png",
-    "front": "vfx/execute-front.png",
-    "light": "vfx/execute-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "Motes swirl into a pulsing core, a black star cuts across a violet-white flash, and a black sphere burns at the rim, throws lit shards and smoke, then collapses."
-  },
-  "fox-dash": {
-   "name": "Fox dash",
-   "frame": [
-    153,
-    156
-   ],
-   "anchor": [
-    58,
-    94
-   ],
-   "frames": 19,
-   "fps": 20,
-   "loop": false,
-   "duration": 0.9,
+   "duration": 0.36,
    "dirs": [
     "right",
     "down-right",
@@ -881,17 +764,796 @@
     "up",
     "up-right"
    ],
-   "cols": 19,
+   "cols": 10,
    "rows_per_dir": 1,
    "sheets": {
-    "back": null,
-    "front": "vfx/fox-dash-front.png",
-    "light": "vfx/fox-dash-light.png"
+    "back": "vfx/fang-bite-back.png",
+    "front": "vfx/fang-bite-front.png",
+    "light": "vfx/fang-bite-light.png"
    },
    "light_scale": 2,
    "cues": {},
    "place": "ground",
-   "desc": "A streak of fox-fire along a dash: a white-hot line, flames peeling off it, embers."
+   "desc": "Two crescents of fox-fire close from his sides to before him, like jaws."
+  },
+  "fang-bite-far": {
+   "name": "Fang bite, wide",
+   "frame": [
+    149,
+    97
+   ],
+   "anchor": [
+    76,
+    65
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.36,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 10,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/fang-bite-far-back.png",
+    "front": "vfx/fang-bite-far-front.png",
+    "light": "vfx/fang-bite-far-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The jaws of the Pounce: wider, and hotter."
+  },
+  "fang-cut": {
+   "name": "Fang cut",
+   "frame": [
+    118,
+    83
+   ],
+   "anchor": [
+    60,
+    53
+   ],
+   "frames": 9,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.34,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 9,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/fang-cut-back.png",
+    "front": "vfx/fang-cut-front.png",
+    "light": "vfx/fang-cut-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "One quick cut from his right to his left: a thin crescent of fox-fire with a white edge, a second claw inside it, embers."
+  },
+  "fang-cut-back": {
+   "name": "Fang cut, back",
+   "frame": [
+    114,
+    82
+   ],
+   "anchor": [
+    58,
+    55
+   ],
+   "frames": 9,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.34,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 9,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/fang-cut-back-back.png",
+    "front": "vfx/fang-cut-back-front.png",
+    "light": "vfx/fang-cut-back-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The other hand's cut, from his left to his right, crossing the first one."
+  },
+  "fang-dash": {
+   "name": "Fang dash",
+   "frame": [
+    84,
+    64
+   ],
+   "anchor": [
+    43,
+    43
+   ],
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.62,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/fang-dash-back.png",
+    "front": "vfx/fang-dash-front.png",
+    "light": "vfx/fang-dash-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The ground burns along his way as he shoots through, and flames stand up behind him and die one after the other."
+  },
+  "fang-dash-far": {
+   "name": "Fang dash, far",
+   "frame": [
+    141,
+    99
+   ],
+   "anchor": [
+    71,
+    62
+   ],
+   "frames": 18,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.7,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 18,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/fang-dash-far-back.png",
+    "front": "vfx/fang-dash-far-front.png",
+    "light": "vfx/fang-dash-far-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The same, half as far again."
+  },
+  "fang-dash-near": {
+   "name": "Fang dash, near",
+   "frame": [
+    53,
+    48
+   ],
+   "anchor": [
+    27,
+    35
+   ],
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.62,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/fang-dash-near-back.png",
+    "front": "vfx/fang-dash-near-front.png",
+    "light": "vfx/fang-dash-near-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A short one."
+  },
+  "fang-gather": {
+   "name": "Fang gather",
+   "frame": [
+    100,
+    62
+   ],
+   "anchor": [
+    50,
+    35
+   ],
+   "frames": 16,
+   "fps": 20,
+   "loop": true,
+   "duration": 0.8,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/fang-gather-back.png",
+    "front": "vfx/fang-gather-front.png",
+    "light": "vfx/fang-gather-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Seven fox-fires float round him in a ring and draw closer, embers stream in along the ground, and the ground smoulders at his feet."
+  },
+  "fang-hit": {
+   "name": "Fang hit",
+   "frame": [
+    76,
+    68
+   ],
+   "anchor": [
+    35,
+    41
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/fang-hit-front.png",
+    "light": "vfx/fang-hit-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Two claw marks from the upper right to the lower left, white and then red, and sparks that fly off the way the blow went."
+  },
+  "fang-hit-back": {
+   "name": "Fang hit, back",
+   "frame": [
+    83,
+    70
+   ],
+   "anchor": [
+    36,
+    44
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/fang-hit-back-front.png",
+    "light": "vfx/fang-hit-back-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The other hand's claw marks, from the upper left to the lower right."
+  },
+  "fang-jaws": {
+   "name": "Pack Hunt, the end",
+   "frame": [
+    107,
+    92
+   ],
+   "anchor": [
+    53,
+    61
+   ],
+   "frames": 18,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.72,
+   "dirs": null,
+   "cols": 18,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/fang-jaws-front.png",
+    "light": "vfx/fang-jaws-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0.1
+   },
+   "place": "ground",
+   "desc": "Two rows of fangs of light snap shut, and what was between them burns away."
+  },
+  "fang-lines": {
+   "name": "Thousand Cuts, hanging",
+   "frame": [
+    79,
+    66
+   ],
+   "anchor": [
+    35,
+    46
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.4,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/fang-lines-front.png",
+    "light": "vfx/fang-lines-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Thin lines of light, one after the other, across whoever he went by. They stay until time goes on."
+  },
+  "fang-maul": {
+   "name": "Fang maul",
+   "frame": [
+    85,
+    72
+   ],
+   "anchor": [
+    42,
+    46
+   ],
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.62,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/fang-maul-back.png",
+    "front": "vfx/fang-maul-front.png",
+    "light": "vfx/fang-maul-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Three great claw marks from above, a ring, and flames that stand up all round."
+  },
+  "fang-open": {
+   "name": "Thousand Cuts",
+   "frame": [
+    99,
+    82
+   ],
+   "anchor": [
+    49,
+    54
+   ],
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.62,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/fang-open-front.png",
+    "light": "vfx/fang-open-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "All the cuts open at once: claw marks of fire, a ring, a burst of embers."
+  },
+  "fang-ready": {
+   "name": "Fang ready",
+   "frame": [
+    66,
+    75
+   ],
+   "anchor": [
+    33,
+    33
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/fang-ready-front.png",
+    "light": "vfx/fang-ready-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A star of fox-fire bursts at the point of his dagger."
+  },
+  "fang-rend": {
+   "name": "Bloodlet",
+   "frame": [
+    92,
+    79
+   ],
+   "anchor": [
+    46,
+    53
+   ],
+   "frames": 17,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.66,
+   "dirs": null,
+   "cols": 17,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/fang-rend-back.png",
+    "front": "vfx/fang-rend-front.png",
+    "light": "vfx/fang-rend-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Six claw marks across each other tear open in fire."
+  },
+  "fang-wings": {
+   "name": "Fang wings",
+   "frame": [
+    124,
+    77
+   ],
+   "anchor": [
+    66,
+    49
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.36,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 10,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/fang-wings-back.png",
+    "front": "vfx/fang-wings-front.png",
+    "light": "vfx/fang-wings-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Two crescents of fox-fire open from before him to both his sides, like a swallow's wings."
+  },
+  "fang-x": {
+   "name": "Fang X",
+   "frame": [
+    93,
+    58
+   ],
+   "anchor": [
+    48,
+    43
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.5,
+   "dirs": null,
+   "cols": 13,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/fang-x-front.png",
+    "light": "vfx/fang-x-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Two long cuts cross on the one he went through, one after the other; a ring jumps out of the X, and it burns."
+  },
+  "fox-bite": {
+   "name": "Fox, biting",
+   "frame": [
+    88,
+    54
+   ],
+   "anchor": [
+    44,
+    43
+   ],
+   "frames": 11,
+   "fps": 30,
+   "loop": false,
+   "duration": 0.3333333333333333,
+   "soft_end": false,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/fox-bite-front.png",
+    "light": "vfx/fox-bite-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A fox of fire springs, bites and lands."
+  },
+  "fox-blaze": {
+   "name": "Fox Step",
+   "frame": [
+    140,
+    97
+   ],
+   "anchor": [
+    70,
+    60
+   ],
+   "frames": 20,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.8,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 20,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/fox-blaze-back.png",
+    "front": "vfx/fox-blaze-front.png",
+    "light": "vfx/fox-blaze-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Four tiles of burning ground, and a wall of flames that stands up along them."
+  },
+  "fox-comes": {
+   "name": "Fox, coming",
+   "frame": [
+    71,
+    90
+   ],
+   "anchor": [
+    35,
+    59
+   ],
+   "frames": 18,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.7,
+   "dirs": null,
+   "cols": 18,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/fox-comes-back.png",
+    "front": "vfx/fox-comes-front.png",
+    "light": "vfx/fox-comes-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A ring of fire on the ground, and the flames a fox steps out of."
+  },
+  "fox-goes": {
+   "name": "Fox, going",
+   "frame": [
+    33,
+    54
+   ],
+   "anchor": [
+    16,
+    36
+   ],
+   "frames": 15,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.6,
+   "dirs": null,
+   "cols": 15,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/fox-goes-back.png",
+    "front": "vfx/fox-goes-front.png",
+    "light": "vfx/fox-goes-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Its fire goes out, and its embers rise."
+  },
+  "fox-leap": {
+   "name": "Fox, leaping",
+   "frame": [
+    100,
+    53
+   ],
+   "anchor": [
+    50,
+    41
+   ],
+   "frames": 6,
+   "fps": 30,
+   "loop": true,
+   "duration": 0.2,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 6,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/fox-leap-front.png",
+    "light": "vfx/fox-leap-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A fox of fire at full stretch in the air; all of its fire streams behind it."
+  },
+  "fox-run": {
+   "name": "Fox, running",
+   "frame": [
+    86,
+    48
+   ],
+   "anchor": [
+    43,
+    39
+   ],
+   "frames": 12,
+   "fps": 28.5714,
+   "loop": true,
+   "duration": 0.42,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/fox-run-front.png",
+    "light": "vfx/fox-run-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A fox of fire at full gallop, its tail and its back streaming."
+  },
+  "fox-stand": {
+   "name": "Fox, standing",
+   "frame": [
+    58,
+    42
+   ],
+   "anchor": [
+    29,
+    38
+   ],
+   "frames": 12,
+   "fps": 15,
+   "loop": true,
+   "duration": 0.8,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/fox-stand-front.png",
+    "light": "vfx/fox-stand-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A fox of fire stands and waits; it breathes, and its tail burns."
   },
   "frost-check": {
    "name": "Frost check",
@@ -2046,32 +2708,160 @@
    "place": "ground",
    "desc": "Two blades clash: their edges flash in an X, a white four-point star rings out, a ring breaks into arcs and a fan of gold sparks sprays up and rains down."
   },
-  "red-fox": {
-   "name": "Red fox",
+  "red-moon": {
+   "name": "Pack Hunt, the red moon",
    "frame": [
-    88,
-    98
+    118,
+    120
    ],
    "anchor": [
     44,
-    88
+    101
    ],
-   "frames": 48,
-   "fps": 20,
-   "loop": true,
-   "duration": 2.4,
+   "frames": 43,
+   "fps": 12,
+   "loop": false,
+   "duration": 3.5,
    "dirs": null,
-   "cols": 46,
+   "cols": 34,
    "rows_per_dir": 2,
    "sheets": {
-    "back": "vfx/red-fox-back.png",
-    "front": "vfx/red-fox-front.png",
-    "light": "vfx/red-fox-light.png"
+    "back": "vfx/red-moon-back.png",
+    "front": null,
+    "light": "vfx/red-moon-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "howl": 0.42
+   },
+   "place": "ground",
+   "desc": "A red moon rises; before it a wolf throws back his head and howls."
+  },
+  "shade-leap": {
+   "name": "Shadow fox, leaping",
+   "frame": [
+    98,
+    48
+   ],
+   "anchor": [
+    49,
+    37
+   ],
+   "frames": 6,
+   "fps": 30,
+   "loop": true,
+   "duration": 0.2,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 6,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/shade-leap-front.png",
+    "light": "vfx/shade-leap-light.png"
    },
    "light_scale": 2,
    "cues": {},
    "place": "ground",
-   "desc": "Inside-out fire on the floor: a black heart wrapped in violet flame with pale skin and tips, shedding embers and dark smoke."
+   "desc": "The same fox as a shadow: plum-black, with embers for eyes."
+  },
+  "shade-out": {
+   "name": "Shadow Step, back",
+   "frame": [
+    63,
+    60
+   ],
+   "anchor": [
+    29,
+    41
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.38,
+   "dirs": null,
+   "cols": 10,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/shade-out-back.png",
+    "front": "vfx/shade-out-front.png",
+    "light": "vfx/shade-out-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The shadow opens; its flames are thrown aside."
+  },
+  "shade-puff": {
+   "name": "Shadow Step, away",
+   "frame": [
+    42,
+    63
+   ],
+   "anchor": [
+    21,
+    44
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/shade-puff-back.png",
+    "front": "vfx/shade-puff-front.png",
+    "light": "vfx/shade-puff-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A hole of shadow, flames of it that close over him, three cuts."
+  },
+  "shade-trail": {
+   "name": "Shadow Step, its way",
+   "frame": [
+    102,
+    68
+   ],
+   "anchor": [
+    51,
+    43
+   ],
+   "frames": 14,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.55,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 14,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/shade-trail-back.png",
+    "front": "vfx/shade-trail-front.png",
+    "light": "vfx/shade-trail-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A streak of shadow over the ground, and embers in it."
   },
   "shield-burst": {
    "name": "Shield burst",

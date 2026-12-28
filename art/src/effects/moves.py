@@ -15,12 +15,13 @@ Every hit has a `kind`:
 - dash: he moves `tiles` along the aim and hits everything he passes (`impact_on_target` on each);
   `through` = he ends past the first enemy (behind it); `carry` = what he hits moves with him.
 The charge reuses `cast` (hold 0-3, loop 2-3, release on 4) and the combo reuses `attack` (`run_attack`
-while he moves) for every class (combat.md: animation reuse); no new hero frames. The Knight and the Breaker have
-been drawn anew (handdrawn/lio): their second and third blow are `back` and `third`, each with a run_ of its own, they
+while he moves) for every class (combat.md: animation reuse); no new hero frames. The Knight, the Breaker and
+the Assassin have been drawn anew (handdrawn/lio): their second and third blow are `back` and `third`, each with a run_ of its own, they
 walk with a blow held back (`hold`), and their Step is drawn (`step`).
 `swing`: [the effect, the drawing it begins with]: the light his blow draws in the air, seen from his side and
 going where he goes (`swing_ms`: so long after he lets go). `gather` plays round him while he charges, `ready` at the
-point of what he holds as it is full, `trail` where his Step or his dash set off, the way he went. `acts_on`: how many
+point of what he holds as it is full, `trail` where his Step or his dash set off, the way he went (with -near and -far beside it where
+there are such, for a short and a long way), `runs` is what he is for as long as his Step takes. `acts_on`: how many
 drawings until a blow does what it does (otherwise 3, a finisher 4); `release_ms`: when an Art does (otherwise 200); `lands_ms`: the same for a blow that was held back,
 `frames_ms`: how long its drawings stand.
 
@@ -191,49 +192,51 @@ MOVES = {
     'daggers': {
         'class': 'Assassin',
         'combo': [
-            _melee('Cut', 0.7, 1, 120, 'slash-hit', ms=45),
-            _melee('Cut', 0.7, 1, 120, 'slash-hit', ms=45),
-            {'name': 'Fang Dash', 'kind': 'dash', 'action': 'run_attack', 'from_frame': 0, 'ms': 55,
-             'damage': 1.6, 'tier': 'heavy', 'tiles': 2, 'through': True, 'trail': 'fox-step',
-             'impact_on_target': 'fang-cross', 'applies': '2 Rend', 'gauge': 1, 'finisher': True,
+            _melee('Cut', 0.7, 1.4, 120, 'fang-hit', ms=45, swing=['fang-cut', 3]),
+            _melee('Cut', 0.7, 1.4, 120, 'fang-hit-back', ms=45, action='back', swing=['fang-cut-back', 3]),
+            {'name': 'Fang Dash', 'kind': 'dash', 'action': 'third', 'from_frame': 0, 'ms': 45, 'acts_on': 2,
+             'damage': 1.6, 'tier': 'heavy', 'tiles': 2, 'through': True, 'trail': 'fang-dash', 'swing': ['fang-wings', 2],
+             'impact_on_target': 'fang-x', 'applies': '2 Rend', 'gauge': 1, 'finisher': True,
              'notes': 'through the target to its back, cutting an X; hits from behind always crit'},
         ],
         'combo_window_ms': 450,
-        'charge': {**CHARGE, 'effect': None,
+        'charge': {**CHARGE, 'effect': None, 'gather': 'fang-gather', 'ready': 'fang-ready',
                    'half': {'name': 'Lunge', 'kind': 'dash', 'at_ms': 250, 'damage': 1.4, 'tier': 'heavy',
-                            'tiles': 1.5, 'impact_on_target': 'slash-hit'},
+                            'tiles': 1.5, 'trail': 'fang-dash', 'frames_ms': [110, 30, 80, 80], 'swing': ['fang-bite', 4],
+                            'impact_on_target': 'fang-hit'},
                    'full': {'name': 'Pounce', 'kind': 'dash', 'at_ms': 600, 'damage': 2.4, 'tier': 'crushing',
-                            'tiles': 3, 'through': True, 'trail': 'fox-step', 'impact_on_target': 'fox-hit',
-                            'gauge': 1}},
-        'step': {**STEP, 'name': 'Shadow Step', 'tiles': 3, 'charges': 3, 'leave': 'shadow-step',
-                 'arrive': 'shadow-step',
+                            'tiles': 3, 'through': True, 'trail': 'fang-dash', 'frames_ms': [170, 70, 90, 90],
+                            'swing': ['fang-bite-far', 4], 'swing_ms': 60, 'impact_on_target': 'fang-maul', 'gauge': 1}},
+        'step': {**STEP, 'name': 'Shadow Step', 'tiles': 3, 'charges': 3, 'leave': 'shade-puff',
+                 'arrive': 'shade-out', 'runs': 'shade-leap', 'trail': 'shade-trail',
                  'attack': {'what': 'shadow puff', 'damage': 0.4, 'applies': '1 Rend', 'radius_px': 18},
-                 'perfect': 'Ghost', 'perfect_effect': 'shadow-step', 'counter': 'he reappears behind the attacker'},
+                 'perfect': 'Ghost', 'perfect_effect': 'fang-x', 'counter': 'he reappears behind the attacker'},
         'position': 'hits from behind always crit',
         'gauge': {'name': 'Frenzy', 'pips': 3, 'colour': '#ff9a3a'},
         'reaction': {'name': 'Bloodlet', 'trigger': 'finisher or Pounce on an enemy with 5 Rend',
-                     'impact': 'bloodlet', 'tier': 'crushing', 'damage': 'all remaining Rend at once, +50%'},
+                     'impact': 'fang-rend', 'tier': 'crushing', 'damage': 'all remaining Rend at once, +50%'},
         'arts': [
-            {'id': 'fox-step', 'name': 'Fox Step', 'slot': 'I', 'cooldown_s': 5, 'action': 'run_attack',
-             'effects': ['fox-step'], 'tiles': 4, 'damage': 1.5, 'tier': 'heavy',
-             'does': 'dashes 4 tiles through the line, hitting each; a kill resets it',
+            {'id': 'fox-step', 'name': 'Fox Step', 'slot': 'I', 'cooldown_s': 5, 'action': 'cast', 'release_ms': 120,
+             'frames_ms': [40, 40, 40, 180, 40, 90, 80, 80], 'vfx': ['fox-comes', 'fox-leap', 'fox-blaze', 'fang-x'], 'tiles': 4, 'damage': 1.5, 'tier': 'heavy',
+             'does': 'he turns into a fox of fire and runs 4 tiles through the line, clawing each; the ground burns behind him; '
+                     'a kill resets it',
              'surged': 'no cooldown for 4 s'},
             {'id': 'thousand-cuts', 'name': 'Thousand Cuts', 'slot': 'II', 'cooldown_s': 10, 'action': 'attack',
-             'effects': ['fang-cross', 'bloodlet'], 'reach_tiles': 3, 'stop_ms': 500, 'cuts': 3,
+             'vfx': ['fang-cut', 'fang-lines', 'fang-open'], 'reach_tiles': 3, 'stop_ms': 500, 'cuts': 3,
              'damage': 0.6, 'tier': 'crushing',
-             'does': 'time stops (0.5 s, the field goes grey): he blinks between every enemy within 3 tiles, '
-                     'leaving red after-images, then every cut lands at once (1 Rend each)',
+             'does': 'time stops (0.5 s, the field goes grey): he blinks between all enemies within 3 tiles, leaving red '
+                     'after-images and lines of light that hang on them, then every cut opens at once (1 Rend each)',
              'surged': 'twice the cuts, and the after-images strike once more'},
             {'id': 'red-fox', 'name': 'Red Fox', 'slot': 'III', 'cooldown_s': 14, 'action': 'cast',
-             'lasts_s': 6, 'echo': 0.6, 'kill_adds_s': 1,
-             'does': 'a transform: a shadow fox clone runs beside him and repeats every attack (60%); a kill adds '
+             'vfx': ['fox-comes', 'fox-run', 'fox-stand', 'fox-bite', 'fox-goes'], 'lasts_s': 6, 'echo': 0.6, 'kill_adds_s': 1,
+             'does': 'a fox of fire runs beside him and leaps at whoever he hits (60% of the blow again); a kill adds '
                      '1 s',
-             'surged': 'two clones'},
+             'surged': 'two foxes'},
             {'id': 'pack-hunt', 'name': 'Pack Hunt', 'slot': 'Affinity', 'cooldown_s': 20, 'action': 'cast',
-             'projectiles': ['spirit-fox'], 'mentor': 'npc/mossback/ashfang.png', 'foxes': 3, 'max_foxes': 8,
+             'vfx': ['red-moon', 'fox-comes', 'fox-run', 'fox-bite', 'fang-maul', 'fang-jaws'], 'mentor': 'npc/mossback/ashfang.png', 'foxes': 3, 'max_foxes': 8,
              'damage': 1.5, 'execute_below': 0.15, 'tier': 'crushing',
-             'does': "Art moment; a red moon rises, Ashfang's spirit howls and spirit foxes run through the "
-                     'enemies; each executes one under 15% HP with its own freeze, and every kill sends another fox',
+             'does': "Art moment; a red moon rises, Ashfang howls before it and foxes of fire run for the enemies; each "
+                     'ends one under 15% HP between its jaws, with its own freeze, and every kill sends another fox',
              'surged': 'five foxes'},
         ],
     },

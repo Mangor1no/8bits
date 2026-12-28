@@ -4,7 +4,7 @@
 
 // Browsers may keep index.html for 10 minutes after a release, too. If it is older than these scripts, open it at an address that no
 // cache has seen. Raise the number here and in <html data-page> when a release changes what the scripts find in index.html.
-const PAGE = '49', FRESH = '?page=' + PAGE;
+const PAGE = '50', FRESH = '?page=' + PAGE;
 const STALE = document.documentElement.dataset.page !== PAGE && location.search !== FRESH;
 if (STALE) location.replace(location.pathname + FRESH + location.hash);
 else if (location.search === FRESH) history.replaceState(null, '', location.pathname + location.hash);
@@ -21,7 +21,7 @@ const DEG = { right: 0, down: 90, left: 180, up: 270 };
 Object.assign(DEG, { 'down-right': 45, 'down-left': 135, 'up-left': 225, 'up-right': 315 });
 // what he does: its drawings, ms to each, where it stands on his sheet [its block of eight rows, the first drawing in them], what a button says, and what
 // a stance shows instead that isn't drawn anew yet (art/src/handdrawn/lio): the older sheets have only the first drawings of each block
-const DRAWN = new Set(['knight', 'heavy']);
+const DRAWN = new Set(['knight', 'heavy', 'daggers']);
 const ACTIONS = [['idle', 10, 140, [0, 0], 'Idle'], ['run', 8, 90, [1, 0], 'Run'], ['step', 5, 60, [0, 10], 'Step', 'run'],
   ['attack', 8, 80, [2, 0], 'Attack 1'], ['back', 8, 80, [1, 10], 'Attack 2', 'attack'], ['third', 8, 80, [2, 10], 'Attack 3', 'attack'],
   ['run_attack', 8, 80, [3, 0], 'Running attack 1'], ['run_back', 8, 80, [3, 10], 'Running attack 2', 'run_attack'], ['run_third', 8, 80, [4, 10], 'Running attack 3', 'run_attack'],
@@ -287,14 +287,16 @@ const dir8 = deg => DIR8[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 // His blows carry the light of his rank (docs/systems/combat.md): how much of it, and which tone has the place of the gold. A Wick's have none yet.
 const RANK_LIGHT = { Wick: [0, '#c6d2e6'], Spark: [0.3], Flame: [0.5], Blaze: [0.75], Torch: [1], Flickering: [1, '#a060ff'], Beacon: [1.3], Keeper: [1.5, '#fff6e4'] };
 const ICE_TONE = { Wick: '#86c2ee', Keeper: '#dcf3ff' };       // the Breaker strikes ice out of the ground, and ice is blue before he has any light: only its shine comes with his rank
+const FIRE_TONE = { Flickering: '#a060ff', Keeper: '#ffd488' }, FIRE_LIFT = { Keeper: '#c07818' };    // the Assassin's fire is red before he has any light, too; a Keeper's is gold down to its darkest (dark gold is mud)
 function rankLight(name = '') {
-  const rank = $('power').checked ? $('rank').value : 'Wick', [much, own] = RANK_LIGHT[rank], tone = name.startsWith('frost') ? ICE_TONE[rank] ?? own : own;
-  return [rank === 'Flickering' && hash01(Math.floor(state.clock / 70)) < 0.3 ? 0.15 : much, tone];      // (it keeps failing)
+  const rank = $('power').checked ? $('rank').value : 'Wick', [much, own] = RANK_LIGHT[rank], tone = name.startsWith('frost') ? ICE_TONE[rank] ?? own : /^(fang|fox)-/.test(name) ? FIRE_TONE[rank] : name.startsWith('shade') ? (rank === 'Flickering' ? own : null) : own;      // (what he leaves behind is a shadow, a Keeper's too)
+  return [rank === 'Flickering' && hash01(Math.floor(state.clock / 70)) < 0.3 ? 0.15 : much, tone, tone && tone === FIRE_TONE[rank] ? FIRE_LIFT[rank] : null];      // (it keeps failing)
 }
 // a drawing in another tone, as light and as dark as it was
-function inTone(im, sx, sy, w, h, tone) {
+function inTone(im, sx, sy, w, h, tone, lift) {
   const p = glPad('tone', 256, 256);
   p.drawImage(im, sx, sy, w, h, 0, 0, w, h); p.globalCompositeOperation = 'color'; p.fillStyle = tone; p.fillRect(0, 0, w, h);
+  if (lift) { p.globalCompositeOperation = 'screen'; p.fillStyle = lift; p.fillRect(0, 0, w, h); }
   p.globalCompositeOperation = 'destination-in'; p.drawImage(im, sx, sy, w, h, 0, 0, w, h);
   return p.canvas;
 }
@@ -310,10 +312,10 @@ function vfxFrame(ctx, name, layer, k, dir, x, y, opts) {
   const d = v.dirs ? Math.max(0, v.dirs.indexOf(dir)) : 0, s = layer === 'light' ? v.light_scale : 1;
   const w = Math.ceil(v.frame[0] / s), h = Math.ceil(v.frame[1] / s);
   let sx = (k % v.cols) * w, sy = (d * v.rows_per_dir + Math.floor(k / v.cols)) * h, from = im;
-  const dx = Math.round(x - v.anchor[0]), dy = Math.round(y - v.anchor[1]), [much, tone] = opts?.his ? rankLight(name) : [1];
+  const dx = Math.round(x - v.anchor[0]), dy = Math.round(y - v.anchor[1]), [much, tone, lift] = opts?.his ? rankLight(name) : [1];
   const fade = (opts?.fade ?? 1) * (v.loop || v.soft_end === false ? 1 : Math.min(1, (v.frames - k) / 4));     // cut one-shots end softly (not those a loop takes over from)
   if (layer === 'light' && !much) return;
-  if (tone) { from = inTone(im, sx, sy, w, h, tone); sx = sy = 0; }
+  if (tone) { from = inTone(im, sx, sy, w, h, tone, layer === 'light' ? null : lift); sx = sy = 0; }
   if (layer !== 'light') { ctx.globalAlpha = fade; ctx.drawImage(from, sx, sy, w, h, dx, dy, w, h); ctx.globalAlpha = 1; return; }
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true; ctx.globalAlpha = Math.min(1, fade * VFX_TONE.light * much);
   ctx.drawImage(from, sx, sy, w, h, dx, dy, w * s, h * s);

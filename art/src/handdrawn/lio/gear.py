@@ -1,7 +1,7 @@
 """What Lio holds: laid as solids into the same eye, so that it is before him or behind him wherever it is."""
 import math
 
-from handdrawn.doubt.drawing import loft, rod
+from handdrawn.doubt.drawing import hose, loft, rod
 from lib.plate import Frame, cross, dot, ring, turned, unit
 
 from .skeleton import DEPTH, heading
@@ -41,9 +41,9 @@ def sword(e, pose, kind):
     blade(e, at(2.5), way, g, long, wide, snap)
 
 
-def lying(e, pose, up=.8):
+def lying(e, pose, up=.8, left=False):
     """It has slipped from his hand: flat on the ground, or hopping over it. As haft()."""
-    x, y, z, deg = pose.dropped
+    x, y, z, deg = pose.let_go if left else pose.dropped
     c, s, z = e.v.c, e.v.s, z + up
     b = (y - .4) / DEPTH
     q = x * c + b * s, x * s - b * c, z
@@ -62,16 +62,17 @@ def laid(e, pose, kind):
     blade(e, at(2.5), way, tuple(v * 1.5 for v in g), long, wide, snap)
 
 
-def blade(e, a, way, g, long, wide, snap):
-    """Two edges and a ridge between them: one half in the light, one not."""
+def blade(e, a, way, g, long, wide, snap, part='blade', bend=lambda t: 0.0, steps=0):
+    """Two edges and a ridge between them: one half in the light, one not. bend: how far it lies aside, along it."""
     n = unit(cross(g, way))
     if n[2] * .5 - n[0] * e.v.s + n[1] * e.v.c < 0:
         n = tuple(-v for v in n)
     f = Frame(a, n, g, way)
-    rows = [[(.55, 0, t), (0, k * wide, t), (-.55, 0, t), (0, -k * wide, t)] for t, k in ((0, 1), (long * .5, 1), (long * .82, .9), (long, .12))]
+    down = [(long * i / steps, 1 if i < steps - 2 else .7 if i < steps - 1 else .5 if i < steps else .1) for i in range(steps + 1)] if steps else ((0, 1), (long * .5, 1), (long * .82, .9), (long, .12))
+    rows = [[(.55, bend(t), t), (0, bend(t) + k * wide, t), (-.55, bend(t), t), (0, bend(t) - k * wide, t)] for t, k in down]
     lit = 1 if g[2] * .7 - (g[0] * e.v.c + g[1] * e.v.s) * .6 > 0 else -1
 
-    e.lay('blade', loft(e, f, rows, snap, hard=True), lambda s: '{' if s.p[1] * lit > .05 else ')')
+    e.lay(part, loft(e, f, rows, snap, hard=True), lambda s: '{' if (s.p[1] - bend(s.p[2])) * lit > .05 else ')')
 
 
 # ---- the shield, on his left arm
@@ -206,6 +207,38 @@ def heavy(e, pose, kind):
         e.lay('blade', rod(e, side(-5.4), side(5.4), ((0, 3.2), (.08, 3.8), (.92, 3.8), (1, 3.2)), snap, n=12), lambda s: ']' if s.cap else ('^' if s.light > .4 else '>' if s.light > -.1 else '<') if 1.8 < abs(s.t - 5.4) < 3.2 else steel(s))
 
 
+# ---- a pair of daggers, one in each hand
+DAGGERS = {                                         # how long the blade is, half its width, half the guard's, what the grip is wound with
+    'twin-knives': (8.6, 1.15, 1.5, 'tu'), 'fang-daggers': (9.2, 1.7, 1.3, 'CD'), 'kris-pair': (10.6, 1.25, 2.2, 'GH')}
+
+
+def dagger(e, pose, kind, side):
+    """Twin knives are straight, a fang is one, a kris goes in waves. `left ...` is what his left hand has."""
+    long, wide, bar, wound = DAGGERS[kind]
+    n = '' if side > 0 else 'left '
+    if pose.dropped if side > 0 else pose.let_go:
+        snap, at, way, g = lying(e, pose, left=side < 0)
+    else:
+        q, way = pose.palm(side), pose.blade(side)
+        g, snap = across(e, way), e.spot(q)
+        at = lambda d: tuple(p + d * v for p, v in zip(q, way))
+        out = pose.ground().way(.3, side, -.6)      # its edge is on the outer side
+        if dot(g, out) < 0:
+            g = tuple(-v for v in g)
+    e.lay(n + 'grip', rod(e, at(-2.5), at(1.6), ((0, .85), (1, .85)), snap, n=8), lambda s: wound[s.light > .3])
+    if kind != 'fang-daggers':
+        e.lay(n + 'grip', rod(e, at(-3.3), at(-2.2), ((0, .5), (.5, 1.05), (1, .8)), snap, n=8), lambda s: ('^' if s.light > .5 else '>') if kind == 'kris-pair' else ')' if s.light > .3 else '(')
+    m = at(1.7)
+    e.lay(n + 'guard', rod(e, tuple(p - bar * x for p, x in zip(m, g)), tuple(p + bar * x for p, x in zip(m, g)), ((0, .7), (1, .7)), snap, n=8), lambda s: ('^' if s.light > .5 else '>' if s.light > -.1 else '<') if kind != 'twin-knives' else ')' if s.light > .2 else '(')
+    a = at(2.1)
+    if kind == 'twin-knives':
+        return blade(e, a, way, g, long, wide, snap, part=n + 'blade')
+    if kind == 'kris-pair':
+        return blade(e, a, way, g, long, wide, snap, part=n + 'blade', bend=lambda t: .8 * math.sin(t * .92 - .3) * min(1, t / 2), steps=12)
+    pts = [tuple(p + t * v - (.9 * t / long - 3.4 * (t / long) ** 2.2) * x for p, v, x in zip(a, way, g)) for t in (long * i / 7 for i in range(8))]
+    e.lay(n + 'blade', hose(e, pts, [(wide * k, wide * k) for k in (.92, 1, .96, .88, .76, .6, .42, .16)], g, snap, n=10), lambda s: 'àáâã'[sum(s.light > t for t in (-.25, .12, .62))])
+
+
 def mid(a, b, t=.72):
     return tuple(p + (q - p) * t for p, q in zip(a, b))
 
@@ -214,6 +247,8 @@ def stick(kind):
     """What he holds, for order.py: how far it goes on behind his right hand and before it, where its head is and how far that reaches round there (0: it has none)."""
     if kind in SWORDS:
         return 3.0, SWORDS[kind][0] + 2.5, 0, 0
+    if kind in DAGGERS:
+        return 2.6, DAGGERS[kind][0] + 2.1, 0, 0
     long, butt, past, _ = HEAVY[kind]
     return butt, long + past, long, {'mallet': 4.4, 'warhammer': 5.0, 'great-maul': 5.4, 'great-axe': 7.0}.get(kind, 6.0)
 
@@ -223,5 +258,9 @@ def lay(e, pose):
         sword(e, pose, pose.holds)
     if pose.holds in HEAVY:
         heavy(e, pose, pose.holds)
+    if pose.holds in DAGGERS:
+        for side, name in ((1, 'blade'), (-1, 'left blade')):
+            if name not in pose.gone:
+                dagger(e, pose, pose.holds, side)
     if pose.holds in SHIELDS:
         shield(e, pose)

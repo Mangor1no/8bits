@@ -5,7 +5,7 @@ import json
 import math
 from pathlib import Path
 
-from . import breaker
+from . import assassin, breaker
 from .skeleton import VIEWS, Pose, View, staged
 
 HOLDS_FILE = Path(__file__).with_name('holds.json')                                           # how a view holds the sword where it would go through him, or seem to: {kit: {action: {view: {drawing: (f, r, z, to his right, up)}}}} (order.py)
@@ -22,7 +22,7 @@ def ease(t):
 REST = {'down-side': dict(way=(84, -36)), 'up': dict(way=(72, -34)), 'up-side-left': dict(way=(116, -34)), 'up-side': dict(way=(40, -34)), 'side-left': dict(way=(16, -34))}
 
 
-OTHERS = {'heavy': breaker}                         # the classes that move their own way: stand, carried, and their blows (BLOWS)
+OTHERS = {'heavy': breaker, 'daggers': assassin}                         # the classes that move their own way: stand, carried, and their blows (BLOWS)
 
 
 def idle(i, kit):
@@ -222,9 +222,9 @@ def chain(name, ps, lead=None):
     return ps
 
 
-BLOWS = {'sword': (slash, backslash, slash), 'knight': (slash, backslash, bash), 'heavy': (breaker.chop, breaker.sweep, breaker.charge)}
-CAST = {'heavy': breaker.slam}                      # the blow he holds back, and his Step, where they are not the Knight's
-STEPS = {'heavy': breaker.check}
+BLOWS = {'sword': (slash, backslash, slash), 'knight': (slash, backslash, bash), 'heavy': (breaker.chop, breaker.sweep, breaker.charge), 'daggers': (assassin.cut, assassin.recut, assassin.dash)}
+CAST = {'heavy': breaker.slam, 'daggers': assassin.pounce}                      # the blow he holds back, and his Step, where they are not the Knight's
+STEPS = {'heavy': breaker.check, 'daggers': assassin.vanish}
 
 
 def actions(kit='knight'):
@@ -236,6 +236,8 @@ def actions(kit='knight'):
     for name in ('hurt', 'death'):                  # what is long flies out aside as he is hit
         for i, hold in enumerate(getattr(OTHERS.get(kit), 'STRUCK', {}).get(name, ())):
             got[name][i].seen = {**got[name][i].seen, **OTHERS[kit].aside(*hold[:3], got[name][i].at, edge=hold[3])}
+    if kit == 'daggers':
+        assassin.struck(got)
     lead = {'back': a[6], 'run_back': a[6], 'third': b[6], 'run_third': b[6]}
     stand = Pose(kit=kit, rests=True, **(OTHERS[kit].stand() if kit in OTHERS else {}))
     return {k: chain(k, held(k, v, kit), lead.get(k, stand)) for k, v in got.items()}

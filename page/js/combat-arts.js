@@ -239,56 +239,58 @@ const ART = {
     const h = cb.hero;
     if (s) { cb.foxFreeUntil = cb.g + 4000; cbLog('  no cooldown for 4 s'); }
     const kills0 = cb.killsSince || 0;
-    const ms = cbDash({ name: a.name, tiles: a.tiles, through: true, trail: 'fox-step', impact_on_target: 'blood-hit' },
+    cbVfx('fox-comes', h.x, h.y);                    // out of the flames that he turns into runs a fox
+    const ms = cbDash({ name: a.name, tiles: a.tiles, through: true, trail: 'fox-blaze', impact_on_target: 'fang-x' },
       { what: a.name, tier: a.tier, dmg: a.damage * 100, el: 'hearth' });
     cbAt(cb.g + ms + 10, () => { if ((cb.killsSince || 0) > kills0) { cb.cds['fox-step'] = cb.g; cbLog('  a kill: Fox Step RESETS'); } });
-    void h;
+    h.hidden = { from: cb.g, to: cb.g + ms }; cbVfx('fox-leap', h.x, h.y, { follow: true, dir: dir8(h.aim), until: cb.g + ms });
+    cbAt(cb.g + ms, () => cbVfx('fox-goes', h.x, h.y));
   },
   'thousand-cuts'(a, s) {
     const h = cb.hero, targets = alive().filter(e => dist(e, h) <= T(a.reach_tiles) + 8).sort((p, q) => dist(p, h) - dist(q, h));
     if (!targets.length) { cbLog('  nobody within 3 tiles'); return; }
     const stop = a.stop_ms, cuts = a.cuts * (s ? 2 : 1);
     cb.timestopUntil = cb.g + stop; h.inv = cb.g + stop + 100; cbDim(stop + 700, 0.35);
-    const step = stop / (targets.length + 1);
-    targets.forEach((e, i) => cbAt(cb.g + step * (i + 1), () => {
-      cb.ghosts.push({ x: h.x, y: h.y, face: h.face, g0: cb.g, ms: stop + 500 });
-      const [ux, uy] = uv(angTo(h, e)), x = e.x + ux * 12, y = e.y + uy * 10;
-      if (!blocked(x, y, 4)) { h.slide = null; h.x = x; h.y = y; }
-      h.aim = angTo(h, e) + 180; h.face = dirOf8(angTo(h, e)); cbPlay('attack', 3, 5, 40);
-    }));
+    // he is beside one after the other, and round the last of them, and in each place he leaves himself behind in the middle of a cut
+    const n = Math.max(5, targets.length), step = stop / (n + 1), BLOWS = [['attack', 3], ['back', 3], ['third', 3], ['attack', 4], ['back', 4]];
+    for (let i = 0; i < n; i++) cbAt(cb.g + step * (i + 0.6), () => {
+      const e = targets[i % targets.length], q = nearOn(e, h), last = i >= n - targets.length, w = last ? angTo(h, q) : angTo(h, q) + 72 + 144 * i, [ux, uy] = uv(w), r = (e.boss ? 24 : 13) + (e.r || 0) * 0.6;
+      cb.ghosts.push({ x: h.x, y: h.y, pose: cbHeroPose(), g0: cb.g, ms: stop + 420 - step * i });
+      const x = q.x + ux * r, y = q.y + uy * r * 0.8; if (!blocked(x, y, 4)) { h.slide = null; h.x = x; h.y = y; }
+      h.aim = angTo(h, q); h.face = dirOf8(h.aim); const [blow, f] = BLOWS[i % 5]; h.seq = [[blow, f, step + 40], [blow, 5, 60], [blow, 6, 60]]; h.t0 = cb.g;
+      cbVfx(blow === 'back' ? 'fang-cut-back' : 'fang-cut', h.x, h.y, { his: true, dir: dir8(h.aim) });
+      if (i < targets.length) cbVfx('fang-lines', q.x, q.y, { hold: true, until: cb.g + stop - step * (i + 0.6) });
+    });
     cbAt(cb.g + stop, () => {
       cbLog('  …every cut lands at once');
-      for (const e of targets) { cbImpact('blood-cuts', e.x, e.y - 14); cbImpact('blood-hit', e.x, e.y - 14, 120); cbHit(e, { what: a.name, dmg: a.damage * 100 * cuts, tier: a.tier, el: 'blood', m: { applies: cuts >= 2 ? '2 Rend' : '1 Rend' }, src: [h.x, h.y] }); e.rend = Math.min(9, e.rend + cuts - 2); }
+      for (const e of targets) { const q = nearOn(e, h); cbVfx('fang-open', q.x, q.y); cbHit(e, { what: a.name, dmg: a.damage * 100 * cuts, tier: a.tier, el: 'blood', m: { applies: cuts >= 2 ? '2 Rend' : '1 Rend' }, src: [h.x, h.y] }); e.rend = Math.min(9, e.rend + cuts - 2); }
       cb.stopUntil = cb.real + 160;
-      if (s) cbAt(cb.g + 400, () => { for (const gh of cb.ghosts) { const e = cbNearest(gh, T(3)); if (e) { cbImpact('slash-hit', e.x, e.y - 14); cbHit(e, { what: 'After-image', dmg: 60, tier: 'light', el: 'blood', src: [gh.x, gh.y], quiet: true }); } } });
+      if (s) cbAt(cb.g + 400, () => { for (const gh of cb.ghosts) { const e = cbNearest(gh, T(3)); if (e) { cbImpact('fang-hit', e.x, e.y - 14); cbHit(e, { what: 'After-image', dmg: 60, tier: 'light', el: 'blood', src: [gh.x, gh.y], quiet: true }); } } });
     });
   },
   'red-fox'(a, s) {
-    cb.redFox = { until: cb.g + a.lasts_s * 1000, clones: s ? 2 : 1 };
-    cbImpact('shadow-step', cb.hero.x, cb.hero.y - 14);
-    cb.redFox.fx = cbVfx('red-fox', cb.hero.x, cb.hero.y, { follow: true, under: true, until: cb.redFox.until });
-    cbLog('  a shadow fox runs beside him: every hit lands twice');
+    if (cb.redFox) for (const f of cb.redFox.foxes) f.goes();
+    cb.redFox = { until: cb.g + a.lasts_s * 1000, foxes: [] };
+    for (let k = 0; k < (s ? 2 : 1); k++) cb.redFox.foxes.push(foxAtHisSide(k));
+    cbLog('  a fox of fire runs beside him: every hit lands twice');
   },
   'pack-hunt'(a, s) {
     const h = cb.hero;
-    cb.moon = { until: cb.g + 3500 }; cbDim(3500, 0.5);
-    let sent = 0;
-    const send = (fx, fy, not) => {
-      if (sent >= a.max_foxes) return;
-      const e = alive().filter(o => !not.has(o)).sort((p, q) => p.hp / p.max - q.hp / q.max)[0];
-      if (!e) return;
-      sent++;
-      const deg = Math.atan2(e.y - 14 - fy, e.x - fx) * 180 / Math.PI;
-      cbShot({ name: 'spirit-fox', x: fx, y: fy, deg, range: Math.hypot(e.x - fx, e.y - 14 - fy) + 30, pierce: true, ghost: true, onHit: (o) => {
+    cbVfx('red-moon', CB.MID, 98); cbDim(3500, 0.5);          // Ashfang howls before it, at the head of the field
+    const chosen = new Set(); let sent = 0;
+    const send = (x, y, deg) => {
+      if (sent >= a.max_foxes) return; sent++;
+      foxOfThePack(x, y, deg, chosen, (f, o) => {
+        const src = [f.x, f.y];
         if (o.hp / o.max < a.execute_below) {
-          cbImpact('execute', o.x, o.y - 14); cb.stopUntil = cb.real + 90; cb.tint = { until: cb.real + 90, colour: '#ff2a2a' };
-          cbHit(o, { what: 'EXECUTE', dmg: o.hp, tier: 'crushing', el: 'blood', src: [fx, fy] });
-        } else { cbImpact('blood-hit', o.x, o.y - 14); cbHit(o, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'blood', src: [fx, fy] }); }
-        if (o.dead) cbAt(cb.g + 120, () => send(o.x, o.y - 14, new Set([o])));
-      } });
+          foxHits(f, o, 'fang-jaws'); cb.stopUntil = cb.real + 90; cb.tint = { until: cb.real + 90, colour: '#ff2a2a' };
+          cbHit(o, { what: 'EXECUTE', dmg: o.hp, tier: 'crushing', el: 'blood', src });
+        } else { foxHits(f, o, 'fang-maul'); cbHit(o, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'blood', src }); }
+        if (o.dead) cbAt(cb.g + 120, () => send(o.x, o.y, f.deg));      // every kill sends another one
+      });
     };
-    const n = s ? 5 : a.foxes, used = new Set();
-    for (let i = 0; i < n; i++) cbAt(cb.g + i * 110, () => { const [hx, hy] = cbHand(); send(hx, hy, used); });
+    const n = s ? 5 : a.foxes;                       // they come out of the ground round him, the first ones before him
+    for (let i = 0; i < n; i++) cbAt(cb.g + i * 110, () => { const w = h.aim + [38, -38, 100, -100, 180][i], [ux, uy] = uv(w); send(h.x + ux * 48, h.y + uy * 34, h.aim); });
   },
   // Archer
   'pinning-shot'(a, s) {

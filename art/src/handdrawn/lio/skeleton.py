@@ -20,7 +20,7 @@ STANCE = {1: (-1.5, 3.0, 0.0, 0.0, 24.0), -1: (1.4, -2.9, 0.0, 0.0, -10.0)}     
 HANDS = {1: (2.4, 6.0, -.6), -1: (2.8, -6.0, .2)}                                             # his fists at rest, in his chest's frame
 
 
-HOLDS = {'sword': 'plain-sword', 'knight': 'broadsword', 'heavy': 'bearded-axe'}              # what he holds, unless a pose says otherwise
+HOLDS = {'sword': 'plain-sword', 'knight': 'broadsword', 'heavy': 'bearded-axe', 'daggers': 'twin-knives'}             # what he holds, unless a pose says otherwise
 REACH = 8.4                                         # how far a fist gets from its shoulder
 
 
@@ -31,13 +31,14 @@ class Pose:
     (ahead, to his right, up); flap: how far his capelet stands out behind him. face: which one he makes. sweep: the way his blade has just come: [(fist, way), ...]. before: the poses that led here, the last one
     first. rests: he stands as he always does. lies: his body lies so far down. seen: what a view shows otherwise; sure: that this is how it holds the sword (order.py leaves it). gone: what isn't there. dropped: what he held lies on the ground: where in the picture its grip is (across, up), how high over that spot, and
     how it is turned there. kit: which weapons he fights with, so how he moves; holds: which one it is (gear.py). swing: how far the lantern swings to his right.
+    off: the way the dagger in his left hand points; None: as the right one does, on his other side. let_go: as dropped, of that one.
     grip: how far along what he holds his left hand is from his right one, if it needs both (it slides as far as it has to); slide: how far his right hand has gone up the haft; edge: the way its edge looks (to his right, up); butt: how far the haft
     goes on behind that hand, where it isn't its whole length (views.fitted)."""
 
-    def __init__(self, rf=None, lf=None, rh=None, lh=None, way=(24, -38), shield=(-34, 4, 0), face='calm', sweep=(), before=(), rests=False, seen=None, sure=False, gone=(), dropped=None, kit='sword', holds=None, grip=None, edge=None, butt=None, bare=(), **kw):
+    def __init__(self, rf=None, lf=None, rh=None, lh=None, way=(24, -38), shield=(-34, 4, 0), face='calm', sweep=(), before=(), rests=False, seen=None, sure=False, gone=(), dropped=None, kit='sword', holds=None, grip=None, edge=None, butt=None, bare=(), off=None, let_go=None, **kw):
         self.rf, self.lf, self.rh, self.lh, self.way, self.shield, self.face, self.sweep, self.before = rf, lf, rh, lh, way, shield, face, sweep, before
         self.rests, self.seen, self.sure, self.gone, self.dropped, self.kit, self.holds = rests, seen or {}, sure, gone, dropped, kit, holds or HOLDS.get(kit)
-        self.grip, self.edge, self.butt, self.bare = grip, edge, butt, bare
+        self.grip, self.edge, self.butt, self.bare, self.off, self.let_go = grip, edge, butt, bare, off, let_go
         for n, v in PARAMS.items():
             setattr(self, n, kw.pop(n, v))
         if kw:
@@ -89,13 +90,14 @@ class Pose:
         a = self.chest()(SHOULDER[0], side * SHOULDER[1], SHOULDER[2])
         return (a, *joint(a, self.fist(side), UPPER, LOWER, self.ground().way(-.8, side * .7, -.6)))
 
-    def blade(self):
+    def blade(self, side=1):
         """The way what he holds points."""
-        return heading(self.way[0] + self.turn, self.way[1])
+        az, el = self.way if side > 0 else self.off or (-self.way[0], self.way[1])
+        return heading(az + self.turn, el)
 
-    def palm(self):
-        """The middle of his right fist: what he holds goes through it."""
-        _, el, w = self.arm(1)
+    def palm(self, side=1):
+        """The middle of a fist: what he holds goes through it."""
+        _, el, w = self.arm(side)
         return tuple(b + .9 * v for b, v in zip(w, unit(tuple(b - a for a, b in zip(el, w)))))
 
     def second(self):
@@ -127,9 +129,9 @@ class Pose:
         return tuple(v * min(1, most / far) for v in d) if far > .01 else (0.0, 0.0, 0.0)
 
 
-def shown(name, x, y, d, deg, away=0.0, edge=None):
+def shown(name, x, y, d, deg, away=0.0, edge=None, left=False):
     """A hold as it looks from there: his fist at (x, y) in the picture, from where he stands, and d further away from us than he is; what he holds at `deg` in the picture (0: to the right, 90: up), its end turned
-    away from us (up to .8) or towards us (down to -.8). edge: the way its edge looks in the picture."""
+    away from us (up to .8) or towards us (down to -.8). edge: the way its edge looks in the picture. left: his left hand."""
     a, t = math.radians(VIEWS[name]), math.radians(deg)
     c, s = math.cos(a), math.sin(a)
     long = (away * math.sin(t) + math.sqrt(away * away * math.sin(t) ** 2 - 4 * (1.25 * away * away - 1))) / 2
@@ -139,11 +141,29 @@ def shown(name, x, y, d, deg, away=0.0, edge=None):
     if edge is not None:
         q = math.cos(math.radians(edge)), math.sin(math.radians(edge))
         out['edge'] = math.degrees(math.atan2(s * q[0], c * q[0])), math.degrees(math.asin(q[1]))
-    return out
+    return {'lh': out['rh'], 'off': out['way'], 'sure': True} if left else out
 
 
 def staged(name, pose):
     """The pose as this view shows it."""
-    pose = copy.copy(pose)
-    vars(pose).update(pose.seen.get(name, {}))
+    pose, mine = copy.copy(pose), pose.seen.get(name, {})
+    vars(pose).update(mine)
+    if pose.kit == 'daggers':                       # a dagger that points at us is a stump
+        if 'way' not in mine:
+            pose.way = openly(VIEWS[name], pose.way, pose.turn)
+        if 'off' not in mine:
+            pose.off = openly(VIEWS[name], pose.off or (-pose.way[0], pose.way[1]), pose.turn)
     return pose
+
+
+def openly(yaw, way, turn=0.0, least=.76):
+    """The way of a short blade, turned no more than it needs so that one sees most of its length from there."""
+    a = math.radians(yaw)
+    c, s = math.cos(a), math.sin(a)
+
+    def long(az, el):
+        f, r, z = heading(az + turn, el)
+        return math.hypot(f * c + r * s, z + DEPTH * (f * s - r * c))
+    ways = [(abs(i) + 1.2 * abs(j), way[0] + 4 * i, max(-70, min(70, way[1] + 5 * j))) for i in range(-24, 25) for j in range(-6, 7)]
+    good = [w for w in ways if long(*w[1:]) >= least]
+    return min(good)[1:] if good else way

@@ -187,10 +187,10 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 
 | Verb | Name | What it does | Hit feel |
 |---|---|---|---|
-| Combo 1 | Cut | A 120° cut, 1 tiles, 70% | Light |
-| Combo 2 | Cut | A 120° cut, 1 tiles, 70% | Light |
+| Combo 1 | Cut | A 120° cut, 1.4 tiles, 70% | Light |
+| Combo 2 | Cut | A 120° cut, 1.4 tiles, 70% | Light |
 | Combo 3 | **Fang Dash** (finisher) | He dashes 2 tiles right through the first enemy, ending behind it, 160%, 2 Rend, +1 gauge if it hits (through the target to its back, cutting an X; hits from behind always crit) | Heavy |
-| Charge, half (250 ms) | Lunge | He dashes 1.5 tiles , 140% | Heavy |
+| Charge, half (250 ms) | Lunge | He dashes 1.5 tiles, 140% | Heavy |
 | Charge, full (600 ms) | **Pounce** | He dashes 3 tiles right through the first enemy, ending behind it, 240%, +1 gauge if it hits | Crushing |
 | Step | **Shadow Step** | 3 tiles, untouchable 0.2 s, 3 charges; cancels anything and the combo carries on. It attacks: shadow puff, 40%, 1 Rend | — |
 | Perfect Step | **Ghost** | Slow time; +1 Frenzy; the next tap is the **counter**: he reappears behind the attacker | — |
@@ -203,10 +203,10 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 
 | Slot | Art | Cooldown | What it does | Surged (3 Frenzy) |
 |---|---|---|---|---|
-| I | **Fox Step** | 5 s | Dashes 4 tiles through the line, hitting each; a kill resets it | No cooldown for 4 s |
-| II | **Thousand Cuts** | 10 s | Time stops (0.5 s, the field goes grey): he blinks between every enemy within 3 tiles, leaving red after-images, then every cut lands at once (1 Rend each) | Twice the cuts, and the after-images strike once more |
-| III | **Red Fox** | 14 s | A transform: a shadow fox clone runs beside him and repeats every attack (60%); a kill adds 1 s | Two clones |
-| Affinity | **Pack Hunt** | 20 s | Art moment; a red moon rises, Ashfang's spirit howls and spirit foxes run through the enemies; each executes one under 15% HP with its own freeze, and every kill sends another fox | Five foxes |
+| I | **Fox Step** | 5 s | He turns into a fox of fire and runs 4 tiles through the line, clawing each; the ground burns behind him; a kill resets it | No cooldown for 4 s |
+| II | **Thousand Cuts** | 10 s | Time stops (0.5 s, the field goes grey): he blinks between every enemy within 3 tiles, leaving red after-images and lines of light that hang on them, then every cut opens at once (1 Rend each) | Twice the cuts, and the after-images strike once more |
+| III | **Red Fox** | 14 s | For 6 s a fox of fire runs beside him and leaps at whoever he hits (60% of the blow again); a kill adds 1 s | Two foxes |
+| Affinity | **Pack Hunt** | 20 s | Art moment; a red moon rises, Ashfang howls before it and foxes of fire run for the enemies; each ends one under 15% HP between its jaws, with its own freeze, and every kill sends another fox | Five foxes |
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|

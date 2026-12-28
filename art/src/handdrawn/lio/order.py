@@ -17,7 +17,7 @@ from . import drawing, gear, poses, sheets, views
 from .skeleton import DEPTH, heading, staged
 
 HAIR, REACH = 8.0, 8.5                              # how far from the middle of his skull his hair ends; how far his fist comes from his shoulder
-LONGEST = {'sword': 'plain-sword', 'knight': 'longsword', 'heavy': 'great-axe'}
+LONGEST = {'sword': 'plain-sword', 'knight': 'longsword', 'heavy': 'great-axe', 'daggers': 'kris-pair'}
 HEAD = {'head', 'hair', 'hood', 'scarf'}
 ARM = {'right arm', 'right hand', 'right pad'}
 sub = lambda a, b: tuple(p - q for p, q in zip(a, b))
@@ -54,21 +54,41 @@ def judge(view, pose):
     """What is wrong with it, in words."""
     pose = views.fitted(view, pose)
     q = staged(view, pose)
-    if 'blade' in q.gone or q.dropped:
+    if q.dropped or 'blade' in q.gone and q.holds not in gear.DAGGERS:
         return []
-    hand, way, (butt, long, top, wide) = q.arm(1)[2], q.blade(), gear.stick(q.holds)
-    tip, skull = on(hand, way, long), q.head().o
     keep = {}
     views.draw(view, pose, keep=keep)
     at = keep['at']
     e = drawing.Eye(drawing.canvas(), views.VIEWS[view])
     gear.lay(e, q)
     e.close()
+    said = in_hand(q, e, at) + (['his left: ' + s for s in in_hand(q, e, at, -1, 'left ')] if q.holds in gear.DAGGERS else [])
+    through, v = {}, views.VIEWS[view]
+    face = heading(q.shield[0] + q.turn, q.shield[1])
+    ours = q.holds in gear.SHIELDS and -v.s * face[0] + v.c * face[1] + .5 * face[2] > .1      # it looks our way (from behind it, his arm is before it)
     part = lambda c: at.get(c, (0, 0, ''))[2]
-    blade = [c for c, s in e.at.items() if s[2] == 'blade']
-    seen = [c for c in blade if part(c) == 'blade']
+    for (x, y), s in at.items() if ours else ():    # what of him shows in the middle of his shield
+        if s[2] in ('left hand', 'left arm', 'cape', 'scarf', 'body', 'skirt') and all(any(part((x + dx * k, y + dy * k)) == 'shield' for k in range(1, 9)) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            through[s[2]] = through.get(s[2], 0) + 1
+    said += [f'{n} px of his {name} through his shield' for name, n in through.items() if n > 2]
+    x0, y0, x1, y1 = sheets.BOX                     # (its line lies one pixel further out)
+    out = sum(not (x0 < drawing.CX + x < x1 - 1 and y0 < drawing.GY - 1 - y < y1 - 1) for x, y in at)
+    if out:
+        said.append(f'{out} px over the edge of its cell')
+    return said
+
+
+def in_hand(q, e, at, side=1, n=''):
+    """What is wrong with what he holds in this hand. e: all that he holds, without him; at: what one sees."""
+    if n + 'blade' in q.gone:
+        return []
+    hand, way, (butt, long, top, wide) = q.arm(side)[2], q.blade(side), gear.stick(q.holds)
+    tip, skull = on(hand, way, long), q.head().o
+    part = lambda c: at.get(c, (0, 0, ''))[2]
+    blade = [c for c, s in e.at.items() if s[2] == n + 'blade']
+    seen = [c for c in blade if part(c) == n + 'blade']
     head = sum(part(c) in HEAD for c in blade)
-    fist = sum(s[2] in ('right hand', 'grip', 'guard') for s in at.values())
+    fist = sum(s[2] in ((n or 'right ') + 'hand', n + 'grip', n + 'guard') for s in at.values())
     mid = e.px(skull)
     over = sum(math.dist(c, mid) < 6 for c in seen)
     bits = pieces(seen)
@@ -105,17 +125,6 @@ def judge(view, pose):
         said.append(f'the blade in pieces of {[len(b) for b in bits]}')
     if over > 4:
         said.append(f'{over} px of blade over his head')
-    through, v = {}, views.VIEWS[view]
-    face = heading(q.shield[0] + q.turn, q.shield[1])
-    ours = q.holds in gear.SHIELDS and -v.s * face[0] + v.c * face[1] + .5 * face[2] > .1      # it looks our way (from behind it, his arm is before it)
-    for (x, y), s in at.items() if ours else ():    # what of him shows in the middle of his shield
-        if s[2] in ('left hand', 'left arm', 'cape', 'scarf', 'body', 'skirt') and all(any(part((x + dx * k, y + dy * k)) == 'shield' for k in range(1, 9)) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-            through[s[2]] = through.get(s[2], 0) + 1
-    said += [f'{n} px of his {name} through his shield' for name, n in through.items() if n > 2]
-    x0, y0, x1, y1 = sheets.BOX                     # (its line lies one pixel further out)
-    out = sum(not (x0 < drawing.CX + x < x1 - 1 and y0 < drawing.GY - 1 - y < y1 - 1) for x, y in at)
-    if out:
-        said.append(f'{out} px over the edge of its cell')
     return said
 
 

@@ -97,7 +97,7 @@ for (const name of names) {
   }
   manifest.effects[name] = {
     name: meta.name, frame: [w, h], anchor: [OX + M - x0, OY + M - y0], frames: n, fps, loop: !!meta.loop,
-    duration: meta.duration, dirs: dirs > 1 ? DIRS8 : null, cols, rows_per_dir: rowsPerDir, sheets, light_scale: LS, cues: meta.cues ?? {},
+    duration: meta.duration, ...(meta.softEnd === false ? { soft_end: false } : {}), dirs: dirs > 1 ? DIRS8 : null, cols, rows_per_dir: rowsPerDir, sheets, light_scale: LS, cues: meta.cues ?? {},
     place: meta.place ?? "ground", desc: meta.desc,
   };
   console.log(`${name}: ${n} frames x ${dirs} dir, ${w}x${h}, ${((Date.now() - t0) / 1000).toFixed(1)} s`);

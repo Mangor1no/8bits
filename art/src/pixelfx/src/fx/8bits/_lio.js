@@ -161,6 +161,7 @@ export function cut(w) {
     const f = facing(o.deg), arcs = w.arcs(o.deg, C), main = arcs[arcs.length - 1], end = travel({ ...main, R: main.R - main.W * 0.3 }, main.span), flat = !w.upright;
     const spawn = ps.spawn.bind(ps);                // what flies off beyond him flies behind him
     ps.spawn = (k, x, y, vx, vy, life, col, size, delay = 0, flag = 0) => spawn(k, x, y, vx, vy, life, col, size, delay, flag | ((flat ? y < main.cy : f.away) ? PF.BACK : 0));
+    const beyond = flat && !!w.deep && end.y < main.cy;            // (deep: where it stops lies behind him, so its glint does too)
     let t = 0, landed = false;
     const glint = (p) => {
       const g = t - main.t0 - main.sweep * 0.7;
@@ -176,13 +177,14 @@ export function cut(w) {
             const [x, y] = onSwing(main, main.R, main.span * R.range(0.35, 1)), ox = x - main.cx, oy = y - main.cy, l = Math.hypot(ox, oy) || 1, v = R.range(24, 90);
             ps.spawn(P.MOTE, x, y, (ox / l) * v, (oy / l) * v - 8, R.range(0.18, 0.36), C[4 + R.int(0, 1)], 0.6);
           }
-          if (flat || !f.hidden) lights.add(end.x, end.y, f.away ? 18 : 26, C[3], !flat && f.away ? 0.2 : 0.4, 0.18);
+          if ((flat || !f.hidden) && !(beyond && Math.abs(end.x) < 14)) lights.add(end.x, end.y, f.away ? 18 : 26, C[3], !flat && f.away ? 0.2 : 0.4, 0.18);
           w.land?.({ ps, lights, R, C, f, end, main });
         }
         ps.update(dt); lights.update(dt);
       },
       drawBack(p) {
         if (f.away || w.round) w.ground?.(p, { t, C, f });
+        if (beyond) glint(p);
         if (flat) for (const s of arcs) crescent(p, s, t, -1); else if (f.away) { for (const s of arcs) crescent(p, s, t); glint(p); }
         if (f.hidden) p.glow = () => {};
         ps.draw(p, "back");
@@ -191,7 +193,7 @@ export function cut(w) {
       draw(p) {
         if (!f.away && !w.round) w.ground?.(p, { t, C, f });
         if (flat) for (const s of arcs) crescent(p, s, t, 1); else if (!f.away) for (const s of arcs) crescent(p, s, t);
-        if (flat || !f.away) glint(p);
+        if (flat ? !beyond : !f.away) glint(p);
         ps.draw(p, "front"); lights.draw(p);
       },
     };

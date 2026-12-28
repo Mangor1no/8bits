@@ -8,11 +8,11 @@ from .skeleton import VIEWS as YAWS
 from .skeleton import View, staged
 
 VIEWS = {name: View(yaw) for name, yaw in YAWS.items()}
-FRONT = ['scarf end', 'satchel', 'left leg', 'right leg', 'skirt', 'body', 'lantern', 'hood', 'left arm', 'right arm', 'cape', 'left pad', 'right pad', 'mantle', 'scarf', 'head', 'hair', 'blade', 'guard', 'grip', 'left hand', 'shield', 'right hand']
-BACK = ['shield', 'left hand', 'blade', 'guard', 'grip', 'right hand', 'left leg', 'right leg', 'lantern', 'skirt', 'body', 'satchel', 'left arm', 'right arm', 'head', 'scarf', 'cape', 'left pad', 'right pad', 'mantle', 'hood', 'hair', 'scarf end']
+FRONT = ['scarf end', 'satchel', 'left leg', 'right leg', 'skirt', 'body', 'lantern', 'hood', 'left arm', 'right arm', 'cape', 'left pad', 'right pad', 'mantle', 'scarf', 'head', 'hair', 'blade', 'guard', 'grip', 'left blade', 'left guard', 'left grip', 'left hand', 'shield', 'right hand']
+BACK = ['shield', 'left blade', 'left guard', 'left grip', 'left hand', 'blade', 'guard', 'grip', 'right hand', 'left leg', 'right leg', 'lantern', 'skirt', 'body', 'satchel', 'left arm', 'right arm', 'head', 'scarf', 'cape', 'left pad', 'right pad', 'mantle', 'hood', 'hair', 'scarf end']
 
 
-LOOSE = ['shield', 'left hand', 'blade', 'guard', 'grip', 'right hand']        # what moves about before him and behind him
+LOOSE = ['shield', 'left blade', 'left guard', 'left grip', 'left hand', 'blade', 'guard', 'grip', 'right hand']        # what moves about before him and behind him
 
 
 def sorted_in(order, at):
@@ -72,11 +72,13 @@ def draw(name, pose, cv=None, wears='wick', style='short', looks='male', only=No
     return parts
 
 
-CRUMB = 6                                           # fewer pixels than that are no haft
+CRUMB = 6                                           # fewer pixels than that are no haft, and no dagger
 
 
 def fitted(name, pose):
     """The pose with the haft of what he holds cut off behind him, where so little of its end would look out on the other side of him that it is a crumb; and without the crumbs of it that show between his arm and his hair."""
+    if pose.holds in gear.DAGGERS:
+        return hidden(name, pose)
     if pose.holds not in gear.HEAVY or pose.dropped or pose.butt is not None:
         return pose
     q = staged(name, pose)
@@ -107,6 +109,22 @@ def fitted(name, pose):
         return pose
     out = copy.copy(pose)
     out.butt, out.bare = max(2.2, -max(left) - 1.0) if left else None, frozenset(bare)
+    return out
+
+
+def hidden(name, pose):
+    """The pose without a dagger that is behind him, all but a crumb of it."""
+    keep = {}
+    draw(name, pose, keep=keep)
+    gone = ()
+    for n, side in (('', 'right '), ('left ', 'left ')):
+        mine = [s[2] for s in keep['at'].values() if s[2] in (n + 'blade', n + 'guard', n + 'grip', side + 'hand')]
+        if mine.count(n + 'blade') <= 2 * CRUMB and len(mine) - mine.count(n + 'blade') < 4 or mine.count(n + 'blade') < 3:
+            gone += (n + 'blade', n + 'guard', n + 'grip')
+    if not gone:
+        return pose
+    out = copy.copy(pose)
+    out.gone = (*pose.gone, *gone)
     return out
 
 

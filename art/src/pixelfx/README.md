@@ -13,10 +13,14 @@ Ours:
   - `_wrap.js`: `wrap(base, { palette, duration, skip, opts, dirs, cues })` plays a library effect
     recoloured, cut to `duration`, started `skip` seconds in.
   - `_lio.js`: what Lio's own blows are made of since 2026-12-28 (crescents of light drawn for each of the eight ways he
-    faces, teeth of ice, splinters, cracks, frozen ground, dust): the `dawn-*` of the Knight and the `frost-*`, `glacier-*`
-    and `blizzard-*` of the Breaker. `_ram.js`, `_storm.js` and `_quake.js` are built on it.
+    faces, teeth of ice, splinters, cracks, frozen ground, dust): the `dawn-*` of the Knight, the `frost-*`, `glacier-*`
+    and `blizzard-*` of the Breaker, the `fang-*` of the Assassin. `_ram.js`, `_storm.js`, `_quake.js`, `_call.js`, `_lines.js` and
+    `_shade.js` (what the Assassin leaves behind as he steps) are built on it.
+  - `_fox.js`: the Assassin's fire and claws. `_foxes.js`: the fox of fire (`fox-run`, `fox-stand`, `fox-leap`, `fox-bite`) and the fox of
+    shadow (`shade-leap`), out of `_fox-drawings.js`: drawings placed by hand in `art/src/handdrawn/fox.py`, which writes that file
+    (`python3 -m handdrawn.fox` from `art/src`). `red-moon`: Ashfang howls before the moon.
   - Drawn for the top-down camera:
-    `_front` (a front as wide as the arena: `snow-front`, `wave-front`), `fox-dash`, `bell-ring`.
+    `_front` (a front as wide as the arena: `snow-front`, `wave-front`), `bell-ring`.
 - `tools/export.mjs`: renders every effect in `src/fx/8bits` into the game's sheets
   (`art/sprites/fx/vfx/`, `vfx.json`). Run through `python3 build.py vfx` from `art/src`.
 - `tools/render.mjs` (upstream): `node tools/render.mjs 8bits/<name> --zoom 2` writes a contact sheet
