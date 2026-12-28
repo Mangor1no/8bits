@@ -255,32 +255,32 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | Verb | Name | What it does | Hit feel |
 |---|---|---|---|
 | Combo 1 | Arrow | A shot, 7 tiles, 100% | Light |
-| Combo 2 | Arrow | A shot, 7 tiles, 100% | Light |
-| Combo 3 | **Starshot** (finisher) | A shot, 9 tiles, pierces, 170%, Mark, +1 gauge if it hits | Heavy |
+| Combo 2 | Arrow | A shot, 7 tiles, 100%, low out of a lunge | Light |
+| Combo 3 | **Starshot** (finisher) | A shot, 9 tiles, pierces, 170%, Mark, +1 gauge if it hits; stars stay behind on its way, joined like a picture in the sky | Heavy |
 | Charge, half (250 ms) | Drawn arrow | A shot, pierces, 150% | Heavy |
-| Charge, full (600 ms) | **Comet Draw** | A shot, 14 tiles, pierces, 260%, +1 gauge if it hits | Crushing |
-| Step | **Backflip** | 2.5 tiles, untouchable 0.2 s, 2 charges; cancels anything and the combo carries on. It attacks: backflip arrow, 50% | — |
-| Perfect Step | **Hawk Eye** | Slow time; +1 Focus; the next tap is the **counter**: a Comet Draw at once | — |
+| Charge, full (600 ms) | **Comet Draw** | A comet, 14 tiles, pierces, 260%, +1 gauge if it hits | Crushing |
+| Step | **Backflip** | 2.5 tiles, away from whoever is nearest (he turns to them first), untouchable 0.2 s, 2 charges; cancels anything and the combo carries on. It attacks: backflip arrow, 50% | — |
+| Perfect Step | **Hawk Eye** | A hawk's eye opens over whoever struck; slow time; +1 Focus; the next tap is the **counter**: a Comet Draw at once | — |
 | Position | — | Arrows fire at full power on the run; a piercing shot crits every enemy after the first; Marked enemies crit | — |
 | Gauge | **Focus** (3 pips) | At 3, the next Art is **Surged** | — |
 
-**Starburst** (the Archer's reaction): Comet Draw or Starshot on a **Marked** enemy pops the Mark: +60% and three shards of starlight split off to the nearest enemies (60% each). Crushing feel.
+**Starburst** (the Archer's reaction): Comet Draw or Starshot on a **Marked** enemy (a star stands over them) bursts the Mark: +60%, and three splinters of the star fly to the nearest enemies (60% each). Crushing feel.
 
 ### Arts
 
 | Slot | Art | Cooldown | What it does | Surged (3 Focus) |
 |---|---|---|---|---|
-| I | **Pinning Shot** | 6 s | A heavy arrow pierces the line and carries the first enemy back until it hits a wall: pinned (stunned 1.5 s); hits on a pinned enemy count as a Crash | Carries every enemy on the line |
+| I | **Pinning Shot** | 6 s | A heavy arrow pierces the line and carries the first enemy back until it hits a wall: an arrow of light stands in its shadow and holds it, pinned (stunned 1.5 s); hits on a pinned enemy count as a Crash | Carries every enemy on the line |
 | II | **Split Arrow** | 7 s | One arrow; on its first hit it splits into 3, and each of those splits again | One more generation |
-| III | **Venom Bloom** | 10 s | The arrow plants a flower in a cloud of venom (6.5 tiles wide): for 5 s everything in the cloud takes Venom every 0.6 s; an enemy that dies Envenomed bursts into a cloud that Envenoms its neighbours (contagion) | Two flowers |
-| Affinity | **Starfall** | 20 s | Art moment; one arrow straight up out of the screen, Ithiel's spirit draws beside him, the sky darkens and a comet falls on every enemy on screen (Marked ones first, +60%); every crit sends another | A second wave |
+| III | **Venom Bloom** | 10 s | Where the arrow goes into the ground a nightshade comes up, its vines 6.5 tiles wide: for 5 s it breathes every 0.6 s, and everything on them takes Venom; an enemy that dies Envenomed bursts, and its neighbours have it (contagion) | Two flowers |
+| Affinity | **Starfall** | 20 s | Art moment; one arrow straight up out of the screen, Ithiel's spirit beside him. The field darkens, the Hunter stands up over it star by star, draws his own bow, and a star falls on every enemy on screen (Marked ones first, +60%); every crit sends another | A second wave |
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
 | I | Bowstring | Stat | 5 | +5% bow damage | +25% |
 | I | Poise | Attr | 3 | +5 DEX | +15 DEX |
 | I | Nimble | Stat | 2 | +3% Dodge | +6% |
-| I | **Pinning Shot** | Art · Weapon | 1 | A heavy arrow pierces the line and carries the first enemy back until it hits a wall: pinned (stunned 1.5 s); hits on a pinned enemy count as a Crash | |
+| I | **Pinning Shot** | Art · Weapon | 1 | A heavy arrow pierces the line and carries the first enemy back until it hits a wall: an arrow of light stands in its shadow and holds it, pinned (stunned 1.5 s); hits on a pinned enemy count as a Crash | |
 | I | Tipped Arrows | Stat | 3 | +5% chance for arrows to apply Venom | +15% |
 | | | | **14** | | |
 | II | **Split Arrow** | Art · Weapon | 1 | One arrow; on its first hit it splits into 3, and each of those splits again | |
@@ -291,7 +291,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | II | *Notable:* **Ricochet** | Notable | 1 | Arrows bounce once to another enemy within 3 tiles, at 60% damage | |
 | II | *Notable:* **Never Miss** | Notable | 1 | Arrows can't be dodged; +10% hit damage | |
 | | | | **14** | | |
-| III | **Venom Bloom** | Art · Weapon | 1 | The arrow plants a flower in a cloud of venom (6.5 tiles wide): for 5 s everything in the cloud takes Venom every 0.6 s; an enemy that dies Envenomed bursts into a cloud that Envenoms its neighbours (contagion) | |
+| III | **Venom Bloom** | Art · Weapon | 1 | Where the arrow goes into the ground a nightshade comes up, its vines 6.5 tiles wide: for 5 s it breathes every 0.6 s, and everything on them takes Venom; an enemy that dies Envenomed bursts, and its neighbours have it (contagion) | |
 | III | Keen Eye | Stat | 5 | +10% crit damage | +50% |
 | III | Wind Reader | Stat | 4 | +5% projectile speed; at rank 4, +1 arrow on Split Arrow | +20%, +1 arrow |
 | III | Lingering Venom | Stat | 4 | +6% Venom damage; Venom lasts 0.5 s longer | +24%, +2 s |
@@ -305,7 +305,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | **Blightbow** | Every arrow applies 1 Venom; Venom stacks to 12 (base 8) | +10% Venom damage | +40% Venom damage |
 | **Windrunner** | +30% attack speed; arrows chain to 1 more enemy; **−20% crit damage** | +5% attack speed | +50% attack speed |
 
-**Affinity Art (Elves, Trusted):** **Starfall** (Spell): Art moment; one arrow straight up out of the screen, Ithiel's spirit draws beside him, the sky darkens and a comet falls on every enemy on screen (Marked ones first, +60%); every crit sends another. *Taught by Ithiel.*
+**Affinity Art (Elves, Trusted):** **Starfall** (Spell): Art moment; one arrow straight up out of the screen, Ithiel's spirit beside him. The field darkens, the Hunter stands up over it star by star, draws his own bow, and a star falls on every enemy on screen (Marked ones first, +60%); every crit sends another. *Taught by Ithiel.*
 **Flick's Pick:** Pinning Shot → Bowstring → Tipped Arrows → Split Arrow → Ricochet → Never Miss → Venom Bloom → Lingering Venom → Split Shaft → Blightbow.
 
 ---

@@ -4,7 +4,7 @@
 
 // Browsers may keep index.html for 10 minutes after a release, too. If it is older than these scripts, open it at an address that no
 // cache has seen. Raise the number here and in <html data-page> when a release changes what the scripts find in index.html.
-const PAGE = '50', FRESH = '?page=' + PAGE;
+const PAGE = '51', FRESH = '?page=' + PAGE;
 const STALE = document.documentElement.dataset.page !== PAGE && location.search !== FRESH;
 if (STALE) location.replace(location.pathname + FRESH + location.hash);
 else if (location.search === FRESH) history.replaceState(null, '', location.pathname + location.hash);
@@ -21,7 +21,7 @@ const DEG = { right: 0, down: 90, left: 180, up: 270 };
 Object.assign(DEG, { 'down-right': 45, 'down-left': 135, 'up-left': 225, 'up-right': 315 });
 // what he does: its drawings, ms to each, where it stands on his sheet [its block of eight rows, the first drawing in them], what a button says, and what
 // a stance shows instead that isn't drawn anew yet (art/src/handdrawn/lio): the older sheets have only the first drawings of each block
-const DRAWN = new Set(['knight', 'heavy', 'daggers']);
+const DRAWN = new Set(['knight', 'heavy', 'daggers', 'bow']);
 const ACTIONS = [['idle', 10, 140, [0, 0], 'Idle'], ['run', 8, 90, [1, 0], 'Run'], ['step', 5, 60, [0, 10], 'Step', 'run'],
   ['attack', 8, 80, [2, 0], 'Attack 1'], ['back', 8, 80, [1, 10], 'Attack 2', 'attack'], ['third', 8, 80, [2, 10], 'Attack 3', 'attack'],
   ['run_attack', 8, 80, [3, 0], 'Running attack 1'], ['run_back', 8, 80, [3, 10], 'Running attack 2', 'run_attack'], ['run_third', 8, 80, [4, 10], 'Running attack 3', 'run_attack'],
@@ -149,12 +149,7 @@ function projFrame(ctx, name, deg, k, cx, cy) {
 // arrow or bolt (they read well at this size), the arcane orb, or a shard drawn pixel by pixel at the exact angle.
 const LANCE_SHARD = { len: 12, w: 2.4, mid: 0.3, out: '#2b1252', hi: '#ffffff', mid2: '#ecc8ff', lo: '#9a48ec' };
 const SHOT_FX = {
-  'starshot':      { len: 24, w: 2, core: [255, 255, 255], glow: [150, 205, 255], spark: [225, 245, 255], flare: 3, sparks: true },
-  'piercing-shot': { len: 30, w: 1, core: [255, 250, 230], glow: [230, 200, 120], spark: [255, 240, 190], flare: 2, lines: true },
-  'comet-draw':    { len: 60, w: 4, core: [255, 255, 255], glow: [100, 170, 255], spark: [215, 238, 255], flare: 5, sparks: true },
-  'venom-arrow':   { len: 12, w: 1, core: [215, 255, 150], glow: [110, 190, 60], spark: [150, 225, 90], flare: 1, drips: true },
-  'volley-arrow':  { len: 10, w: 1, core: [255, 255, 255], glow: [200, 215, 230] },
-  // the other weapons' shots, Arts and charges
+  // the staff's and the crossbow's shots, Arts and charges (the bow's fly as stars: combat-stars.js)
   'arcane-bolt':    { head: 'arcane-bolt', back: 5, len: 14, w: 1, core: [250, 235, 255], glow: [154, 72, 236], spark: [214, 164, 255], sparks: true },
   'arcane-spark':   { head: 'arcane-spark', back: 4, len: 10, w: 1, zig: 1.5, core: [255, 240, 255], glow: [154, 72, 236], spark: [214, 164, 255], sparks: true },
   'lightning-lance': { head: LANCE_SHARD, len: 56, w: 2, zig: 3.5, core: [255, 255, 255], glow: [154, 72, 236], spark: [236, 200, 255], flare: 3, sparks: true, flicker: true },
@@ -287,10 +282,10 @@ const dir8 = deg => DIR8[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 // His blows carry the light of his rank (docs/systems/combat.md): how much of it, and which tone has the place of the gold. A Wick's have none yet.
 const RANK_LIGHT = { Wick: [0, '#c6d2e6'], Spark: [0.3], Flame: [0.5], Blaze: [0.75], Torch: [1], Flickering: [1, '#a060ff'], Beacon: [1.3], Keeper: [1.5, '#fff6e4'] };
 const ICE_TONE = { Wick: '#86c2ee', Keeper: '#dcf3ff' };       // the Breaker strikes ice out of the ground, and ice is blue before he has any light: only its shine comes with his rank
-const FIRE_TONE = { Flickering: '#a060ff', Keeper: '#ffd488' }, FIRE_LIFT = { Keeper: '#c07818' };    // the Assassin's fire is red before he has any light, too; a Keeper's is gold down to its darkest (dark gold is mud)
+const FIRE_TONE = { Flickering: '#a060ff', Keeper: '#ffd488' }, FIRE_LIFT = { Keeper: '#c07818' };    // the Assassin's fire is red before he has any light, too, and the Archer's stars are blue; a Keeper's are gold down to their darkest (dark gold is mud). Stars have some light of their own, whoever shoots them
 function rankLight(name = '') {
-  const rank = $('power').checked ? $('rank').value : 'Wick', [much, own] = RANK_LIGHT[rank], tone = name.startsWith('frost') ? ICE_TONE[rank] ?? own : /^(fang|fox)-/.test(name) ? FIRE_TONE[rank] : name.startsWith('shade') ? (rank === 'Flickering' ? own : null) : own;      // (what he leaves behind is a shadow, a Keeper's too)
-  return [rank === 'Flickering' && hash01(Math.floor(state.clock / 70)) < 0.3 ? 0.15 : much, tone, tone && tone === FIRE_TONE[rank] ? FIRE_LIFT[rank] : null];      // (it keeps failing)
+  const rank = $('power').checked ? $('rank').value : 'Wick', [much, own] = RANK_LIGHT[rank], tone = name.startsWith('frost') ? ICE_TONE[rank] ?? own : /^(fang|fox|sky)-/.test(name) ? FIRE_TONE[rank] : name.startsWith('shade') ? (rank === 'Flickering' ? own : null) : own;      // (what he leaves behind is a shadow, a Keeper's too)
+  return [rank === 'Flickering' && hash01(Math.floor(state.clock / 70)) < 0.3 ? 0.15 : name.startsWith('sky') ? Math.max(0.5, much) : much, tone, tone && tone === FIRE_TONE[rank] ? FIRE_LIFT[rank] : null];      // (it keeps failing)
 }
 // a drawing in another tone, as light and as dark as it was
 function inTone(im, sx, sy, w, h, tone, lift) {

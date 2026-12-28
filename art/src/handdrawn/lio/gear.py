@@ -1,10 +1,13 @@
 """What Lio holds: laid as solids into the same eye, so that it is before him or behind him wherever it is."""
+import functools
 import math
 
 from handdrawn.doubt.drawing import hose, loft, rod
 from lib.plate import Frame, cross, dot, ring, turned, unit
 
 from .skeleton import DEPTH, heading
+
+BITS = 'string', 'arrow', 'point'                    # of a bow, besides its limbs and its grip: the string and an arrow's shaft are a pixel thin and have no line round them
 
 
 def across(e, way):
@@ -239,6 +242,131 @@ def dagger(e, pose, kind, side):
     e.lay(n + 'blade', hose(e, pts, [(wide * k, wide * k) for k in (.92, 1, .96, .88, .76, .6, .42, .16)], g, snap, n=10), lambda s: 'àáâã'[sum(s.light > t for t in (-.25, .12, .62))])
 
 
+# ---- a bow in his left hand, and an arrow on it
+BOWS = {                                            # how long a limb is, how far the string is from the grip at rest, how thick a limb is there and at its tip, how far its ends turn ahead again, its wood, what the grip is wound with
+    'shortbow': (9.6, 4.6, 1.0, .7, 0, 'äåæ', 'tu'), 'recurve-bow': (11.4, 4.6, 1.05, .75, 130, 'èéê', 'CD'), 'longbow': (13.0, 4.6, 1.0, .66, 0, 'ìíî', 'GH')}
+ARROW = 13.4                                        # from its nock to its point
+OVER = 1.7                                          # how far over his fist it lies
+
+
+HOOK = .82                                          # where the string is tied to a recurve: from there on its ends turn ahead
+
+
+def limb(kind, bend, n=17):
+    """A limb, from the grip to its tip, (along the bow, towards what he aims at): bent back by so many degrees. The ends of a recurve turn ahead again."""
+    long, curl = BOWS[kind][0], BOWS[kind][4]
+    u = a = 0.0
+    out = [(u, a)]
+    for i in range(n):
+        t = (i + .5) / n
+        turn = math.radians(bend * min(1, t / HOOK) - curl * max(0, t - HOOK) / (1 - HOOK) if curl else bend * t)
+        u, a = u + long / n * math.cos(turn), a - long / n * math.sin(turn)
+        out.append((u, a))
+    return out
+
+
+def tied(kind):
+    """Which of its points the string is tied to."""
+    return round(17 * HOOK) if BOWS[kind][4] else 17
+
+
+@functools.lru_cache(None)
+def bent(kind, pull):
+    """How far its limbs are bent with the string so far behind the grip: a limb keeps its length, and so does the string."""
+    brace = BOWS[kind][1]
+
+    def find(off):
+        lo, hi = 2.0, 170.0
+        for _ in range(26):
+            m = (lo + hi) / 2
+            lo, hi = (m, hi) if off(*limb(kind, m)[tied(kind)]) < 0 else (lo, m)
+        return lo
+    rest = find(lambda u, a: -a - brace)
+    if pull <= brace + .05:
+        return rest
+    half = limb(kind, rest)[tied(kind)][0]
+    return find(lambda u, a: half - math.hypot(u, pull + a))
+
+
+def thread(e, a, b, part, paint, snap, over=.4):
+    """A line a pixel wide from a to b, for what is too thin for a solid. paint: its tone, so far along it (0 to 1)."""
+    (x0, y0), (x1, y1), (d0, d1) = e.px(a), e.px(b), (e.v.near(*q[:2]) + DEPTH * q[2] for q in (a, b))
+    n = max(1, math.ceil(max(abs(x1 - x0), abs(y1 - y0))))
+    for i in range(n + 1):
+        t = i / n
+        q, d = (math.floor(x0 + (x1 - x0) * t + snap[0]), math.floor(y0 + (y1 - y0) * t + snap[1])), d0 + (d1 - d0) * t + over
+        if (q not in e.at or e.at[q][0] < d) and (q[1] + .5 + DEPTH * d) / (1 + DEPTH * DEPTH) > -.3:      # (not under the ground)
+            e.at[q] = d, paint(t), part, True
+
+
+def arrow(e, nock, way, snap, long=ARROW):
+    """Its shaft; its head, and three feathers, of which one sees two."""
+    at = lambda d: tuple(p + d * v for p, v in zip(nock, way))
+    thread(e, at(.6), at(long - 1.6), 'arrow', lambda t: 'ò' if .18 < t else 'ñ', snap)
+    e.lay('point', rod(e, at(long - 2.6), at(long + .4), ((0, 1.0), (.25, 1.15), (.7, .7), (1, .1)), snap, n=8), lambda s: '{' if s.light > .3 else ']')
+    e.lay('point', rod(e, at(1.5), at(4.5), ((0, 1.05), (.75, 1.05), (1, .4)), snap, n=8), lambda s: 'õ' if 1.1 < s.t < 2.0 else 'ô' if s.light > .1 else 'ó')
+
+
+def held_bow(e, pose):
+    """Where it is: the middle of its grip, the way he aims, the way of its upper limb, how far behind the grip the string is, and where his right hand has it."""
+    p, aim, nock = pose.palm(-1), pose.blade(), None
+
+    def limbs(aim):
+        x = heading(pose.edge[0] + pose.turn, pose.edge[1]) if pose.edge else across(e, aim)
+        x = unit(tuple(v - dot(x, aim) * w for v, w in zip(x, aim)))
+        return tuple(-v for v in x) if not pose.edge and (x[2] < -.05 or abs(x[2]) <= .05 and x[1] < 0) else x
+    if pose.pull is True:
+        nock = pose.palm(1)
+        for _ in range(3):                          # (the arrow lies over his fist, so that is where it goes to)
+            aim = unit(tuple(a + OVER * b - c for a, b, c in zip(p, limbs(aim), nock)))
+    x = limbs(aim)
+    return p, aim, x, dot(tuple(a - b for a, b in zip(p, nock)), aim) if nock else pose.pull, nock
+
+
+def curve(e, pose, kind):
+    """Where all of it is: the points of its two limbs in one row, the two that the string is tied to, the middle of the string, what holds the arrow, and which ways it aims and its upper limb goes."""
+    brace, flat = BOWS[kind][1], 1.0
+    if pose.let_go:
+        snap, along_, x, aim = lying(e, pose, left=True)
+        p, pull, nock, flat = along_(0), None, None, 1.5
+    else:
+        p, aim, x, pull, nock = held_bow(e, pose)
+        snap = e.spot(p)
+    line = limb(kind, bent(kind, round(pull, 2) if nock else 0))
+    spot = lambda u, a: tuple(q + u * v + flat * a * w for q, v, w in zip(p, x, aim))
+    pts = [spot(-u, a) for u, a in line[:0:-1]] + [spot(u, a) for u, a in line]
+    rest = tuple(q - brace * w + OVER * v for q, v, w in zip(p, x, aim))
+    return snap, pts, (pts[17 - tied(kind)], pts[17 + tied(kind)]), nock or (spot(0, -pull) if pull is not None else None), nock or rest, aim, x
+
+
+def bow(e, pose, kind):
+    long, brace, thick, thin, curl, wood, wound = BOWS[kind]
+    snap, pts, (a, b), middle, at, aim, x = curve(e, pose, kind)
+    n = len(pts) - 1
+
+    def paint(s):
+        k = abs(2 * s.t - 1)                        # 0 at the grip, 1 at its tips
+        if k < .17:
+            return wound[s.light > .2]
+        if curl and .2 < k < .3:
+            return '^' if s.light > .3 else '>'
+        if curl and k > HOOK:
+            return 'ã' if s.p[0] > 0 else 'â'
+        return wood[2 if s.p[0] > .1 else 1 if s.light > -.2 else 0]                             # (its outer side is the lighter one)
+    e.lay('blade', hose(e, pts, [(r, r) for i in range(n + 1) for r in [thick + (thin - thick) * abs(2 * i / n - 1) ** 1.2]], cross(x, aim), snap, n=8), lambda s: None if abs(2 * s.t - 1) < .17 else paint(s))
+    e.lay('grip', hose(e, pts, [(1.12, 1.12)] * (n + 1), cross(x, aim), snap, n=8), lambda s: paint(s) if abs(2 * s.t - 1) < .17 else None)
+    for end in (a, b) if middle else ():
+        thread(e, end, middle, 'string', lambda t: 'ð', snap)
+    if not middle:
+        thread(e, a, b, 'string', lambda t: 'ð', snap)
+    if pose.arrow == 'string':
+        arrow(e, at, aim, snap)
+    if pose.arrow == 'hand':
+        q = pose.palm(1)
+        way = heading(pose.off[0] + pose.turn, pose.off[1])
+        arrow(e, tuple(c - 2.4 * v for c, v in zip(q, way)), way, e.spot(q))
+
+
 def mid(a, b, t=.72):
     return tuple(p + (q - p) * t for p, q in zip(a, b))
 
@@ -262,5 +390,7 @@ def lay(e, pose):
         for side, name in ((1, 'blade'), (-1, 'left blade')):
             if name not in pose.gone:
                 dagger(e, pose, pose.holds, side)
+    if pose.holds in BOWS and 'blade' not in pose.gone:
+        bow(e, pose, pose.holds)
     if pose.holds in SHIELDS:
         shield(e, pose)

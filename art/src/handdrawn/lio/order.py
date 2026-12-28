@@ -17,7 +17,7 @@ from . import drawing, gear, poses, sheets, views
 from .skeleton import DEPTH, heading, staged
 
 HAIR, REACH = 8.0, 8.5                              # how far from the middle of his skull his hair ends; how far his fist comes from his shoulder
-LONGEST = {'sword': 'plain-sword', 'knight': 'longsword', 'heavy': 'great-axe', 'daggers': 'kris-pair'}
+LONGEST = {'sword': 'plain-sword', 'knight': 'longsword', 'heavy': 'great-axe', 'daggers': 'kris-pair', 'bow': 'longbow'}
 HEAD = {'head', 'hair', 'hood', 'scarf'}
 ARM = {'right arm', 'right hand', 'right pad'}
 sub = lambda a, b: tuple(p - q for p, q in zip(a, b))
@@ -54,7 +54,7 @@ def judge(view, pose):
     """What is wrong with it, in words."""
     pose = views.fitted(view, pose)
     q = staged(view, pose)
-    if q.dropped or 'blade' in q.gone and q.holds not in gear.DAGGERS:
+    if q.dropped or q.let_go or 'blade' in q.gone and q.holds not in gear.DAGGERS:
         return []
     keep = {}
     views.draw(view, pose, keep=keep)
@@ -62,7 +62,10 @@ def judge(view, pose):
     e = drawing.Eye(drawing.canvas(), views.VIEWS[view])
     gear.lay(e, q)
     e.close()
-    said = in_hand(q, e, at) + (['his left: ' + s for s in in_hand(q, e, at, -1, 'left ')] if q.holds in gear.DAGGERS else [])
+    if q.holds in gear.BOWS:
+        said = in_bow(q, e, at, view, pose)
+    else:
+        said = in_hand(q, e, at) + (['his left: ' + s for s in in_hand(q, e, at, -1, 'left ')] if q.holds in gear.DAGGERS else [])
     through, v = {}, views.VIEWS[view]
     face = heading(q.shield[0] + q.turn, q.shield[1])
     ours = q.holds in gear.SHIELDS and -v.s * face[0] + v.c * face[1] + .5 * face[2] > .1      # it looks our way (from behind it, his arm is before it)
@@ -75,6 +78,55 @@ def judge(view, pose):
     out = sum(not (x0 < drawing.CX + x < x1 - 1 and y0 < drawing.GY - 1 - y < y1 - 1) for x, y in at)
     if out:
         said.append(f'{out} px over the edge of its cell')
+    return said
+
+
+BOW = {'blade', 'grip', 'string', 'arrow', 'point'}
+
+
+def in_bow(q, e, at, view, pose):
+    """What is wrong with his bow. It may stand behind him, and then he hides some of it; but it goes through nothing of him, nothing of it lies over his face, his left fist is on its grip and his right one on the string."""
+    without, bare = copy.copy(pose), {}
+    without.gone = (*pose.gone, 'blade')
+    views.draw(view, without, keep=bare)
+    him, v, said = bare['at'], e.v, []
+    mine = {c for c, s in at.items() if s[2] in BOW}
+    mid = e.px(q.head().o)
+    face = [c for c in mine if him.get(c, (0, 0, ''))[2] == 'head' or c in him and him[c][2] == 'hair' and math.dist(c, mid) < 6.5]
+    if len(face) > 1:
+        said.append(f'{len(face)} px of it over his head ({", ".join(sorted({at[c][2] for c in face}))})')
+    skull, spine = q.head().o, (q.hips()(0, 0, 0), q.chest()(0, 0, 6))
+    snap, pts, ends, middle, nock, aim, x = gear.curve(e, q, q.holds)
+    behind = sum(at.get(c, (0, 0, ''))[2] in ('head', 'hair') for c, s in e.at.items() if s[2] in BOW)
+    if behind > 3 and v.s < .3:
+        said.append(f'{behind} px of it behind his head')
+    near = min(math.dist(p, skull) for p in pts)
+    if near < 5.4 and not q.lies and v.s < .3:
+        said.append(f'a limb {near:.1f} from the middle of his skull')
+    near = min(apart(p, *spine) for p in pts)
+    if near < 2.4 and v.s < .3:
+        said.append(f'a limb {near:.1f} from his spine')
+    line = [(ends[0], middle), (middle, ends[1])] if middle else [ends]
+    near = min(sticks(a, b, *spine, n=16) for a, b in line)
+    if near < 1.8 and v.s < .3:
+        said.append(f'the string {near:.1f} from his spine')
+    near = min(apart(skull, a, b) for a, b in line)
+    if near < 5.4 and not q.lies and v.s < .3:
+        said.append(f'the string {near:.1f} from the middle of his skull')
+    limbs = [c for c in mine if at[c][2] in ('blade', 'grip')]
+    fist = sum(s[2] == 'left hand' for s in at.values())
+    grip = e.px(q.palm(-1))
+    hid = him.get((round(grip[0]), round(grip[1])))
+    if len(limbs) > 5 and fist < 4 and v.s < .3:
+        said.append(f'his left fist is not seen on it ({fist} px)')
+    if q.pull is True and sum(s[2] == 'right hand' for s in at.values()) < 3 and v.s < .3 and v.c > -.3:          # (from his left his chest is before it)
+        said.append('his right fist is not seen on the string')
+    bits = pieces([c for c in limbs] + [c for c, s in at.items() if s[2] in ('left hand', 'string')])
+    small = [len(b) for b in bits[1:] if sum(at[c][2] in ('blade', 'grip') for c in b) and len(b) < 6]
+    if small:
+        said.append(f'crumbs of it: {small}')
+    if 0 < len(limbs) < 12:
+        said.append(f'only {len(limbs)} px of its limbs are seen')
     return said
 
 

@@ -329,7 +329,7 @@ function bkEndsSo(e, a, step, ms, k, over) {
 // ---- the demo's Lio: into the footprints, mostly; else out of what is red; and at him when he is open
 function bkBot(h) {
   const K = cb.duel, e = K && bkIt(); if (!e) return false; const a = bkAct(e), st = a?.st, looks = () => { cb.move = [0, 0]; if (!h.seq) { h.aim = angTo(h, e); h.face = dirOf8(h.aim); } return true; }, to = (x, y) => { cb.move = bdUnit(x - h.x, y - h.y); return true; }, may = () => cb.steps > 0 && cb.g - cb.lastStep > 400;
-  if (e.dead || e.scripted) { cb.move = [0, 0]; return true; } if (e.outside || ['salutes', 'traces', 'shakes', 'stalks', 'prowls'].includes(st) && !cb.shots.length) return looks();
+  if (e.dead || e.scripted) { cb.move = [0, 0]; return true; } if (e.outside || ['salutes', 'traces', 'shakes', 'stalks', 'prowls'].includes(st) && !cb.shots.some(s => !s.done)) return looks();
   const o = bkAll('feet').filter(q => q.left && q.gone === null && Math.hypot(q.x - h.x, q.y - h.y) / 0.064 <= q.left() + (may() ? 330 : 90)).sort((p, q) => p.left() - q.left())[0]; if (o) o.knows ??= Math.random() < 0.84;
   if (o?.knows) {
     const d = Math.hypot(o.x - h.x, o.y - h.y), left = o.left(); if (d > 3) { if (d / 0.064 > left + 80 && may() && !cbMoves().step.backwards) { to(o.x, o.y); cbStep(); return true; } return to(o.x, o.y); }

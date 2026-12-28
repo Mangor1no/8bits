@@ -428,6 +428,8 @@ def compose(parts, darker, seal=12, shade='1', least=()):
         filled = ImageChops.lighter(filled, p.mask)
     left = minus(grow(filled), filled)
     for lay in reversed(layers):                    # the outer line belongs to the topmost part it touches
+        if getattr(lay[0], 'thin', False):          # (a string has none, and leaves theirs to the others)
+            continue
         mine = both(minus(grow(lay[0].mask), lay[0].mask), left)
         if lay[0].edge:
             lay[1].paste(ord(lay[0].edge), (0, 0), mine)

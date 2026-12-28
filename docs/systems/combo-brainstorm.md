@@ -219,7 +219,8 @@ want the Archer to move even less, it becomes a **Sidestep** (a short roll sidew
   ahead of him (`frost-ram`).
 - **Assassin:** the Fang Dash has a look of its own since 2026-12-28: two crescents open behind his arms like wings (`fang-wings`),
   the ground burns where he went (`fang-dash`), and an X stands on whom he went through (`fang-x`).
-- **Archer:** Spread reuses `arrow`; the perfect-release flash is a small new effect.
+- **Archer:** Spread reuses `arrow`; the perfect-release flash is a small new effect. Since 2026-12-28 every shot of his has a look of its own:
+  starlight, with the stars it leaves behind on its way (`sky-*`, `page/js/combat-stars.js`).
 - **Mage:** Undertow and Tidal Ring are new effects (Maelstrom's pool could be a base).
 - **Artificer:** the mine reuses `clockwork-mine`; a reload "crank" needs only a sound and a pause.
 - **Sandbox:** melee classes no longer step in on their own. Only the Assassin and the Breaker

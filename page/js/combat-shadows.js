@@ -411,8 +411,8 @@ function cbDrawShadow(ctx, e) {
   const oc = cbShadowOff.getContext('2d');
   oc.clearRect(0, 0, c, c); oc.globalCompositeOperation = 'source-over';
   blit(oc, S.sheet, fi * c, (row0 + di) * c, c, c, 0, 0);
-  const tint = g < e.flashUntil ? ['#ffffff', VFX_TONE.hitFlash] : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6] : g < e.pinnedUntil ? ['#c8e0ff', 0.3]
-    : e.static && g < e.staticUntil ? ['#c684ff', e.static >= 5 && Math.floor(g / 80) % 2 ? 0.55 : 0.08 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.5, 0.1 * e.venom)]
+  const tint = g < e.flashUntil ? ['#ffffff', VFX_TONE.hitFlash] : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6] : g < e.pinnedUntil ? ['#c8e0ff', 0.12]
+    : e.static && g < e.staticUntil ? ['#c684ff', e.static >= 5 && Math.floor(g / 80) % 2 ? 0.55 : 0.08 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.24, 0.08 * e.venom)]
     : e.burn ? ['#f05a1c', Math.min(0.5, 0.06 * e.burn)] : e.rend ? ['#c02a2a', Math.min(0.45, 0.08 * e.rend)] : e.chill ? ['#a8ecff', 0.15 * e.chill] : null;
   if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1; }
   const lift = cbShadowLift(e) + (e.lift ? cbLiftH(e) : 0), [ax, ay] = S.anchor;
@@ -466,7 +466,6 @@ function cbDrawShadow(ctx, e) {
   const w = F.big || e.elite ? 20 : 14, bx = Math.round(e.x - w / 2), by = Math.round(e.y - F.top - 4 - lift);   // its HP
   ctx.fillStyle = '#0c1529'; ctx.fillRect(bx - 1, by - 1, w + 2, 4);
   ctx.fillStyle = e.elite ? '#b48aff' : '#e0503a'; ctx.fillRect(bx, by, Math.max(0, Math.round(w * e.hp / e.max)), 2);
-  if (e.marked) { ctx.fillStyle = Math.floor(cb.real / 200) % 2 ? '#ffffff' : '#c8e0ff'; ctx.fillRect(e.x, by - 6, 1, 3); ctx.fillRect(e.x - 1, by - 5, 3, 1); }
   if (g < e.tauntUntil) { ctx.fillStyle = '#ffd45a'; ctx.fillRect(bx + w + 2, by - 3, 1, 3); ctx.fillRect(bx + w + 2, by + 1, 1, 1); }
 }
 // ---- thorns from the ground (the Thornmother's brambles and roots, and every boss's ground lines and circles): a red line

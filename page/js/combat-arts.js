@@ -294,78 +294,52 @@ const ART = {
   },
   // Archer
   'pinning-shot'(a, s) {
-    const h = cb.hero, [hx, hy] = cbHand(), carry = [];
-    const shot = cbShot({ name: 'piercing-shot', x: hx, y: hy, deg: cbShotDeg(hx, hy, a.range_tiles), range: T(a.range_tiles), pierce: true, carry, onHit: (e, sh, idx) => {
-      cbImpact('star-hit', e.x, e.y - 14);
+    const h = cb.hero, [hx, hy] = cbHand(), deg = cbShotDeg(hx, hy, a.range_tiles), carry = [];
+    stLooses('sky-loose');
+    cbLoose({ name: 'piercing-shot', x: hx, y: hy, deg, range: T(a.range_tiles), pierce: true, carry, onHit: (e, sh, idx) => {
+      cbStruck('sky-pierce', ...body(e, sh), deg);
       cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'star', src: [h.x, h.y], pierceIdx: idx, kb: 0 });
       if (!e.dead && !e.big && (s || carry.length === 0)) { carry.push(e); e.carried = { by: 'arrow' }; }
     }, onEnd: (sh, wall) => {
-      for (const e of carry) { e.carried = null; if (e.dead) continue; e.pinnedUntil = cb.g + a.pin_ms; e.stunUntil = cb.g + a.pin_ms; cbImpact('arrow-stuck', e.x, e.y - 14); cbLog(`  PINNED${wall ? ' to the wall' : ''}: stunned 1.5 s, hits on it crit`); }
+      for (const e of carry) { e.carried = null; if (e.dead) continue; stPins(e, a.pin_ms); cbLog(`  PINNED${wall ? ' to the wall' : ''}: stunned 1.5 s, hits on it crit`); }
     } });
-    void shot;
   },
   'split-arrow'(a, s) {
     const h = cb.hero, gens = a.generations + (s ? 1 : 0);
-    const fire = (x, y, deg, gen, not) => cbShot({ name: 'volley-arrow', x, y, deg, range: T(gen ? 4 : 8), hits: new Set(not), onHit: (e, sh) => {
-      cbImpact('star-spark', e.x, e.y - 14);
-      cbHit(e, { what: gen ? `Split arrow ${gen}` : a.name, dmg: a.damage * 100, tier: 'light', el: 'star', src: [sh.x - 4, sh.y + 14], quiet: gen > 0 });
+    const fire = (x, y, deg, gen, not) => (gen ? cbShot : cbLoose)({ name: 'volley-arrow', x, y, deg, range: T(gen ? 4 : 8), hits: new Set(not), onHit: (e, sh) => {
+      cbStruck(gen < gens ? 'sky-split' : 'sky-hit', sh.x, sh.y, deg);
+      cbHit(e, { what: gen ? `Split arrow ${gen}` : a.name, dmg: a.damage * 100, tier: 'light', el: 'star', src: gen ? [sh.x - 4, sh.y + 14] : [h.x, h.y], quiet: gen > 0 });
       if (gen < gens) for (const off of [-30, 0, 30]) fire(sh.x, sh.y, deg + off, gen + 1, [e]);
     } });
-    const [hx, hy] = cbHand(); fire(hx, hy, cbShotDeg(hx, hy, 8), 0, []);
+    const [hx, hy] = cbHand(); stLooses('sky-loose'); fire(hx, hy, cbShotDeg(hx, hy, 8), 0, []);
   },
   'venom-bloom'(a, s) {
-    const h = cb.hero, tgt = cbNearest(h, T(6)), [ux, uy] = uv(h.aim);
-    const spot = tgt ? { x: tgt.x, y: tgt.y } : { x: h.x + ux * T(4), y: h.y + uy * T(4) };
-    const [hx, hy] = cbHand();
-    const d = Math.hypot(spot.x - hx, spot.y - 14 - hy);
-    cbShot({ name: 'venom-arrow', x: hx, y: hy, deg: Math.atan2(spot.y - 14 - hy, spot.x - hx) * 180 / Math.PI, range: d, ghost: true, onEnd: () => {
-      cbImpact('venom-hit', spot.x, spot.y - 6);
-      const plant = (x, y) => {
-        if (blocked(x, y)) return;
-        if (VFX['venom-bloom']) { cbVfx('venom-bloom', x, y, { hold: true, until: cb.g + a.lasts_s * 1000 }); cbVfx('venom-cloud', x, y + 2, { until: cb.g + a.lasts_s * 1000 }); }
-        else cbEffect('venom-flower', x, y, { ground: true, loop: true, until: cb.g + a.lasts_s * 1000 });
-        cb.objs.push({ x, y, ground: true, until: cb.g + a.lasts_s * 1000, next: cb.g + 200, update() {
-          if (cb.g < this.next) return; this.next = cb.g + a.spit_ms;
-          const rx = T(a.reach_tiles), ry = rx * 0.62;  // everything in the cloud (as wide as it is drawn), not one
-          for (const e of alive()) if (((e.x - x) / (rx + (e.r || 0))) ** 2 + ((e.y - y) / (ry + (e.r || 0))) ** 2 <= 1) {
-            cbImpact('venom-hit', e.x, e.y - 12); e.venom++;
-            cbHit(e, { what: 'Venom cloud', dmg: a.damage * 100, tier: 'light', el: 'venom', src: [x, y], note: `Venom ${e.venom}`, quiet: e.venom > 1 });
-          }
-        } });
-      };
-      plant(spot.x, spot.y); if (s) plant(spot.x + 26, spot.y + 6);
-    } });
+    const h = cb.hero, tgt = cbNearest(h, T(6)), [ux, uy] = uv(h.aim), [hx, hy] = cbHand();
+    const spot = tgt ? { x: tgt.x, y: tgt.y + 4 } : { x: h.x + ux * T(4), y: h.y + uy * T(4) }, plant = (x, y) => {
+      if (!blocked(x, y)) new StBloom(x, y, T(a.reach_tiles), a.spit_ms, a.lasts_s * 1000, list => { for (const e of list) {
+        const [ex, ey] = body(e, { x, y }); cbStruck('venom-hit', ex, ey); e.venom++;
+        cbHit(e, { what: 'Venom', dmg: a.damage * 100, tier: 'light', el: 'venom', src: [x, y], note: `Venom ${e.venom}`, quiet: e.venom > 1 });
+      } });
+    };
+    stLooses('sky-low');
+    cbShot({ name: 'venom-arrow', x: hx, y: hy, deg: Math.atan2(spot.y - 2 - hy, spot.x - hx) * 180 / Math.PI, range: Math.hypot(spot.x - hx, spot.y - 2 - hy), ghost: true, onEnd: () => { plant(spot.x, spot.y); if (s) plant(spot.x + 34, spot.y + 8); } });
   },
   'starfall'(a, s) {
-    const h = cb.hero, [hx, hy] = cbHand();
-    cbShot({ name: 'starshot', x: hx, y: hy, deg: -90, range: 400, ghost: true });
-    cb.dark = { from: cb.g + 500, until: cb.g + a.delay_ms + 1600 + (s ? 900 : 0) };
-    for (const x of [CB.MID - 120, CB.MID, CB.MID + 120]) cbVfx('star-rain', x, CB.H / 2 + 20, { delay: 400 });
-    let extra = 0;
-    const comet = e => {
+    const [hx, hy] = cbHand(); let extra = 0;
+    stLooses('sky-comet', 'up'); cbShot({ name: 'comet-draw', x: hx, y: hy, deg: -90, range: 460, ghost: true });
+    cbDim(2700 + (s ? 900 : 0), 0.6); cbVfx('sky-hunter', CB.MID, 158);          // the Hunter in the sky draws his bow, too, and lets go
+    const comet = e => {                             // one of his stars falls on somebody
       if (!e || e.dead) return;
-      if (VFX['star-smite']) {                       // a pillar of starlight falls on it
-        const x = e.x, y = e.y; cbVfx('star-smite', x, y);
-        cbAt(cb.g + VFX['star-smite'].cues.hit * 1000, () => {
-          if (e.dead) return;
-          const marked = e.marked;
-          cbHit(e, { what: 'Starfall', dmg: a.damage * 100 * (marked ? 1.6 : 1), tier: a.tier, el: 'star', src: [e.x, e.y - 30], crit: marked, note: marked ? 'Marked +60%' : '' });
-          if (marked && extra < 6) { extra++; const o = alive()[Math.floor(Math.random() * alive().length)]; cbAt(cb.g + 150, () => comet(o)); }
-        });
-        return;
-      }
-      const x0 = e.x + 28, y0 = CB.TOP - 20, d = Math.hypot(e.x - x0, e.y - 14 - y0);
-      cbShot({ name: 'starshot', x: x0, y: y0, deg: Math.atan2(e.y - 14 - y0, e.x - x0) * 180 / Math.PI, range: d, ghost: true, onEnd: () => {
-        if (e.dead) return;
-        const marked = e.marked;
-        cbImpact('starburst', e.x, e.y - 14);
+      const at = nearOn(e, cb.hero); cbVfx('sky-fall', at.x, at.y);
+      cbAt(cb.g + VFX['sky-fall'].cues.hit * 1000, () => {
+        if (e.dead) return; const marked = e.marked;
+        cb.shake = { from: cb.real, ms: 160, amp: 3 };
         cbHit(e, { what: 'Starfall', dmg: a.damage * 100 * (marked ? 1.6 : 1), tier: a.tier, el: 'star', src: [e.x, e.y - 30], crit: marked, note: marked ? 'Marked +60%' : '' });
         if (marked && extra < 6) { extra++; const o = alive()[Math.floor(Math.random() * alive().length)]; cbAt(cb.g + 150, () => comet(o)); }
-      } });
+      });
     };
     const wave = t => cbAt(cb.g + t, () => alive().sort((p, q) => q.marked - p.marked).forEach((e, i) => cbAt(cb.g + i * 90, () => comet(e))));
     wave(a.delay_ms); if (s) wave(a.delay_ms + 900);
-    void h;
   },
   // Mage: Arcane, lightning for the big hits
   'chain-lightning'(a, s) {

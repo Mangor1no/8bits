@@ -15,15 +15,15 @@ Every hit has a `kind`:
 - dash: he moves `tiles` along the aim and hits everything he passes (`impact_on_target` on each);
   `through` = he ends past the first enemy (behind it); `carry` = what he hits moves with him.
 The charge reuses `cast` (hold 0-3, loop 2-3, release on 4) and the combo reuses `attack` (`run_attack`
-while he moves) for every class (combat.md: animation reuse); no new hero frames. The Knight, the Breaker and
-the Assassin have been drawn anew (handdrawn/lio): their second and third blow are `back` and `third`, each with a run_ of its own, they
+while he moves) for every class (combat.md: animation reuse); no new hero frames. The Knight, the Breaker,
+the Assassin and the Archer have been drawn anew (handdrawn/lio): their second and third blow are `back` and `third`, each with a run_ of its own, they
 walk with a blow held back (`hold`), and their Step is drawn (`step`).
 `swing`: [the effect, the drawing it begins with]: the light his blow draws in the air, seen from his side and
 going where he goes (`swing_ms`: so long after he lets go). `gather` plays round him while he charges, `ready` at the
 point of what he holds as it is full, `trail` where his Step or his dash set off, the way he went (with -near and -far beside it where
 there are such, for a short and a long way), `runs` is what he is for as long as his Step takes. `acts_on`: how many
 drawings until a blow does what it does (otherwise 3, a finisher 4); `release_ms`: when an Art does (otherwise 200); `lands_ms`: the same for a blow that was held back,
-`frames_ms`: how long its drawings stand.
+`frames_ms`: how long its drawings stand; `faces`: the way he looks for an Art, whoever is there.
 
 Each Art: `slot` (I, II, III, Affinity), `cooldown_s`, what it looks like (`effects`, `projectiles`,
 `summon`), its numbers, `recast` (press again for its second act; it happens by itself after
@@ -243,51 +243,51 @@ MOVES = {
     'bow': {
         'class': 'Archer',
         'combo': [
-            _shot('Arrow', 1.0, 'arrow', range_tiles=7),
-            _shot('Arrow', 1.0, 'arrow', range_tiles=7),
-            _shot('Starshot', 1.7, 'starshot', from_frame=0, ms=70, tier='heavy', pierce=True, applies='Mark',
-                  gauge=1, finisher=True, range_tiles=9),
+            _shot('Arrow', 1.0, 'arrow', range_tiles=7, swing=['sky-loose', 3], impact='sky-hit'),
+            _shot('Arrow', 1.0, 'arrow', range_tiles=7, action='back', swing=['sky-low', 3], impact='sky-hit'),
+            _shot('Starshot', 1.7, 'starshot', action='third', from_frame=0, ms=70, tier='heavy', pierce=True, applies='Mark',
+                  gauge=1, finisher=True, range_tiles=9, swing=['sky-star', 0], impact='sky-pierce'),
         ],
         'combo_window_ms': 450,
-        'charge': {**CHARGE, 'effect': None,
+        'charge': {**CHARGE, 'effect': None, 'gather': 'sky-gather', 'ready': 'sky-ready',
                    'half': {'name': 'Drawn arrow', 'kind': 'shot', 'at_ms': 250, 'damage': 1.5, 'tier': 'heavy',
-                            'projectiles': ['piercing-shot'], 'fan': [0], 'pierce': True},
+                            'projectiles': ['piercing-shot'], 'fan': [0], 'pierce': True, 'swing': ['sky-loose', 4], 'impact': 'sky-pierce'},
                    'full': {'name': 'Comet Draw', 'kind': 'shot', 'at_ms': 600, 'damage': 2.6, 'tier': 'crushing',
                             'projectiles': ['comet-draw'], 'fan': [0], 'pierce': True, 'range_tiles': 14,
-                            'gauge': 1}},
-        'step': {**STEP, 'name': 'Backflip', 'tiles': 2.5, 'backwards': True, 'leave': 'step-dust',
+                            'gauge': 1, 'swing': ['sky-comet', 4], 'frames_ms': [110, 80, 80, 80], 'impact': 'sky-crash'}},
+        'step': {**STEP, 'name': 'Backflip', 'tiles': 2.5, 'backwards': True, 'trail': 'sky-flip', 'arrive': 'sky-land',
                  'attack': {'what': 'backflip arrow', 'damage': 0.5, 'projectile': 'arrow'},
-                 'perfect': 'Hawk Eye', 'perfect_effect': 'starfall-hit', 'counter': 'a Comet Draw at once'},
+                 'perfect': 'Hawk Eye', 'perfect_effect': 'sky-eye', 'counter': 'a Comet Draw at once'},
         'position': 'arrows fire at full power on the run; a piercing shot crits every enemy after the first; '
                     'Marked enemies crit',
         'gauge': {'name': 'Focus', 'pips': 3, 'colour': '#c8e0ff'},
         'reaction': {'name': 'Starburst', 'trigger': 'Comet Draw or Starshot on a Marked enemy',
-                     'impact': 'starburst', 'tier': 'crushing', 'damage_bonus': 0.6, 'shards': 3,
+                     'impact': 'sky-burst', 'tier': 'crushing', 'damage_bonus': 0.6, 'shards': 3,
                      'shard_damage': 0.6},
         'arts': [
-            {'id': 'pinning-shot', 'name': 'Pinning Shot', 'slot': 'I', 'cooldown_s': 6, 'action': 'attack',
-             'projectiles': ['piercing-shot'], 'effects': ['arrow-stuck'], 'range_tiles': 9, 'damage': 1.6,
+            {'id': 'pinning-shot', 'name': 'Pinning Shot', 'slot': 'I', 'cooldown_s': 6, 'action': 'third',
+             'projectiles': ['piercing-shot'], 'vfx': ['sky-loose', 'sky-pierce', 'sky-nail'], 'range_tiles': 9, 'damage': 1.6,
              'pin_ms': 1500, 'tier': 'heavy',
              'does': 'a heavy arrow pierces the line and carries the first enemy back until it hits a wall: '
-                     'pinned (stunned 1.5 s); hits on a pinned enemy count as a Crash',
+                     'pinned by its shadow (stunned 1.5 s); hits on a pinned enemy count as a Crash',
              'surged': 'carries every enemy on the line'},
-            {'id': 'split-arrow', 'name': 'Split Arrow', 'slot': 'II', 'cooldown_s': 7, 'action': 'attack',
-             'projectiles': ['volley-arrow'], 'splits': 3, 'generations': 2, 'damage': 0.9, 'tier': 'light',
+            {'id': 'split-arrow', 'name': 'Split Arrow', 'slot': 'II', 'cooldown_s': 7, 'action': 'attack', 'release_ms': 150,
+             'projectiles': ['volley-arrow'], 'vfx': ['sky-loose', 'sky-split', 'sky-hit'], 'splits': 3, 'generations': 2, 'damage': 0.9, 'tier': 'light',
              'does': 'one arrow; on its first hit it splits into 3, and each of those splits again',
              'surged': 'one more generation'},
-            {'id': 'venom-bloom', 'name': 'Venom Bloom', 'slot': 'III', 'cooldown_s': 10, 'action': 'attack',
-             'projectiles': ['venom-arrow'], 'effects': ['venom-flower', 'venom-cloud'], 'lasts_s': 5,
+            {'id': 'venom-bloom', 'name': 'Venom Bloom', 'slot': 'III', 'cooldown_s': 10, 'action': 'back', 'release_ms': 150,
+             'projectiles': ['venom-arrow'], 'vfx': ['sky-low', 'venom-seed', 'venom-field', 'venom-breath', 'venom-wither', 'venom-hit', 'venom-spread'], 'lasts_s': 5,
              'spit_ms': 600, 'reach_tiles': 3.25, 'damage': 0.3,
-             'does': 'the arrow plants a flower in a cloud of venom 6.5 tiles wide: for 5 s everything in the cloud '
-                     'takes Venom every 0.6 s; an enemy that dies '
-                     'Envenomed bursts into a cloud that Envenoms its neighbours (contagion)',
+             'does': 'where the arrow goes into the ground a nightshade comes up, its vines 6.5 tiles wide: for 5 s it '
+                     'breathes every 0.6 s, and everything on them takes Venom; an enemy that dies '
+                     'Envenomed bursts, and its neighbours have it (contagion)',
              'surged': 'two flowers'},
-            {'id': 'starfall', 'name': 'Starfall', 'slot': 'Affinity', 'cooldown_s': 20, 'action': 'cast',
-             'projectiles': ['starshot'], 'effects': ['starburst'], 'mentor': 'companions/ithiel.png',
+            {'id': 'starfall', 'name': 'Starfall', 'slot': 'Affinity', 'cooldown_s': 20, 'action': 'cast', 'faces': 'up',
+             'projectiles': ['comet-draw'], 'vfx': ['sky-comet', 'sky-hunter', 'sky-fall'], 'mentor': 'companions/ithiel.png',
              'delay_ms': 900, 'damage': 1.8, 'tier': 'crushing',
-             'does': "Art moment; one arrow straight up out of the screen, Ithiel's spirit draws beside him, the "
-                     'sky darkens and a comet falls on every enemy on screen (Marked ones first, +60%); every '
-                     'crit sends another',
+             'does': "Art moment; one arrow straight up out of the screen, Ithiel's spirit beside him; the Hunter stands "
+                     'up in the sky, star by star, draws his bow, and a star falls on every enemy on screen (Marked '
+                     'ones first, +60%); every crit sends another',
              'surged': 'a second wave'},
         ],
     },

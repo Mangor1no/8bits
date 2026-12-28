@@ -248,7 +248,7 @@ give its `Projectile`, `Impact` or `Effect` the drawing `'pixellab'` instead of 
 |---|---|---|
 | `lib/` | `px.py` | Pixel tools: sprites, palettes, labelled preview sheets, fonts |
 | | `pixellab.py` | Reads the PixelLab exports in `pixellab/`; turns and places their frames |
-| `handdrawn/lio/` | `heads.py`, `drawing.py`, `outfits.py`, `gear.py`, `poses.py`, `breaker.py`, `assassin.py`, `views.py`, `sheets.py`, `order.py` | **The hero, drawn anew** (the Knight, the Breaker and the Assassin so far): his head by the pixel, his body, clothes and arms, every action planned once for eight views; `order.py` finds drawings in which a blade goes through him |
+| `handdrawn/lio/` | `heads.py`, `drawing.py`, `outfits.py`, `gear.py`, `poses.py`, `breaker.py`, `assassin.py`, `archer.py`, `views.py`, `sheets.py`, `order.py`, `points.py` | **The hero, drawn anew** (the Knight, the Breaker, the Assassin and the Archer so far): his head by the pixel, his body, clothes and arms, every action planned once for eight views; `order.py` finds drawings in which a blade goes through him; `points.py` says where the point of what he holds is, and where his arrows leave |
 | `handdrawn/fox.py` | | The Assassin's fox: one body, eight true views, a run, a stand and a bite. It writes the drawings that the effects `fox-*` and `shade-leap` are made of |
 | `hero/` | `outfits.py` | The old hero, for the stances not redone yet, and the skeleton of the companions. Facing down: the scarf and every rank's outfit |
 | | `hair.py` | Bald heads in every view; the hair styles and colours drawn over them |

@@ -201,7 +201,7 @@ export function cut(w) {
   return { meta, create };
 }
 
-/** The blow is full: placed at the point of what he holds. It says "now", so it is the brightest thing on the field, and short. Every class has it, in the colour of its light. */
+/** The blow is full: placed at the point of what he holds. It says "now", so it is the brightest thing on the field, and short. Every class has it, in the colour of its light. wide: how far its ring runs out, long: how long its rays are (a bow's point is right under his chin: both stay small there). */
 export function star(w) {
   const meta = { name: w.name, desc: w.desc, tags: ["charge", "8bits"], size: [84, 84], origin: [42, 42], duration: 0.42, loop: false, fps: 30, exportFps: 24, bg: "ground", cues: {}, options: { palette: w.palette, sparks: w.sparks ?? WARM, seed: w.seed ?? 2 } };
   const create = (o) => {
@@ -213,9 +213,9 @@ export function star(w) {
       update(dt) { t += dt; ps.update(dt); lights.update(dt); },
       draw(p) {
         const u = t / 0.26, k = clamp(t / 0.26);
-        if (u < 1) loop(p, (a, r) => [Math.cos(a) * r, Math.sin(a) * r], 5 + 19 * ease.outExpo(k), Math.max(1, 2.6 * (1 - k)), C, 6 - k * 4, (a) => k < 0.5 || Math.sin(a * 4 + 0.8) > k * 3 - 2.4);
+        if (u < 1) loop(p, (a, r) => [Math.cos(a) * r, Math.sin(a) * r], 5 + (w.wide ?? 19) * ease.outExpo(k), Math.max(1, 2.6 * (1 - k)), C, 6 - k * 4, (a) => k < 0.5 || Math.sin(a * 4 + 0.8) > k * 3 - 2.4);
         if (t < 0.28) {
-          const l = 18 * ease.outBack(Math.min(1, t / 0.06)) * (1 - t / 0.28);
+          const l = (w.long ?? 18) * ease.outBack(Math.min(1, t / 0.06)) * (1 - t / 0.28);
           sparkle(p, 0, 0, l, C[6], C[4], 0.8);
           for (const [x, y] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) p.line(x, y, x * l * 0.42, y * l * 0.42, C[5]);
         }

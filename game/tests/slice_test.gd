@@ -38,6 +38,19 @@ func until(done: Callable, max_frames := 300) -> bool:
 	return false
 
 
+## Waits until `thing` is gone, or until done(thing). (A waiting lambda that holds the thing itself complains once the
+## thing has been freed, and the whole run counts as failed: so it is asked for by its number.)
+func until_gone(thing: Variant, done := Callable(), max_frames := 300) -> bool:
+	if not is_instance_valid(thing):
+		return true
+	var id: int = thing.get_instance_id()
+	for i in max_frames:
+		if not is_instance_id_valid(id) or done.is_valid() and done.call(instance_from_id(id)):
+			return true
+		await get_tree().physics_frame
+	return false
+
+
 func wait_for(script_name: String, max_frames := 600) -> bool:
 	for i in max_frames:
 		var here := level()
@@ -5731,7 +5744,7 @@ func codex() -> void:
 	await until(func(): return pg.over.is_in_group("foe"), 90)
 	hero.dir = 4                                       # (whichever way he faces: to the left it missed)
 	hero.touch_attack = true
-	await until(func(): return not is_instance_valid(pg) or pg.holes.size() == 4, 60)
+	await until_gone(pg, func(o_): return o_.holes.size() == 4, 60)
 	check(is_instance_valid(pg) and pg.holes.size() == 4 and not pg.holds(hero.position), "or one cuts a hole oneself, when it is near")
 	hero.touch_attack = false
 	hero.touch_move = Vector2.ZERO
@@ -6867,7 +6880,7 @@ func colossus() -> void:
 	for px: float in [8.0, 16.0, 24.0, 32.0, 40.0, 48.0, 56.0]:          # (seen at a slant a light is only two thirds as deep: closer together, or it runs through the dark in between)
 		it.field.warms(one.position.move_toward(it.position, px), 19.0)
 	full = it.hp
-	await until(func(): return not is_instance_valid(one) or one.dead, 120)
+	await until_gone(one, func(o_): return o_.dead, 120)
 	check(it.freed_i > were + 1 and it.hp < full, "who gets into the light on his way isn't afraid any more")
 	await until(func(): return it.state == "builds", 500)
 	check(it.state == "builds" and it.sprite.visible and not it.sun.visible and GloomColossus.BUILDS_IN.grow(2).has_point(it.position), "and where they have carried it they stand on each other again")
@@ -7007,7 +7020,7 @@ func colossus() -> void:
 	var near_: Crowd.Small = thrown[-1]
 	hero.position = near_.to
 	hero.safe_until = 0
-	await until(func(): return not is_instance_valid(near_) or near_.does != Crowd.Small.FALLS, 100)
+	await until_gone(near_, func(o_): return o_.does != Crowd.Small.FALLS, 100)
 	check(hero.hp == 1000 - harm.call("sow"), "there one gets it on the head (%d)" % hero.hp)
 	await frames(2)
 	check(small.call(Crowd.Small.DAZED).size() >= 12 and not group.call("small").any(func(s): return s.does == Crowd.Small.DAZED and is_instance_valid(s.ring) and not s.ring.is_queued_for_deletion() and s.ring.landed_at < 0), "and then they sit there")
@@ -7444,14 +7457,14 @@ func herald() -> void:
 		await frames(1)
 		var ring: Rampart.Sound = group.call("sound")[0]
 		if how == "steps":
-			await until(func(): return not is_instance_valid(ring) or ring.radius() > 33.0, 60)
+			await until_gone(ring, func(o_): return o_.radius() > 33.0, 60)
 			hero.touch_move = (it.position - hero.position).normalized()
 			hero.touch_step = true
 			await frames(1)
 			hero.touch_step = false
 			await frames(16)
 		else:
-			await until(func(): return not is_instance_valid(ring) or ring.radius() > 74.0, 100)
+			await until_gone(ring, func(o_): return o_.radius() > 74.0, 100)
 		hero.touch_move = Vector2.ZERO
 		if how == "stands":
 			check(hero.hp == 1000 - harm.call("ring") and hero.position.distance_to(it.position) > was_.distance_to(it.position) + 10.0, "a word runs over the floor, and throws back whoever stands in its way (%d HP, %d px)" % [1000 - hero.hp, hero.position.distance_to(was_)])
@@ -7489,7 +7502,7 @@ func herald() -> void:
 	it.wall.host.fell.fill(-100000)
 	await until(func(): return not group.call("brands").is_empty(), 200)
 	var brand: Rampart.Brand = group.call("brands")[0]
-	await until(func(): return not is_instance_valid(brand) or brand.burns >= 0, 100)
+	await until_gone(brand, func(o_): return o_.burns >= 0, 100)
 	await frames(8)
 	check(is_instance_valid(brand) and brand.position.y < Rampart.SILL and it.wall.host.falls() >= 1 and it.wall.host.falls() <= 5, "from there burning brands fly over the wall, and those who stand where one comes down fall (%d)" % it.wall.host.falls())
 	var f_: Rampart.Fighter = it.pairs[0].fights
@@ -7558,7 +7571,7 @@ func herald() -> void:
 	hero.safe_until = 0
 	hero.position = sq                                                                        # (the next time that is a place where one is safe)
 	hero.kb_px = 0
-	await until(func(): return not is_instance_valid(rain) or rain.hit.size() == 2, 100)
+	await until_gone(rain, func(o_): return o_.hit.size() == 2, 100)
 	check(hero.hp == 1000, "there he is safe the next time")
 	check(it.beyond and it.position.y == NightHerald.OVERLOOKS, "(and by now he has come up out there, and looks over the parapet: %d)" % it.position.y)
 	hero.position = Vector2(Rampart.x_of(2), 200)
@@ -7592,9 +7605,9 @@ func herald() -> void:
 	await until(func(): return sp.swings, 100)
 	check(hero.hp == 1000 - harm.call("spear") and men.call(Rampart.Soldier.SWINGS).size() == told_ - 1, "then they swing them: %d" % hero.hp)
 	hero.hp = 1000
-	await until(func(): return not is_instance_valid(sp) or not sp.swings, 60)
+	await until_gone(sp, func(o_): return not o_.swings, 60)
 	check(is_instance_valid(sp) and sp.times == 0 and not sp.red.at.is_empty(), "and once more")
-	await until(func(): return not is_instance_valid(sp) or sp.red.landed_at < 0, 60)
+	await until_gone(sp, func(o_): return o_.red.landed_at < 0, 60)
 	hero.position = Vector2(-180, 290)
 	hero.hp = 1000
 	await until(func(): return group.call("spears").is_empty(), 200)
@@ -7611,7 +7624,7 @@ func herald() -> void:
 	var wave_: Rampart.Wave = group.call("waves")[0]
 	check(it.due.size() == NightHerald.WAVES[0][0] - 1 and wave_.spots.size() == 8 and wave_.spots[0].distance_to(hero.position) < 2.0 and wave_.spots.slice(1).all(func(p): return absf(Lesson.far(p, hero.position) - Rampart.Wave.ROUND) < 1.0), "ON HIM: eight of them at once, one on Lio and seven all round him,")
 	check(wave_.red.holds(hero.position) and range(16).all(func(a): return not wave_.red.holds(hero.position + Lesson.toward(a * TAU / 16.0) * 33.0)), "and between him and them there is room for one")
-	await until(func(): return not is_instance_valid(wave_) or wave_.red.landed_at >= 0, 100)
+	await until_gone(wave_, func(o_): return o_.red.landed_at >= 0, 100)
 	check(hero.hp == 1000 - harm.call("leap") and group.call("soldiers").filter(func(s): return s.does == Rampart.Soldier.LEAPS and s.long == 0).is_empty(), "they all come down in the same moment (%d)" % hero.hp)
 	await frames(2)
 	check(men.call(Rampart.Soldier.FALLEN).size() >= 8, "on their faces (%d);" % men.call(Rampart.Soldier.FALLEN).size())
@@ -7643,12 +7656,12 @@ func herald() -> void:
 		if how == "in the hole":
 			hero.position = it.position + hole * far * Vector2(1, Lesson.FLAT)
 		if how == "steps":
-			await until(func(): return not is_instance_valid(wave) or wave.radius() > far - 8.0, 200)
+			await until_gone(wave, func(o_): return o_.radius() > far - 8.0, 200)
 			hero.touch_move = Vector2(0, -1)
 			hero.touch_step = true
 			await frames(1)
 			hero.touch_step = false
-		await until(func(): return not is_instance_valid(wave) or wave.radius() > far + 12.0, 200)
+		await until_gone(wave, func(o_): return o_.radius() > far + 12.0, 200)
 		hero.touch_move = Vector2.ZERO
 		check(hero.hp == (1000 - harm.call("wave") if how == "beside it" else 1000), "%s: %d" % [how, hero.hp])
 		if how == "beside it":
@@ -7940,7 +7953,7 @@ func council() -> void:
 	await until(func(): return rows.out.size() > 0 and is_instance_valid(rows.out[0]) and rows.out[0].position.y > 216.0, 200)
 	check(Game.now() - rows.born >= Council.Rows.LANES + 400 and hero.hp == 1000 and rows.out[0].xs.size() >= 20 and rows.out[0].xs.min() < Stage.LEFT + 16 and rows.out[0].xs.max() > Stage.RIGHT - 16, "so many NOs come down the land (%d), but before him who says nothing there is a gap," % rows.out[0].xs.size())
 	hero.position = Vector2(-120, 282)
-	await until(func(): return not is_instance_valid(rows), 200)
+	await until_gone(rows, Callable(), 200)
 	check(hero.hp == 1000 - harm.call("no"), "and nowhere else (%d)" % hero.hp)
 	await until(func(): return it.state == "rest", 120)
 	check(it.is_in_group("foe") and it.who == HollowVanguard.DWARF, "then the dwarf has the floor,")
@@ -8109,7 +8122,7 @@ func council() -> void:
 		check(p.more.all(func(o): return it.who_say_no().any(func(s): return s.mouth() == o.from)), "(those who say no have hurled them)")
 		var goes_there: Vector2 = spots[0]
 		hero.position = goes_there
-		await until(func(): return not is_instance_valid(p) or p.landed_at >= 0, 120)               # (with one of them in the light it is noon, and gone)
+		await until_gone(p, func(o_): return o_.landed_at >= 0, 120)               # (with one of them in the light it is noon, and gone)
 		check(hero.hp == 1000 - harm.call("no"), "and wherever one of them comes down it hurts (%d)" % hero.hp)
 
 	# noon
@@ -8278,7 +8291,7 @@ func council() -> void:
 	var where_: Vector2 = it.marker.position
 	var knocked := Game.now()
 	hero.position = tunnel[tunnel.size() / 2]
-	await until(func(): return not is_instance_valid(cave) or cave.red.landed_at >= 0, 60)
+	await until_gone(cave, func(o_): return o_.red.landed_at >= 0, 60)
 	check(hero.hp == 1000 - harm.call("stone"), "whoever stands on it feels it (%d)" % hero.hp)
 	again.call(where_ + Vector2(Council.QUAKE + 3.0, 0))
 	await until(func(): return it.state == "out", 90)
@@ -8287,7 +8300,7 @@ func council() -> void:
 	var stones: Council.Stones = group.call("stones")[0]
 	check(stones.spots.size() >= 5 and stones.red.r == Council.STONE and stones.spots.all(func(q): return Council.on_land(q) and Lesson.far(q, where_) > Council.Stones.NEAR - 1.0) and group.call("broken").size() > 0, "the ground breaks up, and stones fly out of it (%d)" % stones.spots.size())
 	hero.position = stones.spots[0]
-	await until(func(): return not is_instance_valid(stones) or stones.red.landed_at >= 0, 90)
+	await until_gone(stones, func(o_): return o_.red.landed_at >= 0, 90)
 	check(hero.hp == 1000 - harm.call("stone"), "(each of them comes down on its mark: %d)" % hero.hp)
 	var holes := func() -> Array: return group.call("shafts").filter(func(s): return s.shuts < 0)
 	check(holes.call().size() == 1 and not holes.call()[0].lit, "and there is a hole in the road, dark, as long as he is up here")
@@ -8421,7 +8434,7 @@ func council() -> void:
 		again.call(Vector2(140, HollowVanguard.TOP + 20.0))
 		var it_comes := Council.Surge.comes(it, meets)
 		it.surge = it_comes
-		await until(func(): return not is_instance_valid(it_comes) or it_comes.over(), 300)
+		await until_gone(it_comes, func(o_): return o_.over(), 300)
 		check(hero.hp == 1000 - harm.call("wave"), "before her feet nothing holds it off (%d: %d)" % [meets, hero.hp])
 	hero.safe_until = never
 	full = it.hp
@@ -8483,7 +8496,7 @@ func council() -> void:
 	var first_: Council.Pack = packs[0]
 	await until(func(): return first_.mark.landed_at >= 0, 100)
 	check(Game.now() - first_.born >= Council.Pack.WARNS and hero.hp == 1000, "(and sees it come)")
-	await until(func(): return not is_instance_valid(first_) or first_.bitten, 200)
+	await until_gone(first_, func(o_): return o_.bitten, 200)
 	check(hero.hp == 1000 - harm.call("wolf"), "and is bitten (%d)" % hero.hp)
 	hero.set_physics_process(true)
 	hero.safe_until = never
@@ -9533,7 +9546,7 @@ func throne() -> void:
 	sword_.leaves(sword_.way, 60.0)
 	var hand := sword_.from + sword_.way * LastKeeper.LIES * 60.0
 	var past := [hand + sword_.way * 20.0, hand - sword_.way * 20.0]
-	await until(func(): return not is_instance_valid(sword_) or sword_.long - sword_.run < 14.0, 30)
+	await until_gone(sword_, func(o_): return o_.long - o_.run < 14.0, 30)
 	check(is_instance_valid(sword_) and not sword_.holds(past[0]) and sword_.holds(past[1]) and not sword_.red.holds(past[0]), "(On its way home it goes as far as his hand, and strikes nobody behind him)")
 	await does.call("behind", Vector2(120, 250), Vector2(120, 150))
 	hero.safe_until = never

@@ -2899,6 +2899,597 @@
    "place": "ground",
    "desc": "Rings of light burst off the shield's face and fly ahead, as if it were a bell that was struck; light runs out over the ground before it."
   },
+  "sky-burst": {
+   "name": "Starburst",
+   "frame": [
+    121,
+    110
+   ],
+   "anchor": [
+    55,
+    69
+   ],
+   "frames": 20,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.8,
+   "dirs": null,
+   "cols": 20,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/sky-burst-back.png",
+    "front": "vfx/sky-burst-front.png",
+    "light": "vfx/sky-burst-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "The Mark over them bursts: a star with eight long points, two rings, and for a moment the stars that fly off are joined by lines, like a picture in the sky."
+  },
+  "sky-comet": {
+   "name": "Comet Draw, loosed",
+   "frame": [
+    168,
+    156
+   ],
+   "anchor": [
+    88,
+    90
+   ],
+   "frames": 15,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.6,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 15,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/sky-comet-back.png",
+    "front": "vfx/sky-comet-front.png",
+    "light": "vfx/sky-comet-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "loose": 0
+   },
+   "place": "ground",
+   "desc": "A star as big as he is, three rings of light that the comet flies through, a ring over the ground, and a storm of starlight thrown back behind him."
+  },
+  "sky-crash": {
+   "name": "Comet Draw hit",
+   "frame": [
+    145,
+    93
+   ],
+   "anchor": [
+    75,
+    63
+   ],
+   "frames": 15,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.6,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 15,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/sky-crash-back.png",
+    "front": "vfx/sky-crash-front.png",
+    "light": "vfx/sky-crash-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "The comet goes through: two rings, one on the ground, a star with eight points, and starlight everywhere."
+  },
+  "sky-eye": {
+   "name": "Hawk Eye",
+   "frame": [
+    116,
+    74
+   ],
+   "anchor": [
+    58,
+    37
+   ],
+   "frames": 17,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.66,
+   "dirs": null,
+   "cols": 17,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/sky-eye-front.png",
+    "light": "vfx/sky-eye-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "sees": 0.12
+   },
+   "place": "ground",
+   "desc": "Four points close in, an eye opens, its golden iris narrows on them, and it is gone."
+  },
+  "sky-fall": {
+   "name": "Starfall",
+   "frame": [
+    141,
+    220
+   ],
+   "anchor": [
+    57,
+    180
+   ],
+   "frames": 29,
+   "fps": 24,
+   "loop": false,
+   "duration": 1.15,
+   "dirs": null,
+   "cols": 29,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/sky-fall-back.png",
+    "front": "vfx/sky-fall-front.png",
+    "light": "vfx/sky-fall-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0.25
+   },
+   "place": "ground",
+   "desc": "A star with a long tail falls slanting out of the sky: a pillar of light, two rings over the ground, splinters of it fly up, and its shape stays burnt into the floor for a moment."
+  },
+  "sky-flip": {
+   "name": "Backflip",
+   "frame": [
+    92,
+    103
+   ],
+   "anchor": [
+    47,
+    67
+   ],
+   "frames": 18,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.72,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 18,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/sky-flip-back.png",
+    "front": null,
+    "light": "vfx/sky-flip-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Dust and a ring where he takes off; a bow of stars, joined by a thin line, along the way he goes through the air."
+  },
+  "sky-gather": {
+   "name": "Sky gather",
+   "frame": [
+    72,
+    57
+   ],
+   "anchor": [
+    36,
+    31
+   ],
+   "frames": 16,
+   "fps": 20,
+   "loop": true,
+   "duration": 0.8,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/sky-gather-back.png",
+    "front": "vfx/sky-gather-front.png",
+    "light": "vfx/sky-gather-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A compass of eight stars, joined by thin lines, turns on the ground under him; small stars rise from it and stream in."
+  },
+  "sky-hit": {
+   "name": "Arrow hit",
+   "frame": [
+    80,
+    69
+   ],
+   "anchor": [
+    33,
+    41
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/sky-hit-front.png",
+    "light": "vfx/sky-hit-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "A streak of starlight goes through, a star flashes, sparks fly on ahead."
+  },
+  "sky-hunter": {
+   "name": "Starfall, the Hunter",
+   "frame": [
+    217,
+    159
+   ],
+   "anchor": [
+    101,
+    144
+   ],
+   "frames": 33,
+   "fps": 12,
+   "loop": false,
+   "duration": 2.7,
+   "dirs": null,
+   "cols": 18,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/sky-hunter-back.png",
+    "front": null,
+    "light": "vfx/sky-hunter-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "looses": 0.9
+   },
+   "place": "ground",
+   "desc": "A picture in the sky: an archer of stars and thin lines appears, draws its bow and lets a star go."
+  },
+  "sky-land": {
+   "name": "Backflip, landing",
+   "frame": [
+    56,
+    32
+   ],
+   "anchor": [
+    28,
+    16
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/sky-land-back.png",
+    "front": "vfx/sky-land-front.png",
+    "light": "vfx/sky-land-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A ring runs out over the ground, dust to both sides, a few stars."
+  },
+  "sky-loose": {
+   "name": "Arrow, loosed",
+   "frame": [
+    113,
+    101
+   ],
+   "anchor": [
+    56,
+    57
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.4,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/sky-loose-back.png",
+    "front": "vfx/sky-loose-front.png",
+    "light": "vfx/sky-loose-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "loose": 0
+   },
+   "place": "ground",
+   "desc": "A star flashes at the point of his arrow, which flies off through a ring of light."
+  },
+  "sky-low": {
+   "name": "Low arrow, loosed",
+   "frame": [
+    117,
+    101
+   ],
+   "anchor": [
+    64,
+    57
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.4,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/sky-low-back.png",
+    "front": "vfx/sky-low-front.png",
+    "light": "vfx/sky-low-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "loose": 0
+   },
+   "place": "ground",
+   "desc": "A star at the point of his arrow, a ring of light, and two lines of dust off the ground beside its way."
+  },
+  "sky-mark": {
+   "name": "Mark",
+   "frame": [
+    18,
+    20
+   ],
+   "anchor": [
+    9,
+    10
+   ],
+   "frames": 14,
+   "fps": 12,
+   "loop": true,
+   "duration": 1.2,
+   "dirs": null,
+   "cols": 14,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/sky-mark-front.png",
+    "light": "vfx/sky-mark-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A star in a turning ring of four small ones."
+  },
+  "sky-nail": {
+   "name": "Pinned",
+   "frame": [
+    59,
+    40
+   ],
+   "anchor": [
+    31,
+    20
+   ],
+   "frames": 12,
+   "fps": 12,
+   "loop": true,
+   "duration": 1,
+   "dirs": null,
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/sky-nail-back.png",
+    "front": "vfx/sky-nail-front.png",
+    "light": "vfx/sky-nail-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "An arrow of light stands in the ground at their feet; six stars round it, joined by lines like a picture in the sky, hold them with threads of light."
+  },
+  "sky-pierce": {
+   "name": "Starshot hit",
+   "frame": [
+    113,
+    86
+   ],
+   "anchor": [
+    55,
+    56
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.5,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 13,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/sky-pierce-front.png",
+    "light": "vfx/sky-pierce-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "A broad streak goes through and on, a star flashes, a ring opens round its way."
+  },
+  "sky-ready": {
+   "name": "Sky ready",
+   "frame": [
+    63,
+    65
+   ],
+   "anchor": [
+    37,
+    26
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/sky-ready-front.png",
+    "light": "vfx/sky-ready-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A star bursts at the point of his arrow."
+  },
+  "sky-split": {
+   "name": "Split Arrow hit",
+   "frame": [
+    79,
+    82
+   ],
+   "anchor": [
+    39,
+    54
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/sky-split-front.png",
+    "light": "vfx/sky-split-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "The arrow breaks like a star of glass: three points of light go on from it, splinters fly."
+  },
+  "sky-star": {
+   "name": "Starshot, loosed",
+   "frame": [
+    147,
+    121
+   ],
+   "anchor": [
+    78,
+    67
+   ],
+   "frames": 19,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.76,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 19,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/sky-star-back.png",
+    "front": "vfx/sky-star-front.png",
+    "light": "vfx/sky-star-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "loose": 0.28
+   },
+   "place": "ground",
+   "desc": "Small stars stream in to the point of his arrow until it shines. Then he lets go: a great star, two rings that it flies through, and the string throws light back behind him."
+  },
   "slash-hit": {
    "name": "Slash hit",
    "frame": [
@@ -2989,161 +3580,6 @@
    "place": "ground",
    "desc": "A wall of churning snow as wide as the arena, chunks of ice tumbling ahead of it."
   },
-  "star-hit": {
-   "name": "Star hit",
-   "frame": [
-    164,
-    136
-   ],
-   "anchor": [
-    69,
-    94
-   ],
-   "frames": 19,
-   "fps": 20,
-   "loop": false,
-   "duration": 0.9,
-   "dirs": [
-    "right",
-    "down-right",
-    "down",
-    "down-left",
-    "left",
-    "up-left",
-    "up",
-    "up-right"
-   ],
-   "cols": 19,
-   "rows_per_dir": 1,
-   "sheets": {
-    "back": null,
-    "front": "vfx/star-hit-front.png",
-    "light": "vfx/star-hit-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "A critical hit: a jagged starburst slams in white and overshoots, a ring breaks into flying arcs, sparks streak off, shards tumble to the floor under a big flare."
-  },
-  "star-rain": {
-   "name": "Star rain",
-   "frame": [
-    170,
-    154
-   ],
-   "anchor": [
-    96,
-    132
-   ],
-   "frames": 51,
-   "fps": 20,
-   "loop": false,
-   "duration": 2.5,
-   "dirs": null,
-   "cols": 24,
-   "rows_per_dir": 3,
-   "sheets": {
-    "back": "vfx/star-rain-back.png",
-    "front": "vfx/star-rain-front.png",
-    "light": "vfx/star-rain-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "Stars streak down on long trails across an area, each landing with a white flash, a ring across the floor and a kick of sparks."
-  },
-  "star-smite": {
-   "name": "Star smite",
-   "frame": [
-    180,
-    175
-   ],
-   "anchor": [
-    90,
-    147
-   ],
-   "frames": 33,
-   "fps": 20,
-   "loop": false,
-   "duration": 1.6,
-   "dirs": null,
-   "cols": 22,
-   "rows_per_dir": 2,
-   "sheets": {
-    "back": "vfx/star-smite-back.png",
-    "front": "vfx/star-smite-front.png",
-    "light": "vfx/star-smite-light.png"
-   },
-   "light_scale": 2,
-   "cues": {
-    "hit": 0.5
-   },
-   "place": "ground",
-   "desc": "A glint marks the spot, then a bolt of light drops like a hammer: a white flash, a shockwave over the floor, stone chips flying and cracks that glow and cool."
-  },
-  "star-spark": {
-   "name": "Star spark",
-   "frame": [
-    114,
-    70
-   ],
-   "anchor": [
-    26,
-    55
-   ],
-   "frames": 11,
-   "fps": 20,
-   "loop": false,
-   "duration": 0.5,
-   "dirs": [
-    "right",
-    "down-right",
-    "down",
-    "down-left",
-    "left",
-    "up-left",
-    "up",
-    "up-right"
-   ],
-   "cols": 11,
-   "rows_per_dir": 1,
-   "sheets": {
-    "back": null,
-    "front": "vfx/star-spark-front.png",
-    "light": "vfx/star-spark-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce."
-  },
-  "starburst": {
-   "name": "Starburst",
-   "frame": [
-    180,
-    174
-   ],
-   "anchor": [
-    90,
-    146
-   ],
-   "frames": 25,
-   "fps": 20,
-   "loop": false,
-   "duration": 1.2,
-   "dirs": null,
-   "cols": 22,
-   "rows_per_dir": 2,
-   "sheets": {
-    "back": "vfx/starburst-back.png",
-    "front": "vfx/starburst-front.png",
-    "light": "vfx/starburst-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "A glint marks the spot, then a bolt of light drops like a hammer: a white flash, a shockwave over the floor, stone chips flying and cracks that glow and cool."
-  },
   "titan-breath": {
    "name": "Titan breath",
    "frame": [
@@ -3207,59 +3643,173 @@
    "place": "ground",
    "desc": "A ground blast: a white flash and shock rings, fire that cools into a rolling smoke column, sparks, burning brands that land and keep burning, tumbling rocks and a glowing scorch."
   },
-  "venom-bloom": {
-   "name": "Venom bloom",
+  "venom-breath": {
+   "name": "Venom Bloom, a breath",
    "frame": [
-    116,
-    120
-   ],
-   "anchor": [
-    57,
-    108
-   ],
-   "frames": 45,
-   "fps": 20,
-   "loop": false,
-   "duration": 2.2,
-   "dirs": null,
-   "cols": 35,
-   "rows_per_dir": 2,
-   "sheets": {
-    "back": "vfx/venom-bloom-back.png",
-    "front": "vfx/venom-bloom-front.png",
-    "light": "vfx/venom-bloom-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "A sprout pushes up and unfurls, a bud swells and opens round a glowing golden heart in a flare of healing light; its petals lift away one by one as motes."
-  },
-  "venom-cloud": {
-   "name": "Venom cloud",
-   "frame": [
-    108,
-    58
+    106,
+    71
    ],
    "anchor": [
     54,
-    44
+    39
    ],
-   "frames": 80,
-   "fps": 20,
-   "loop": true,
-   "duration": 4,
+   "frames": 12,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.46,
    "dirs": null,
-   "cols": 37,
-   "rows_per_dir": 3,
+   "cols": 12,
+   "rows_per_dir": 1,
    "sheets": {
-    "back": "vfx/venom-cloud-back.png",
-    "front": "vfx/venom-cloud-front.png",
-    "light": "vfx/venom-cloud-light.png"
+    "back": "vfx/venom-breath-back.png",
+    "front": "vfx/venom-breath-front.png",
+    "light": "vfx/venom-breath-light.png"
    },
    "light_scale": 2,
    "cues": {},
    "place": "ground",
-   "desc": "A miasma hugging the floor: ragged sheets of gas lit yellow-green from within, fading to violet, creep out in tongues that curl over at their tips; plumes twist up as ribbons."
+   "desc": "A ring of glowing pollen rolls out over the ground, as far as the venom reaches."
+  },
+  "venom-field": {
+   "name": "Venom Bloom",
+   "frame": [
+    99,
+    81
+   ],
+   "anchor": [
+    48,
+    47
+   ],
+   "frames": 18,
+   "fps": 15,
+   "loop": true,
+   "duration": 1.2,
+   "dirs": null,
+   "cols": 18,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/venom-field-back.png",
+    "front": "vfx/venom-field-front.png",
+    "light": "vfx/venom-field-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A nightshade: vines, leaves and small flowers over the ground, and one great star of a flower in the middle that breathes."
+  },
+  "venom-hit": {
+   "name": "Venom hit",
+   "frame": [
+    53,
+    68
+   ],
+   "anchor": [
+    28,
+    44
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.5,
+   "dirs": null,
+   "cols": 13,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/venom-hit-front.png",
+    "light": "vfx/venom-hit-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "A green splash, drops fly, three bubbles rise and burst."
+  },
+  "venom-seed": {
+   "name": "Venom Bloom comes up",
+   "frame": [
+    105,
+    84
+   ],
+   "anchor": [
+    52,
+    48
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/venom-seed-back.png",
+    "front": "vfx/venom-seed-front.png",
+    "light": "vfx/venom-seed-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "opens": 0.29
+   },
+   "place": "ground",
+   "desc": "Vines run out over the ground as far as its venom reaches, a bud rises on its stem and bursts into a star."
+  },
+  "venom-spread": {
+   "name": "Contagion",
+   "frame": [
+    93,
+    88
+   ],
+   "anchor": [
+    40,
+    53
+   ],
+   "frames": 18,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.7,
+   "dirs": null,
+   "cols": 18,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/venom-spread-back.png",
+    "front": "vfx/venom-spread-front.png",
+    "light": "vfx/venom-spread-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "It bursts: petals and puffs of pollen fly out all round, over a ring on the ground."
+  },
+  "venom-wither": {
+   "name": "Venom Bloom withers",
+   "frame": [
+    97,
+    65
+   ],
+   "anchor": [
+    47,
+    32
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.5,
+   "dirs": null,
+   "cols": 13,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/venom-wither-back.png",
+    "front": "vfx/venom-wither-front.png",
+    "light": "vfx/venom-wither-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The flower goes dark and drops its petals, and the vines draw back into the ground."
   }
  }
 }

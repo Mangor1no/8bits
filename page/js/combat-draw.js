@@ -244,8 +244,8 @@ function cbDrawDummy(ctx, e) {
   const frozen = g < e.frozenUntil || g < e.statueUntil;
   if (orc) drawOrc(oc, e, frozen ? e.freezeAt : g);
   else drawDummy(oc, AX, AY, frozen ? [] : e.hits, frozen ? e.freezeAt : g, e.hitDir);
-  const tint = g < e.flashUntil ? ['#ffffff', VFX_TONE.hitFlash] : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6] : g < e.pinnedUntil ? ['#c8e0ff', 0.3]
-    : e.static && g < e.staticUntil ? ['#c684ff', e.static >= 5 && Math.floor(g / 80) % 2 ? 0.55 : 0.08 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.5, 0.1 * e.venom)]
+  const tint = g < e.flashUntil ? ['#ffffff', VFX_TONE.hitFlash] : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6] : g < e.pinnedUntil ? ['#c8e0ff', 0.12]
+    : e.static && g < e.staticUntil ? ['#c684ff', e.static >= 5 && Math.floor(g / 80) % 2 ? 0.55 : 0.08 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.24, 0.08 * e.venom)]
     : e.burn ? ['#f05a1c', Math.min(0.5, 0.06 * e.burn)] : e.rend ? ['#c02a2a', Math.min(0.45, 0.08 * e.rend)]
     : e.chill ? ['#a8ecff', 0.15 * e.chill] : e.big && !orc ? ['#5a3a20', 0.35] : null;
   if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, off.width, off.height); oc.globalAlpha = 1; }
@@ -258,7 +258,6 @@ function cbDrawDummy(ctx, e) {
   const w = e.big ? 22 : 16, x = Math.round(e.x - w / 2), y = Math.round(e.y - top - lift);   // its HP
   ctx.fillStyle = '#0c1529'; ctx.fillRect(x - 1, y - 1, w + 2, 4);
   ctx.fillStyle = '#e0503a'; ctx.fillRect(x, y, Math.max(0, Math.round(w * e.hp / e.max)), 2);
-  if (e.marked) { ctx.fillStyle = Math.floor(cb.real / 200) % 2 ? '#ffffff' : '#c8e0ff'; ctx.fillRect(e.x, y - 6, 1, 3); ctx.fillRect(e.x - 1, y - 5, 3, 1); }
   if (g < e.tauntUntil) { ctx.fillStyle = '#ffd45a'; ctx.fillRect(x + w + 2, y - 3, 1, 3); ctx.fillRect(x + w + 2, y + 1, 1, 1); }
 }
 function cbHeroPose() {
@@ -390,6 +389,7 @@ function cbDraw() {
   const list = [];
   for (const p of PILLARS) if (!p.lava && !p.hall) list.push({ y: p[1], draw: c => (cb.trek ? lcDim : bdDim)(c, p[0] + 12, p[1], q => cbPillar(q, p)) });
   for (const e of cb.enemies) list.push({ y: e.y + (e.before || 0), draw: c => cbDrawDummy(c, e) });          // (before: it is in front of who stands so much nearer)
+  stStands(list);
   for (const o of cb.objs) { if (o.drawList) list.push(...o.drawList()); else if (o.sortY && o.draw) list.push({ y: o.sortY(), draw: c => o.draw(c) }); }
   const tk = h.toss && g - h.toss.g0 < h.toss.ms ? (g - h.toss.g0) / h.toss.ms : -1;
   const ride = (h.ride && g - h.ride.g0 < h.ride.ms ? 10 : 0) + (tk >= 0 ? Math.round(h.toss.hgt * 4 * tk * (1 - tk) + (h.toss.low ?? 0) * (1 - tk) + (h.toss.up ?? 0) * tk) : 0);          // (low, up: he sets off, or arrives, on something: mdThrows)
@@ -432,7 +432,8 @@ function cbDraw() {
   for (const s of cb.shots) {
     const p = PROJ.projectiles[s.name], [ux, uy] = uv(s.deg), k = Math.floor((g - s.t0) / (1000 / p.fps));
     const fd = p.rows === 1 ? (p.fixed_dir ?? 0) : s.deg, [fx, fy] = uv(fd);
-    if (p.rows === 1) projFrame(ctx, s.name, fd, k, s.x - fx * p.lead, s.y - fy * p.lead);
+    if (ST_SHOTS[s.name]) starShot(ctx, s.name, s.deg, s.x, s.y, Math.max(0, s.travelled - (s.late || 0)), g - s.t0, s.v, s.doneAt ? g - s.doneAt : null, s.flash);
+    else if (p.rows === 1) projFrame(ctx, s.name, fd, k, s.x - fx * p.lead, s.y - fy * p.lead);
     else shotFrame(ctx, s.name, s.deg, k, s.x, s.y, s.travelled, g - s.t0, s.look, s.doneAt ? 1 - (g - s.doneAt) / SHOT_FADE_MS : 1);
     void ux; void uy;
   }
@@ -441,6 +442,7 @@ function cbDraw() {
     const f = Math.floor((g - a.g0) / (1000 / PROJ.impacts[a.name].fps)), x = Math.round(a.x), y = Math.round(a.y);
     if (a.name === 'step-dust' && (sgWetAt(x, y) || bwWetAt(x, y))) bdTint(ctx, x - 40, y - 40, 80, 80, '#8ee4de', p => impactFrame(p, a.name, f, x, y)); else impactFrame(ctx, a.name, f, a.x, a.y);       // (out of the water, no dust)
   }
+  stMarks(ctx, 'front'); stMarks(ctx, 'light');
   for (const a of cb.anims) if (a.vfx && !a.under) vfxFrame(ctx, a.name, 'front', cbVfxK(a), a.dir, vx(a), vy(a), a);
   for (const a of cb.anims) if (a.vfx) vfxFrame(ctx, a.name, 'light', cbVfxK(a), a.dir, vx(a), vy(a), a);
   for (const o of cb.objs) if (o.lights) for (const [n, k, x, y, d = null] of o.lights()) vfxFrame(ctx, n, 'light', k, d, x, y);

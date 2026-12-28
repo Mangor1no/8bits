@@ -975,9 +975,9 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
 - **Words stand beside him, on the calm floor**, and at the end over the two of them. The six stand round them in half a circle, open towards us, so that nobody is before the two faces.
 - **Read the story again before you write a number down.** "For three hundred years he has carried all of it" stood in three files. The story says that he died fifty years ago.
 
-## Lio himself (the Knight, the Breaker and the Assassin, 2026-12-28; the other classes follow)
-`src/handdrawn/lio/`: his body from solids as the last bosses' (`loft`, `rod`, `ball`), his head by the pixel, one set of poses for eight true views, 107 drawings a view. From `art/src`: `python3 -m handdrawn.lio.sheets knight|heavy|daggers` (a minute after
-a change of the drawing code, seconds after one of a pose), `python3 -m handdrawn.lio.order knight|heavy|daggers`, `python3 -m handdrawn.lio.points`. His size, his cell and his look are the old hero's: the user wants him better, not other.
+## Lio himself (the Knight, the Breaker, the Assassin and the Archer, 2026-12-28; the other classes follow)
+`src/handdrawn/lio/`: his body from solids as the last bosses' (`loft`, `rod`, `ball`), his head by the pixel, one set of poses for eight true views, 107 drawings a view. From `art/src`: `python3 -m handdrawn.lio.sheets knight|heavy|daggers|bow` (a minute after
+a change of the drawing code, seconds after one of a pose), `python3 -m handdrawn.lio.order knight|heavy|daggers|bow`, `python3 -m handdrawn.lio.points` (where the point of what he holds is, and where his arrows leave). His size, his cell and his look are the old hero's: the user wants him better, not other.
 - **A head this small is painted, never worked out** (`heads.py`). The first one was made of solids: his hair was another heap of strands in each drawing, his eyes were pressed under a low fringe, and the verdict was "I hate that face" and
   "It's worse than the old face". Now skull, hair and face are maps of letters, five turns of each, three of them mirrored, moved by whole pixels only. Bowed, hair and face come down over the skull and the chin stays; long hair swings row by row.
 - **A head is a ball** ("it's still flat like a rectangle from my perspective"). It had a level crown, straight sides, 21 px wide and 16 high over the scarf, one brown nearly everywhere: a box, though every feature on it was right by then.
@@ -1021,6 +1021,17 @@ a change of the drawing code, seconds after one of a pose), `python3 -m handdraw
   - A flame that dies goes out before it is a crumb (at five sixths of its life). Fires that float round him keep 27 px away, or they stand on his feet.
   - A shadow stays a shadow at every rank. Laid over with a Keeper's tone, his shadow fox was brown, and the darkest tones of his fire were mud: gold has to be lifted, not only tinted (`FIRE_LIFT`). Look at Wick, Flickering and Keeper before a class is done.
   - In stopped time (the grey field) he and all he leaves of himself keep their colours, each before or behind the foe where it stands.
+- **A bow** (`archer.py`, `gear.curve`): he stands sideways to what he aims at. In every view the arrow lies the way it will fly in the picture (`EL`), and the bow turns its whole curve to us, or from most sides it is a stick. The right hand never rests:
+  string, ear, quiver, string. The arrow that flies starts where the one on the string was (`points.spawns`), as long and in the same colours, and the one on the string is gone in that drawing.
+- **What the Archer's starlight taught** (`_stars.js`, `_nightshade.js`, `page/js/combat-stars.js`):
+  - A star is four thin points round a white heart, uneven in size, few. Joined by thin lines they are a picture in the sky; many lines through one middle are a tangle. An arrow of light among such lines needs a dark edge.
+  - Stars that stream in go round his face, and the star that says "full" is small on a bow: its point is right under his chin.
+  - What marks a way (the stars behind an arrow) needs a fast arrow: at 12 tiles a second they were a heap at its tail, at 18 to 26 a line.
+  - Seen end-on a leap's trail is a straight line behind his back: let it swing out to one side.
+  - An eye in the sky has a round black pupil and one glint. A cross of light in it is a headlamp.
+  - Venom's ground: moss with holes in it, vines, one flower no wider than he is. Nearly black, it was a pit. Puffs all alike in a ring are beads: uneven ones, that crumble.
+  - What holds an enemy must be where he is: his knockback went on after the pin, and the arrow stood beside him (`e.kb = null`). A tint over a whole figure looks like glass; the effect at his feet says it (0.12, venom 0.24).
+- **What lies on the ground after the fall is the longest thing in the cell.** Nobody saw that the bow's lower limb was cut off. Ask the sheets which drawings touch the edge of their cell, for every weapon and every kind of hair.
 - **A companion is a figure of the fight, not a picture laid over it** (`foxNew` in `page/js/combat-fox.js`): it stands in the order of depth, comes out of something (a ring of flames that stand up first, a tenth of a second before it), runs, bites, comes back, goes.
 - **A slim animal on four legs, seen end-on, is a totem pole** (`handdrawn/fox.py`). From the front and from behind draw it one and a half times as broad, its tail beside it and swinging once a stride, its cheeks' ruff out, eyes and nose by the pixel. Ears laid flat from behind make a box of its
   head: limit them there. Its legs, planted, go back as fast as it runs forward.
@@ -1254,4 +1265,4 @@ a change of the drawing code, seconds after one of a pose), `python3 -m handdraw
 - 2026-12-28: Lio himself, the Knight first: "Let's work on the main character, I think we need to upgrade its style & vfx like we did with the bosses". 107 drawings a view, 856 in all, in eight ranks, two faces, six kinds of hair and with three swords
   (idle 10, step 5, run 8, attack 8, back 8, third 8, run_attack 8, run_back 8, run_third 8, hold 8, cast 8, run_cast 8, hurt 5, death 7), nine new effects. The face was turned down twice and painted anew by hand, then the side view's eye and hair, then
   the whole head, "flat like a rectangle", as a ball with one light on it, in all six kinds of hair. Then the Breaker (page 49): the same 107 drawings with six weapons in two hands, thirteen effects of ice. Then the Assassin (page 50): three pairs of blades, thirty effects of fire, claws and shadow, and
-  a fox of 112 drawings that runs beside him. The bow, the staff, the crossbow and the plain sword are still the old hero.
+  a fox of 112 drawings that runs beside him. Then the Archer (page 51): three bows, twenty-four effects of starlight and nightshade, and arrows that leave stars behind them. The staff, the crossbow and the plain sword are still the old hero.

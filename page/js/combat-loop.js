@@ -143,7 +143,7 @@ function cbFrame(dt) {
     if (C.ready && at && h.mode !== 'titan') cbVfx(C.ready, h.x + at[0], h.y + at[1], { his: true }); else cbImpact('light-hit', sx, sy);          // a star at the point of his sword
   }
   for (const s of cb.shots) if (s.done && s.doneAt == null) s.doneAt = cb.g;
-  cb.shots = cb.shots.filter(s => !s.done || (SHOT_FX[s.look || s.name] || PROJ.projectiles[s.name].vfx) && cb.g - s.doneAt < SHOT_FADE_MS);   // a tail draws in after it stops
+  cb.shots = cb.shots.filter(s => !s.done || (ST_SHOTS[s.name] ? cb.g - s.doneAt < stStays(ST_SHOTS[s.name]) : (SHOT_FX[s.look || s.name] || PROJ.projectiles[s.name].vfx) && cb.g - s.doneAt < SHOT_FADE_MS));   // a tail draws in after it stops, and an arrow's stars go on for a while
   cb.objs = cb.objs.filter(o => cb.g < o.until);
   cb.bolts = cb.bolts.filter(b => cb.g < b.until);
   cb.anims = cb.anims.filter(a => (a.until ? cb.g < a.until : cb.g - a.g0 < 2500) && (!a.while || a.while()));

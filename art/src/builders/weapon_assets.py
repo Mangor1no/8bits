@@ -44,11 +44,14 @@ def projectile_spawns():
                     'it spawns on, its head (x, y) in the 64 x 56 cell, and the way it flies (dx, dy). '
                     'Place the projectile with its centre `lead` px behind the head (projectiles.json).',
            'weapons': {}}
-    for w in armory.WEAPONS.values():
-        sp = spawn_points(w)
+    path = out('sprites', 'hero', 'projectile-spawns.json')
+    with open(path) as f:
+        there = json.load(f)['weapons']
+    for w in armory.WEAPONS.values():               # (the bows are drawn anew: handdrawn/lio/points.py writes theirs)
+        sp = there[w.name] if w.stance == armory.BOW else spawn_points(w)
         if sp:
             doc['weapons'][w.name] = sp
-    with open(out('sprites', 'hero', 'projectile-spawns.json'), 'w') as f:
+    with open(path, 'w') as f:
         json.dump(doc, f, indent=1)
     return doc
 

@@ -15,12 +15,12 @@ SKULL = 6.0                                         # the middle of his head, ov
 LYING = 6.4                                         # and over the ground, when he lies on it
 VIEWS = {'down': -90, 'down-side': -45, 'side': 0, 'up-side': 45, 'up': 90, 'up-side-left': 135, 'side-left': 180, 'down-side-left': 225}
 
-PARAMS = dict(at=(0.0, 0.0, 0.0), turn=0.0, lean=3.0, tilt=0.0, twist=0.0, nod=3.0, look=0.0, cock=0.0, lift=0.0, rise=0.0, hang=0.0, flow=0.0, wind=(0.0, 0.0, 0.0), flap=0.0, lies=0.0, swing=0.0, slide=0.0)
+PARAMS = dict(at=(0.0, 0.0, 0.0), turn=0.0, lean=3.0, tilt=0.0, twist=0.0, nod=3.0, look=0.0, cock=0.0, lift=0.0, rise=0.0, hang=0.0, flow=0.0, wind=(0.0, 0.0, 0.0), flap=0.0, lies=0.0, swing=0.0, slide=0.0, stretch=1.0)
 STANCE = {1: (-1.5, 3.0, 0.0, 0.0, 24.0), -1: (1.4, -2.9, 0.0, 0.0, -10.0)}                  # (f, r, z, toes up, toes out to his right)
 HANDS = {1: (2.4, 6.0, -.6), -1: (2.8, -6.0, .2)}                                             # his fists at rest, in his chest's frame
 
 
-HOLDS = {'sword': 'plain-sword', 'knight': 'broadsword', 'heavy': 'bearded-axe', 'daggers': 'twin-knives'}             # what he holds, unless a pose says otherwise
+HOLDS = {'sword': 'plain-sword', 'knight': 'broadsword', 'heavy': 'bearded-axe', 'daggers': 'twin-knives', 'bow': 'recurve-bow'}             # what he holds, unless a pose says otherwise
 REACH = 8.4                                         # how far a fist gets from its shoulder
 
 
@@ -32,13 +32,15 @@ class Pose:
     first. rests: he stands as he always does. lies: his body lies so far down. seen: what a view shows otherwise; sure: that this is how it holds the sword (order.py leaves it). gone: what isn't there. dropped: what he held lies on the ground: where in the picture its grip is (across, up), how high over that spot, and
     how it is turned there. kit: which weapons he fights with, so how he moves; holds: which one it is (gear.py). swing: how far the lantern swings to his right.
     off: the way the dagger in his left hand points; None: as the right one does, on his other side. let_go: as dropped, of that one.
+    pull: a bow's string is in his right hand (True), or so far behind the bow (a number), or as it hangs (None); arrow: on the string ('string') or in his right hand ('hand', pointing `off`). Of a bow, `way` is the
+    way it is held out to, `edge` the way of its upper limb. elbow: where that of his right arm is (ahead, to his right, up). stretch: how much longer his left arm is, for the drawing in which he is all stretched out.
     grip: how far along what he holds his left hand is from his right one, if it needs both (it slides as far as it has to); slide: how far his right hand has gone up the haft; edge: the way its edge looks (to his right, up); butt: how far the haft
     goes on behind that hand, where it isn't its whole length (views.fitted)."""
 
-    def __init__(self, rf=None, lf=None, rh=None, lh=None, way=(24, -38), shield=(-34, 4, 0), face='calm', sweep=(), before=(), rests=False, seen=None, sure=False, gone=(), dropped=None, kit='sword', holds=None, grip=None, edge=None, butt=None, bare=(), off=None, let_go=None, **kw):
+    def __init__(self, rf=None, lf=None, rh=None, lh=None, way=(24, -38), shield=(-34, 4, 0), face='calm', sweep=(), before=(), rests=False, seen=None, sure=False, gone=(), dropped=None, kit='sword', holds=None, grip=None, edge=None, butt=None, bare=(), off=None, let_go=None, pull=None, arrow=None, elbow=None, **kw):
         self.rf, self.lf, self.rh, self.lh, self.way, self.shield, self.face, self.sweep, self.before = rf, lf, rh, lh, way, shield, face, sweep, before
         self.rests, self.seen, self.sure, self.gone, self.dropped, self.kit, self.holds = rests, seen or {}, sure, gone, dropped, kit, holds or HOLDS.get(kit)
-        self.grip, self.edge, self.butt, self.bare, self.off, self.let_go = grip, edge, butt, bare, off, let_go
+        self.grip, self.edge, self.butt, self.bare, self.off, self.let_go, self.pull, self.arrow, self.elbow = grip, edge, butt, bare, off, let_go, pull, arrow, elbow
         for n, v in PARAMS.items():
             setattr(self, n, kw.pop(n, v))
         if kw:
@@ -88,7 +90,8 @@ class Pose:
     def arm(self, side):
         """shoulder, elbow, wrist."""
         a = self.chest()(SHOULDER[0], side * SHOULDER[1], SHOULDER[2])
-        return (a, *joint(a, self.fist(side), UPPER, LOWER, self.ground().way(-.8, side * .7, -.6)))
+        k = self.stretch if side < 0 else 1.0
+        return (a, *joint(a, self.fist(side), k * UPPER, k * LOWER, self.ground().way(*(side > 0 and self.elbow or (-.8, side * .7, -.6)))))
 
     def blade(self, side=1):
         """The way what he holds points."""

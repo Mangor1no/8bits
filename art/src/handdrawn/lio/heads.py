@@ -955,8 +955,9 @@ MOUTHS = {'calm': (16, ['jj']), 'set': (16, ['ii']), 'open': (15, ['XX', 'YY']),
 FACES = {'calm': ('open', 'calm'), 'firm': ('set', 'set'), 'grit': ('set', 'set'), 'shout': ('set', 'open'), 'blink': ('shut', 'calm'), 'hurt': ('tight', 'open'), 'oh': ('open', 'open'), 'out': ('shut', 'none')}
 
 
-def put(e, pose, f, turn, nod, snap):
-    """Skull, hair and face, each where this drawing has them. Bowed, his hair and his face come down over his skull; from behind one sees no difference."""
+def put(e, pose, f, turn, nod, snap, spin=0):
+    """Skull, hair and face, each where this drawing has them. Bowed, his hair and his face come down over his skull; from behind one sees no difference. spin: how many quarter turns to the left it has made in the
+    picture: in a somersault each pixel of it goes to another place, and the light stays where it is."""
     x, z = e.px(f.o)
     x, z = near(x + snap[0]), near(z + snap[1]) - 1
     d, k = e.far(f.o), abs(turn)
@@ -966,11 +967,14 @@ def put(e, pose, f, turn, nod, snap):
         for j, row in enumerate(rows):
             for i, ch in enumerate(row):
                 if ch != '.':
-                    q = x + left + i, z + MIDDLE - top - j
-                    u, v = left + i + .5, top + j - MIDDLE
+                    a, b = left + i + .5, MIDDLE - top - j + .5
+                    for _ in range(spin):
+                        a, b = -b, a
+                    q = x + math.floor(a), z + math.floor(b)
+                    u, v = a, .5 - b
                     n = d + max(least, 64 - .8 * (u * u + v * v)) ** .5 + more
                     if q not in e.at or e.at[q][0] < n or k < 3 and e.at[q][2] == 'scarf':          # (his chin lies on his scarf)
-                        e.at[q] = n, tone(ch, u, v + MIDDLE - HIGH - bow), part, True
+                        e.at[q] = n, tone(ch, u, .5 * v if spin else v + MIDDLE - HIGH - bow), part, True
     skull = over(SKULL, turn)
     lay(skull[:12], 'head', -WIDE // 2, bow)            # (his crown goes with his hair, his chin stays)
     lay(skull[11:], 'head', -WIDE // 2, 11)
@@ -982,7 +986,7 @@ def put(e, pose, f, turn, nod, snap):
         rows = over(face, turn)
         left, top = -len(rows[0]) // 2, bow - higher
         nearer = behind if k < 3 else 1.0
-        n = len(rows) if loose is None else loose
+        n = len(rows) if loose is None or spin else loose
         flat = loose is not None and pose.face == 'out'             # (she lies on the ground: long hair over all of her)
         lay(rows[:n], 'hair', left, top, .5 + nearer, 64.0 if flat else 0.0)
         was = 0

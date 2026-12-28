@@ -1,5 +1,6 @@
 """How Lio is drawn: solids laid out once (lib/plate.py), at the size he has in the game, and seen from all eight sides; at each place one sees what is nearest there (Eye). His face is placed pixel by pixel
 (heads.py), and so is what is brightest on him. The lines round and between his parts are pen.compose's."""
+import copy
 import math
 
 from PIL import Image, ImageChops
@@ -25,7 +26,7 @@ def canvas():
 
 class Eye(Base):
     dark, deep, k = DARK, FAR, 1.0
-    wears, hair, face = 'wick', 'short', 'male'
+    wears, hair, face, bow = 'wick', 'short', 'male', False
 
 
 TUNIC = tones('abcde', -.3, .06, .5, .87)
@@ -66,7 +67,7 @@ def chest(e):
             if a < 5 or 74 < a < 84 or abs(t - 3.0) < .4 and a < 74:
                 return 'Ù'
             return 'h' if 24 < a < 42 and (abs(t - 1.8) < .4 or abs(t - 4.4) < .4) else LEATHER(s, .1)
-        if e.wears == 'wick' and abs(s.p[1] + (t - 4.6) * .8) < .62 and t > .7:                # the strap of his satchel, from his left shoulder to his right hip
+        if (e.wears == 'wick' or e.bow) and abs(s.p[1] + (t - 4.6) * (-.8 if e.bow else .8)) < .62 and t > .7:         # the strap of his satchel, from his left shoulder to his right hip; that of a quiver goes the other way
             return 'D' if s.light < .62 else 'E'
         return TUNIC(s, .2 if e.wears == 'blaze' and (jag(s.a, 44) > .5) == (jag(t, 3.2) > .5) else 0.0)          # (quilted)
     return paint
@@ -126,7 +127,9 @@ def body(e, pose):
                 out[2] += .3 * (d - 1.6) * k
         return tuple(out)
     e.lay('skirt', loft(e, g, rings, snap, placed=[[swung(p) for p in r] for r in rings], caps=False, inside=True), hem(e))
-    if e.wears != 'coat':
+    if pose.kit == 'bow':
+        quiver(e, pose)
+    elif e.wears != 'coat':
         pouch(e, pose, h, snap)
     light(e, pose, h, snap)
 
@@ -141,11 +144,26 @@ def pouch(e, pose, h, snap):
               lambda s: 'C' if .1 < s.t < .7 else LEATHER(s, .1))
 
 
+def quiver(e, pose):
+    """An archer has no satchel: he has his quiver on his back, and the feathers over his right shoulder, where his hand is after each shot."""
+    if 'satchel' in pose.gone:
+        return
+    c = pose.chest()
+    lag = pose.lag(1.2, lambda p: p.chest()(-6, 0, 3), 1.2)
+    foot, mouth = (tuple(p + k * q for p, q in zip(c(*at), lag)) for at, k in (((-6.6, .2, -2.4), 1), ((-6.4, 4.2, 7.4), .4)))
+    way = unit(tuple(p - q for p, q in zip(mouth, foot)))
+    long, snap = math.dist(foot, mouth), e.spot(mouth)
+    for r, f, up, ch in ((-1.0, -.3, 3.6, 'ô'), (1.1, .5, 3.2, 'ô'), (.1, -.5, 4.6, 'õ')):
+        a = tuple(p + r * u + f * v - .4 * w for p, u, v, w in zip(mouth, c.r, c.f, way))
+        e.lay('satchel', rod(e, a, tuple(p + up * v for p, v in zip(a, way)), ((0, .5), (.3, .55), (.36, 1.0), (1, .95)), snap, n=8), lambda s, ch=ch: ('ó' if ch == 'ô' else 'ô') if s.light < 0 else ch)
+    e.lay('satchel', rod(e, foot, mouth, ((-.04, 1.0), (.03, 1.6), (.8, 1.95), (.82, 2.3), (1, 2.3)), snap, n=12), lambda s: 'C' if s.cap > 0 else ('g' if s.light > .3 else 'f') if s.t > .82 * long or 2.4 < s.t < 3.4 else LEATHER(s, .1))
+
+
 def light(e, pose, h, snap):
     """At his left hip: the lantern that has chosen him."""
     lag = pose.lag(1.8, lambda p: p.hips().o, 1.6)
     if 'lantern' not in pose.gone:
-        a = h(1.6, -4.5 if e.wears not in ('spark', 'coat') else -5.4, .4)
+        a = h(-2.6 if pose.kit == 'bow' else 1.6, -4.5 if e.wears not in ('spark', 'coat') else -5.4, .4)                     # (an archer has it further back, out of the way of his bow)
         s = math.radians(clamp(6 * lag[1] + pose.swing, -40, 40))
         if pose.lies > 40:                          # it lies beside him
             a = h(-2.0, -6.4, .4)
@@ -247,13 +265,13 @@ def cape(e, pose):
         side = 1 if p[1] > 0 else -1
         w = k * max(0, math.sin(abs(a))) ** 1.6
         v = lift[side]
-        b = k * max(0, -math.cos(a)) * pose.flap
+        b = k * max(0, -math.cos(a)) * pose.flap * (.4 if e.bow else 1)                        # (his quiver holds it down)
         ripple = .35 * k * math.sin(3 * a + TAU * pose.flow)
         return tuple(q[i] + w * v[i] + .8 * k * lag[i] + b * (back[i] + (.55 if i == 2 else 0)) + ripple * (back[i] if i < 2 else 0) for i in range(3))
 
     def paint(s):
         a, t = abs(s.a), s.t
-        if a < 30 - 3.2 * t:                        # it is open in front
+        if a < 30 - 3.2 * t or e.bow and -84 < s.a < 106:                                  # it is open in front, and an archer throws it on his back: nothing in the way of his string
             return None
         if dot(s.n, (0, 0, 1)) < 0:
             return 'L'
@@ -367,10 +385,25 @@ def head_frame(e, pose):
     return Frame(f.o).turned(yaw=e.v.yaw + 90 + 45 * k, pitch=12 * nod, roll=clamp(roll, -90, 90)), turn if turn > -4 else 4, nod
 
 
+def tumbled(e, pose):
+    """The same in a somersault backwards: from his side one sees his head go over by quarter turns; from everywhere else it is the right way up or upside down, and then one sees the other side of it."""
+    q = copy.copy(pose)
+    q.lies = 0.0
+    _, turn, _ = head_frame(e, q)
+    if abs(turn) == 2:
+        k = round(-pose.lies / 90) % 4
+        spin = k if turn > 0 else -k % 4
+    else:
+        spin = 2 if 90 <= -pose.lies % 360 < 285 else 0
+        if spin:
+            turn = int(math.copysign(4 - abs(turn), turn))
+    return Frame(pose.head().o), turn, 0, spin
+
+
 def head(e, pose):
-    f, turn, nod = head_frame(e, pose)
+    f, turn, nod, spin = tumbled(e, pose) if pose.lies < 0 else (*head_frame(e, pose), 0)
     e.head_snap = e.spot(f.o)
-    heads.put(e, pose, f, turn, nod, e.head_snap)
+    heads.put(e, pose, f, turn, nod, e.head_snap, spin)
 
 
 LEAST = (3, 'edcba'), (3, 'srqpn'), (3, 'KJIHG'), (3, 'xwvut'), (2, 'mlkj'), (3, 'BAzy'), (3, 'FEDC'), (3, '0987'), (2, 'ÃÂÁÀ'), (2, 'ËÊÉÈ')

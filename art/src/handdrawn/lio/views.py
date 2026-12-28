@@ -8,11 +8,11 @@ from .skeleton import VIEWS as YAWS
 from .skeleton import View, staged
 
 VIEWS = {name: View(yaw) for name, yaw in YAWS.items()}
-FRONT = ['scarf end', 'satchel', 'left leg', 'right leg', 'skirt', 'body', 'lantern', 'hood', 'left arm', 'right arm', 'cape', 'left pad', 'right pad', 'mantle', 'scarf', 'head', 'hair', 'blade', 'guard', 'grip', 'left blade', 'left guard', 'left grip', 'left hand', 'shield', 'right hand']
-BACK = ['shield', 'left blade', 'left guard', 'left grip', 'left hand', 'blade', 'guard', 'grip', 'right hand', 'left leg', 'right leg', 'lantern', 'skirt', 'body', 'satchel', 'left arm', 'right arm', 'head', 'scarf', 'cape', 'left pad', 'right pad', 'mantle', 'hood', 'hair', 'scarf end']
+FRONT = ['scarf end', 'satchel', 'left leg', 'right leg', 'skirt', 'body', 'lantern', 'hood', 'left arm', 'right arm', 'cape', 'left pad', 'right pad', 'mantle', 'scarf', 'head', 'hair', 'blade', 'guard', 'grip', 'left blade', 'left guard', 'left grip', 'left hand', 'shield', 'point', 'right hand', 'string', 'arrow']
+BACK = ['shield', 'left blade', 'left guard', 'left grip', 'left hand', 'blade', 'guard', 'grip', 'point', 'right hand', 'left leg', 'right leg', 'lantern', 'skirt', 'body', 'satchel', 'left arm', 'right arm', 'head', 'scarf', 'cape', 'left pad', 'right pad', 'mantle', 'hood', 'hair', 'scarf end', 'string', 'arrow']
 
 
-LOOSE = ['shield', 'left blade', 'left guard', 'left grip', 'left hand', 'blade', 'guard', 'grip', 'right hand']        # what moves about before him and behind him
+LOOSE = ['shield', 'left blade', 'left guard', 'left grip', 'left hand', 'blade', 'guard', 'grip', 'point', 'right hand']        # what moves about before him and behind him
 
 
 def sorted_in(order, at):
@@ -39,7 +39,7 @@ def draw(name, pose, cv=None, wears='wick', style='short', looks='male', only=No
     """wears: the shape of his clothes (outfits.py); style: his hair; looks: his face. only 'held': what he holds, without him. keep: a dict that gets what one sees where, and how near he himself is there."""
     cv, v, pose = cv or canvas(), VIEWS[name], staged(name, pose)
     e = Eye(cv, v)
-    e.wears, e.hair, e.face = wears, style, looks
+    e.wears, e.hair, e.face, e.bow = wears, style, looks, pose.kit == 'bow'
     if only != 'held':
         body(e, pose)
         for side in (1, -1):
@@ -53,7 +53,7 @@ def draw(name, pose, cv=None, wears='wick', style='short', looks='male', only=No
     under = dict(e.at) if pose.bare else {}
     gear.lay(e, pose)
     for q in pose.bare:                             # crumbs of it (fitted)
-        if e.at.get(q, ('', '', ''))[2] in ('grip', 'blade'):
+        if e.at.get(q, ('', '', ''))[2] in ('grip', 'blade', 'string'):
             if q in under:
                 e.at[q] = under[q]
             else:
@@ -66,6 +66,9 @@ def draw(name, pose, cv=None, wears='wick', style='short', looks='male', only=No
     on = e.parts(order, {f'{far} {n}' for n in ('leg', 'arm', 'hand', 'pad')})
     if 'hair' in on and 'head' in on:
         on['hair'].soft = on['head'].mask           # no line between his hair and his brow: the shade there is painted
+    for n in ('string', 'arrow'):
+        if n in on:
+            on[n].edge, on[n].crease, on[n].thin = None, False, True
     parts = [p for p in (on[n] for n in order) if p.mask.getbbox()]
     for p in parts:
         p.view = v
@@ -79,6 +82,8 @@ def fitted(name, pose):
     """The pose with the haft of what he holds cut off behind him, where so little of its end would look out on the other side of him that it is a crumb; and without the crumbs of it that show between his arm and his hair."""
     if pose.holds in gear.DAGGERS:
         return hidden(name, pose)
+    if pose.holds in gear.BOWS:
+        return one_piece(name, pose)
     if pose.holds not in gear.HEAVY or pose.dropped or pose.butt is not None:
         return pose
     q = staged(name, pose)
@@ -109,6 +114,32 @@ def fitted(name, pose):
         return pose
     out = copy.copy(pose)
     out.butt, out.bare = max(2.2, -max(left) - 1.0) if left else None, frozenset(bare)
+    return out
+
+
+def one_piece(name, pose):
+    """The pose without the crumbs of a bow that show between his legs, or on the other side of his head."""
+    if pose.let_go or 'blade' in pose.gone:
+        return pose
+    keep = {}
+    draw(name, pose, keep=keep)
+    at = keep['at']
+    left, bits = {c for c, s in at.items() if s[2] in ('blade', 'grip', 'string', 'left hand')}, []
+    while left:
+        bit = [left.pop()]
+        for x, y in bit:
+            for c in [(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)]:
+                if c in left:
+                    left.remove(c)
+                    bit.append(c)
+        bits.append(bit)
+    limbs = lambda b: sum(at[c][2] in ('blade', 'grip') for c in b)
+    most = max(bits, key=limbs, default=None)
+    bare = [c for b in bits if b is not most and len(b) < 9 for c in b if at[c][2] != 'left hand']
+    if not bare:
+        return pose
+    out = copy.copy(pose)
+    out.bare = frozenset(bare)
     return out
 
 
