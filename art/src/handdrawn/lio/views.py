@@ -1,5 +1,7 @@
 """What lies over what in each of his eight views. The solids sort themselves out (drawing.Eye); the order says whose line runs over whose. For him it is the same in every drawing of a view; what he holds comes
 before him in one drawing and behind him in the next, so for that it is asked where the two of them meet (sorted_in)."""
+import copy
+
 from . import gear
 from .drawing import Eye, arm, body, canvas, cape, head, leg, scarf
 from .skeleton import VIEWS as YAWS
@@ -48,7 +50,14 @@ def draw(name, pose, cv=None, wears='wick', style='short', looks='male', only=No
         head(e, pose)
     if keep is not None:
         keep['body'] = {q: a[0] for q, a in e.at.items()}
+    under = dict(e.at) if pose.bare else {}
     gear.lay(e, pose)
+    for q in pose.bare:                             # crumbs of it (fitted)
+        if e.at.get(q, ('', '', ''))[2] in ('grip', 'blade'):
+            if q in under:
+                e.at[q] = under[q]
+            else:
+                del e.at[q]
     e.close()
     if keep is not None:
         keep['at'] = dict(e.at)
@@ -61,6 +70,44 @@ def draw(name, pose, cv=None, wears='wick', style='short', looks='male', only=No
     for p in parts:
         p.view = v
     return parts
+
+
+CRUMB = 6                                           # fewer pixels than that are no haft
+
+
+def fitted(name, pose):
+    """The pose with the haft of what he holds cut off behind him, where so little of its end would look out on the other side of him that it is a crumb; and without the crumbs of it that show between his arm and his hair."""
+    if pose.holds not in gear.HEAVY or pose.dropped or pose.butt is not None:
+        return pose
+    q = staged(name, pose)
+    if 'blade' in q.gone:
+        return pose
+    keep = {}
+    draw(name, pose, keep=keep)
+    at, v, way, palm = keep['at'], VIEWS[name], q.blade(), q.palm()
+    x0, y0 = v.at(*palm)
+    x1, y1 = v.at(*(p + d for p, d in zip(palm, way)))
+    dx, dy = x1 - x0, y1 - y0
+    if dx * dx + dy * dy < .04:
+        return pose
+    held, left, bits = {c for c, s in at.items() if s[2] in ('blade', 'grip', 'right hand', 'left hand')}, [], []
+    while held:
+        bit = [held.pop()]
+        for x, y in bit:
+            for c in [(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)]:
+                if c in held:
+                    held.remove(c)
+                    bit.append(c)
+        ts = [((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy) for x, y in bit]
+        if len(bit) < CRUMB and max(ts) < -2 and all(at[c][2] == 'grip' for c in bit):
+            left.append(max(ts))
+        bits.append(bit)
+    bare = [c for b in bits if len(b) < CRUMB and b is not max(bits, key=len) for c in b if at[c][2] in ('blade', 'grip')]
+    if not left and not bare:
+        return pose
+    out = copy.copy(pose)
+    out.butt, out.bare = max(2.2, -max(left) - 1.0) if left else None, frozenset(bare)
+    return out
 
 
 DRAW = {name: (lambda pose, name=name: draw(name, pose)) for name in VIEWS}

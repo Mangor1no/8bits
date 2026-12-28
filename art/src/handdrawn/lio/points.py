@@ -10,7 +10,8 @@ NAMES = dict(zip(sheets.ROWS, ('down', 'left', 'right', 'up', 'down-left', 'down
 def tip(view, pose):
     q = staged(view, pose)
     hand, way = q.arm(1)[2], q.blade()
-    x, y = views.VIEWS[view].at(*(h + (gear.SWORDS[q.holds][0] + 1) * w for h, w in zip(hand, way)))
+    far = gear.SWORDS[q.holds][0] + 1 if q.holds in gear.SWORDS else gear.HEAVY[q.holds][0] + .5       # (of an axe or a hammer: its head)
+    x, y = views.VIEWS[view].at(*(h + far * w for h, w in zip(hand, way)))
     return [round(x), -round(y)]
 
 

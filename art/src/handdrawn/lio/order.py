@@ -17,7 +17,7 @@ from . import drawing, gear, poses, sheets, views
 from .skeleton import DEPTH, heading, staged
 
 HAIR, REACH = 8.0, 8.5                              # how far from the middle of his skull his hair ends; how far his fist comes from his shoulder
-LONGEST = {'sword': 'plain-sword', 'knight': 'longsword'}
+LONGEST = {'sword': 'plain-sword', 'knight': 'longsword', 'heavy': 'great-axe'}
 HEAD = {'head', 'hair', 'hood', 'scarf'}
 ARM = {'right arm', 'right hand', 'right pad'}
 sub = lambda a, b: tuple(p - q for p, q in zip(a, b))
@@ -52,10 +52,11 @@ def pieces(px):
 # ---- one drawing, asked as it is drawn
 def judge(view, pose):
     """What is wrong with it, in words."""
+    pose = views.fitted(view, pose)
     q = staged(view, pose)
-    if q.holds not in gear.SWORDS or 'blade' in q.gone or q.dropped:
+    if 'blade' in q.gone or q.dropped:
         return []
-    hand, way, long = q.arm(1)[2], q.blade(), gear.SWORDS[q.holds][0] + 2.5
+    hand, way, (butt, long, top, wide) = q.arm(1)[2], q.blade(), gear.stick(q.holds)
     tip, skull = on(hand, way, long), q.head().o
     keep = {}
     views.draw(view, pose, keep=keep)
@@ -72,12 +73,30 @@ def judge(view, pose):
     over = sum(math.dist(c, mid) < 6 for c in seen)
     bits = pieces(seen)
     said = []
-    near = apart(skull, on(hand, way, -3), tip)
-    if near < 7.4 and not q.lies:
+    spine = q.hips()(0, 0, 0), q.chest()(0, 0, 6)
+    near = math.dist(skull, on(hand, way, top)) - 3.4 if wide else apart(skull, on(hand, way, -butt), tip)
+    if near < 7.4 and not q.lies and (seen or not wide):
         said.append(f'{near:.1f} from the middle of his skull')
-    trunk = sticks(on(hand, way, 2), tip, q.hips()(0, 0, 0), q.chest()(0, 0, 6))
+    trunk = 99 if wide else sticks(on(hand, way, 2), tip, *spine)
     if trunk < 2.6 and not q.lies:
         said.append(f'{trunk:.1f} from his spine')
+    if wide:                                        # a haft: all of it is one piece, with his hands on it, and its head is seen or it isn't
+        whole = [c for c, s in e.at.items() if s[2] in ('blade', 'grip')]
+        bits = pieces([c for c in whole if part(c) in ('blade', 'grip', 'right hand', 'left hand')])
+        bits = bits[:1] + [b for b in bits[1:] if 1 < sum(part(c) in ('blade', 'grip') for c in b) < views.CRUMB and min(math.dist(c, d) for c in b for d in bits[0]) > 3]    # (his arm or his hair may lie across it)
+        a, b, run = e.px(on(hand, way, -(q.butt if q.butt is not None else butt))), e.px(on(hand, way, top)), []
+        n = max(2, round(math.dist(a, b)))
+        for i in range(n + 1):                      # along it: does it go into him and come out again?
+            c = round(a[0] + (b[0] - a[0]) * i / n), round(a[1] + (b[1] - a[1]) * i / n)
+            at3 = on(hand, way, -butt + (top + butt) * i / n)
+            hid = part(c) not in ('blade', 'grip', 'right hand', 'left hand', 'right arm', 'left arm', '')
+            run.append((hid, math.dist(at3, skull) < 7 or apart(at3, *spine) < 2.4))
+        shown = [i for i, r in enumerate(run) if not r[0]]
+        inside = sum(r[0] and r[1] for r in run[shown[0]:shown[-1]]) if shown else 0
+        if inside > 3:
+            said.append(f'it goes into him and comes out again ({inside} px)')
+        if 0 < len(seen) < .4 * len(blade):
+            said.append(f'only {len(seen)} of {len(blade)} px of its head are seen')
     if 0 < len(seen) < 7 and fist < 4:
         said.append(f'only a crumb of blade: {len(seen)} px')
     elif len(seen) > 3 and fist < 4 and head > max(3, .2 * len(seen)):
@@ -121,7 +140,9 @@ class Scene:
         self.hand, self.way = q.arm(1)[2], q.way
         self.dir = heading(q.way[0] + q.turn, q.way[1])
         self.shoulder, self.skull, self.spine = q.arm(1)[0], q.head().o, (q.hips()(0, 0, 0), q.chest()(0, 0, 6))
-        self.long = gear.SWORDS[q.holds][0] + 2.5
+        self.butt, self.long, self.top, self.wide = gear.stick(q.holds)
+        self.left = q.arm(-1)[0] if q.grip is not None else None
+        self.e = e
         self.face = v.s < .3
         self.head_px = v.at(*self.skull)
 
@@ -135,6 +156,10 @@ class Scene:
         tip = on(hand, d, self.long)
         c += 1.6 * max(0, HAIR + .4 - apart(self.skull, on(hand, d, -3), tip)) + 1.2 * max(0, 4.4 - sticks(on(hand, d, 2), tip, *self.spine)) + max(0, 5.2 - apart(hand, *self.spine))
         c += 2 * max(0, .8 - tip[2])
+        if self.wide:
+            c += self.head(on(hand, d, self.top)) + 1.2 * max(0, 3.6 - sticks(on(hand, d, -2), on(hand, d, -self.butt), *self.spine)) + max(0, .8 - on(hand, d, -self.butt)[2])
+            if self.left:                           # and his left hand has to get there
+                c += 1.3 * max(0, min(math.dist(self.left, on(hand, d, -k)) for k in (2.7, 3.7, 4.7, 5.7, 6.6)) - REACH)
         hid, last = [], -1
         ks = (-2.4, -.4, 1.8, *(3.4 + 1.3 * i for i in range(int((self.long - 3.4) / 1.3) + 1)))
         for i, k in enumerate(ks):
@@ -159,6 +184,26 @@ class Scene:
             if h:
                 c += (.1, .5)[h - 1] if i + 3 < last else (.03, .12)[h - 1]
         return c
+
+    def head(self, m):
+        """What a heavy head costs at m: it wants to be seen, all of it, and not before his face."""
+        v, c = self.v, 0.0
+        x, y = v.at(*m)
+        near = -v.s * m[0] + v.c * m[1] + DEPTH * m[2]
+        c += 1.4 * max(0, HAIR + 2.4 - math.dist(m, self.skull))
+        r, hid, n = self.wide * .75, 0, 0
+        for i in range(-2, 3):
+            for j in range(-2, 3):
+                if i * i + j * j < 6:
+                    q = round(x + i * r / 2), round(y + j * r / 2)
+                    by, n = self.at.get(q), n + 1
+                    if by and by[0] > near + 1:
+                        hid += 1
+                    elif math.dist(q, self.head_px) < 7:
+                        c += .12 if self.face else .05
+        if not (-31 + r < x < 30 - r and -8.5 + r < y < 44.5 - r):
+            c += 1.6
+        return c + (.02 * hid if hid < .3 * n else 1.6 * hid / n if hid < .9 * n else 1.2)
 
     def holds(self, seed, n=2400, keep=46):
         """Many holds, the best of them: [(cost, hand, way)]; the planned one is always among them."""

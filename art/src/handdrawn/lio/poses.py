@@ -5,6 +5,7 @@ import json
 import math
 from pathlib import Path
 
+from . import breaker
 from .skeleton import VIEWS, Pose, View, staged
 
 HOLDS_FILE = Path(__file__).with_name('holds.json')                                           # how a view holds the sword where it would go through him, or seem to: {kit: {action: {view: {drawing: (f, r, z, to his right, up)}}}} (order.py)
@@ -21,10 +22,14 @@ def ease(t):
 REST = {'down-side': dict(way=(84, -36)), 'up': dict(way=(72, -34)), 'up-side-left': dict(way=(116, -34)), 'up-side': dict(way=(40, -34)), 'side-left': dict(way=(16, -34))}
 
 
+OTHERS = {'heavy': breaker}                         # the classes that move their own way: stand, carried, and their blows (BLOWS)
+
+
 def idle(i, kit):
     up = (0, 0, 1, 1, 1, 1, 0, 0, 0, 0)
     head = up[i - 1]                                # his head comes after his chest
-    return Pose(kit=kit, lift=up[i], rise=head - up[i], flow=i / 10, face='blink' if i == 8 else 'calm', way=(24, -38 + 2 * up[i - 2]), shield=(-34, 4 + 2 * up[i], 0), rests=True, seen=REST, swing=3 * math.sin(TAU * i / 10))
+    hold = OTHERS[kit].stand(up[i - 2]) if kit in OTHERS else dict(way=(24, -38 + 2 * up[i - 2]), shield=(-34, 4 + 2 * up[i], 0), seen=REST)
+    return Pose(kit=kit, lift=up[i], rise=head - up[i], flow=i / 10, face='blink' if i == 8 else 'calm', rests=True, swing=3 * math.sin(TAU * i / 10), **hold)
 
 
 STRIDE = 83 * RUN_SPEED / 1000                      # how far the ground goes by in one drawing
@@ -48,6 +53,8 @@ def run(i, kit):
                 rh=(.2 - 4.6 * s, 6.4, 10.4 + 1.0 * abs(s) + bob), way=(158 + 8 * s, -4 - 12 * s), lh=(3.2 + 3.4 * s, -5.6, 11.6 + bob), shield=(-30 + 14 * s, 6, -6))
     # behind him the blade would be hidden, or point at us: he holds it out to his side there
     pose['seen'] = {'down': dict(way=(118, 6 - 8 * s)), 'up': dict(way=(112, -14 - 8 * s)), 'up-side': dict(way=(74, -10 - 6 * s)), 'down-side-left': dict(way=(70, 2 - 6 * s))}
+    if kit in OTHERS:
+        pose.update(OTHERS[kit].carried(s, bob))
     return Pose(**pose)
 
 
@@ -215,17 +222,22 @@ def chain(name, ps, lead=None):
     return ps
 
 
-BLOWS = {'sword': (slash, backslash, slash), 'knight': (slash, backslash, bash)}
+BLOWS = {'sword': (slash, backslash, slash), 'knight': (slash, backslash, bash), 'heavy': (breaker.chop, breaker.sweep, breaker.charge)}
+CAST = {'heavy': breaker.slam}                      # the blow he holds back, and his Step, where they are not the Knight's
+STEPS = {'heavy': breaker.check}
 
 
 def actions(kit='knight'):
     """All that he does with this kind of weapon: {action: [poses]}. attack, back and third are the three blows of a combo, run_... the same on the run, hold a blow held back at a walk."""
     a, b, c = (held(k, blow(kit), kit) for k, blow in zip(('attack', 'back', 'third'), BLOWS[kit]))
-    charge = held('cast', cast(kit), kit)
+    charge = held('cast', CAST.get(kit, cast)(kit), kit)
     got = {'idle': [idle(i, kit) for i in range(10)], 'run': [run(i, kit) for i in range(8)], 'attack': a, 'back': b, 'third': c, 'run_attack': running(a, kit), 'run_back': running(b, kit), 'run_third': running(c, kit), 'cast': charge,
-           'run_cast': running(charge[:4], kit, .55, 0) + running(charge[4:], kit), 'hold': running([charge[2 + i // 2 % 2] for i in range(8)], kit, .55, 0), 'step': step(kit), 'hurt': hurt(kit), 'death': death(kit)}
+           'run_cast': running(charge[:4], kit, .55, 0) + running(charge[4:], kit), 'hold': running([charge[2 + i // 2 % 2] for i in range(8)], kit, .55, 0), 'step': STEPS.get(kit, step)(kit), 'hurt': hurt(kit), 'death': death(kit)}
+    for name in ('hurt', 'death'):                  # what is long flies out aside as he is hit
+        for i, hold in enumerate(getattr(OTHERS.get(kit), 'STRUCK', {}).get(name, ())):
+            got[name][i].seen = {**got[name][i].seen, **OTHERS[kit].aside(*hold[:3], got[name][i].at, edge=hold[3])}
     lead = {'back': a[6], 'run_back': a[6], 'third': b[6], 'run_third': b[6]}
-    stand = Pose(kit=kit, rests=True)
+    stand = Pose(kit=kit, rests=True, **(OTHERS[kit].stand() if kit in OTHERS else {}))
     return {k: chain(k, held(k, v, kit), lead.get(k, stand)) for k, v in got.items()}
 
 
@@ -241,5 +253,5 @@ def held(action, ps, kit):
     for view, by in table.get(action, {}).items():
         for i, hold in by.items():
             p = ps[int(i)]
-            p.seen = {**p.seen, view: {**p.seen.get(view, {}), 'rh': tuple(hold[:3]), 'way': tuple(hold[3:])}}
+            p.seen = {**p.seen, view: {**p.seen.get(view, {}), 'rh': tuple(hold[:3]), 'way': tuple(hold[3:5]), **({'slide': hold[5]} if hold[5:] else {})}}
     return ps

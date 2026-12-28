@@ -1329,36 +1329,44 @@
      "ms": 55,
      "damage": 1.0,
      "tier": "light",
-     "reach_tiles": 1.5,
+     "reach_tiles": 1.7,
      "arc_deg": 90,
-     "impact_on_target": "smash-hit"
+     "impact_on_target": "frost-hit",
+     "swing": [
+      "frost-chop",
+      3
+     ]
     },
     {
      "name": "Sweep",
      "kind": "melee",
-     "action": "attack",
+     "action": "back",
      "from_frame": 1,
      "ms": 55,
      "damage": 1.0,
      "tier": "light",
-     "reach_tiles": 1.5,
-     "arc_deg": 180,
-     "impact_on_target": "slash-hit",
+     "reach_tiles": 1.9,
+     "arc_deg": 200,
+     "impact_on_target": "frost-hit",
+     "swing": [
+      "frost-sweep",
+      3
+     ],
      "knockback_tiles": 0.5
     },
     {
      "name": "Shoulder Charge",
      "kind": "dash",
-     "action": "run_attack",
+     "action": "third",
      "from_frame": 0,
-     "ms": 60,
+     "ms": 50,
+     "acts_on": 2,
      "damage": 1.8,
      "tier": "heavy",
      "tiles": 2,
      "carry": true,
-     "impact_on_target": "smash-hit",
-     "trail": null,
-     "leave": "step-dust",
+     "impact_on_target": "frost-hit",
+     "trail": "frost-ram",
      "applies": "1 Chill",
      "gauge": 1,
      "finisher": true,
@@ -1379,15 +1387,24 @@
     "release_frame": 4,
     "effect": null,
     "unstoppable": true,
+    "gather": "frost-gather",
+    "ready": "frost-ready",
     "half": {
      "name": "Heavy chop",
      "kind": "melee",
      "at_ms": 250,
      "damage": 1.6,
      "tier": "heavy",
-     "reach_tiles": 1.5,
+     "action": "attack",
+     "from_frame": 3,
+     "lands_ms": 55,
+     "swing": [
+      "frost-cleave",
+      3
+     ],
+     "reach_tiles": 2.2,
      "arc_deg": 90,
-     "impact_on_target": "smash-hit",
+     "impact_on_target": "frost-hit",
      "knockback_tiles": 1
     },
     "full": {
@@ -1395,6 +1412,17 @@
      "kind": "ground",
      "at_ms": 600,
      "damage": 2.6,
+     "frames_ms": [
+      150,
+      70,
+      90,
+      90
+     ],
+     "swing": [
+      "frost-cleave",
+      4
+     ],
+     "swing_ms": 110,
      "tier": "crushing",
      "leap_tiles": 1.5,
      "impact_on_target": "glacier-breaker",
@@ -1412,7 +1440,7 @@
     "perfect_window_ms": 150,
     "name": "Shoulder Check",
     "tiles": 2,
-    "leave": "step-dust",
+    "trail": "frost-check",
     "attack": {
      "what": "shoulder check",
      "damage": 0.5,
@@ -1420,7 +1448,7 @@
      "width_px": 16
     },
     "perfect": "Brace",
-    "perfect_effect": "smash-hit",
+    "perfect_effect": "frost-hit",
     "counter": "a free Heavy chop at once"
    },
    "position": "anything carried or knocked into a wall or another enemy Crashes, and a Crash always crits",
@@ -1443,11 +1471,12 @@
      "name": "Glacier Cleave",
      "slot": "I",
      "cooldown_s": 6,
-     "action": "attack",
-     "effects": [
-      "cleave",
-      "ice-pillar",
-      "icebreak"
+     "action": "back",
+     "release_ms": 150,
+     "vfx": [
+      "glacier-cleave",
+      "frost-wall",
+      "ice-burst"
      ],
      "reach_tiles": 3.5,
      "arc_deg": 180,
@@ -1465,9 +1494,19 @@
      "slot": "II",
      "cooldown_s": 8,
      "action": "cast",
-     "effects": [
-      "ground-slam",
-      "avalanche-drop"
+     "frames_ms": [
+      50,
+      50,
+      50,
+      50,
+      180,
+      70,
+      90,
+      90
+     ],
+     "vfx": [
+      "frost-quake",
+      "frost-quake-12"
      ],
      "leap_tiles": 1.5,
      "area_tiles": 3,
@@ -1485,9 +1524,12 @@
      "name": "Blizzard",
      "slot": "III",
      "cooldown_s": 12,
-     "action": "attack",
-     "effects": [
-      "whirlwind"
+     "action": "back",
+     "vfx": [
+      "blizzard-1",
+      "blizzard-2",
+      "blizzard-3",
+      "glacier-breaker"
      ],
      "lasts_s": 4,
      "tick_ms": 300,
@@ -1509,9 +1551,21 @@
      "slot": "Affinity",
      "cooldown_s": 20,
      "action": "cast",
-     "effects": [
-      "avalanche-front",
-      "icebreak"
+     "release_ms": 240,
+     "frames_ms": [
+      50,
+      50,
+      50,
+      50,
+      80,
+      70,
+      110,
+      110
+     ],
+     "vfx": [
+      "frost-cleave",
+      "snow-front",
+      "ice-burst"
      ],
      "mentor": "companions/thorga.png",
      "roll_ms": 1600,

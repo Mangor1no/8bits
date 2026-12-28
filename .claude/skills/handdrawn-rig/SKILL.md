@@ -975,9 +975,9 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
 - **Words stand beside him, on the calm floor**, and at the end over the two of them. The six stand round them in half a circle, open towards us, so that nobody is before the two faces.
 - **Read the story again before you write a number down.** "For three hundred years he has carried all of it" stood in three files. The story says that he died fifty years ago.
 
-## Lio himself (the Knight, 2026-12-28; the other classes follow)
-`src/handdrawn/lio/`: his body from solids as the last bosses' (`loft`, `rod`, `ball`), his head by the pixel, one set of poses for eight true views, 107 drawings a view. From `art/src`: `python3 -m handdrawn.lio.sheets knight` (a minute after
-a change of the drawing code, seconds after one of a pose), `python3 -m handdrawn.lio.order knight`, `python3 -m handdrawn.lio.points`. His size, his cell and his look are the old hero's: the user wants him better, not other.
+## Lio himself (the Knight and the Breaker, 2026-12-28; the other classes follow)
+`src/handdrawn/lio/`: his body from solids as the last bosses' (`loft`, `rod`, `ball`), his head by the pixel, one set of poses for eight true views, 107 drawings a view. From `art/src`: `python3 -m handdrawn.lio.sheets knight|heavy` (a minute after
+a change of the drawing code, seconds after one of a pose), `python3 -m handdrawn.lio.order knight|heavy`, `python3 -m handdrawn.lio.points`. His size, his cell and his look are the old hero's: the user wants him better, not other.
 - **A head this small is painted, never worked out** (`heads.py`). The first one was made of solids: his hair was another heap of strands in each drawing, his eyes were pressed under a low fringe, and the verdict was "I hate that face" and
   "It's worse than the old face". Now skull, hair and face are maps of letters, five turns of each, three of them mirrored, moved by whole pixels only. Bowed, hair and face come down over the skull and the chin stays; long hair swings row by row.
 - **A head is a ball** ("it's still flat like a rectangle from my perspective"). It had a level crown, straight sides, 21 px wide and 16 high over the scarf, one brown nearly everywhere: a box, though every feature on it was right by then.
@@ -996,9 +996,23 @@ a change of the drawing code, seconds after one of a pose), `python3 -m handdraw
 - **The order of drawing is checked by script** ("the sword went through the head, etc."): 181 of 856 drawings were wrong although each had been looked at. `order.py` compares where hand, hilt, blade, head and body really are with what covers what: a
   blade in pieces, a blade out of his head without a hand, a hilt behind his hair, a hand through the shield. His effects have an order as well: what flies off beyond him lies behind him, seen from behind no light of a strike lies on his back, and a ring on the ground is wholly under him. It proposes holds (`--mend`); look at what it found and set the odd one by hand (`holds.json`). After any change of hair or pose: 0.
 - **A hold is found per view.** What is right from the front can put the blade behind his head from the side: `seen` in the poses and `holds.json` give a view its own.
+- **What is long and held in both hands is staged in the picture, view by view** (`breaker.py`). Planned in space, an axe held beside his head from the side is in his face from the front and behind his back from another. `shown(view, x, y, d, deg)` puts
+  the fist and the haft where they should be seen, and works out the arms from there; `aside(...)` says one picture for all eight views, always on the side where his right hand is, `across_him(...)` on the other, `only(...)` one view alone.
+  - A fist is at most 8.5 px from its shoulder. The second hand takes the haft if it is within 9.8 px of the other shoulder; if not, it lets go: a hand beside a haft is a mistake.
+  - `edge` says on which side of the haft the blade is. Going down it must lead, or he strikes with the poll.
+  - `order.py` counts a blade in pieces where his own hand or chin lies between: look at those, they are mostly right (131 of 5,136). The haft through his head must be 0.
 - **He comes in layers** (body, hair, what he holds behind him, what before him), so nothing of one may take its tone from another: a layer that goes over any rank has a line of its own (`own` in `sheets.py`).
 - **His effects are drawn to his drawings**: the crescent begins where the blade is in the smear and ends where it stops, in all eight directions, its full shape for one or two drawings, then only scraps. The light of his rank is the only thing that
   changes with it, never the size of what he holds.
+- **What the Breaker's ice taught** (`pixelfx/src/fx/8bits/_lio.js`, the `frost-*` effects):
+  - Ice is blue at every rank. The rank's tone laid over it made it grey; now only its shine grows (`ICE_TONE`).
+  - Ice behind him may not peek over his head: two spikes there are horns. `clear` keeps them low or to the side.
+  - No grey smoke at a hit: it hangs in front of his face. Splinters fly off to both sides of the blow's way, not back along it.
+  - Cracks alone on the floor are whiskers. Frozen ground under them (`frozen`), and they read as ice that breaks.
+  - Twelve effects at once, each with a light of its own, add up to a white square. One big effect with one light, and the strike goes along the rays that it draws (`cues.rays`).
+  - A storm that turns with him is drawn as so many turns of his: a drawing of the storm is an eighth of a turn, and it runs a little ahead of the axe.
+  - An Art begins with a blow of his weapon. With his arms up and a ball of light he was a mage with an axe.
+  - Film an effect with him in it and with foes in reach, from all sides. Alone on its sheet none of this showed.
 - **Slow Python** (the user: "Python is quite slow"): the loop over the pixels is in C (`lib/plate.c`, compiled at first use; without a compiler the Python one does the same, `python3 -m lib.plate` compares them), and only what changed is drawn.
   The page's data file has a part of its own (`build.py page`, a second).
 

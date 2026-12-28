@@ -2,7 +2,8 @@
 // itself (meta.views; o.deg is the way he faces, 0 to the right, 90 down the screen), because a level swing is a flat
 // ellipse on a ground seen at a slant, whichever way he strikes. What lies beyond him is drawn behind him, and the light
 // stays off his face: he is what one looks at.
-import { Particles, Lights, P, PF, Rng, fit, hex, sparkle, clamp, smooth, ease, TAU } from "../../core/index.js";
+import { Particles, Lights, P, PF, B, Rng, fit, hex, sparkle, crystal, clamp, smooth, ease, TAU } from "../../core/index.js";
+import { ICE } from "./_pal.js";
 import { swing, smear, onSwing, travel, glowAlong } from "../melee/_lib.js";
 
 export const LIE = 0.56;                            // how flat the ground lies in the picture
@@ -87,6 +88,56 @@ export const dust = (R, ps, n, x, y, wide, vx, vy, big = 3.4) => {
   for (let i = 0; i < n; i++) ps.spawn(P.DUST, x + R.range(-wide, wide), y + R.range(-wide, wide) * 0.4, vx * R.range(0.2, 1) + R.range(-13, 13), vy * R.range(0.2, 1) - R.range(3, 14), R.range(0.28, 0.55), DUST, R.range(1.8, big), R.range(0, 0.05));
 };
 
+/** Ice that his axe strikes out of the ground. t0: when it springs up; it stands, and sinks in the last of its life. half: -1 what lies beyond him, 1 what is on this side of him. */
+export const tooth = (x, y, h, t0, o = {}) => ({ x, y, h, w: o.w ?? 3.2 + h * 0.34, lean: o.lean ?? 0, t0, life: o.life ?? 0.42 });
+export function teeth(p, list, t, half = 0) {
+  for (const s of [...list].sort((a, b) => a.y - b.y)) {
+    const u = t - s.t0;
+    if (u <= 0 || u >= s.life || (half && (s.y < 0 ? -1 : 1) !== half)) continue;
+    const up = ease.outBack(clamp(u / 0.075), 2.6), gone = smooth(s.life - 0.17, s.life, u), k = up * (1 - gone);
+    crystal(p, s.x, s.y, s.h * k, s.w * (1 - gone * 0.5), s.lean * k, ICE, { white: u < 0.045, glint: u > 0.09 && u < 0.24 ? (u - 0.09) / 0.15 : -1 });
+  }
+}
+/** Seen from behind he hides what stands up before him, and its tips over his head would be horns: there it stands to both sides of him. s: how far aside, i: which one. */
+export const clear = (f, s, i) => (f.hidden ? (s || (i % 2 ? 1 : -1)) / Math.abs(s || 1) * (13 + ((i * 5) % 9)) : s);
+/** Cracks in the ground: lines of [x, y] points, the first the oldest; run: how far they have got, gone: how much of them has closed again. */
+export function cracks(p, lines, run, gone, C) {
+  for (const pts of lines) {
+    const n = pts.length - 1;
+    for (let i = 1; i <= n; i++) {
+      const q = i / n;
+      if (q > run + 0.02 || q < gone * 1.05) continue;
+      const [a, b] = pts[i - 1], [x, y] = pts[i];
+      if (q < 0.7) p.line(a, b + 1, x, y + 1, C[0]);
+      p.line(a, b, x, y, C[clamp(Math.round(6 - q * 2.4 - gone * 4), 1, 6)]);
+    }
+  }
+}
+/** A crack that runs out from (x, y) the way (dx, dy), in so many steps. */
+export const crack = (R, x, y, dx, dy, long, n = 5, wild = 0.34) => {
+  const pts = [[x, y]]; let a = Math.atan2(dy / LIE, dx);
+  for (let i = 0; i < n; i++) { const b = a + R.range(-wild, wild) * (i ? 1 : 0.4); x += Math.cos(b) * (long / n); y += Math.sin(b) * (long / n) * LIE; pts.push([x, y]); }
+  return pts;
+};
+
+/** A splinter of ice in the air, s px long, turned by a: a dark edge, a body, a white side towards the light. */
+export function splinter(p, x, y, s, a, C) {
+  const ca = Math.cos(a), sa = Math.sin(a), n = Math.ceil(s) + 1, half = (u, v) => Math.abs(u) / s + Math.abs(v) / Math.max(1.1, s * 0.42);
+  for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) {
+    const u = i * ca + j * sa, v = -i * sa + j * ca, q = half(u, v);
+    if (q > 1 && half(u - ca * 0.9, v + sa * 0.9) > 1 && half(u + ca * 0.9, v - sa * 0.9) > 1 && half(u - sa * 0.9, v - ca * 0.9) > 1 && half(u + sa * 0.9, v + ca * 0.9) > 1) continue;
+    p.px(x + i, y + j, q > 1 ? C[0] : i + j < -s * 0.25 ? C[6] : i + j < s * 0.3 ? C[4] : C[2]);
+  }
+}
+/** Frozen ground, in flakes: whole inside, torn at its edge. wide: how far it has got (px, along the ground), gone: how much of it has melted again; keep(x, y / LIE): which part of it. */
+export function frozen(p, wide, gone, C, keep = () => true) {
+  for (let y = Math.floor(-wide * LIE); y <= wide * LIE; y++) for (let x = Math.floor(-wide); x <= wide; x++) {
+    const d = Math.hypot(x, y / LIE) / wide, n = Math.sin(x * 0.55 + y * 0.9) + Math.sin(x * 0.21 - y * 0.63 + 2) + Math.sin(x * 1.3 + y * 0.37 + 5) * 0.6;
+    if (d > 1 || d + n * 0.1 > 1.06 - gone * 1.2 || !keep(x, y / LIE, n)) continue;
+    p.dot(x, y, hex(C[d + n * 0.12 > 0.86 - gone * 1.2 ? 4 : n > 1.15 ? 4 : n < -1.2 ? 2 : 3]), 0.5);
+  }
+}
+
 /** A closed line through at(a), a from 0 to a full turn: th px thick inwards from it, its colours from the edge in. keep(a) says which part. */
 export function loop(p, at, r, th, C, heat, keep = () => true) {
   const n = Math.ceil(r * TAU * 1.5);
@@ -148,4 +199,29 @@ export function cut(w) {
   return { meta, create };
 }
 
-export { Particles, Lights, P, PF, Rng, fit, hex, sparkle, clamp, smooth, ease, TAU, onSwing, travel, glowAlong, smear };
+/** The blow is full: placed at the point of what he holds. It says "now", so it is the brightest thing on the field, and short. Every class has it, in the colour of its light. */
+export function star(w) {
+  const meta = { name: w.name, desc: w.desc, tags: ["charge", "8bits"], size: [84, 84], origin: [42, 42], duration: 0.42, loop: false, fps: 30, exportFps: 24, bg: "ground", cues: {}, options: { palette: w.palette, sparks: w.sparks ?? WARM, seed: w.seed ?? 2 } };
+  const create = (o) => {
+    const C = fit(o.palette, 7), R = new Rng(o.seed), ps = new Particles({ rng: R, ground: () => 60, sparks: o.sparks }), lights = new Lights();
+    lights.add(0, 0, 30, C[4], 0.7, 0.26);
+    for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU + R.range(-0.2, 0.2), v = R.range(70, 180); ps.spawn(P.SPARK, 0, 0, Math.cos(a) * v, Math.sin(a) * v, R.range(0.15, 0.36)); }
+    let t = 0;
+    return {
+      update(dt) { t += dt; ps.update(dt); lights.update(dt); },
+      draw(p) {
+        const u = t / 0.26, k = clamp(t / 0.26);
+        if (u < 1) loop(p, (a, r) => [Math.cos(a) * r, Math.sin(a) * r], 5 + 19 * ease.outExpo(k), Math.max(1, 2.6 * (1 - k)), C, 6 - k * 4, (a) => k < 0.5 || Math.sin(a * 4 + 0.8) > k * 3 - 2.4);
+        if (t < 0.28) {
+          const l = 18 * ease.outBack(Math.min(1, t / 0.06)) * (1 - t / 0.28);
+          sparkle(p, 0, 0, l, C[6], C[4], 0.8);
+          for (const [x, y] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) p.line(x, y, x * l * 0.42, y * l * 0.42, C[5]);
+        }
+        ps.draw(p); lights.draw(p);
+      },
+    };
+  };
+  return { meta, create };
+}
+
+export { Particles, Lights, P, PF, B, Rng, fit, hex, sparkle, clamp, smooth, ease, TAU, onSwing, travel, glowAlong, smear };

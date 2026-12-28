@@ -63,32 +63,86 @@
    "place": "ground",
    "desc": "A ring of light racing out over the floor, motes lifting off it."
   },
-  "blizzard": {
-   "name": "Blizzard",
+  "blizzard-1": {
+   "name": "Blizzard 1",
    "frame": [
-    94,
-    113
+    77,
+    81
    ],
    "anchor": [
-    50,
-    99
+    38,
+    61
    ],
-   "frames": 40,
-   "fps": 20,
+   "frames": 16,
+   "fps": 25,
    "loop": true,
-   "duration": 2,
+   "duration": 0.64,
    "dirs": null,
-   "cols": 40,
+   "cols": 16,
    "rows_per_dir": 1,
    "sheets": {
-    "back": "vfx/blizzard-back.png",
-    "front": "vfx/blizzard-front.png",
-    "light": "vfx/blizzard-light.png"
+    "back": "vfx/blizzard-1-back.png",
+    "front": "vfx/blizzard-1-front.png",
+    "light": "vfx/blizzard-1-light.png"
    },
    "light_scale": 2,
    "cues": {},
    "place": "ground",
-   "desc": "A swirling snow tornado: wind bands spin up a leaning funnel, flakes and ice crystals orbit in front and behind, snow boils at its foot and cold light fills its throat."
+   "desc": "He turns as a storm: two arms of snow on the ground, the light of the axe round him, wind and broken ice over it."
+  },
+  "blizzard-2": {
+   "name": "Blizzard 2",
+   "frame": [
+    87,
+    90
+   ],
+   "anchor": [
+    43,
+    65
+   ],
+   "frames": 16,
+   "fps": 25,
+   "loop": true,
+   "duration": 0.64,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/blizzard-2-back.png",
+    "front": "vfx/blizzard-2-front.png",
+    "light": "vfx/blizzard-2-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "He turns as a storm: two arms of snow on the ground, the light of the axe round him, wind and broken ice over it."
+  },
+  "blizzard-3": {
+   "name": "Blizzard 3",
+   "frame": [
+    108,
+    107
+   ],
+   "anchor": [
+    54,
+    76
+   ],
+   "frames": 16,
+   "fps": 25,
+   "loop": true,
+   "duration": 0.64,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/blizzard-3-back.png",
+    "front": "vfx/blizzard-3-front.png",
+    "light": "vfx/blizzard-3-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "He turns as a storm: two arms of snow on the ground, the light of the axe round him, wind and broken ice over it."
   },
   "blood-cuts": {
    "name": "Blood cuts",
@@ -839,103 +893,20 @@
    "place": "ground",
    "desc": "A streak of fox-fire along a dash: a white-hot line, flames peeling off it, embers."
   },
-  "frost-erupt": {
-   "name": "Frost erupt",
+  "frost-check": {
+   "name": "Frost check",
    "frame": [
-    90,
-    90
+    134,
+    92
    ],
    "anchor": [
-    45,
-    62
+    67,
+    49
    ],
-   "frames": 41,
-   "fps": 20,
+   "frames": 14,
+   "fps": 24,
    "loop": false,
-   "duration": 2,
-   "dirs": null,
-   "cols": 41,
-   "rows_per_dir": 1,
-   "sheets": {
-    "back": "vfx/frost-erupt-back.png",
-    "front": "vfx/frost-erupt-front.png",
-    "light": "vfx/frost-erupt-light.png"
-   },
-   "light_scale": 2,
-   "cues": {
-    "hit": 0.5
-   },
-   "place": "ground",
-   "desc": "A small patch of floor bursting into ice spikes."
-  },
-  "frost-slam": {
-   "name": "Frost slam",
-   "frame": [
-    205,
-    146
-   ],
-   "anchor": [
-    100,
-    102
-   ],
-   "frames": 29,
-   "fps": 20,
-   "loop": false,
-   "duration": 1.4,
-   "dirs": null,
-   "cols": 19,
-   "rows_per_dir": 2,
-   "sheets": {
-    "back": "vfx/frost-slam-back.png",
-    "front": "vfx/frost-slam-front.png",
-    "light": "vfx/frost-slam-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "Something lands hard: the floor flashes and cracks, two crescent shock waves race out along it, a dust wave and a tall dust cloud rise, rocks erupt, bounce and settle."
-  },
-  "glacier-breaker": {
-   "name": "Glacier breaker",
-   "frame": [
-    130,
-    100
-   ],
-   "anchor": [
-    65,
-    66
-   ],
-   "frames": 33,
-   "fps": 20,
-   "loop": false,
-   "duration": 1.6,
-   "dirs": null,
-   "cols": 31,
-   "rows_per_dir": 2,
-   "sheets": {
-    "back": "vfx/glacier-breaker-back.png",
-    "front": "vfx/glacier-breaker-front.png",
-    "light": "vfx/glacier-breaker-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "A ring of floor round the landing freezes into ice spikes."
-  },
-  "glacier-cleave": {
-   "name": "Glacier cleave",
-   "frame": [
-    146,
-    125
-   ],
-   "anchor": [
-    45,
-    83
-   ],
-   "frames": 25,
-   "fps": 20,
-   "loop": false,
-   "duration": 1.2,
+   "duration": 0.54,
    "dirs": [
     "right",
     "down-right",
@@ -946,7 +917,944 @@
     "up",
     "up-right"
    ],
-   "cols": 25,
+   "cols": 14,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/frost-check-back.png",
+    "front": "vfx/frost-check-front.png",
+    "light": "vfx/frost-check-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A small wave of ice goes before his shoulder, and a few teeth of ice stand up beside his way."
+  },
+  "frost-chop": {
+   "name": "Frost chop",
+   "frame": [
+    117,
+    110
+   ],
+   "anchor": [
+    58,
+    73
+   ],
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.62,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/frost-chop-back.png",
+    "front": "vfx/frost-chop-front.png",
+    "light": "vfx/frost-chop-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The axe comes down from over his shoulder; the ground cracks where it lands, and teeth of ice stand up out of it."
+  },
+  "frost-cleave": {
+   "name": "Frost cleave",
+   "frame": [
+    136,
+    123
+   ],
+   "anchor": [
+    63,
+    80
+   ],
+   "frames": 21,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.82,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 21,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/frost-cleave-back.png",
+    "front": "vfx/frost-cleave-front.png",
+    "light": "vfx/frost-cleave-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The axe comes down with all the cold it had gathered; the ground opens ahead of it, and a row of ice stands up, each tooth taller than the last."
+  },
+  "frost-gather": {
+   "name": "Frost gather",
+   "frame": [
+    104,
+    76
+   ],
+   "anchor": [
+    52,
+    48
+   ],
+   "frames": 16,
+   "fps": 20,
+   "loop": true,
+   "duration": 0.8,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/frost-gather-back.png",
+    "front": "vfx/frost-gather-front.png",
+    "light": "vfx/frost-gather-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Frost creeps in to him over the ground, snow streams in through the air, and a ring of ice grows round his feet."
+  },
+  "frost-hit": {
+   "name": "Frost hit",
+   "frame": [
+    134,
+    94
+   ],
+   "anchor": [
+    66,
+    60
+   ],
+   "frames": 15,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.6,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 15,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/frost-hit-front.png",
+    "light": "vfx/frost-hit-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A cold flash where the axe lands, and splinters of ice that fly off the way it went."
+  },
+  "frost-quake": {
+   "name": "Frost quake",
+   "frame": [
+    200,
+    148
+   ],
+   "anchor": [
+    96,
+    79
+   ],
+   "frames": 40,
+   "fps": 24,
+   "loop": false,
+   "duration": 1.62,
+   "dirs": null,
+   "cols": 20,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/frost-quake-back.png",
+    "front": "vfx/frost-quake-front.png",
+    "light": "vfx/frost-quake-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "rays": [
+     [
+      [
+       0,
+       0
+      ],
+      [
+       9,
+       5
+      ],
+      [
+       20,
+       6
+      ],
+      [
+       32,
+       3
+      ],
+      [
+       41,
+       8
+      ],
+      [
+       52,
+       10
+      ],
+      [
+       62,
+       12
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       -1,
+       8
+      ],
+      [
+       2,
+       16
+      ],
+      [
+       8,
+       23
+      ],
+      [
+       6,
+       31
+      ],
+      [
+       9,
+       39
+      ],
+      [
+       12,
+       46
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       -5,
+       8
+      ],
+      [
+       -17,
+       10
+      ],
+      [
+       -25,
+       15
+      ],
+      [
+       -33,
+       20
+      ],
+      [
+       -37,
+       28
+      ],
+      [
+       -48,
+       32
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       -9,
+       -4
+      ],
+      [
+       -19,
+       -7
+      ],
+      [
+       -29,
+       -11
+      ],
+      [
+       -40,
+       -11
+      ],
+      [
+       -50,
+       -13
+      ],
+      [
+       -61,
+       -13
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       -7,
+       -7
+      ],
+      [
+       -5,
+       -15
+      ],
+      [
+       -13,
+       -22
+      ],
+      [
+       -17,
+       -29
+      ],
+      [
+       -17,
+       -38
+      ],
+      [
+       -21,
+       -45
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       10,
+       -3
+      ],
+      [
+       18,
+       -8
+      ],
+      [
+       27,
+       -13
+      ],
+      [
+       31,
+       -21
+      ],
+      [
+       40,
+       -26
+      ],
+      [
+       49,
+       -31
+      ]
+     ]
+    ],
+    "bursts": 0.5
+   },
+   "place": "ground",
+   "desc": "The ground tears open in a star round him, and ice bursts out of the cracks from him outwards."
+  },
+  "frost-quake-12": {
+   "name": "Frost quake, surged",
+   "frame": [
+    201,
+    162
+   ],
+   "anchor": [
+    100,
+    93
+   ],
+   "frames": 40,
+   "fps": 24,
+   "loop": false,
+   "duration": 1.62,
+   "dirs": null,
+   "cols": 20,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/frost-quake-12-back.png",
+    "front": "vfx/frost-quake-12-front.png",
+    "light": "vfx/frost-quake-12-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "rays": [
+     [
+      [
+       0,
+       0
+      ],
+      [
+       11,
+       -1
+      ],
+      [
+       21,
+       4
+      ],
+      [
+       31,
+       7
+      ],
+      [
+       41,
+       8
+      ],
+      [
+       51,
+       12
+      ],
+      [
+       61,
+       13
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       9,
+       1
+      ],
+      [
+       10,
+       8
+      ],
+      [
+       18,
+       10
+      ],
+      [
+       24,
+       13
+      ],
+      [
+       27,
+       19
+      ],
+      [
+       32,
+       23
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       8
+      ],
+      [
+       3,
+       16
+      ],
+      [
+       11,
+       22
+      ],
+      [
+       9,
+       31
+      ],
+      [
+       13,
+       38
+      ],
+      [
+       16,
+       46
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       -2,
+       5
+      ],
+      [
+       -6,
+       10
+      ],
+      [
+       -6,
+       16
+      ],
+      [
+       -6,
+       22
+      ],
+      [
+       -8,
+       27
+      ],
+      [
+       -5,
+       33
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       -11,
+       3
+      ],
+      [
+       -14,
+       12
+      ],
+      [
+       -20,
+       19
+      ],
+      [
+       -31,
+       22
+      ],
+      [
+       -37,
+       29
+      ],
+      [
+       -46,
+       33
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       -7,
+       1
+      ],
+      [
+       -13,
+       6
+      ],
+      [
+       -21,
+       6
+      ],
+      [
+       -29,
+       6
+      ],
+      [
+       -36,
+       7
+      ],
+      [
+       -43,
+       10
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       -11,
+       0
+      ],
+      [
+       -22,
+       0
+      ],
+      [
+       -31,
+       -7
+      ],
+      [
+       -42,
+       -4
+      ],
+      [
+       -52,
+       -8
+      ],
+      [
+       -63,
+       -7
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       -3,
+       -6
+      ],
+      [
+       -14,
+       -5
+      ],
+      [
+       -16,
+       -12
+      ],
+      [
+       -23,
+       -15
+      ],
+      [
+       -29,
+       -17
+      ],
+      [
+       -33,
+       -22
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       -8
+      ],
+      [
+       -5,
+       -15
+      ],
+      [
+       -3,
+       -24
+      ],
+      [
+       -11,
+       -31
+      ],
+      [
+       -15,
+       -38
+      ],
+      [
+       -14,
+       -46
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       -5
+      ],
+      [
+       3,
+       -11
+      ],
+      [
+       0,
+       -17
+      ],
+      [
+       9,
+       -21
+      ],
+      [
+       3,
+       -28
+      ],
+      [
+       5,
+       -33
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       7,
+       -6
+      ],
+      [
+       18,
+       -9
+      ],
+      [
+       25,
+       -15
+      ],
+      [
+       32,
+       -21
+      ],
+      [
+       41,
+       -25
+      ],
+      [
+       47,
+       -32
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       7,
+       -3
+      ],
+      [
+       14,
+       -4
+      ],
+      [
+       23,
+       -1
+      ],
+      [
+       28,
+       -8
+      ],
+      [
+       37,
+       -4
+      ],
+      [
+       43,
+       -9
+      ]
+     ]
+    ],
+    "bursts": 0.5
+   },
+   "place": "ground",
+   "desc": "The ground tears open in a star round him, and ice bursts out of the cracks from him outwards."
+  },
+  "frost-ram": {
+   "name": "Frost ram",
+   "frame": [
+    216,
+    145
+   ],
+   "anchor": [
+    110,
+    73
+   ],
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.62,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/frost-ram-back.png",
+    "front": "vfx/frost-ram-front.png",
+    "light": "vfx/frost-ram-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A wave of ice goes before his shoulder, teeth of ice stand up left and right of his way, and where he stops the wave breaks."
+  },
+  "frost-ready": {
+   "name": "Frost ready",
+   "frame": [
+    66,
+    75
+   ],
+   "anchor": [
+    33,
+    33
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/frost-ready-front.png",
+    "light": "vfx/frost-ready-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A star of cold light bursts at the head of the axe."
+  },
+  "frost-sweep": {
+   "name": "Frost sweep",
+   "frame": [
+    136,
+    97
+   ],
+   "anchor": [
+    68,
+    60
+   ],
+   "frames": 15,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.6,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 15,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/frost-sweep-back.png",
+    "front": "vfx/frost-sweep-front.png",
+    "light": "vfx/frost-sweep-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The axe goes round low from one side to the other; the air behind it freezes to a broad crescent, and teeth of ice spring up one after another under it."
+  },
+  "frost-wall": {
+   "name": "Frost wall",
+   "frame": [
+    40,
+    50
+   ],
+   "anchor": [
+    20,
+    39
+   ],
+   "frames": 40,
+   "fps": 24,
+   "loop": true,
+   "duration": 1.6666666666666667,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 40,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/frost-wall-back.png",
+    "front": "vfx/frost-wall-front.png",
+    "light": null
+   },
+   "light_scale": 2,
+   "cues": {
+    "stands": 8
+   },
+   "place": "ground",
+   "desc": "A crag of ice bursts out of the ground and stands."
+  },
+  "glacier-breaker": {
+   "name": "Glacier breaker",
+   "frame": [
+    142,
+    114
+   ],
+   "anchor": [
+    69,
+    57
+   ],
+   "frames": 32,
+   "fps": 24,
+   "loop": false,
+   "duration": 1.3,
+   "dirs": null,
+   "cols": 28,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/glacier-breaker-back.png",
+    "front": "vfx/glacier-breaker-front.png",
+    "light": "vfx/glacier-breaker-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Where he comes down the ground breaks open: cracks race out, two rings of ice stand up round him one after the other, and broken ice rains down."
+  },
+  "glacier-cleave": {
+   "name": "Glacier cleave",
+   "frame": [
+    177,
+    125
+   ],
+   "anchor": [
+    90,
+    72
+   ],
+   "frames": 18,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.7,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 18,
    "rows_per_dir": 1,
    "sheets": {
     "back": "vfx/glacier-cleave-back.png",
@@ -956,7 +1864,7 @@
    "light_scale": 2,
    "cues": {},
    "place": "ground",
-   "desc": "A glint over the head, then a thick ember arc accelerates over the top into the floor: a white slam, glowing cracks, dust rolling both ways, grit and rising embers."
+   "desc": "The axe goes round with all he has: a great crescent of ice, and the ground freezes and cracks as far as it strikes."
   },
   "guard-step": {
    "name": "Guard step",

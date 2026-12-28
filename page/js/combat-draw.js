@@ -274,7 +274,7 @@ function cbHeroPose() {
     if (done) h.seq = null; else if (turn) dir = dirOf8(DEG[dir] + 45 * turn);
     if (h.moving && ACT['run_' + action] && (all || action === 'attack')) action = 'run_' + action;
   } else if (all && g - cb.lastStep < (h.moving ? 220 : 300)) { const s = g - cb.lastStep; action = 'step'; f = s < 40 ? 0 : s < 110 ? 1 : s < 180 ? 2 : s < 240 ? 3 : 4; }
-  if (h.mode === 'blizzard') { action = 'attack'; f = 4; dir = DIRS[[2, 0, 1, 3][Math.floor(g / 70) % 4]]; }
+  if (h.mode === 'blizzard') { action = h.moving ? 'run_back' : 'back'; f = 4; dir = DIR8[Math.floor(Math.max(0, g - h.stormAt) / 40) % 8]; }      // (one eighth of his turn to a drawing of the storm)
   if (g - h.hurtAt < 300) { action = 'hurt'; f = Math.min(4, Math.floor((g - h.hurtAt) / 60)); }
   return [action, f, dir];
 }

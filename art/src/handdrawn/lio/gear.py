@@ -41,18 +41,20 @@ def sword(e, pose, kind):
     blade(e, at(2.5), way, g, long, wide, snap)
 
 
-def laid(e, pose, kind):
-    """It has slipped from his hand: flat on the ground, or hopping over it."""
-    long, wide, bar, wound = SWORDS[kind]
+def lying(e, pose, up=.8):
+    """It has slipped from his hand: flat on the ground, or hopping over it. As haft()."""
     x, y, z, deg = pose.dropped
-    c, s, z = e.v.c, e.v.s, z + .8
+    c, s, z = e.v.c, e.v.s, z + up
     b = (y - .4) / DEPTH
     q = x * c + b * s, x * s - b * c, z
     a, k = math.cos(math.radians(deg)), math.sin(math.radians(deg)) / DEPTH
     way = unit((a * c + k * s, a * s - k * c, 0))
-    g = unit(cross((0, 0, 1), way))
-    snap = e.spot(q)
-    at = lambda d: tuple(p + d * v for p, v in zip(q, way))
+    return e.spot(q), lambda d: tuple(p + d * v for p, v in zip(q, way)), way, unit(cross((0, 0, 1), way))
+
+
+def laid(e, pose, kind):
+    long, wide, bar, wound = SWORDS[kind]
+    snap, at, way, g = lying(e, pose)
     e.lay('grip', rod(e, at(-2.9), at(1.8), ((0, .85), (1, .85)), snap, n=8), lambda s: wound[s.light > .3])
     e.lay('grip', rod(e, at(-3.9), at(-2.6), ((0, .5), (.4, 1.15), (1, .9)), snap, n=8), lambda s: '^' if s.light > .6 else '>')
     m, up = at(2.0), tuple(v * 1.5 for v in g)
@@ -127,12 +129,99 @@ def shield(e, pose):
     e.lay('shield', loft(e, f, rows, snap, hard=False), paint)
 
 
+# ---- axes and hammers: a haft for both his hands, and a head that shows its flat side to whoever looks (as the guard of a sword does)
+HEAVY = {                                           # from his right hand to the middle of the head; how far the haft goes on behind that hand, and beyond the head; how thick it is
+    'woodsmans-axe': (12.0, 6.4, 1.9, .85), 'bearded-axe': (12.4, 6.8, 1.7, .85), 'great-axe': (13.0, 7.4, 2.6, .95), 'mallet': (12.0, 6.4, 1.0, .9), 'warhammer': (12.8, 6.8, 1.4, .85), 'great-maul': (12.8, 7.2, .8, 1.0)}
+
+
+def bow_out(y, a, b, top, power=1.5):
+    """How wide a blade is at y: it opens from a to b, to `top` more."""
+    return top * max(0.0, min(1.0, (y - a) / (b - a))) ** power
+
+
+def axe(kind, t, y):
+    """The tone at t (along the haft, + beyond its middle) and y (towards its edge) of an axe's head; None: it isn't there."""
+    if kind == 'great-axe':
+        y = abs(y)
+        up = down = 2.0 + bow_out(y, 1.6, 6.6, 4.4)
+        rim = 7.4 - .05 * t * t
+    elif kind == 'bearded-axe':
+        if y < -1.9:
+            return None
+        up, down, rim = 1.8 + bow_out(y, 1.4, 6.6, 2.0), 1.8 + bow_out(y, 2.0, 6.2, 4.8, 1.2), 7.0 - .035 * (t + 1.4) ** 2
+    else:
+        if y < -2.3:
+            return None
+        up, down, rim = 1.8 + bow_out(y, 1.4, 6.6, 2.4), 1.8 + bow_out(y, 1.4, 6.6, 2.8), 6.9 - .045 * t * t
+    if t > up or t < -down or y > rim:
+        return None
+    if y > rim - 1.1:
+        return '{'
+    if y > rim - 2.2:
+        return '['
+    if kind != 'woodsmans-axe' and abs(t) < 1.0 and 1.6 < y < 2.8:
+        return '>'
+    if y < .9:
+        return '(' if t < -.4 else ')'
+    return ']' if t > -.8 else ')'
+
+
+def haft(e, pose):
+    """What he holds with both hands, at the middle of the picture's pixels: where a place on it is, how it lies, and which way across it is its edge's."""
+    q, way = pose.palm(), pose.blade()
+    g = across(e, way)
+    x = heading(pose.edge[0] + pose.turn, pose.edge[1]) if pose.edge else (0, 0, -1) if abs(way[2]) < .8 else heading(pose.turn, 0)
+    if dot(x, g) < 0:
+        g = tuple(-v for v in g)
+    return e.spot(q), lambda d: tuple(p + d * v for p, v in zip(q, way)), way, g
+
+
+def heavy(e, pose, kind):
+    long, butt, past, thick = HEAVY[kind]
+    long, butt = long - pose.slide, butt + pose.slide
+    whole, butt = pose.butt is None, butt if pose.butt is None else pose.butt
+    snap, at, way, g = lying(e, pose, 3.0 if kind in ('mallet', 'great-maul') else 1.6) if pose.dropped else haft(e, pose)
+    if pose.dropped and dot(g, (e.v.s, -e.v.c, 0)) > 0:
+        g = tuple(-v for v in g)                    # (its edge towards us)
+    flat = 1.5 if pose.dropped else 1               # on the ground, seen at a slant, its head would be half as wide
+    wood = lambda s: '-=+'[sum(s.light > t for t in (-.1, .5))]
+    e.lay('grip', rod(e, at(-butt), at(long + past), ((0, thick), (1, thick)), snap, n=8), lambda s: 'tu'[s.light > .2] if butt - 2.6 < s.t < butt + 1.6 or s.t < 2.4 and kind != 'mallet' else wood(s))
+    if whole and kind in ('great-axe', 'great-maul', 'warhammer'):
+        e.lay('grip', rod(e, at(-butt - .9), at(-butt + .5), ((0, 1.0), (.5, 1.35), (1, 1.1)), snap, n=8), lambda s: '^' if s.light > .5 else '>')
+    m = at(long)
+    side = lambda k: tuple(p + k * v for p, v in zip(m, g))
+    if kind.endswith('axe'):
+        n = unit(cross(g, way))
+        if n[2] * .5 - n[0] * e.v.s + n[1] * e.v.c < 0:
+            n = tuple(-v for v in n)
+        rows = [[(x, y * flat, z) for x, y in ((-8, -8), (8, -8), (8, 8), (-8, 8))] for z in (-.5, .5)]
+        e.lay('blade', loft(e, Frame(m, way, g, n), rows, snap, hard=True), lambda s: axe(kind, s.p[0], s.p[1] / flat) if s.cap else None)
+    elif kind == 'mallet':
+        e.lay('blade', rod(e, side(-4.4), side(4.4), ((0, 2.7), (.08, 3.1), (.92, 3.1), (1, 2.7)), snap, n=12), lambda s: '=' if s.cap else '-' if 2.6 < abs(s.t - 4.4) < 3.4 else '-=+'[sum(s.light > t for t in (-.1, .45))])
+    elif kind == 'warhammer':
+        e.lay('blade', rod(e, side(.2), side(5.0), ((0, 1.7), (.45, 1.8), (.5, 2.7), (1, 2.7)), snap, n=8), lambda s: '{' if s.cap or s.t > 4.0 and s.light > .2 else steel(s))
+        e.lay('blade', rod(e, side(-.2), side(-5.6), ((0, 1.7), (.35, 1.5), (1, .4)), snap, n=8), steel)
+        e.lay('blade', rod(e, at(long - 1.8), at(long + 2.0), ((0, 1.7), (1, 1.7)), snap, n=8), lambda s: '^' if s.light > .4 else '>')
+    else:
+        e.lay('blade', rod(e, side(-5.4), side(5.4), ((0, 3.2), (.08, 3.8), (.92, 3.8), (1, 3.2)), snap, n=12), lambda s: ']' if s.cap else ('^' if s.light > .4 else '>' if s.light > -.1 else '<') if 1.8 < abs(s.t - 5.4) < 3.2 else steel(s))
+
+
 def mid(a, b, t=.72):
     return tuple(p + (q - p) * t for p, q in zip(a, b))
+
+
+def stick(kind):
+    """What he holds, for order.py: how far it goes on behind his right hand and before it, where its head is and how far that reaches round there (0: it has none)."""
+    if kind in SWORDS:
+        return 3.0, SWORDS[kind][0] + 2.5, 0, 0
+    long, butt, past, _ = HEAVY[kind]
+    return butt, long + past, long, {'mallet': 4.4, 'warhammer': 5.0, 'great-maul': 5.4, 'great-axe': 7.0}.get(kind, 6.0)
 
 
 def lay(e, pose):
     if pose.holds in SWORDS:
         sword(e, pose, pose.holds)
+    if pose.holds in HEAVY:
+        heavy(e, pose, pose.holds)
     if pose.holds in SHIELDS:
         shield(e, pose)

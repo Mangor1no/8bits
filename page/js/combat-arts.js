@@ -152,17 +152,17 @@ const ART = {
   // Breaker
   'glacier-cleave'(a, s) {
     const h = cb.hero;
-    if (VFX['glacier-cleave']) cbVfx('glacier-cleave', h.x, h.y, { dir: dir8(h.aim), follow: true }); else cbEffect('cleave', h.x, h.y, { follow: true, row: DIRS.indexOf(dirOf(h.aim)), from: 3, to: 7, fps: 20 });
+    cbVfx('glacier-cleave', h.x, h.y, { dir: dir8(h.aim) }); cb.shake = { from: cb.real, ms: 160, amp: 2 };
     let n = 0;
     for (const e of alive()) if (dist(h, e) <= T(a.reach_tiles) + 8 && Math.abs(angDiff(angTo(h, e), h.aim)) <= a.arc_deg / 2 + 10) {
-      cbImpact('smash-hit', e.x, e.y - 14); cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'frost', m: { applies: '2 Chill' }, src: [h.x, h.y], gauge: false }); n++;
+      cbImpact('frost-hit', e.x, e.y - 14); cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'frost', m: { applies: '2 Chill' }, src: [h.x, h.y], gauge: false }); n++;
     }
-    const k = s ? 9 : a.pillars, span = s ? 200 : 140;
+    const k = s ? 9 : a.pillars, span = s ? 200 : 128;
     for (let i = 0; i < k; i++) {
       const deg = h.aim - span / 2 + span * i / (k - 1), [ux, uy] = uv(deg);
-      const x = h.x + ux * 34, y = h.y + uy * 30;
+      const x = h.x + ux * 41, y = h.y + uy * 36;       // (far enough off that none stands behind his head)
       if (blocked(x, y, 2)) continue;
-      cb.objs.push(cbIcePillar(x, y, cb.g + i * 30, a));
+      cb.objs.push(cbIcePillar(x, y, cb.g + 90 * i / (k - 1), a, deg));      // (as the axe comes by)
     }
   },
   'frost-quake'(a, s) {
@@ -170,34 +170,18 @@ const ART = {
     const d = tgt ? Math.max(0, Math.min(T(a.leap_tiles), dist(h, tgt) - 10)) : T(a.leap_tiles);
     cbSlide(h.x + ux * d, h.y + uy * d, 180);
     cbAt(cb.g + 180, () => {
-      if (VFX['frost-slam']) cbVfx('frost-slam', h.x, h.y); else cbEffect('ground-slam', h.x, h.y, { fps: 14 });
-      cb.shake = { from: cb.real, ms: 220, amp: 3 };
+      const look = s ? 'frost-quake-12' : 'frost-quake', x0 = h.x, y0 = h.y, g0 = cb.g, cracks = VFX[look].cues.rays.map(pts => pts.map(([x, y]) => [x0 + x, y0 + y]));      // (it strikes where they are drawn)
+      cbVfx(look, x0, y0); cb.shake = { from: cb.real, ms: 220, amp: 3 };
       for (const e of alive()) if (dist(h, e) <= T(a.area_tiles)) cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'frost', src: [h.x, h.y] });
-      const n = s ? 12 : a.cracks, x0 = h.x, y0 = h.y, g0 = cb.g, seed = Math.random() * 1000;
-      const cracks = Array.from({ length: n }, (_, i) => {
-        const deg = h.aim + i * 360 / n; const pts = [[x0, y0]];
-        for (let j = 1; j <= 6; j++) { const [cx, cy] = uv(deg + Math.sin(seed + i * 7 + j * 3) * 18); pts.push([x0 + cx * j * 10.5, y0 + cy * j * 8]); }
-        return pts;
-      });
-      cb.objs.push({ ground: true, until: g0 + 1100, draw(ctx) {
-        const grow = Math.min(1, (cb.g - g0) / 200);
-        ctx.fillStyle = '#e8fbff';
-        for (const pts of cracks) for (let j = 1; j < pts.length * grow; j++) {
-          const [ax, ay] = pts[j - 1], [bx, by] = pts[j];
-          for (let t = 0; t <= 1; t += 0.12) { const x = Math.round(ax + (bx - ax) * t), y = Math.round(ay + (by - ay) * t); ctx.fillStyle = '#2e6a9a'; ctx.fillRect(x - 1, y, 3, 1); ctx.fillStyle = '#a8ecff'; ctx.fillRect(x, y, 1, 1); }
-        }
-      } });
-      for (const pts of cracks) for (const j of [3, 6]) if (!blocked(...pts[j])) cbVfx('frost-erupt', pts[j][0], pts[j][1], { delay: a.erupt_ms - 500 + j * 12 });
       cbAt(g0 + a.erupt_ms, () => {
         const hit = new Set();
         for (const pts of cracks) {                  // spikes all along every crack, not just where they show
-          if (!VFX['frost-erupt']) for (const j of [3, 6]) if (!blocked(...pts[j])) cbImpact('avalanche-drop', pts[j][0], pts[j][1] - 14);
           for (let j = 1; j < pts.length; j++) {
             const p = { x: pts[j - 1][0], y: pts[j - 1][1] }, q = { x: pts[j][0], y: pts[j][1] };
             for (const e of alive()) if (!hit.has(e) && segDist(e, p, q)[0] < 12 + (e.r || 0)) { hit.add(e); cbHit(e, { what: 'Quake spikes', dmg: a.erupt_damage * 100, tier: 'heavy', el: 'frost', m: { applies: '2 Chill' }, src: [x0, y0] }); }
           }
         }
-        cb.shake = { from: cb.real, ms: 160, amp: 2 };
+        cb.shake = { from: cb.real, ms: 260, amp: 4 };
       });
     });
   },
@@ -205,7 +189,8 @@ const ART = {
     const h = cb.hero;
     h.mode = 'blizzard'; h.modeUntil = cb.g + a.lasts_s * 1000;
     const st = { size: s ? 2 : 0, hits: 0, next: cb.g, until: h.modeUntil + 500 };      // (it ends itself, below; gone before that, it left him in the storm for good)
-    if (VFX.blizzard) cbVfx('blizzard', h.x, h.y, { follow: true, until: h.modeUntil }); else cbEffect('whirlwind', h.x, h.y, { follow: true, loop: true, until: h.modeUntil, fps: 16 });
+    const from = h.stormAt = cb.g, rages = () => { const n = st.size; cbVfx('blizzard-' + (n + 1), h.x, h.y, { follow: true, delay: from - cb.g, until: h.modeUntil, while: () => h.mode === 'blizzard' && st.size === n }); };      // (each size of it as far as it strikes)
+    rages();
     st.update = () => {
       const r = a.sizes_px[st.size];
       for (const e of alive()) { const d = dist(e, h); if (d < r + 20 && d > 8 && !e.big) { const [ux, uy] = uv(angTo(e, h)); const nx = e.x + ux * 0.6, ny = e.y + uy * 0.6; if (!blockedFor(e, nx, ny)) { e.x = nx; e.y = ny; } } }
@@ -213,29 +198,20 @@ const ART = {
         st.next = cb.g + a.tick_ms;
         for (const e of alive()) if (dist(e, h) <= r + 6) {
           cbHit(e, { what: 'Blizzard', dmg: a.damage * 100, tier: 'light', el: 'frost', src: [h.x, h.y], quiet: true });
-          if (++st.hits >= a.grow_every && st.size < 2) { st.size++; st.hits = 0; cbLog(`  the storm grows (${st.size + 1}/3)`); }
+          if (++st.hits >= a.grow_every && st.size < 2) { st.size++; st.hits = 0; rages(); cbLog(`  the storm grows (${st.size + 1}/3)`); }
         }
       }
       if (cb.g >= h.modeUntil && !st.done) {
         st.done = true; h.mode = null; st.until = 0;
-        cbImpact('ice-burst', h.x, h.y - 14);
+        cbImpact('glacier-breaker', h.x, h.y - 14); cbPlay('cast', 5, 7, 110); cb.shake = { from: cb.real, ms: 260, amp: 4 };      // the axe comes down, and the storm with it
         for (const e of alive()) if (dist(e, h) <= r + 14) cbHit(e, { what: 'Blizzard burst', dmg: a.end_damage * 100, tier: a.tier, el: 'frost', kb: 2, crash: true, src: [h.x, h.y] });
       }
     };
-    st.draw = ctx => {                               // the snow round him
-      const r = a.sizes_px[st.size], n = 10 + st.size * 6;
-      for (let k = 0; k < n; k++) {
-        const ang = cb.g * 0.012 + k * 6.283 / n, rr = r * (0.6 + 0.4 * ((k * 37) % 10) / 10);
-        const x = Math.round(h.x + Math.cos(ang) * rr), y = Math.round(h.y - 10 + Math.sin(ang) * rr * 0.55);
-        ctx.fillStyle = k % 3 ? '#e8fbff' : '#a8ecff'; ctx.fillRect(x, y, k % 4 ? 1 : 2, k % 4 ? 1 : 2);
-      }
-    };
-    st.over = true;
     cb.objs.push(st);
   },
   'avalanche'(a, s) {
     const g0 = cb.g, hitDown = new Set(), hitUp = new Set();
-    cbDim(a.roll_ms * (s ? 2 : 1) + 900, 0.4);
+    cbDim(a.roll_ms * (s ? 2 : 1) + 900, 0.4); cbVfx('frost-cleave', cb.hero.x, cb.hero.y, { his: true, dir: dir8(cb.hero.aim) });      // (his axe in the ground sets it off)
     const roll = (from, to, t0, set, row) => ({ until: t0 + a.roll_ms + 100, over: true, update() {
       const k = (cb.g - t0) / a.roll_ms; if (k < 0) return;
       this.fy = from + (to - from) * Math.min(1, k);
@@ -664,7 +640,7 @@ const STORY_ARTS = [
   { id: 'beacon', name: 'Beacon', slot: 'Story (Arc 8)', cooldown_s: 20, action: 'cast', lasts_s: 8,
     does: 'his light flares into a pillar and stays round him as an aura: +10% damage and regen while it lasts', surged: 'it lasts half as long again' },
 ];
-function cbIcePillar(x, y, g0, a) {
+function cbIcePillar(x, y, g0, a, deg) {
   const p = { x, y, until: g0 + a.wall_s * 1000, sortY: () => y };
   p.blocks = (px, py, e) => e && Math.hypot(px - x, py - y) < 9;
   p.struck = () => {
@@ -672,7 +648,10 @@ function cbIcePillar(x, y, g0, a) {
     cbImpact('ice-burst', x, y - 14);
     for (const e of alive()) if (Math.hypot(e.x - x, e.y - y) < 26) cbHit(e, { what: 'Ice shards', dmg: a.shatter_damage * 100, tier: 'heavy', el: 'frost', m: { applies: '1 Chill' }, src: [x, y] });
   };
-  p.draw = ctx => { const f = Math.min(7, Math.floor((cb.g - g0) / 62)); if (f >= 0) effectFrame(ctx, 'ice-pillar', 'front', f, 0, x, y); };
+  p.draw = ctx => {                                  // it springs up, stands, and sinks back at the end
+    const v = VFX['frost-wall'], n = v.cues.stands, at = ms => Math.floor(ms * v.fps / 1000), k = at(cb.g - g0), left = at(p.until - cb.g); if (k < 0) return;
+    for (const l of ['back', 'front']) vfxFrame(ctx, 'frost-wall', l, Math.min(left, k < n ? k : n + (k - n) % (v.frames - n)), dir8(deg), x, y);
+  };
   return p;
 }
 // the Forge Titan's own verbs

@@ -136,7 +136,7 @@ function cbHand() {                               // shots leave from just in fr
 // older impact names that a pixelfx effect now plays
 const VFX_ALIAS = { 'shield-bash': 'dawn-hit', 'icebreak': 'ice-burst', 'fang-cross': 'blood-cuts',
   'arcane-hit': 'cp-arcane-pop', 'pierce-hit': 'star-hit', 'flare-hit': 'dawn-hit', 'ballista-hit': 'ember-hit',
-  'mine-blast': 'bomb-pop', 'bomb-blast': 'bomb-pop', 'cp-bomb': 'bomb-pop', 'fox-hit': 'blood-hit', 'comet-burst': 'ice-burst', 'avalanche-drop': 'frost-erupt' };
+  'mine-blast': 'bomb-pop', 'bomb-blast': 'bomb-pop', 'cp-bomb': 'bomb-pop', 'fox-hit': 'blood-hit', 'comet-burst': 'ice-burst' };
 function cbImpact(name, x, y, delay = 0) {        // a pixelfx effect when one has the name (placed on the ground below the hit)
   const v = VFX[name] ? name : VFX[VFX_ALIAS[name]] ? VFX_ALIAS[name] : null;
   if (v) { cbVfx(v, x, y + 14, { delay, dir: VFX[v].dirs ? dir8(Math.atan2(y - (cb.hero.y - 14), x - cb.hero.x) * 180 / Math.PI) : null }); return; }
@@ -156,14 +156,14 @@ function cbEffect(name, x, y, o = {}) {
   cb.anims.push(a); return a;
 }
 function cbPlay(action, from, to, ms) {
-  const seq = [];
-  for (let i = from; i <= to; i++) seq.push([action, i, ms]);
+  const seq = [];                                    // ms: how long each stands, or a list of it
+  for (let i = from; i <= to; i++) seq.push([action, i, ms[i - from] ?? ms]);
   cb.hero.seq = seq; cb.hero.t0 = cb.g; cb.charging = null;
 }
 // the light a blow draws in the air: it begins with the drawing in which the blade comes down, and goes where he goes. from, ms: which drawing he begins with, and how long each stands
 function cbSwing(m, from, ms) {
   if (!m.swing) return; const h = cb.hero, [name, at] = m.swing;
-  cbVfx(name, h.x, h.y, { his: true, follow: true, delay: Math.max(0, at - from) * ms, dir: dir8(h.aim) });
+  cbVfx(name, h.x, h.y, { his: true, follow: true, delay: m.swing_ms ?? Math.max(0, at - from) * ms, dir: dir8(h.aim) });
 }
 // Dawn Wheel: he draws back, goes round once with the blade at full stretch (from his right, over his left, and on: as its light does), and stands where he faced. [action, drawing, ms, eighths he is turned by]
 function cbWheel(ms) {
@@ -474,7 +474,8 @@ function cbDash(m, base) {
   const ms = 30 + len * 3;
   const hit = new Set(), carried = [];
   if (m.leave) cbImpact(m.leave, h.x, h.y - 6);
-  if (m.trail && VFX['fox-dash']) cbVfx('fox-dash', h.x, h.y, { dir: dir8(h.aim) });
+  if (VFX[m.trail]) cbVfx(m.trail, h.x, h.y, { his: true, dir: dir8(h.aim) });
+  else if (m.trail && VFX['fox-dash']) cbVfx('fox-dash', h.x, h.y, { dir: dir8(h.aim) });
   else if (m.trail) cbEffect(m.trail, h.x, h.y, { follow: true, loop: true, until: cb.g + ms + 40, row: Math.round(((h.aim % 360) + 360) % 360 / 22.5) % 16, ground: true });
   h.inv = Math.max(h.inv, cb.g + ms);
   cbSlide(b.x, b.y, ms, { ease: false, onEnd: () => {
@@ -515,7 +516,7 @@ function cbTap() {
   const k = cb.combo; cb.combo = (k + 1) % 3;
   let m = M.combo[k];
   if (m.crowd && alive().filter(e => dist(h, e) <= T(m.crowd.reach_tiles) + 8).length >= m.crowd.min_enemies) m = { ...m, ...m.crowd };
-  const pre = (m.finisher ? 4 : 3) * m.ms;
+  const pre = (m.acts_on ?? (m.finisher ? 4 : 3)) * m.ms;
   if (m.kind !== 'shot') cbAim(m.kind === 'dash' ? m.tiles + 1.5 : 3); else cbAim(m.range_tiles || 7);
   if (m.action === 'wheel') cbWheel(m.ms); else cbPlay(m.action, m.from_frame, 7, m.ms);
   cbSwing(m, m.from_frame, m.ms);
@@ -528,7 +529,7 @@ function cbCounter() {                               // after a Perfect Step: at
   const M = cbMoves(), st = cbStance(), h = cb.hero;
   const m = st === 'staff' || st === 'bow' ? M.charge.full : M.combo[2];
   cbLog(`COUNTER         ${m.name}`);
-  cbAim(3); cbPlay(m.action || 'attack', 3, 7, 50); cbSwing(m, 4, 50); h.busyUntil = cb.g + 120; cb.combo = 0; cb.comboUntil = -1;
+  cbAim(3); cbPlay(m.action || 'attack', m.acts_on ?? 3, 7, 50); cbSwing(m, 4, 50); h.busyUntil = cb.g + 120; cb.combo = 0; cb.comboUntil = -1;
   cbDo(m, { crit: true, full: m === M.charge.full });
 }
 function cbDown() {
@@ -550,9 +551,11 @@ function cbUp() {
   cb.charging = null;
   if (h.mode === 'titan') { cbTitanBreath(); return; }
   if (C.half.swing) cbAim(C.full.range_tiles || 3);           // (where he looks as he lets go: the light goes that way)
-  cbPlay(C.action, C.release_frame, 7, 70); cbSwing(held >= C.full.at_ms ? C.full : C.half, C.release_frame, 70);
-  h.busyUntil = cb.g + 120; cb.comboUntil = -1; cb.combo = 0;
-  if (held >= C.full.at_ms) cbDo(C.full, { full: true }); else cbDo(C.half);
+  h.busyUntil = cb.g + 120; cb.comboUntil = -1; cb.combo = 0; cbLetsGo(held >= C.full.at_ms ? C.full : C.half, { full: held >= C.full.at_ms });
+}
+function cbLetsGo(m, opt) {                          // a blow that he held back
+  const C = cbMoves().charge, from = m.from_frame ?? C.release_frame, go = () => cbDo(m, opt);
+  cbPlay(m.action || C.action, from, 7, m.frames_ms ?? 70); cbSwing(m, from, 70); if (m.lands_ms) cbAt(cb.g + m.lands_ms, go); else go();
 }
 function cbStep() {
   const h = cb.hero, M = cbMoves(), S = M.step, st = cbStance(); if (h.held) return;       // (no room for it in there)
@@ -578,7 +581,7 @@ function cbStep() {
         hit.add(e);
         if (st === 'heavy' && !cbRooted(e)) { const [px, py] = uv(deg + 90), sgn = (e.x - h.x) * px + (e.y - h.y) * py >= 0 ? 1 : -1;
           e.kb = { vx: px * sgn * 70, vy: py * sgn * 70, until: cb.g + 170, crash: true, from: { dmg: 50 } }; }
-        cbImpact(st === 'knight' ? 'light-hit' : 'smash-hit', e.x, e.y - 14);
+        cbImpact(st === 'knight' ? 'light-hit' : 'frost-hit', e.x, e.y - 14);
         cbHit(e, { what: S.name, dmg: A.damage * 100, tier: 'light', m: { applies: A.applies }, src: [h.x, h.y], kb: 0 });
       }
     };
@@ -621,7 +624,7 @@ function cbPerfect(e, s) {
   cbLog(`PERFECT: ${S.perfect.padEnd(14)} slow-mo · counter ready · ${M.gauge.name} ${cb.gauge}/3`);
   cb.counter = true;
   if (st === 'knight') e.stunUntil = cb.g + S.stagger_ms;
-  if (st === 'heavy') { cb.counter = false; cbAt(cb.g + 90, () => { cbPlay('cast', 4, 7, 60); cbDo(M.charge.half, { crit: true }); }); }
+  if (st === 'heavy') { cb.counter = false; cbAt(cb.g + 90, () => { cbAim(3); cbLetsGo(M.charge.half, { crit: true }); }); }
   if (st === 'daggers') cbAt(cb.g + 80, () => {     // Ghost: he is behind the attacker
     const [fx, fy] = Array.isArray(e.face) ? e.face : uv(angTo(e, h)), x = e.x - fx * 16, y = e.y - fy * 16;      // (one of the Mirror Knight's mirrors has no face)
     if (!blocked(x, y, 4)) { cbImpact('shadow-step', h.x, h.y - 14); h.slide = null; h.x = x; h.y = y; h.aim = angTo(h, e); h.face = dirOf8(h.aim); cbImpact('shadow-step', x, y - 14); }
@@ -717,8 +720,8 @@ function cbCastArt(a) {
   cb.cds[a.id] = cb.g + a.cooldown_s * 1000 * cbCd();
   h.seq = null; cb.charging = null; cb.down = null; cb.combo = 0; cb.comboUntil = -1;
   cbAim(a.range_tiles || a.reach_tiles || 7);
-  const rel = 200;
-  cbPlay(a.action, 0, 7, 50); h.busyUntil = cb.g + rel + 60; h.rootUntil = cb.g + Math.min(rel, cbFlow().max_root_ms);
+  const rel = a.release_ms ?? 200;
+  cbPlay(a.action, 0, 7, a.frames_ms ?? 50); h.busyUntil = cb.g + rel + 60; h.rootUntil = cb.g + Math.min(rel, cbFlow().max_root_ms);
   cbLog(`★ ${a.name}${surged ? ' (SURGED)' : ''}`);
   if (a.slot === 'Affinity') {                       // the Art moment, and the mentor's spirit
     cb.stopUntil = Math.max(cb.stopUntil, cb.real + cbFlow().art_moment_ms);

@@ -26,25 +26,28 @@ function heroChips() {
   const st = STANCE[$('weapon').value]; state.action = actOf(st, state.action);
   document.querySelectorAll('#actions button').forEach(b => { b.disabled = actOf(st, b.dataset.a) !== b.dataset.a; b.classList.toggle('on', b.dataset.a === state.action); });
 }
-// One round of an action, as the fight plays it. seq: [[action, drawing, ms], …]; fx: the light that goes with it [effect, from, until]; at: when it lands; go: how far he goes on [px, ms]; wave: when one flies
+// One round of an action, as the fight plays it. seq: [[action, drawing, ms], …]; fx: the light that goes with it [effect, from, until, whether it stays where he set off]; at: when it lands; go: how far he goes on [px, ms, from when, whether all at one speed]; wave: when one flies
 const few = n => Array.from({ length: n }, (_, i) => i);
 function heroRound(st, action) {
   const a = ACT[action], run = action.startsWith('run_'), blow = HERO_BLOWS.indexOf(action.replace('run_', '')), whole = few(a.n).map(i => [action, i, a.ms]);
   if (!DRAWN.has(st)) return { seq: whole, fx: [], at: blow >= 0 ? 4 * a.ms : null };
   const M = ARTS.moves[st], C = M.charge, rest = run ? few(8).map(i => ['run', i, 90]) : few(5).map(i => ['idle', i, 140]);
   if (blow >= 0) {
-    const m = M.combo[blow]; return { seq: [...few(8).slice(m.from_frame).map(i => [action, i, m.ms]), ...rest], fx: [[m.swing[0], (m.swing[1] - m.from_frame) * m.ms]], at: (m.finisher ? 4 : 3) * m.ms };
+    const m = M.combo[blow], at = (m.acts_on ?? (m.finisher ? 4 : 3)) * m.ms, seq = [...few(8).slice(m.from_frame).map(i => [action, i, m.ms]), ...rest];
+    if (m.kind === 'dash') return { seq, fx: [[m.trail, at, 1e9, true]], at: at + 90, go: [T(m.tiles), 30 + T(m.tiles) * 3, at, true] };          // (as cbDash)
+    return { seq, fx: [[m.swing[0], (m.swing[1] - m.from_frame) * m.ms]], at };
   }
   if (action === 'cast' || action === 'run_cast') {
     const held = run ? few(9).map(i => ['hold', i % 8, 90]) : [['cast', 0, 90], ['cast', 1, 90], ...few(4).map(i => ['cast', 2 + i % 2, 160])], t = held.reduce((n, [, , ms]) => n + ms, 0);
-    return { seq: [...held, ...few(4).map(i => [action, 4 + i, 70]), ...rest], fx: [[C.gather, 0, t], [C.ready, C.full.at_ms], [C.full.swing[0], t]], at: t, wave: t };
+    const F = C.full, leap = F.leap_tiles && [T(F.leap_tiles), 160, t], fx = [[C.gather, 0, t], [C.ready, F.at_ms], [F.swing[0], t + (F.swing_ms ?? 0)]];      // (as cbLetsGo and cbDo)
+    return { seq: [...held, ...few(4).map(i => [action, 4 + i, F.frames_ms?.[i] ?? 70]), ...rest], fx: leap ? [...fx, [F.impact_on_target, t + 160]] : fx, at: leap ? t + 160 : t, go: leap, wave: F.projectiles ? t : null };
   }
   if (action === 'hold') return { seq: whole, fx: [[C.gather, 0, 1e9]] };
-  if (action === 'step') return { seq: [...[40, 70, 70, 60, 60].map((ms, i) => ['step', i, ms]), ...rest], fx: [[M.step.trail, 0]], go: [T(M.step.tiles), M.step.ms] };
+  if (action === 'step') return { seq: [...[40, 70, 70, 60, 60].map((ms, i) => ['step', i, ms]), ...rest], fx: [[M.step.trail, 0, 1e9, true]], go: [T(M.step.tiles), M.step.ms] };
   return { seq: action === 'death' ? [...whole.slice(0, -1), [action, a.n - 1, 1200]] : action === 'hurt' ? [...whole, ...rest] : whole, fx: [] };
 }
 function fitHero() {
-  if (state.tab === 'hero') fitCompass(heroC, rowRoom(56, 164), heroFar() ? [132, 136] : [88, 82]);
+  if (state.tab === 'hero') fitCompass(heroC, rowRoom(56, 164), heroFar() ? [132, 136] : state.action !== 'step' && heroRound(STANCE[$('weapon').value], state.action).go ? [124, 108] : [88, 82]);
 }
 function heroFrame(t) {
   const R = heroRound(STANCE[$('weapon').value], state.action), long = R.seq.reduce((n, [, , ms]) => n + ms, 0);
@@ -59,11 +62,11 @@ function heroScene(ctx, w, h, dir, t, R) {
   fillGround(ctx, w, h);
   const weapon = $('weapon').value, [action, f] = R.now, a = ACT[state.action], u = VEC[dir], loopT = R.t;
   const sp = heroSpawn(dir), showDummy = $('dummyOn').checked && (heroStrikes() || heroHolds() && DRAWN.has(STANCE[weapon]));
-  const gap = sp ? GAP.far : GAP.melee, ahead = showDummy ? gap / 2 : R.go ? R.go[0] / 2 : 0;
+  const [far, goMs, goFrom = 0, level] = R.go ?? [0, 1], gap = sp ? GAP.far : GAP.melee + far, ahead = (showDummy ? gap : far) / 2;
   const x0 = Math.round(w / 2 - u[0] * ahead), y0 = Math.round(h / 2 + 18 - u[1] * ahead), tx = x0 + u[0] * gap, ty = y0 + u[1] * gap;
-  const on = R.go ? R.go[0] * (1 - (1 - Math.min(1, loopT / R.go[1])) ** 2) : 0, hx = Math.round(x0 + u[0] * on), hy = Math.round(y0 + u[1] * on);      // the Step takes him along
+  const gone = Math.max(0, Math.min(1, (loopT - goFrom) / goMs)), on = far * (level ? gone : 1 - (1 - gone) ** 2), hx = Math.round(x0 + u[0] * on), hy = Math.round(y0 + u[1] * on);      // the Step takes him along, and so does a charge
   const light = layer => { if (!$('shots').checked) return;
-    for (const [name, from, until = 1e9] of R.fx) if (loopT >= from && loopT < until) { const at = name === 'dawn-ready' ? POINTS[weapon][dir] : [0, 0]; vfxFrame(ctx, name, layer, Math.floor((loopT - from) * VFX[name].fps / 1000), dir, x0 + at[0], y0 + at[1], { his: true }); }
+    for (const [name, from, until = 1e9, stays] of R.fx) if (loopT >= from && loopT < until) { const at = name === ARTS.moves[STANCE[weapon]].charge.ready ? POINTS[weapon][dir] : [0, 0], [x, y] = stays ? [x0, y0] : [hx, hy]; vfxFrame(ctx, name, layer, Math.floor((loopT - from) * VFX[name].fps / 1000), dir, x + at[0], y + at[1], { his: true }); }
   };
   const wave = layers => { const m = ARTS.moves[STANCE[weapon]].charge.full, p = PROJ.projectiles[m.projectiles[0]], ms = loopT - R.wave, d = ms * p.speed * 16 / 1000, far = T(m.range_tiles);
     if (ms >= 0 && d < far + 20 && $('shots').checked) waveFrame(ctx, p, layers, DEG[dir], x0 + u[0] * (10 + d), y0 - 14 + u[1] * (7 + d), ms, Math.min(1, (far + 20 - d) / 20)); };

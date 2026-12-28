@@ -120,10 +120,10 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 
 | Verb | Name | What it does | Hit feel |
 |---|---|---|---|
-| Combo 1 | Chop | A 90° cut, 1.5 tiles, 100% | Light |
-| Combo 2 | Sweep | A 180° cut, 1.5 tiles, 100%, knocks back 0.5 tiles | Light |
+| Combo 1 | Chop | A 90° cut, 1.7 tiles, 100% | Light |
+| Combo 2 | Sweep | A 200° cut, 1.9 tiles, 100%, knocks back 0.5 tiles | Light |
 | Combo 3 | **Shoulder Charge** (finisher) | He dashes 2 tiles carrying what he hits: it Crashes into walls and other enemies, 180%, 1 Chill, +1 gauge if it hits (dashes 2 tiles shoulder first, carrying what he hits; what he slams into a wall or another enemy Crashes) | Heavy |
-| Charge, half (250 ms) | Heavy chop | A 90° cut, 1.5 tiles, 160%, knocks back 1 tile | Heavy |
+| Charge, half (250 ms) | Heavy chop | A 90° cut, 2.2 tiles, 160%, knocks back 1 tile | Heavy |
 | Charge, full (600 ms) | **Glacier Breaker** | He leaps 1.5 tiles and lands: area 2 tiles, 260%, 3 Chill (Chilled: Freeze), knocks back 1.5 tiles, +1 gauge if it hits | Crushing |
 | Step | **Shoulder Check** | 2 tiles, untouchable 0.2 s, 2 charges; cancels anything and the combo carries on. It attacks: shoulder check, 50% | — |
 | Perfect Step | **Brace** | Slow time; +1 Rime; the next tap is the **counter**: a free Heavy chop at once | — |

@@ -215,8 +215,8 @@ want the Archer to move even less, it becomes a **Sidestep** (a short roll sidew
 
 - **Knight:** Dawn Thrust loses its lunge and becomes **Dawn Burst**. Since 2026-12-28 it is a wave
   of light that runs over the ground (`dawn-wave`), no longer the spear. Riposte needs a block pose (the first `cast` frame could do).
-- **Breaker:** the Shoulder Charge needs a dash look (`step-dust` behind him and the `crash` star
-  on impact are already made).
+- **Breaker:** the Shoulder Charge needs a dash look. Since 2026-12-28 it has one: his shoulder pushes a bow of ice
+  ahead of him (`frost-ram`).
 - **Assassin:** the Fang Dash reuses `fox-step` (the streak) and `fang-cross`.
 - **Archer:** Spread reuses `arrow`; the perfect-release flash is a small new effect.
 - **Mage:** Undertow and Tidal Ring are new effects (Maelstrom's pool could be a base).

@@ -15,12 +15,13 @@ SKULL = 6.0                                         # the middle of his head, ov
 LYING = 6.4                                         # and over the ground, when he lies on it
 VIEWS = {'down': -90, 'down-side': -45, 'side': 0, 'up-side': 45, 'up': 90, 'up-side-left': 135, 'side-left': 180, 'down-side-left': 225}
 
-PARAMS = dict(at=(0.0, 0.0, 0.0), turn=0.0, lean=3.0, tilt=0.0, twist=0.0, nod=3.0, look=0.0, cock=0.0, lift=0.0, rise=0.0, hang=0.0, flow=0.0, wind=(0.0, 0.0, 0.0), flap=0.0, lies=0.0, swing=0.0)
+PARAMS = dict(at=(0.0, 0.0, 0.0), turn=0.0, lean=3.0, tilt=0.0, twist=0.0, nod=3.0, look=0.0, cock=0.0, lift=0.0, rise=0.0, hang=0.0, flow=0.0, wind=(0.0, 0.0, 0.0), flap=0.0, lies=0.0, swing=0.0, slide=0.0)
 STANCE = {1: (-1.5, 3.0, 0.0, 0.0, 24.0), -1: (1.4, -2.9, 0.0, 0.0, -10.0)}                  # (f, r, z, toes up, toes out to his right)
 HANDS = {1: (2.4, 6.0, -.6), -1: (2.8, -6.0, .2)}                                             # his fists at rest, in his chest's frame
 
 
-HOLDS = {'sword': 'plain-sword', 'knight': 'broadsword'}                                      # what he holds, unless a pose says otherwise
+HOLDS = {'sword': 'plain-sword', 'knight': 'broadsword', 'heavy': 'bearded-axe'}              # what he holds, unless a pose says otherwise
+REACH = 8.4                                         # how far a fist gets from its shoulder
 
 
 class Pose:
@@ -29,11 +30,14 @@ class Pose:
     the way its face looks (to his right, up), and how far it is turned. lift, rise, hang: his chest, his head and his fists ride with his breath. flow: where his scarf is in its sway, 0 to 1; wind: where it blows
     (ahead, to his right, up); flap: how far his capelet stands out behind him. face: which one he makes. sweep: the way his blade has just come: [(fist, way), ...]. before: the poses that led here, the last one
     first. rests: he stands as he always does. lies: his body lies so far down. seen: what a view shows otherwise; sure: that this is how it holds the sword (order.py leaves it). gone: what isn't there. dropped: what he held lies on the ground: where in the picture its grip is (across, up), how high over that spot, and
-    how it is turned there. kit: which weapons he fights with, so how he moves; holds: which one it is (gear.py). swing: how far the lantern swings to his right."""
+    how it is turned there. kit: which weapons he fights with, so how he moves; holds: which one it is (gear.py). swing: how far the lantern swings to his right.
+    grip: how far along what he holds his left hand is from his right one, if it needs both (it slides as far as it has to); slide: how far his right hand has gone up the haft; edge: the way its edge looks (to his right, up); butt: how far the haft
+    goes on behind that hand, where it isn't its whole length (views.fitted)."""
 
-    def __init__(self, rf=None, lf=None, rh=None, lh=None, way=(24, -38), shield=(-34, 4, 0), face='calm', sweep=(), before=(), rests=False, seen=None, sure=False, gone=(), dropped=None, kit='sword', holds=None, **kw):
+    def __init__(self, rf=None, lf=None, rh=None, lh=None, way=(24, -38), shield=(-34, 4, 0), face='calm', sweep=(), before=(), rests=False, seen=None, sure=False, gone=(), dropped=None, kit='sword', holds=None, grip=None, edge=None, butt=None, bare=(), **kw):
         self.rf, self.lf, self.rh, self.lh, self.way, self.shield, self.face, self.sweep, self.before = rf, lf, rh, lh, way, shield, face, sweep, before
         self.rests, self.seen, self.sure, self.gone, self.dropped, self.kit, self.holds = rests, seen or {}, sure, gone, dropped, kit, holds or HOLDS.get(kit)
+        self.grip, self.edge, self.butt, self.bare = grip, edge, butt, bare
         for n, v in PARAMS.items():
             setattr(self, n, kw.pop(n, v))
         if kw:
@@ -71,6 +75,10 @@ class Pose:
 
     def fist(self, side):
         q = self.rh if side > 0 else self.lh
+        if side < 0 and self.grip is not None:
+            both = self.second()
+            if both:
+                return both
         if q is None:
             f, r, z = HANDS[side]
             return self.chest()(f, r, z + self.hang)
@@ -85,6 +93,25 @@ class Pose:
         """The way what he holds points."""
         return heading(self.way[0] + self.turn, self.way[1])
 
+    def palm(self):
+        """The middle of his right fist: what he holds goes through it."""
+        _, el, w = self.arm(1)
+        return tuple(b + .9 * v for b, v in zip(w, unit(tuple(b - a for a, b in zip(el, w)))))
+
+    def second(self):
+        """Where his left wrist is, on what he holds with both hands: as near to `grip` as his arm lets him. None: he can't reach it."""
+        q, way, a = self.palm(), self.blade(), self.chest()(SHOULDER[0], -SHOULDER[1], SHOULDER[2])
+        lo, hi = (min(self.grip, -2.7) - 1.6 - .6 * self.slide, -2.7) if self.grip < 0 else (2.7, max(self.grip, 2.7) + 1.6)
+        spots = [(max(0, math.dist(a, p) - REACH) * 4 + .3 * abs(t - self.grip), p) for i in range(17) for t in [lo + (hi - lo) * i / 16] for p in [tuple(b + t * v for b, v in zip(q, way))]]
+        p = min(spots)[1]
+        if math.dist(a, p) > REACH + 1.4:
+            return None
+        w = p
+        for _ in range(3):                          # (his wrist is short of it, by half his fist)
+            el = joint(a, w, UPPER, LOWER, self.ground().way(-.8, -.7, -.6))[0]
+            w = tuple(b - .9 * v for b, v in zip(p, unit(tuple(b - c for c, b in zip(el, p)))))
+        return w
+
     def past(self, n, of):
         """Where a place of his was n drawings ago, between two of them if need be."""
         if not self.before or n <= 0:
@@ -98,6 +125,21 @@ class Pose:
         d = tuple(p - q for p, q in zip(self.past(n, of), of(self)))
         far = math.sqrt(sum(v * v for v in d))
         return tuple(v * min(1, most / far) for v in d) if far > .01 else (0.0, 0.0, 0.0)
+
+
+def shown(name, x, y, d, deg, away=0.0, edge=None):
+    """A hold as it looks from there: his fist at (x, y) in the picture, from where he stands, and d further away from us than he is; what he holds at `deg` in the picture (0: to the right, 90: up), its end turned
+    away from us (up to .8) or towards us (down to -.8). edge: the way its edge looks in the picture."""
+    a, t = math.radians(VIEWS[name]), math.radians(deg)
+    c, s = math.cos(a), math.sin(a)
+    long = (away * math.sin(t) + math.sqrt(away * away * math.sin(t) ** 2 - 4 * (1.25 * away * away - 1))) / 2
+    wx, wz = long * math.cos(t), long * math.sin(t) - DEPTH * away
+    way = c * wx + s * away, s * wx - c * away
+    out = dict(rh=(c * x + s * d, s * x - c * d, y - DEPTH * d), way=(math.degrees(math.atan2(way[1], way[0])), math.degrees(math.asin(max(-1, min(1, wz))))), sure=True)
+    if edge is not None:
+        q = math.cos(math.radians(edge)), math.sin(math.radians(edge))
+        out['edge'] = math.degrees(math.atan2(s * q[0], c * q[0])), math.degrees(math.asin(q[1]))
+    return out
 
 
 def staged(name, pose):

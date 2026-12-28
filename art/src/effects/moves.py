@@ -15,12 +15,14 @@ Every hit has a `kind`:
 - dash: he moves `tiles` along the aim and hits everything he passes (`impact_on_target` on each);
   `through` = he ends past the first enemy (behind it); `carry` = what he hits moves with him.
 The charge reuses `cast` (hold 0-3, loop 2-3, release on 4) and the combo reuses `attack` (`run_attack`
-while he moves) for every class (combat.md: animation reuse); no new hero frames. The Knight has been drawn
-anew (handdrawn/lio): his second and third blow are `back` and `third`, each with a run_ of its own, he walks
-with a blow held back (`hold`), and his Step is drawn (`step`).
+while he moves) for every class (combat.md: animation reuse); no new hero frames. The Knight and the Breaker have
+been drawn anew (handdrawn/lio): their second and third blow are `back` and `third`, each with a run_ of its own, they
+walk with a blow held back (`hold`), and their Step is drawn (`step`).
 `swing`: [the effect, the drawing it begins with]: the light his blow draws in the air, seen from his side and
-going where he goes. `gather` plays round him while he charges, `ready` at the point of his sword as it is full,
-`trail` where his Step set off, the way he went.
+going where he goes (`swing_ms`: so long after he lets go). `gather` plays round him while he charges, `ready` at the
+point of what he holds as it is full, `trail` where his Step or his dash set off, the way he went. `acts_on`: how many
+drawings until a blow does what it does (otherwise 3, a finisher 4); `release_ms`: when an Art does (otherwise 200); `lands_ms`: the same for a blow that was held back,
+`frames_ms`: how long its drawings stand.
 
 Each Art: `slot` (I, II, III, Affinity), `cooldown_s`, what it looks like (`effects`, `projectiles`,
 `summon`), its numbers, `recast` (press again for its second act; it happens by itself after
@@ -132,51 +134,53 @@ MOVES = {
     'heavy': {
         'class': 'Breaker',
         'combo': [
-            _melee('Chop', 1.0, 1.5, 90, 'smash-hit'),
-            _melee('Sweep', 1.0, 1.5, 180, 'slash-hit', knockback_tiles=0.5),
-            {'name': 'Shoulder Charge', 'kind': 'dash', 'action': 'run_attack', 'from_frame': 0, 'ms': 60,
-             'damage': 1.8, 'tier': 'heavy', 'tiles': 2, 'carry': True, 'impact_on_target': 'smash-hit',
-             'trail': None, 'leave': 'step-dust', 'applies': '1 Chill', 'gauge': 1, 'finisher': True,
+            _melee('Chop', 1.0, 1.7, 90, 'frost-hit', swing=['frost-chop', 3]),
+            _melee('Sweep', 1.0, 1.9, 200, 'frost-hit', action='back', swing=['frost-sweep', 3], knockback_tiles=0.5),
+            {'name': 'Shoulder Charge', 'kind': 'dash', 'action': 'third', 'from_frame': 0, 'ms': 50, 'acts_on': 2,
+             'damage': 1.8, 'tier': 'heavy', 'tiles': 2, 'carry': True, 'impact_on_target': 'frost-hit',
+             'trail': 'frost-ram', 'applies': '1 Chill', 'gauge': 1, 'finisher': True,
              'notes': 'dashes 2 tiles shoulder first, carrying what he hits; what he slams into a wall or '
                       'another enemy Crashes'},
         ],
         'combo_window_ms': 450,
-        'charge': {**CHARGE, 'effect': None, 'unstoppable': True,
+        'charge': {**CHARGE, 'effect': None, 'unstoppable': True, 'gather': 'frost-gather', 'ready': 'frost-ready',
                    'half': {'name': 'Heavy chop', 'kind': 'melee', 'at_ms': 250, 'damage': 1.6, 'tier': 'heavy',
-                            'reach_tiles': 1.5, 'arc_deg': 90, 'impact_on_target': 'smash-hit',
+                            'action': 'attack', 'from_frame': 3, 'lands_ms': 55, 'swing': ['frost-cleave', 3],
+                            'reach_tiles': 2.2, 'arc_deg': 90, 'impact_on_target': 'frost-hit',
                             'knockback_tiles': 1},
                    'full': {'name': 'Glacier Breaker', 'kind': 'ground', 'at_ms': 600, 'damage': 2.6,
+                            'frames_ms': [150, 70, 90, 90], 'swing': ['frost-cleave', 4], 'swing_ms': 110,
                             'tier': 'crushing', 'leap_tiles': 1.5, 'impact_on_target': 'glacier-breaker',
                             'area_tiles': 2, 'knockback_tiles': 1.5, 'applies': '3 Chill (Chilled: Freeze)',
                             'gauge': 1}},
-        'step': {**STEP, 'name': 'Shoulder Check', 'tiles': 2, 'leave': 'step-dust',
+        'step': {**STEP, 'name': 'Shoulder Check', 'tiles': 2, 'trail': 'frost-check',
                  'attack': {'what': 'shoulder check', 'damage': 0.5, 'knock_aside_tiles': 0.75, 'width_px': 16},
-                 'perfect': 'Brace', 'perfect_effect': 'smash-hit', 'counter': 'a free Heavy chop at once'},
+                 'perfect': 'Brace', 'perfect_effect': 'frost-hit', 'counter': 'a free Heavy chop at once'},
         'position': 'anything carried or knocked into a wall or another enemy Crashes, and a Crash always crits',
         'gauge': {'name': 'Rime', 'pips': 3, 'colour': '#5cc8f0'},
         'reaction': {'name': 'Crash', 'trigger': 'an enemy he knocks back hits another enemy or a wall',
                      'impact': 'crash', 'tier': 'crushing', 'damage_again': 0.6, 'stun_ms': 500},
         'arts': [
-            {'id': 'glacier-cleave', 'name': 'Glacier Cleave', 'slot': 'I', 'cooldown_s': 6, 'action': 'attack',
-             'effects': ['cleave', 'ice-pillar', 'icebreak'], 'reach_tiles': 3.5, 'arc_deg': 180, 'damage': 1.6,
+            {'id': 'glacier-cleave', 'name': 'Glacier Cleave', 'slot': 'I', 'cooldown_s': 6, 'action': 'back', 'release_ms': 150,
+             'vfx': ['glacier-cleave', 'frost-wall', 'ice-burst'], 'reach_tiles': 3.5, 'arc_deg': 180, 'damage': 1.6,
              'tier': 'heavy', 'pillars': 5, 'wall_s': 4, 'shatter_damage': 0.8,
              'does': 'a huge swing; its arc freezes into a wall of ice for 4 s that blocks enemies; hit a pillar '
                      'and it shatters outward in shards',
              'surged': 'the wall is a full half ring (9 pillars)'},
-            {'id': 'frost-quake', 'name': 'Frost Quake', 'slot': 'II', 'cooldown_s': 8, 'action': 'cast',
-             'effects': ['ground-slam', 'avalanche-drop'], 'leap_tiles': 1.5, 'area_tiles': 3, 'damage': 1.4,
+            {'id': 'frost-quake', 'name': 'Frost Quake', 'slot': 'II', 'cooldown_s': 8, 'action': 'cast', 'frames_ms': [50, 50, 50, 50, 180, 70, 90, 90],
+             'vfx': ['frost-quake', 'frost-quake-12'], 'leap_tiles': 1.5, 'area_tiles': 3, 'damage': 1.4,
              'cracks': 6, 'crack_tiles': 4, 'erupt_ms': 500, 'erupt_damage': 1.0, 'tier': 'heavy',
              'does': 'he leaps and lands (3 tiles round him); cracks race out in a 6-point star, and 0.5 s later '
                      'spikes burst all along them (2 Chill)',
              'surged': 'twelve cracks'},
-            {'id': 'blizzard', 'name': 'Blizzard', 'slot': 'III', 'cooldown_s': 12, 'action': 'attack',
-             'effects': ['whirlwind'], 'lasts_s': 4, 'tick_ms': 300, 'damage': 0.4, 'sizes_px': [28, 38, 48],
+            {'id': 'blizzard', 'name': 'Blizzard', 'slot': 'III', 'cooldown_s': 12, 'action': 'back',
+             'vfx': ['blizzard-1', 'blizzard-2', 'blizzard-3', 'glacier-breaker'], 'lasts_s': 4, 'tick_ms': 300, 'damage': 0.4, 'sizes_px': [28, 38, 48],
              'grow_every': 4, 'end_damage': 1.5, 'tier': 'heavy',
              'does': 'a transform: he spins as a storm that moves with him and pulls enemies in; it grows with '
                      'every few hits (3 sizes) and ends by hurling everything outward',
              'surged': 'starts at the biggest size'},
-            {'id': 'avalanche', 'name': 'Avalanche', 'slot': 'Affinity', 'cooldown_s': 20, 'action': 'cast',
-             'effects': ['avalanche-front', 'icebreak'], 'mentor': 'companions/thorga.png', 'roll_ms': 1600,
+            {'id': 'avalanche', 'name': 'Avalanche', 'slot': 'Affinity', 'cooldown_s': 20, 'action': 'cast', 'release_ms': 240, 'frames_ms': [50, 50, 50, 50, 80, 70, 110, 110],
+             'vfx': ['frost-cleave', 'snow-front', 'ice-burst'], 'mentor': 'companions/thorga.png', 'roll_ms': 1600,
              'damage': 2.0, 'statue_s': 4, 'shatter_damage': 1.5, 'tier': 'crushing',
              'does': "Art moment; Thorga's spirit roars at the top of the screen and a wall of snow rolls down "
                      'the whole field: everything it buries is a frozen statue that shatters when hit, '

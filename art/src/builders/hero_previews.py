@@ -1,4 +1,4 @@
-"""The hero's previews (art/previews/hero, and the Knight's in weapons/), put together from the layers in sprites/hero as the game stacks them, so they show what is really there. A stance drawn anew
+"""The hero's previews (art/previews/hero, and those of the stances drawn anew in weapons/), put together from the layers in sprites/hero as the game stacks them, so they show what is really there. A stance drawn anew
 (handdrawn/lio) and an old one have their drawings in other places of the sheet: `where` knows both."""
 import functools
 import os
@@ -15,6 +15,7 @@ DIRS = ['down', 'left', 'right', 'up', 'down-left', 'down-right', 'up-left', 'up
 OLD = {'idle': (0, 10), 'run': (1, 8), 'attack': (2, 8), 'run_attack': (3, 8), 'hurt': (4, 5), 'death': (5, 7), 'cast': (6, 8)}
 MS = {'idle': 140, 'run': 90, 'hold': 110, 'step': 60, 'hurt': 100, 'death': 140}                       # the rest: 80
 HAIR = {'male': 'short', 'female': 'long'}
+SHOWN = {'knight': 'broadsword', 'heavy': 'great-axe'}                                             # what he holds in weapons/<stance>.gif
 assert len(ROWS) == len(DIRS)
 
 
@@ -65,8 +66,14 @@ def build():
         n = where('knight', a)[2]
         rows = [[lambda i, rk=rk, d=d: knight(a, d, i, rank=rk, aura=i % 3 if rk in AURA_RANKS else None) for rk in RANKS] for d in DIRS]
         gif(out('previews', 'hero', 'anim', f'{a}.gif'), rows, n * 3 if n % 3 and a in ('idle', 'run', 'hold') else n, ms=MS.get(a, 80))
-    rows = [[lambda i, a=a, d=d: knight(a, d, i % where('knight', a)[2], rank='Wick') for a in ('idle', 'run', 'step', 'attack', 'back', 'third', 'hold', 'cast', 'hurt', 'death')] for d in DIRS]
-    gif(out('previews', 'weapons', 'knight.gif'), rows, 40, ms=90, bg=REF_BG[:3])
+    stances()
+
+
+def stances(which=('knight', 'heavy')):
+    """weapons/<stance>.gif: all that he does with what he holds, from every side."""
+    for st in which:
+        rows = [[lambda i, a=a, d=d: lio(st, SHOWN[st], a, d, i % where(st, a)[2], rank='Wick') for a in ('idle', 'run', 'step', 'attack', 'back', 'third', 'hold', 'cast', 'hurt', 'death')] for d in DIRS]
+        gif(out('previews', 'weapons', f'{st}.gif'), rows, 40, ms=90, bg=REF_BG[:3])
 
 
 def lineup(weapons, shots):
