@@ -208,53 +208,40 @@
    "from": "Mage I",
    "weapon": "staff",
    "hero_action": "attack",
-   "effects": [
-    "cp-arcane-pop"
-   ],
+   "effects": [],
    "projectiles": [],
    "summon": null,
-   "notes": "a bolt from the staff to the nearest enemy, then from each one hit to the next (chain 3), 90 ms apart; the game draws the bolts; cp-arcane-pop on each"
+   "notes": "volt-cast at the head of his staff, a bolt to the nearest enemy, then from each one hit to the next (chain 3), 90 ms apart, each thicker than the last; volt-pierce on each"
   },
   "storm-rune": {
    "title": "Storm Rune",
    "from": "Mage II",
    "weapon": "staff",
    "hero_action": "cast",
-   "effects": [
-    "rune-draw",
-    "rune",
-    "rune-hot",
-    "rune-fire",
-    "cp-thunder"
-   ],
+   "effects": [],
    "projectiles": [],
    "summon": null,
-   "notes": "rune-draw under the target, then rune turning for 2.5 s (rune-hot for the last 0.5 s), then rune-fire and cp-thunder falling into it"
+   "notes": "volt-seal-open under the target, then volt-seal turning for 2.5 s (volt-seal-hot for the last 0.5 s), then a bolt out of the sky and volt-boom"
   },
   "ball-lightning": {
    "title": "Ball Lightning",
    "from": "Mage III",
    "weapon": "staff",
    "hero_action": "cast",
-   "effects": [
-    "cp-arcane-orb",
-    "cp-arcane-burst"
-   ],
+   "effects": [],
    "projectiles": [],
    "summon": null,
-   "notes": "cp-arcane-orb drifts out to the target area and loops there for 4 s, pulling and zapping; then cp-arcane-burst"
+   "notes": "volt-ball drifts out to the target area and hangs there for 4 s, pulling and zapping; then volt-ball-burst"
   },
   "tempest": {
    "title": "Tempest",
    "from": "Mage Affinity (Merfolk)",
    "weapon": "staff",
    "hero_action": "cast",
-   "effects": [
-    "cp-thunder"
-   ],
+   "effects": [],
    "projectiles": [],
    "summon": null,
-   "notes": "the field goes dark; cp-thunder on every enemy and around them over 1.6 s"
+   "notes": "the field goes dark, a storm cloud comes in over it (volt-cloud-*); bolts on every enemy and round them over 1.6 s, volt-land where each comes down"
   },
   "bellows-bomb": {
    "title": "Bellows Bomb",
@@ -2101,12 +2088,18 @@
      ],
      "fan": [
       0
-     ]
+     ],
+     "range_tiles": 7,
+     "swing": [
+      "volt-loose",
+      3
+     ],
+     "impact": "volt-hit"
     },
     {
      "name": "Spark Fan",
      "kind": "shot",
-     "action": "attack",
+     "action": "back",
      "from_frame": 1,
      "ms": 55,
      "damage": 0.4,
@@ -2120,20 +2113,29 @@
       15
      ],
      "range_tiles": 4,
-     "applies": "1 Static"
+     "applies": "1 Static",
+     "swing": [
+      "volt-fan",
+      3
+     ],
+     "impact": "volt-spark"
     },
     {
      "name": "Rune Burst",
      "kind": "ground",
-     "action": "cast",
+     "action": "third",
      "from_frame": 0,
      "ms": 70,
      "damage": 1.8,
      "tier": "heavy",
-     "impact_on_target": "cp-rune-burst",
-     "rune_flash": "rune-s-fire",
+     "swing": [
+      "volt-stamp",
+      4
+     ],
+     "impact_on_target": "volt-rise",
+     "tells": true,
      "under_target": true,
-     "area_tiles": 1,
+     "area_tiles": 1.5,
      "ahead_tiles": 3,
      "applies": "2 Static",
      "gauge": 1,
@@ -2153,7 +2155,10 @@
      3
     ],
     "release_frame": 4,
-    "effect": "arcane-charge",
+    "effect": null,
+    "opens": "volt-open",
+    "gather": "volt-gather",
+    "ready": "volt-ready",
     "half": {
      "name": "Charged bolt",
      "kind": "shot",
@@ -2166,7 +2171,12 @@
      "fan": [
       0
      ],
-     "pierce": true
+     "pierce": true,
+     "swing": [
+      "volt-loose",
+      4
+     ],
+     "impact": "volt-pierce"
     },
     "full": {
      "name": "Lightning Lance",
@@ -2181,8 +2191,20 @@
       0
      ],
      "pierce": true,
+     "range_tiles": 14,
      "applies": "2 Static",
-     "gauge": 1
+     "gauge": 1,
+     "swing": [
+      "volt-cast",
+      4
+     ],
+     "frames_ms": [
+      110,
+      80,
+      80,
+      80
+     ],
+     "impact": "volt-crash"
     }
    },
    "step": {
@@ -2193,16 +2215,16 @@
     "perfect_window_ms": 150,
     "name": "Blink",
     "tiles": 2.5,
-    "leave": "cp-blink",
-    "arrive": "cp-blink",
+    "leave": "volt-out",
+    "arrive": "volt-in",
     "attack": {
      "what": "rune",
-     "rune": "rune-s",
+     "rune": "volt-trap",
      "rune_ms": 3000,
      "applies": "1 Static, slow"
     },
     "perfect": "Primed",
-    "perfect_effect": "cp-blink",
+    "perfect_effect": "volt-primed",
     "counter": "an instant Lightning Lance"
    },
    "position": "reactions: 5 Static, then any Static hit is Overload",
@@ -2214,7 +2236,7 @@
    "reaction": {
     "name": "Overload",
     "trigger": "a Static hit on an enemy already at 5 Static",
-    "impact": "cp-arcane-burst",
+    "impact": "volt-over",
     "tier": "crushing",
     "damage_bonus": 1.2,
     "arc_tiles": 2,
@@ -2227,12 +2249,14 @@
      "name": "Chain Lightning",
      "slot": "I",
      "cooldown_s": 5,
-     "action": "cast",
-     "effects": [
-      "cp-arcane-pop"
+     "action": "attack",
+     "release_ms": 150,
+     "vfx": [
+      "volt-cast",
+      "volt-pierce"
      ],
      "leaps": 3,
-     "reach_tiles": 5,
+     "reach_tiles": 7,
      "leap_tiles": 4,
      "leap_ms": 90,
      "damage": 1.3,
@@ -2246,13 +2270,13 @@
      "name": "Storm Rune",
      "slot": "II",
      "cooldown_s": 8,
-     "action": "cast",
-     "effects": [
-      "rune-draw",
-      "rune",
-      "rune-hot",
-      "rune-fire",
-      "cp-thunder"
+     "action": "third",
+     "vfx": [
+      "volt-stamp",
+      "volt-seal-open",
+      "volt-seal",
+      "volt-seal-hot",
+      "volt-boom"
      ],
      "area_tiles": 2,
      "arm_ms": 2500,
@@ -2261,7 +2285,7 @@
      "damage": 1.8,
      "stun_ms": 1000,
      "tier": "crushing",
-     "does": "a rune circle traces itself on the floor under the target; for 2.5 s it slows what stands on it and adds 1 Static a second, then it goes off and lightning falls into it: 180% to everything on it, stunned 1 s (2 Static). Rune Burst or Lightning Lance landing on it sets it off at once; going off under a Ball Lightning, it bursts the orb in a ring of lightning",
+     "does": "a rune circle writes itself on the floor under the target; for 2.5 s it slows what stands on it and adds 1 Static a second, then it goes off and lightning falls into it: 180% to everything on it, stunned 1 s (2 Static). Rune Burst or Lightning Lance landing on it sets it off at once; going off under a Ball Lightning, it bursts the orb in a ring of lightning",
      "surged": "three runes in a row, going off one after another"
     },
     {
@@ -2269,10 +2293,12 @@
      "name": "Ball Lightning",
      "slot": "III",
      "cooldown_s": 12,
-     "action": "cast",
-     "effects": [
-      "cp-arcane-orb",
-      "cp-arcane-burst"
+     "action": "back",
+     "release_ms": 150,
+     "vfx": [
+      "volt-fan",
+      "volt-ball",
+      "volt-ball-burst"
      ],
      "lasts_s": 4,
      "pull_tiles": 2.5,
@@ -2290,16 +2316,29 @@
      "slot": "Affinity",
      "cooldown_s": 20,
      "action": "cast",
-     "effects": [
-      "cp-thunder"
+     "frames_ms": [
+      60,
+      60,
+      340,
+      340,
+      80,
+      80,
+      80,
+      80
+     ],
+     "vfx": [
+      "volt-cloud-far",
+      "volt-cloud-near",
+      "volt-land"
      ],
      "mentor": "npc/saltmere/maris.png",
      "storm_ms": 1600,
-     "strikes": 10,
+     "strikes": 12,
+     "area_tiles": 1.9,
      "damage": 1.5,
      "stun_ms": 500,
      "tier": "crushing",
-     "does": "Art moment; Maris's spirit raises both hands, the sky goes black over the field and lightning hammers it: a bolt on every enemy and more around them (3 Static, stunned 0.5 s)",
+     "does": "Art moment; Maris's spirit raises both hands, a storm cloud comes in over the field and lightning hammers it: a bolt on every enemy and more around them (3 Static, stunned 0.5 s)",
      "surged": "a second storm"
     }
    ]

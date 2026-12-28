@@ -2,10 +2,10 @@
 import functools
 import math
 
-from handdrawn.doubt.drawing import hose, loft, rod
+from handdrawn.doubt.drawing import ball, hose, loft, rod
 from lib.plate import Frame, cross, dot, ring, turned, unit
 
-from .skeleton import DEPTH, heading
+from .skeleton import DEPTH, VIEWS, heading, staged
 
 BITS = 'string', 'arrow', 'point'                    # of a bow, besides its limbs and its grip: the string and an arrow's shaft are a pixel thin and have no line round them
 
@@ -367,6 +367,78 @@ def bow(e, pose, kind):
         arrow(e, tuple(c - 2.4 * v for c, v in zip(q, way)), way, e.spot(q))
 
 
+# ---- a staff in his right hand: in its head the light gathers
+STAVES = {'walking-staff': '-=+', 'crook-staff': 'ìíî', 'orb-staff': 'çëï'}                    # their wood
+TOP, FOOT = 15.0, 12.0                              # from his fist to the middle of its head, and to its foot
+OPENS = {'down': 1, 'side-left': 1, 'down-side': 1, 'down-side-left': 1, 'side': -1, 'up-side': -1, 'up': -1, 'up-side-left': -1}               # to which side of it the crook bends over, where he stands: away from him
+
+
+def staff(e, pose, kind):
+    wood, top, foot = STAVES[kind], TOP - pose.slide, FOOT + pose.slide if pose.butt is None else pose.butt
+    if pose.dropped:
+        snap, at, way, g = lying(e, pose, 1.4)
+    else:
+        q, way = pose.palm(), pose.blade()
+        g, snap = across(e, way), e.spot(q)
+        at = lambda d: tuple(p + d * v for p, v in zip(q, way))
+    name = next(n for n, yaw in VIEWS.items() if math.isclose(math.cos(math.radians(yaw)), e.v.c, abs_tol=.01) and math.isclose(math.sin(math.radians(yaw)), e.v.s, abs_tol=.01))
+    g = tuple(OPENS[name] * v for v in g) if not pose.dropped else unit((*(v * (1 if g[0] * e.v.s - g[1] * e.v.c > 0 else -1) for v in g[:2]), 1.1))      # (lying there, its bend leans on its leaves, or one would see it from its edge)
+    off = lambda d, k: tuple(p + k * v for p, v in zip(at(d), g))
+    bark = lambda s: wood[sum(s.light > t for t in (-.1, .45))]
+    grip = {'walking-staff': 'öø', 'crook-staff': 'tu', 'orb-staff': '<>'}[kind]
+    end = {'walking-staff': top - 2.6, 'crook-staff': top - 3.6, 'orb-staff': top - 3.0}[kind]
+
+    def shaft(s):
+        k = s.t - foot                              # from his fist
+        if -2.4 < k < 1.8 and kind != 'orb-staff':
+            return grip[s.light > .2]
+        if kind == 'orb-staff' and (abs(k - 3.4) < .6 or abs(k + 4.0) < .6):
+            return '^' if s.light > .3 else '>'
+        if kind == 'crook-staff' and hashed(round(k)) < .2:
+            return wood[0]
+        return bark(s)
+    e.lay('grip', rod(e, at(-foot), at(end), ((0, .8), (1, .8)), snap, n=8), shaft)
+    if pose.butt is None:
+        e.lay('grip', rod(e, at(-foot - .5), at(-foot + 1.0), ((0, .85), (1, 1.0)), snap, n=8), lambda s: '>' if s.light > .3 else '<')
+    hot = lambda s, ch: 'ª«®»'[sum(s.light > t for t in (-.35, .0, .5))] if pose.glow > .35 else ch
+    if kind == 'walking-staff':
+        e.lay('guard', rod(e, at(top - 3.6), at(top - 1.3), ((0, .8), (.3, 1.1), (.9, 1.75), (1, 1.6)), snap, n=10), lambda s: '^' if s.light > .5 else '>' if s.light > -.1 else '<')
+        ribbon_(e, pose, name, at(top - 3.8), snap)
+        e.lay('blade', ball(e, at(top), 2.15 + .25 * pose.glow, snap), lambda s: hot(s, 'ùúûü'[sum(s.light > t for t in (-.25, .25, .86))]))
+    elif kind == 'crook-staff':
+        bend = [(-4.6, 0), (-3.2, -.9), (-1.4, -2.4), (.8, -2.7), (2.6, -1.5), (3.1, .5), (2.2, 2.3), (.4, 2.7), (-.8, 1.9)]
+        e.lay('guard', hose(e, [off(top + u, k) for u, k in bend], [(r, r) for r in (.82, .9, .95, .95, .95, .9, .82, .72, .6)], tuple(-v for v in cross(g, way)), snap, n=8), bark)
+        for (a, b), (c, d) in (((-1.6, -2.7), (-.4, -5.0)), ((2.7, -1.9), (4.6, -3.3))):
+            e.lay('guard', rod(e, off(top + a, b), off(top + c, d), ((0, .5), (.4, 1.05), (1, .2)), snap, n=8), lambda s: '¦§©'[sum(s.light > t for t in (-.1, .4))])
+        x, y, z = off(top - .8, 1.9)
+        e.lay('guard', ball(e, (x, y, z - 1.9), 1.1, snap, n=8), lambda s: '^' if s.light > .3 else '>' if s.light > -.3 else '<')
+        if pose.glow > .35:
+            e.lay('blade', ball(e, at(top + .1), 1.2 + .9 * pose.glow, snap), lambda s: hot(s, ''))
+    else:
+        e.lay('guard', rod(e, at(top - 4.2), at(top - 2.4), ((0, .9), (.25, 1.35), (.7, 1.35), (1, .9)), snap, n=10), lambda s: '^' if s.light > .4 else '>' if s.light > -.1 else '<')
+        for k in (1, -1):
+            claw = [(-3.0, .7), (-1.9, 2.0), (-.2, 2.75), (1.4, 2.4), (2.5, 1.5)]
+            e.lay('guard', hose(e, [off(top + u, k * v) for u, v in claw], [(r, r) for r in (.7, .75, .75, .65, .4)], tuple(-v for v in cross(g, way)), snap, n=8), lambda s: '^' if s.light > .35 else '>' if s.light > -.25 else '<')
+        e.lay('blade', ball(e, at(top + .1), 1.95 + .3 * pose.glow, snap), lambda s: hot(s, '¢£¤¥'[sum(s.light > t for t in (-.3, .1, .72))]))
+
+
+def hashed(i):
+    return (i * 37 % 17) / 17
+
+
+def ribbon_(e, pose, name, q, snap):
+    """The red ribbon under its knob: two tails that hang, and come after it when it moves."""
+    was = staged(name, pose.before[0]) if pose.before else pose
+    d = (0, 0, 0) if pose.dropped or was.dropped else tuple(a + (TOP - 3.8 - pose.slide) * b - c for a, b, c in zip(was.palm(), was.blade(), q))
+    far = math.sqrt(sum(v * v for v in d)) or 1
+    d = tuple(v / far * min(1.0, far / 6) for v in d)
+    for k, long in ((1, 5.2), (-1, 4.0)):
+        way = unit(tuple(1.5 * a + 1.1 * w + v for a, w, v in zip(d, pose.wind, (.12 * k * -e.v.s, .12 * k * e.v.c, -.9 if not pose.dropped else -.05))))
+        side = across(e, way)
+        pts = [tuple(p + long * t * w + .8 * math.sin(3.6 * t + 6.3 * pose.flow + k) * t * s for p, w, s in zip(q, way, side)) for t in (0, .3, .65, 1)]
+        e.lay('guard', hose(e, pts, [(.45, .8), (.45, .95), (.45, .9), (.4, .6)], side, snap, n=8), lambda s: 'uvw'[sum(s.light > t for t in (0, .5))])
+
+
 def mid(a, b, t=.72):
     return tuple(p + (q - p) * t for p, q in zip(a, b))
 
@@ -377,6 +449,8 @@ def stick(kind):
         return 3.0, SWORDS[kind][0] + 2.5, 0, 0
     if kind in DAGGERS:
         return 2.6, DAGGERS[kind][0] + 2.1, 0, 0
+    if kind in STAVES:
+        return FOOT, TOP + 2.6, TOP, 2.4
     long, butt, past, _ = HEAVY[kind]
     return butt, long + past, long, {'mallet': 4.4, 'warhammer': 5.0, 'great-maul': 5.4, 'great-axe': 7.0}.get(kind, 6.0)
 
@@ -386,6 +460,8 @@ def lay(e, pose):
         sword(e, pose, pose.holds)
     if pose.holds in HEAVY:
         heavy(e, pose, pose.holds)
+    if pose.holds in STAVES and 'blade' not in pose.gone:
+        staff(e, pose, pose.holds)
     if pose.holds in DAGGERS:
         for side, name in ((1, 'blade'), (-1, 'left blade')):
             if name not in pose.gone:

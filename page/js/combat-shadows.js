@@ -412,7 +412,7 @@ function cbDrawShadow(ctx, e) {
   oc.clearRect(0, 0, c, c); oc.globalCompositeOperation = 'source-over';
   blit(oc, S.sheet, fi * c, (row0 + di) * c, c, c, 0, 0);
   const tint = g < e.flashUntil ? ['#ffffff', VFX_TONE.hitFlash] : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6] : g < e.pinnedUntil ? ['#c8e0ff', 0.12]
-    : e.static && g < e.staticUntil ? ['#c684ff', e.static >= 5 && Math.floor(g / 80) % 2 ? 0.55 : 0.08 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.24, 0.08 * e.venom)]
+    : e.static && g < e.staticUntil ? ['#c684ff', 0.05 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.24, 0.08 * e.venom)]
     : e.burn ? ['#f05a1c', Math.min(0.5, 0.06 * e.burn)] : e.rend ? ['#c02a2a', Math.min(0.45, 0.08 * e.rend)] : e.chill ? ['#a8ecff', 0.15 * e.chill] : null;
   if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1; }
   const lift = cbShadowLift(e) + (e.lift ? cbLiftH(e) : 0), [ax, ay] = S.anchor;

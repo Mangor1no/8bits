@@ -22,6 +22,9 @@ Ours:
   - `_stars.js`: the Archer's starlight (four-pointed stars, joined by lines like a picture in the sky, the blast of a string let go,
     rings seen on their edge): the `sky-*`. `_nightshade.js`: his venom (vines, leaves and flowers flat on the ground, its breath, spores):
     the `venom-*`.
+  - `_volt.js`: the Mage's lightning (`bolt`: a way between two points that no two times is the same, `strike`: painted along it, `circle`: a rune
+    circle that writes itself, and `fling`, `shocked`, `risen`: it leaves his staff, meets somebody, stands up out of the ground): the `volt-*`.
+    `_cloud.js`: the storm cloud over the Tempest.
   - Drawn for the top-down camera:
     `_front` (a front as wide as the arena: `snow-front`, `wave-front`), `bell-ring`.
 - `tools/export.mjs`: renders every effect in `src/fx/8bits` into the game's sheets

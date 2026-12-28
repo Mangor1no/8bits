@@ -3810,6 +3810,842 @@
    "cues": {},
    "place": "ground",
    "desc": "The flower goes dark and drops its petals, and the vines draw back into the ground."
+  },
+  "volt-ball": {
+   "name": "Ball Lightning",
+   "frame": [
+    106,
+    88
+   ],
+   "anchor": [
+    53,
+    56
+   ],
+   "frames": 16,
+   "fps": 20,
+   "loop": true,
+   "duration": 0.8,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-ball-back.png",
+    "front": "vfx/volt-ball-front.png",
+    "light": "vfx/volt-ball-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A ball of glass and night with a white heart; its lightning runs out to the glass, and beyond it."
+  },
+  "volt-ball-burst": {
+   "name": "Ball Lightning bursts",
+   "frame": [
+    130,
+    101
+   ],
+   "anchor": [
+    69,
+    71
+   ],
+   "frames": 15,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.6,
+   "dirs": null,
+   "cols": 15,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-ball-burst-back.png",
+    "front": "vfx/volt-ball-burst-front.png",
+    "light": "vfx/volt-ball-burst-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "Everything that was in it goes out to all sides."
+  },
+  "volt-boom": {
+   "name": "Storm Rune goes off",
+   "frame": [
+    149,
+    172
+   ],
+   "anchor": [
+    74,
+    129
+   ],
+   "frames": 19,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.75,
+   "dirs": null,
+   "cols": 19,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-boom-back.png",
+    "front": "vfx/volt-boom-front.png",
+    "light": "vfx/volt-boom-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "The whole circle goes up: a crown of lightning, a tree of it out of the middle, and the ground breaks."
+  },
+  "volt-cast": {
+   "name": "Lance, flung",
+   "frame": [
+    186,
+    139
+   ],
+   "anchor": [
+    93,
+    75
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.5,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 13,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-cast-back.png",
+    "front": "vfx/volt-cast-front.png",
+    "light": "vfx/volt-cast-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "loose": 0
+   },
+   "place": "ground",
+   "desc": "All that he had gathered goes at once: two rings, long arcs to all sides ahead, a ring on the ground."
+  },
+  "volt-cloud-far": {
+   "name": "Storm cloud, far",
+   "frame": [
+    270,
+    54
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "frames": 1,
+   "fps": 10,
+   "loop": true,
+   "duration": 0.1,
+   "dirs": null,
+   "cols": 1,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-cloud-far-back.png",
+    "front": null,
+    "light": null
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "It goes on where it ends."
+  },
+  "volt-cloud-near": {
+   "name": "Storm cloud, near",
+   "frame": [
+    270,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "frames": 1,
+   "fps": 10,
+   "loop": true,
+   "duration": 0.1,
+   "dirs": null,
+   "cols": 1,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-cloud-near-back.png",
+    "front": null,
+    "light": null
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "It goes on where it ends."
+  },
+  "volt-crash": {
+   "name": "Lightning Lance hit",
+   "frame": [
+    144,
+    130
+   ],
+   "anchor": [
+    73,
+    79
+   ],
+   "frames": 15,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.6,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 15,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-crash-back.png",
+    "front": "vfx/volt-crash-front.png",
+    "light": "vfx/volt-crash-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "It goes right through, and what is in it bursts out of them: two rings, long arcs, a star with eight points."
+  },
+  "volt-fan": {
+   "name": "Spark Fan",
+   "frame": [
+    138,
+    105
+   ],
+   "anchor": [
+    68,
+    57
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-fan-back.png",
+    "front": "vfx/volt-fan-front.png",
+    "light": "vfx/volt-fan-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "loose": 0
+   },
+   "place": "ground",
+   "desc": "The head of his staff draws a band of light round him, and lightning jumps off it ahead."
+  },
+  "volt-gather": {
+   "name": "Volt gather",
+   "frame": [
+    74,
+    65
+   ],
+   "anchor": [
+    38,
+    41
+   ],
+   "frames": 16,
+   "fps": 20,
+   "loop": true,
+   "duration": 0.8,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-gather-back.png",
+    "front": "vfx/volt-gather-front.png",
+    "light": "vfx/volt-gather-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The rune circle turns, small arcs climb out of its rim, light goes up."
+  },
+  "volt-hit": {
+   "name": "Bolt hit",
+   "frame": [
+    74,
+    67
+   ],
+   "anchor": [
+    46,
+    44
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/volt-hit-front.png",
+    "light": "vfx/volt-hit-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "It bursts out of them on all sides and runs over them."
+  },
+  "volt-in": {
+   "name": "Blink, there",
+   "frame": [
+    78,
+    73
+   ],
+   "anchor": [
+    39,
+    44
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.5,
+   "dirs": null,
+   "cols": 13,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-in-back.png",
+    "front": "vfx/volt-in-front.png",
+    "light": "vfx/volt-in-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "He lands in a ring of lightning."
+  },
+  "volt-land": {
+   "name": "Bolt, landed",
+   "frame": [
+    79,
+    75
+   ],
+   "anchor": [
+    39,
+    46
+   ],
+   "frames": 14,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.54,
+   "dirs": null,
+   "cols": 14,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-land-back.png",
+    "front": "vfx/volt-land-front.png",
+    "light": "vfx/volt-land-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "The ground cracks, lightning runs out over it."
+  },
+  "volt-loose": {
+   "name": "Bolt, flung",
+   "frame": [
+    128,
+    108
+   ],
+   "anchor": [
+    68,
+    60
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.38,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 10,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-loose-back.png",
+    "front": "vfx/volt-loose-front.png",
+    "light": "vfx/volt-loose-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "loose": 0
+   },
+   "place": "ground",
+   "desc": "A star of lightning flashes at the head of his staff, arcs reach out ahead of it."
+  },
+  "volt-open": {
+   "name": "Circle, written",
+   "frame": [
+    72,
+    50
+   ],
+   "anchor": [
+    36,
+    25
+   ],
+   "frames": 8,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.3,
+   "soft_end": false,
+   "dirs": null,
+   "cols": 8,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-open-back.png",
+    "front": null,
+    "light": "vfx/volt-open-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Ring, runes, star: as fast as he can think of them."
+  },
+  "volt-out": {
+   "name": "Blink, gone",
+   "frame": [
+    70,
+    88
+   ],
+   "anchor": [
+    35,
+    64
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-out-back.png",
+    "front": "vfx/volt-out-front.png",
+    "light": "vfx/volt-out-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "Bolts close over the place where he stood, and are gone as well."
+  },
+  "volt-over": {
+   "name": "Overload",
+   "frame": [
+    117,
+    158
+   ],
+   "anchor": [
+    58,
+    116
+   ],
+   "frames": 17,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.67,
+   "dirs": null,
+   "cols": 17,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-over-back.png",
+    "front": "vfx/volt-over-front.png",
+    "light": "vfx/volt-over-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "All of it comes out of them at once: up as high as a tree, and out over the ground on all sides."
+  },
+  "volt-pierce": {
+   "name": "Charged Bolt hit",
+   "frame": [
+    104,
+    92
+   ],
+   "anchor": [
+    48,
+    60
+   ],
+   "frames": 12,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.46,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-pierce-back.png",
+    "front": "vfx/volt-pierce-front.png",
+    "light": "vfx/volt-pierce-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "It goes in on one side and out on the other."
+  },
+  "volt-primed": {
+   "name": "Primed",
+   "frame": [
+    84,
+    75
+   ],
+   "anchor": [
+    45,
+    50
+   ],
+   "frames": 14,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.54,
+   "dirs": null,
+   "cols": 14,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-primed-back.png",
+    "front": "vfx/volt-primed-front.png",
+    "light": "vfx/volt-primed-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "The blow that missed him turns into lightning."
+  },
+  "volt-ready": {
+   "name": "Volt ready",
+   "frame": [
+    69,
+    71
+   ],
+   "anchor": [
+    37,
+    32
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-ready-back.png",
+    "front": "vfx/volt-ready-front.png",
+    "light": "vfx/volt-ready-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A star bursts at the head of his staff, arcs jump off it to all sides."
+  },
+  "volt-rise": {
+   "name": "Rune Burst",
+   "frame": [
+    94,
+    111
+   ],
+   "anchor": [
+    47,
+    80
+   ],
+   "frames": 15,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.58,
+   "dirs": null,
+   "cols": 15,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-rise-back.png",
+    "front": "vfx/volt-rise-front.png",
+    "light": "vfx/volt-rise-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "A rune flashes on the ground, and lightning shoots up out of it, all round and in the middle."
+  },
+  "volt-seal": {
+   "name": "Storm Rune",
+   "frame": [
+    86,
+    58
+   ],
+   "anchor": [
+    43,
+    29
+   ],
+   "frames": 16,
+   "fps": 16,
+   "loop": true,
+   "duration": 1,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-seal-back.png",
+    "front": null,
+    "light": "vfx/volt-seal-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The circle turns one way, the star in it the other."
+  },
+  "volt-seal-hot": {
+   "name": "Storm Rune, about to go off",
+   "frame": [
+    92,
+    84
+   ],
+   "anchor": [
+    46,
+    54
+   ],
+   "frames": 8,
+   "fps": 16,
+   "loop": true,
+   "duration": 0.5,
+   "dirs": null,
+   "cols": 8,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-seal-hot-back.png",
+    "front": "vfx/volt-seal-hot-front.png",
+    "light": "vfx/volt-seal-hot-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "White-hot, with lightning all round its rim."
+  },
+  "volt-seal-open": {
+   "name": "Storm Rune, written",
+   "frame": [
+    86,
+    58
+   ],
+   "anchor": [
+    43,
+    29
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "soft_end": false,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-seal-open-back.png",
+    "front": null,
+    "light": "vfx/volt-seal-open-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A pen of light goes round, then the runes and the star."
+  },
+  "volt-spark": {
+   "name": "Spark hit",
+   "frame": [
+    63,
+    46
+   ],
+   "anchor": [
+    23,
+    37
+   ],
+   "frames": 9,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.33,
+   "dirs": null,
+   "cols": 9,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/volt-spark-front.png",
+    "light": "vfx/volt-spark-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "A small star, four short arcs."
+  },
+  "volt-stamp": {
+   "name": "Staff stamped",
+   "frame": [
+    81,
+    61
+   ],
+   "anchor": [
+    40,
+    37
+   ],
+   "frames": 12,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.46,
+   "dirs": null,
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-stamp-back.png",
+    "front": null,
+    "light": "vfx/volt-stamp-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "A ring runs out from the foot of his staff, lightning with it."
+  },
+  "volt-trap": {
+   "name": "The rune that he leaves behind as he blinks",
+   "frame": [
+    58,
+    40
+   ],
+   "anchor": [
+    29,
+    20
+   ],
+   "frames": 16,
+   "fps": 16,
+   "loop": true,
+   "duration": 1,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-trap-back.png",
+    "front": null,
+    "light": "vfx/volt-trap-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The circle turns one way, the star in it the other."
+  },
+  "volt-trap-open": {
+   "name": "The rune that he leaves behind as he blinks, written",
+   "frame": [
+    59,
+    43
+   ],
+   "anchor": [
+    30,
+    22
+   ],
+   "frames": 8,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.3,
+   "soft_end": false,
+   "dirs": null,
+   "cols": 8,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-trap-open-back.png",
+    "front": null,
+    "light": "vfx/volt-trap-open-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A pen of light goes round, then the runes and the star."
+  },
+  "volt-trap-out": {
+   "name": "The rune goes out",
+   "frame": [
+    58,
+    38
+   ],
+   "anchor": [
+    29,
+    19
+   ],
+   "frames": 9,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.33,
+   "dirs": null,
+   "cols": 9,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/volt-trap-out-back.png",
+    "front": null,
+    "light": "vfx/volt-trap-out-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "It breaks up, piece by piece."
   }
  }
 }

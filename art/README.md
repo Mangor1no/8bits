@@ -77,15 +77,7 @@ then bakes only finished game art from them: `sprites/arena/`, `sprites/enemies/
 ([src/builders/craftpix_assets.py](src/builders/craftpix_assets.py)). Without the packs that part is skipped and the
 committed sheets stay as they are.
 
-The **Mage's Arcane effects** come from two of those freebies, recoloured to the violet Arcane ramp and given our
-outline (`_mage_fx` in the same builder): the *Explosions* pack's blue orb (Ball Lightning, and its burst for
-Overload), its dome burst (Rune Burst) and its lightning (Storm Rune, Tempest), and the *Pixel Magic Sprite Effects*
-pack (`vendor/craftpix/magic-effects/`) puff (Blink) and pop (the shots' hits). They go to `sprites/fx/craftpix/cp-*.png` and `craftpix.json`, which the page plays like pixelfx's.
-The Mage's shots (arcane bolt, spark, Lightning Lance) are drawn in `src/effects/projectiles.py`; the lightning
-between enemies and the staff's charge glow are drawn by the game. No free pack has a rune circle that fits (the
-cave pack's are skull pentagrams), so the runes are ours: `src/effects/runes.py` draws them (`build.py fx`) to
-`sprites/fx/runes/` and `runes.json`: the big one for Storm Rune, the small one for Blink's rune and Rune Burst.
-
+(The Mage's Arcane effects and rune circles came from here and from `effects/runes.py` until 2026-12-28; now they are pixelfx's `volt-*`.)
 
 ## LPC (the shadow people and the orcs, in 8 directions)
 
@@ -248,7 +240,7 @@ give its `Projectile`, `Impact` or `Effect` the drawing `'pixellab'` instead of 
 |---|---|---|
 | `lib/` | `px.py` | Pixel tools: sprites, palettes, labelled preview sheets, fonts |
 | | `pixellab.py` | Reads the PixelLab exports in `pixellab/`; turns and places their frames |
-| `handdrawn/lio/` | `heads.py`, `drawing.py`, `outfits.py`, `gear.py`, `poses.py`, `breaker.py`, `assassin.py`, `archer.py`, `views.py`, `sheets.py`, `order.py`, `points.py` | **The hero, drawn anew** (the Knight, the Breaker, the Assassin and the Archer so far): his head by the pixel, his body, clothes and arms, every action planned once for eight views; `order.py` finds drawings in which a blade goes through him; `points.py` says where the point of what he holds is, and where his arrows leave |
+| `handdrawn/lio/` | `heads.py`, `drawing.py`, `outfits.py`, `gear.py`, `poses.py`, `breaker.py`, `assassin.py`, `archer.py`, `mage.py`, `views.py`, `sheets.py`, `order.py`, `points.py` | **The hero, drawn anew** (the Knight, the Breaker, the Assassin, the Archer and the Mage so far): his head by the pixel, his body, clothes and arms, every action planned once for eight views; `order.py` finds drawings in which a blade goes through him; `points.py` says where the point of what he holds is, and where his arrows and bolts leave |
 | `handdrawn/fox.py` | | The Assassin's fox: one body, eight true views, a run, a stand and a bite. It writes the drawings that the effects `fox-*` and `shade-leap` are made of |
 | `hero/` | `outfits.py` | The old hero, for the stances not redone yet, and the skeleton of the companions. Facing down: the scarf and every rank's outfit |
 | | `hair.py` | Bald heads in every view; the hair styles and colours drawn over them |

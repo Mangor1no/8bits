@@ -221,7 +221,8 @@ want the Archer to move even less, it becomes a **Sidestep** (a short roll sidew
   the ground burns where he went (`fang-dash`), and an X stands on whom he went through (`fang-x`).
 - **Archer:** Spread reuses `arrow`; the perfect-release flash is a small new effect. Since 2026-12-28 every shot of his has a look of its own:
   starlight, with the stars it leaves behind on its way (`sky-*`, `page/js/combat-stars.js`).
-- **Mage:** Undertow and Tidal Ring are new effects (Maelstrom's pool could be a base).
+- **Mage:** Undertow and Tidal Ring are new effects (Maelstrom's pool could be a base). (Of the time before he was Arcane. Since 2026-12-28 all he does is
+  lightning with a look of its own: `volt-*`, `page/js/combat-volt.js`.)
 - **Artificer:** the mine reuses `clockwork-mine`; a reload "crank" needs only a sound and a pause.
 - **Sandbox:** melee classes no longer step in on their own. Only the Assassin and the Breaker
   move in a combo.

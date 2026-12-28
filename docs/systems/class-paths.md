@@ -326,17 +326,17 @@ Merfolk's element in the world. Maris teaches the Mage because she is the teache
 
 | Verb | Name | What it does | Hit feel |
 |---|---|---|---|
-| Combo 1 | Arcane bolt | A shot, 100% | Light |
+| Combo 1 | Arcane bolt | A bolt of lightning, 7 tiles, 100% | Light |
 | Combo 2 | Spark Fan | 3 sparks in a fan, 4 tiles, 40%, 1 Static each | Light |
-| Combo 3 | **Rune Burst** (finisher) | Under the target: a rune flashes on the floor and a dome of arcane light bursts out of it, area 1 tile, 180%, 2 Static, knocks back 1 tile, +1 gauge if it hits | Heavy |
+| Combo 3 | **Rune Burst** (finisher) | A rune writes itself under the target as he lifts his staff, and lightning stands up out of it as he brings it down: area 1.5 tiles, 180%, 2 Static, knocks back 1 tile, +1 gauge if it hits | Heavy |
 | Charge, half (250 ms) | Charged bolt | A shot, pierces, 150% | Heavy |
-| Charge, full (600 ms) | **Lightning Lance** | A spear of lightning, pierces, 250%, 2 Static, +1 gauge if it hits | Crushing |
-| Step | **Blink** | 2.5 tiles, untouchable 0.2 s, 2 charges; cancels anything and the combo carries on. It attacks: a small rune circle stays where he stood for 3 s, 1 Static a second and a slow on what stands on it | — |
-| Perfect Step | **Primed** | Slow time; +1 Arcana; the next tap is the **counter**: an instant Lightning Lance | — |
+| Charge, full (600 ms) | **Lightning Lance** | A bolt falls out of the sky into his staff; let go, it flies on as a lance of lightning, 14 tiles, pierces, 250%, 2 Static, +1 gauge if it hits | Crushing |
+| Step | **Blink** | He is lightning for 2.5 tiles, untouchable 0.2 s, 2 charges; cancels anything and the combo carries on. It attacks: a small rune circle stays where he stood for 3 s, 1 Static a second and a slow on what stands on it | — |
+| Perfect Step | **Primed** | The blow leaps over into his staff as lightning; slow time; +1 Arcana; the next tap is the **counter**: an instant Lightning Lance | — |
 | Position | — | Reactions: 5 Static, then any Static hit is Overload | — |
 | Gauge | **Arcana** (3 pips) | At 3, the next Art is **Surged** | — |
 
-**Static** stacks to 5 and fades 5 s after the last stack. At 5 the enemy is **Charged** (it crackles violet).
+**Static** stacks to 5 and fades 5 s after the last stack: small bolts run over the enemy, more with each. At 5 it is **Charged**: they are thick, and a ring of them turns round its feet.
 **Overload** (the Mage's reaction, [`hero-builds.md`](hero-builds.md#reactions)): the next hit that adds Static to a
 Charged enemy discharges it: +120% damage, lightning arcs to every enemy within 2 tiles for 50% of the hit, stunned
 0.5 s, Static back to 0. Rune Burst, Lightning Lance and Storm Rune are the usual triggers. Crushing feel.
@@ -345,10 +345,10 @@ Charged enemy discharges it: +120% damage, lightning arcs to every enemy within 
 
 | Slot | Art | Cooldown | What it does | Surged (3 Arcana) |
 |---|---|---|---|---|
-| I | **Chain Lightning** | 5 s | A bolt from the staff strikes the nearest enemy and leaps on to the next, up to 3, growing +30% each leap (1 Static each); cast at a Ball Lightning, it leaps to everything the ball holds | Leaps 6 times |
-| II | **Storm Rune** | 8 s | A rune circle traces itself on the floor under the target; for 2.5 s it slows what stands on it and adds 1 Static a second, then it goes off and lightning falls into it: 180% to everything on it, stunned 1 s (2 Static). Rune Burst or Lightning Lance landing on it sets it off at once; going off under a Ball Lightning, it bursts the orb in a ring of lightning | Three runes in a row, going off one after another |
+| I | **Chain Lightning** | 5 s | A bolt from the staff strikes the nearest enemy within 7 tiles and leaps on to the next, up to 3, thicker and +30% each leap (1 Static each); cast at a Ball Lightning, it leaps to everything the ball holds | Leaps 6 times |
+| II | **Storm Rune** | 8 s | A rune circle writes itself on the floor under the target; for 2.5 s it slows what stands on it and adds 1 Static a second, then it goes off and lightning falls into it: 180% to everything on it, stunned 1 s (2 Static). Rune Burst or Lightning Lance landing on it sets it off at once; going off under a Ball Lightning, it bursts the orb in a ring of lightning | Three runes in a row, going off one after another |
 | III | **Ball Lightning** | 12 s | A crackling orb drifts out and hangs in the air, pulling enemies in and zapping the three nearest (1 Static), then bursts | Two orbs that pull toward each other, lightning arcing between them |
-| Affinity | **Tempest** | 20 s | Art moment; Maris's spirit raises both hands, the sky goes black over the field and lightning hammers it: a bolt on every enemy and more around them (3 Static, stunned 0.5 s) | A second storm |
+| Affinity | **Tempest** | 20 s | Art moment; Maris's spirit raises both hands, a storm cloud comes in over the field and lightning hammers it: twelve bolts, one on every enemy and the others round them, each 1.9 tiles wide (3 Static, stunned 0.5 s) | A second storm |
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
@@ -358,7 +358,7 @@ Charged enemy discharges it: +120% damage, lightning arcs to every enemy within 
 | I | **Chain Lightning** | Art · Spell | 1 | A bolt from the staff strikes the nearest enemy and leaps on to the next, up to 3, growing +30% each leap (1 Static each); cast at a Ball Lightning, it leaps to everything the ball holds | |
 | I | Long Arc | Stat | 2 | Chain Lightning leaps to 1 more enemy | +2 |
 | | | | **14** | | |
-| II | **Storm Rune** | Art · Spell | 1 | A rune circle traces itself on the floor under the target; for 2.5 s it slows what stands on it and adds 1 Static a second, then it goes off and lightning falls into it: 180% to everything on it, stunned 1 s (2 Static). Rune Burst or Lightning Lance landing on it sets it off at once; going off under a Ball Lightning, it bursts the orb in a ring of lightning | |
+| II | **Storm Rune** | Art · Spell | 1 | A rune circle writes itself on the floor under the target; for 2.5 s it slows what stands on it and adds 1 Static a second, then it goes off and lightning falls into it: 180% to everything on it, stunned 1 s (2 Static). Rune Burst or Lightning Lance landing on it sets it off at once; going off under a Ball Lightning, it bursts the orb in a ring of lightning | |
 | II | Voice | Attr | 2 | +5 CHA | +10 CHA |
 | II | Quick Casting | Stat | 4 | −4% cooldowns | −16% |
 | II | Live Wire | Stat | 4 | +8% Arcane damage | +32% |
@@ -380,7 +380,7 @@ Charged enemy discharges it: +120% damage, lightning arcs to every enemy within 
 | **Stormcaller** | Light Arts deal 50% more damage; **combo hits 1–2 deal no damage**, but Rune Burst and Lightning Lance give **2 Arcana** instead of 1 | +12.5% more damage | 100% more damage |
 | **Wellspring** | Spell Art hits heal Lio and his pets 1% max HP each; healing past full HP bursts out as Arcane damage (100% of the overflow) on enemies within 2 tiles | +0.25% healing a hit, +25% burst damage | 2% a hit, 200% burst |
 
-**Affinity Art (Merfolk, Trusted):** **Tempest** (Spell): Art moment; Maris's spirit raises both hands, the sky goes black over the field and lightning hammers it: a bolt on every enemy and more around them. *Taught by Teacher Maris.*
+**Affinity Art (Merfolk, Trusted):** **Tempest** (Spell): Art moment; Maris's spirit raises both hands, a storm cloud comes in over the field and lightning hammers it: a bolt on every enemy and more around them. *Taught by Teacher Maris.*
 **Flick's Pick:** Chain Lightning → Spellcraft → Lore → Storm Rune → Conductor → Off-Key Chorus → Ball Lightning → Deep Arcana → Life Spark → Stormcaller.
 
 **Why the basics matter here:** before, a Mage stood still and waited on cooldowns. Now Spark Fan, the Blink rune and Rune Burst stack Static, Lightning Lance and Storm Rune land the Overload, and finishers and full charges fill Arcana, which makes the next Art Surge. The tree's numbers are unchanged.

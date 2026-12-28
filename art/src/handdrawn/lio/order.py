@@ -17,7 +17,7 @@ from . import drawing, gear, poses, sheets, views
 from .skeleton import DEPTH, heading, staged
 
 HAIR, REACH = 8.0, 8.5                              # how far from the middle of his skull his hair ends; how far his fist comes from his shoulder
-LONGEST = {'sword': 'plain-sword', 'knight': 'longsword', 'heavy': 'great-axe', 'daggers': 'kris-pair', 'bow': 'longbow'}
+LONGEST = {'sword': 'plain-sword', 'knight': 'longsword', 'heavy': 'great-axe', 'daggers': 'kris-pair', 'bow': 'longbow', 'staff': 'crook-staff'}
 HEAD = {'head', 'hair', 'hood', 'scarf'}
 ARM = {'right arm', 'right hand', 'right pad'}
 sub = lambda a, b: tuple(p - q for p, q in zip(a, b))

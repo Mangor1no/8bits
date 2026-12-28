@@ -15,12 +15,12 @@ SKULL = 6.0                                         # the middle of his head, ov
 LYING = 6.4                                         # and over the ground, when he lies on it
 VIEWS = {'down': -90, 'down-side': -45, 'side': 0, 'up-side': 45, 'up': 90, 'up-side-left': 135, 'side-left': 180, 'down-side-left': 225}
 
-PARAMS = dict(at=(0.0, 0.0, 0.0), turn=0.0, lean=3.0, tilt=0.0, twist=0.0, nod=3.0, look=0.0, cock=0.0, lift=0.0, rise=0.0, hang=0.0, flow=0.0, wind=(0.0, 0.0, 0.0), flap=0.0, lies=0.0, swing=0.0, slide=0.0, stretch=1.0)
+PARAMS = dict(at=(0.0, 0.0, 0.0), turn=0.0, lean=3.0, tilt=0.0, twist=0.0, nod=3.0, look=0.0, cock=0.0, lift=0.0, rise=0.0, hang=0.0, flow=0.0, wind=(0.0, 0.0, 0.0), flap=0.0, lies=0.0, swing=0.0, slide=0.0, stretch=1.0, glow=0.0)
 STANCE = {1: (-1.5, 3.0, 0.0, 0.0, 24.0), -1: (1.4, -2.9, 0.0, 0.0, -10.0)}                  # (f, r, z, toes up, toes out to his right)
 HANDS = {1: (2.4, 6.0, -.6), -1: (2.8, -6.0, .2)}                                             # his fists at rest, in his chest's frame
 
 
-HOLDS = {'sword': 'plain-sword', 'knight': 'broadsword', 'heavy': 'bearded-axe', 'daggers': 'twin-knives', 'bow': 'recurve-bow'}             # what he holds, unless a pose says otherwise
+HOLDS = {'sword': 'plain-sword', 'knight': 'broadsword', 'heavy': 'bearded-axe', 'daggers': 'twin-knives', 'bow': 'recurve-bow', 'staff': 'orb-staff'}             # what he holds, unless a pose says otherwise
 REACH = 8.4                                         # how far a fist gets from its shoulder
 
 
@@ -34,6 +34,7 @@ class Pose:
     off: the way the dagger in his left hand points; None: as the right one does, on his other side. let_go: as dropped, of that one.
     pull: a bow's string is in his right hand (True), or so far behind the bow (a number), or as it hangs (None); arrow: on the string ('string') or in his right hand ('hand', pointing `off`). Of a bow, `way` is the
     way it is held out to, `edge` the way of its upper limb. elbow: where that of his right arm is (ahead, to his right, up). stretch: how much longer his left arm is, for the drawing in which he is all stretched out.
+    glow: how much light there is in the head of his staff, 0 to 1.
     grip: how far along what he holds his left hand is from his right one, if it needs both (it slides as far as it has to); slide: how far his right hand has gone up the haft; edge: the way its edge looks (to his right, up); butt: how far the haft
     goes on behind that hand, where it isn't its whole length (views.fitted)."""
 

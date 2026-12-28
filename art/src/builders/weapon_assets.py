@@ -47,8 +47,8 @@ def projectile_spawns():
     path = out('sprites', 'hero', 'projectile-spawns.json')
     with open(path) as f:
         there = json.load(f)['weapons']
-    for w in armory.WEAPONS.values():               # (the bows are drawn anew: handdrawn/lio/points.py writes theirs)
-        sp = there[w.name] if w.stance == armory.BOW else spawn_points(w)
+    for w in armory.WEAPONS.values():               # (the bows and the staves are drawn anew: handdrawn/lio/points.py writes theirs)
+        sp = there[w.name] if w.stance in (armory.BOW, armory.STAFF) else spawn_points(w)
         if sp:
             doc['weapons'][w.name] = sp
     with open(path, 'w') as f:

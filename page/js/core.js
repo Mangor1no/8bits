@@ -4,7 +4,7 @@
 
 // Browsers may keep index.html for 10 minutes after a release, too. If it is older than these scripts, open it at an address that no
 // cache has seen. Raise the number here and in <html data-page> when a release changes what the scripts find in index.html.
-const PAGE = '51', FRESH = '?page=' + PAGE;
+const PAGE = '52', FRESH = '?page=' + PAGE;
 const STALE = document.documentElement.dataset.page !== PAGE && location.search !== FRESH;
 if (STALE) location.replace(location.pathname + FRESH + location.hash);
 else if (location.search === FRESH) history.replaceState(null, '', location.pathname + location.hash);
@@ -21,7 +21,7 @@ const DEG = { right: 0, down: 90, left: 180, up: 270 };
 Object.assign(DEG, { 'down-right': 45, 'down-left': 135, 'up-left': 225, 'up-right': 315 });
 // what he does: its drawings, ms to each, where it stands on his sheet [its block of eight rows, the first drawing in them], what a button says, and what
 // a stance shows instead that isn't drawn anew yet (art/src/handdrawn/lio): the older sheets have only the first drawings of each block
-const DRAWN = new Set(['knight', 'heavy', 'daggers', 'bow']);
+const DRAWN = new Set(['knight', 'heavy', 'daggers', 'bow', 'staff']);
 const ACTIONS = [['idle', 10, 140, [0, 0], 'Idle'], ['run', 8, 90, [1, 0], 'Run'], ['step', 5, 60, [0, 10], 'Step', 'run'],
   ['attack', 8, 80, [2, 0], 'Attack 1'], ['back', 8, 80, [1, 10], 'Attack 2', 'attack'], ['third', 8, 80, [2, 10], 'Attack 3', 'attack'],
   ['run_attack', 8, 80, [3, 0], 'Running attack 1'], ['run_back', 8, 80, [3, 10], 'Running attack 2', 'run_attack'], ['run_third', 8, 80, [4, 10], 'Running attack 3', 'run_attack'],
@@ -144,40 +144,21 @@ function projFrame(ctx, name, deg, k, cx, cy) {
   blit(ctx, FX(p.sheet), (k % p.frames) * s, r * s, s, s, cx - s / 2, cy - s / 2);
 }
 // Special shots fly as a small head with a code-drawn tail instead of their long sprites: the tail grows out of the hand
-// instead of a long sprite sliding through Lio, it tapers and fades, and the shots shed sparks, embers, drips or speed
+// instead of a long sprite sliding through Lio, it tapers and fades, and the shots shed sparks, embers or speed
 // lines that stay where they were dropped, so the flight has life without the shape going stiff. The head is the plain
-// arrow or bolt (they read well at this size), the arcane orb, or a shard drawn pixel by pixel at the exact angle.
-const LANCE_SHARD = { len: 12, w: 2.4, mid: 0.3, out: '#2b1252', hi: '#ffffff', mid2: '#ecc8ff', lo: '#9a48ec' };
+// bolt (it reads well at this size), or a ball of fire.
 const SHOT_FX = {
-  // the staff's and the crossbow's shots, Arts and charges (the bow's fly as stars: combat-stars.js)
-  'arcane-bolt':    { head: 'arcane-bolt', back: 5, len: 14, w: 1, core: [250, 235, 255], glow: [154, 72, 236], spark: [214, 164, 255], sparks: true },
-  'arcane-spark':   { head: 'arcane-spark', back: 4, len: 10, w: 1, zig: 1.5, core: [255, 240, 255], glow: [154, 72, 236], spark: [214, 164, 255], sparks: true },
-  'lightning-lance': { head: LANCE_SHARD, len: 56, w: 2, zig: 3.5, core: [255, 255, 255], glow: [154, 72, 236], spark: [236, 200, 255], flare: 3, sparks: true, flicker: true },
+  // the crossbow's shots, Arts and charges (the bow's fly as stars, the staff's as lightning: combat-stars.js, combat-volt.js)
   'flare-arrow':    { head: 'flare-arrow', len: 30, w: 2, core: [255, 252, 225], glow: [255, 190, 70], spark: [255, 232, 150], flare: 2, sparks: true },
   'flare-bolt':     { head: 'flare-bolt', back: 6, len: 24, w: 2, glowA: 1.4, core: [255, 244, 200], glow: [250, 140, 40], spark: [255, 200, 90], embers: true },
   'ballista-bolt':  { head: 'ballista-bolt', back: 10, len: 40, w: 2, glowA: 1.3, core: [255, 236, 200], glow: [235, 120, 40], spark: [255, 180, 80], embers: true, lines: true },
   'spirit-fox':     { head: 'spirit-fox', side: true, ghosts: 3, back: 10, len: 26, w: 2, core: [255, 245, 225], glow: [255, 170, 90], spark: [255, 225, 170], sparks: true },
   'firebrand-bolt': { head: 'bolt', blaze: 3.6, glowA: 1.9, len: 38, w: 4, core: [255, 244, 190], glow: [250, 110, 30], spark: [255, 190, 70], flare: 2, embers: true, flicker: true },
-  'charged-bolt':   { head: 'arcane-bolt', back: 4, len: 22, w: 2, zig: 1.2, core: [255, 240, 255], glow: [154, 72, 236], spark: [236, 200, 255], sparks: true, flicker: true },
   'cranked-bolt':   { head: 'bolt', len: 20, w: 1, core: [255, 250, 230], glow: [210, 190, 150], spark: [255, 235, 190], flare: 1, lines: true },
 };
 // the charged shots that share a projectile with the combo fly with their own look
 const SHOT_LOOK = { 'Charged bolt': 'charged-bolt', 'Cranked bolt': 'cranked-bolt' };
 const hash01 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-// a kite-shaped shard with its tip at (x, y) pointing along u: outlined, lit from above, a bright ridge down its middle
-function shardHead(ctx, x, y, u, s) {
-  const n = [-u[1], u[0]], R = Math.ceil(s.len + s.w + 2);
-  for (let py = Math.floor(y - R); py <= y + R; py++) for (let px = Math.floor(x - R); px <= x + R; px++) {
-    const dx = px + 0.5 - x, dy = py + 0.5 - y, a = -(dx * u[0] + dy * u[1]), b = dx * n[0] + dy * n[1];
-    const t = a / s.len;
-    if (t < -0.02 || t > 1.02) continue;
-    const hw = t < s.mid ? s.w * Math.max(0, t) / s.mid + 0.5 : s.w * (1 - t) / (1 - s.mid) + 0.5;
-    if (Math.abs(b) > hw) continue;
-    const up = b * n[1] < 0 || (Math.abs(n[1]) < 0.2 && b * n[0] > 0);   // the side facing up the screen catches the light
-    ctx.fillStyle = hw - Math.abs(b) < 1 || t > 0.96 ? s.out : Math.abs(b) < 0.6 ? s.hi : up ? s.mid2 : s.lo;
-    ctx.fillRect(px, py, 1, 1);
-  }
-}
 // a flickering ball of fire around (x, y), drawn out behind along -u: dark rim, orange, yellow, a white heart
 function blazeHead(ctx, x, y, u, r, ms) {
   const n = [-u[1], u[0]], R = Math.ceil(r * 2.2) + 1;
@@ -205,12 +186,7 @@ function shotFrame(ctx, name, deg, k, x, y, d, ms, look, fade = 1) {
   const dot = (px, py, c, a, sz = 1) => { ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a})`; ctx.fillRect(Math.round(px), Math.round(py), sz, sz); };
   ctx.save();
   for (let i = 2 + (fx.back || 0); i < L; i++) {    // the tail: glow, then the core, both tapering and fading
-    let wv = fx.wave ? Math.sin(i * 0.35 - ms / 35) * fx.wave * Math.min(1, i / 12) : 0;   // a tail that ripples
-    if (fx.zig) {                                   // lightning: a zigzag re-struck every 50 ms, pinned at the head
-      const q = i / 5, a0 = Math.floor(q), z = n0 => (hash01(n0 * 7.31 + Math.floor(ms / 50) * 13.7 + deg) - 0.5) * 2;
-      wv += (z(a0) + (z(a0 + 1) - z(a0)) * (q - a0)) * fx.zig * Math.min(1, i / 6);
-    }
-    const f = (1 - i / fx.len) * fade, bx = x - u[0] * i + n[0] * wv, by = y - u[1] * i + n[1] * wv;
+    const f = (1 - i / fx.len) * fade, bx = x - u[0] * i, by = y - u[1] * i;
     const w = Math.max(0, fx.w * (1 - i / fx.len) * (fx.flicker ? 0.75 + 0.4 * Math.sin(ms / 45 + i * 0.6) : 1));
     for (let j = -Math.ceil(w) - 1; j <= Math.ceil(w) + 1; j++) {
       const a = Math.abs(j) <= w * 0.5 ? 0.9 * f : Math.abs(j) <= w + 1 ? 0.45 * f : 0;
@@ -221,14 +197,13 @@ function shotFrame(ctx, name, deg, k, x, y, d, ms, look, fade = 1) {
     }
   }
   ctx.globalCompositeOperation = 'lighter';
-  if (fx.sparks || fx.drips || fx.embers) {         // dropped every 5 px of flight; each lives 300 ms where it fell
+  if (fx.sparks || fx.embers) {                     // dropped every 5 px of flight; each lives 300 ms where it fell
     for (let a = Math.floor(d / 5) * 5; a > 0; a -= 5) {
       const age = ms - a / v, life = 1 - age / 300, h = hash01(a + deg);
       if (life <= 0) break;
       if (age < 0) continue;
       const side = (h - 0.5) * 2 * (fx.w + 2), bx = x - u[0] * (d - a) + n[0] * side, by = y - u[1] * (d - a) + n[1] * side;
-      if (fx.drips) dot(bx, by + age * age * 0.00007, fx.spark, 0.9 * life, h > 0.6 ? 2 : 1);
-      else if (fx.embers) dot(bx + Math.sin(age / 40 + h * 6) * 1.2, by - age * 0.03, h > 0.6 ? fx.core : fx.spark, life, h > 0.8 ? 2 : 1);
+      if (fx.embers) dot(bx + Math.sin(age / 40 + h * 6) * 1.2, by - age * 0.03, h > 0.6 ? fx.core : fx.spark, life, h > 0.8 ? 2 : 1);
       else dot(bx + n[0] * side * age / 300, by + n[1] * side * age / 300, h > 0.7 ? fx.core : fx.spark, life, h > 0.85 ? 2 : 1);
     }
   }
@@ -240,18 +215,15 @@ function shotFrame(ctx, name, deg, k, x, y, d, ms, look, fade = 1) {
   if (fade < 1) return;                             // stopped: only the tail is left, drawing in to the tip
   const head = fx.head || 'arrow';
   if (fx.blaze) blazeHead(ctx, x - u[0] * 9, y - u[1] * 9, u, fx.blaze, ms);
-  if (typeof head === 'object') shardHead(ctx, x, y, u, head);
-  else {
-    const hp = PROJ.projectiles[head];
-    // a running animal keeps to its sideways rows (tilted at most a step) instead of turning on its nose
-    const hd = fx.side ? (u[0] >= 0 ? Math.max(-22.5, Math.min(22.5, deg)) : 180 + Math.max(-22.5, Math.min(22.5, angDiff(deg, 180)))) : deg;
-    for (let gi = fx.ghosts || 0; gi > 0; gi--) {   // its after-images, fading behind it
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.32 / gi;   // spirit light, not a smear
-      projFrame(ctx, head, hd, k + gi, x - u[0] * (hp.lead + gi * 9), y - u[1] * (hp.lead + gi * 9));
-      ctx.restore();
-    }
-    projFrame(ctx, head, hd, k, x - u[0] * hp.lead, y - u[1] * hp.lead);
+  const hp = PROJ.projectiles[head];
+  // a running animal keeps to its sideways rows (tilted at most a step) instead of turning on its nose
+  const hd = fx.side ? (u[0] >= 0 ? Math.max(-22.5, Math.min(22.5, deg)) : 180 + Math.max(-22.5, Math.min(22.5, angDiff(deg, 180)))) : deg;
+  for (let gi = fx.ghosts || 0; gi > 0; gi--) {   // its after-images, fading behind it
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.32 / gi;   // spirit light, not a smear
+    projFrame(ctx, head, hd, k + gi, x - u[0] * (hp.lead + gi * 9), y - u[1] * (hp.lead + gi * 9));
+    ctx.restore();
   }
+  projFrame(ctx, head, hd, k, x - u[0] * hp.lead, y - u[1] * hp.lead);
   if (fx.flare) {                                   // a twinkle on the head
     const r = fx.flare + (Math.floor(ms / 60) % 2), hx = x - u[0], hy = y - u[1];
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -282,10 +254,10 @@ const dir8 = deg => DIR8[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 // His blows carry the light of his rank (docs/systems/combat.md): how much of it, and which tone has the place of the gold. A Wick's have none yet.
 const RANK_LIGHT = { Wick: [0, '#c6d2e6'], Spark: [0.3], Flame: [0.5], Blaze: [0.75], Torch: [1], Flickering: [1, '#a060ff'], Beacon: [1.3], Keeper: [1.5, '#fff6e4'] };
 const ICE_TONE = { Wick: '#86c2ee', Keeper: '#dcf3ff' };       // the Breaker strikes ice out of the ground, and ice is blue before he has any light: only its shine comes with his rank
-const FIRE_TONE = { Flickering: '#a060ff', Keeper: '#ffd488' }, FIRE_LIFT = { Keeper: '#c07818' };    // the Assassin's fire is red before he has any light, too, and the Archer's stars are blue; a Keeper's are gold down to their darkest (dark gold is mud). Stars have some light of their own, whoever shoots them
+const FIRE_TONE = { Flickering: '#a060ff', Keeper: '#ffd488' }, FIRE_LIFT = { Keeper: '#c07818' };    // the Assassin's fire is red before he has any light, too, and the Archer's stars are blue, and the Mage's lightning is violet; a Keeper's are gold down to their darkest (dark gold is mud). Stars and lightning have some light of their own, whoever flings them
 function rankLight(name = '') {
-  const rank = $('power').checked ? $('rank').value : 'Wick', [much, own] = RANK_LIGHT[rank], tone = name.startsWith('frost') ? ICE_TONE[rank] ?? own : /^(fang|fox|sky)-/.test(name) ? FIRE_TONE[rank] : name.startsWith('shade') ? (rank === 'Flickering' ? own : null) : own;      // (what he leaves behind is a shadow, a Keeper's too)
-  return [rank === 'Flickering' && hash01(Math.floor(state.clock / 70)) < 0.3 ? 0.15 : name.startsWith('sky') ? Math.max(0.5, much) : much, tone, tone && tone === FIRE_TONE[rank] ? FIRE_LIFT[rank] : null];      // (it keeps failing)
+  const rank = $('power').checked ? $('rank').value : 'Wick', [much, own] = RANK_LIGHT[rank], tone = name.startsWith('frost') ? ICE_TONE[rank] ?? own : /^(fang|fox|sky|volt)-/.test(name) ? FIRE_TONE[rank] : name.startsWith('shade') ? (rank === 'Flickering' ? own : null) : own;      // (what he leaves behind is a shadow, a Keeper's too)
+  return [rank === 'Flickering' && hash01(Math.floor(state.clock / 70)) < 0.3 ? 0.15 : /^(sky|volt)/.test(name) ? Math.max(0.5, much) : much, tone, tone && tone === FIRE_TONE[rank] ? FIRE_LIFT[rank] : null];      // (it keeps failing)
 }
 // a drawing in another tone, as light and as dark as it was
 function inTone(im, sx, sy, w, h, tone, lift) {

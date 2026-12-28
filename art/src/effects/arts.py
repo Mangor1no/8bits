@@ -365,20 +365,20 @@ ARTS = [
     Art('starfall-volley', 'Starfall Volley', 'Archer Affinity (Elves)', 'bow', 'cast', ['starfall-zone'],
         ['starfall-arrow'],
         notes='the circle opens on the target area; silver arrows fall into it for 3 s, about 5 a second'),
-    # Mage (staff): Arcane, lightning for the big hits. Its effects are CraftPix's, baked by build.py craftpix
-    # (sprites/fx/craftpix.json), and the rune circles, drawn in effects/runes.py (sprites/fx/runes.json); the
-    # bolts between enemies are drawn by the game.
-    Art('chain-lightning', 'Chain Lightning', 'Mage I', 'staff', 'attack', ['cp-arcane-pop'],
-        notes='a bolt from the staff to the nearest enemy, then from each one hit to the next (chain 3), 90 ms '
-              'apart; the game draws the bolts; cp-arcane-pop on each'),
-    Art('storm-rune', 'Storm Rune', 'Mage II', 'staff', 'cast', ['rune-draw', 'rune', 'rune-hot', 'rune-fire', 'cp-thunder'],
-        notes='rune-draw under the target, then rune turning for 2.5 s (rune-hot for the last 0.5 s), then rune-fire '
-              'and cp-thunder falling into it'),
-    Art('ball-lightning', 'Ball Lightning', 'Mage III', 'staff', 'cast', ['cp-arcane-orb', 'cp-arcane-burst'],
-        notes='cp-arcane-orb drifts out to the target area and loops there for 4 s, pulling and zapping; then '
-              'cp-arcane-burst'),
-    Art('tempest', 'Tempest', 'Mage Affinity (Merfolk)', 'staff', 'cast', ['cp-thunder'],
-        notes='the field goes dark; cp-thunder on every enemy and around them over 1.6 s'),
+    # Mage (staff): Arcane, all of it lightning (pixelfx: volt-*); bolts between two places and out of the sky are
+    # drawn by the game (page/js/combat-volt.js).
+    Art('chain-lightning', 'Chain Lightning', 'Mage I', 'staff', 'attack',
+        notes='volt-cast at the head of his staff, a bolt to the nearest enemy, then from each one hit to the next '
+              '(chain 3), 90 ms apart, each thicker than the last; volt-pierce on each'),
+    Art('storm-rune', 'Storm Rune', 'Mage II', 'staff', 'cast',
+        notes='volt-seal-open under the target, then volt-seal turning for 2.5 s (volt-seal-hot for the last 0.5 s), '
+              'then a bolt out of the sky and volt-boom'),
+    Art('ball-lightning', 'Ball Lightning', 'Mage III', 'staff', 'cast',
+        notes='volt-ball drifts out to the target area and hangs there for 4 s, pulling and zapping; then '
+              'volt-ball-burst'),
+    Art('tempest', 'Tempest', 'Mage Affinity (Merfolk)', 'staff', 'cast',
+        notes='the field goes dark, a storm cloud comes in over it (volt-cloud-*); bolts on every enemy and round '
+              'them over 1.6 s, volt-land where each comes down'),
     # Artificer (crossbow): burning and minions
     Art('bellows-bomb', 'Bellows Bomb', 'Artificer I', 'crossbow', 'attack', projectiles=['bellows-bomb'],
         notes='lobbed from the crossbow (its spawn point); bomb-blast, 3 Burn'),

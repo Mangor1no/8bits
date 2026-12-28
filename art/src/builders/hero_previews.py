@@ -15,7 +15,7 @@ DIRS = ['down', 'left', 'right', 'up', 'down-left', 'down-right', 'up-left', 'up
 OLD = {'idle': (0, 10), 'run': (1, 8), 'attack': (2, 8), 'run_attack': (3, 8), 'hurt': (4, 5), 'death': (5, 7), 'cast': (6, 8)}
 MS = {'idle': 140, 'run': 90, 'hold': 110, 'step': 60, 'hurt': 100, 'death': 140}                       # the rest: 80
 HAIR = {'male': 'short', 'female': 'long'}
-SHOWN = {'knight': 'broadsword', 'heavy': 'great-axe', 'daggers': 'twin-knives', 'bow': 'longbow'}                                    # what he holds in weapons/<stance>.gif
+SHOWN = {'knight': 'broadsword', 'heavy': 'great-axe', 'daggers': 'twin-knives', 'bow': 'longbow', 'staff': 'orb-staff'}               # what he holds in weapons/<stance>.gif
 assert len(ROWS) == len(DIRS)
 
 

@@ -64,6 +64,14 @@ function stStreak(ctx, x, y, u, L, wide, C, ms, cool = 0) {
     }
   }
 }
+// rings that a shot went through: one hangs behind it each so many px, opens, and breaks up
+function stRings(ctx, wide, each, C, x, y, u, n, d, ms, v) {
+  for (let i = 0; i < 6; i++) {
+    const at = d - ((d % each) + i * each); if (at < 6) break; const age = (ms - at / v) / 300; if (age < 0 || age >= 1) continue;
+    const r = wide * (0.6 + 1.1 * (1 - (1 - age) ** 3)), rx = x - u[0] * (d - at), ry = y - u[1] * (d - at), k = 0.24 + 0.26 * u[1] * u[1], m = Math.ceil(r * 7), seen = new Set();
+    for (let j = 0; j < m; j++) { const w = j / m * Math.PI * 2; if (age > 0.4 && Math.sin(w * 4 + i) < age * 3 - 1.9) continue; const p = [Math.round(rx + (n[0] * Math.cos(w) + u[0] * k * Math.sin(w)) * r), Math.round(ry + (n[1] * Math.cos(w) + u[1] * k * Math.sin(w)) * r)], key = p[0] * 4096 + p[1]; if (seen.has(key)) continue; seen.add(key); ctx.fillStyle = C[Math.max(1, Math.round(5.4 - age * 4))]; ctx.fillRect(p[0], p[1], 1, 1); }
+  }
+}
 // one that flies: its point is at (x, y), d px from where it set off, ms ago; gone: how long ago it stopped (null: it still flies)
 const stStays = S => S.hangs + 40;                   // what it left behind goes on that long after it has stopped
 function starShot(ctx, name, deg, x, y, d, ms, v, gone = null, flash = 0) {
@@ -84,12 +92,7 @@ function starShot(ctx, name, deg, x, y, d, ms, v, gone = null, flash = 0) {
     if (S.venom) { ctx.fillStyle = C[Math.round(5 - age * 3)]; ctx.fillRect(Math.round(sx), Math.round(sy), l > 2 ? 2 : 1, l > 1.6 ? 2 : 1); } else if (l < 1.5) { ctx.fillStyle = C[Math.max(2, Math.round(6 - age * 3))]; ctx.fillRect(Math.round(sx), Math.round(sy), 1, 1); } else stStar(ctx, sx, sy, l, C, 6 - age * 2.4);
     stGlow(ctx, sx, sy, 3 + l * 1.8, C[3], 0.24 * (1 - age) * much);
   }
-  // rings that it went through
-  if (S.rings) for (let i = 0; i < 6; i++) {
-    const at = d - ((d % S.rings) + i * S.rings); if (at < 6) break; const age = (ms - at / v) / 300; if (age < 0 || age >= 1) continue;
-    const r = S.wide * (0.6 + 1.1 * (1 - (1 - age) ** 3)), rx = x - u[0] * (d - at), ry = y - u[1] * (d - at), k = 0.24 + 0.26 * u[1] * u[1], m = Math.ceil(r * 7), seen = new Set();
-    for (let j = 0; j < m; j++) { const w = j / m * Math.PI * 2; if (age > 0.4 && Math.sin(w * 4 + i) < age * 3 - 1.9) continue; const p = [Math.round(rx + (n[0] * Math.cos(w) + u[0] * k * Math.sin(w)) * r), Math.round(ry + (n[1] * Math.cos(w) + u[1] * k * Math.sin(w)) * r)], key = p[0] * 4096 + p[1]; if (seen.has(key)) continue; seen.add(key); ctx.fillStyle = C[Math.max(1, Math.round(5.4 - age * 4))]; ctx.fillRect(p[0], p[1], 1, 1); }
-  }
+  if (S.rings) stRings(ctx, S.wide, S.rings, C, x, y, u, n, d, ms, v);
   if (flash && ms < 90) { const k = 1 - ms / 90, fx = x - u[0] * d, fy = y - u[1] * d; stStar(ctx, fx, fy, flash * k, C); stGlow(ctx, fx, fy, 16, C[3], 0.6 * k * much); }          // (where he let it go)
   if (L > 2) {
     if (S.winds) for (const side of [0, Math.PI]) for (let i = 3; i < L * 0.86; i += 0.8) { const w = i * 0.17 - ms / 70 + side, far = S.winds * Math.min(1, i / 16) * (1 - i / L), z = Math.cos(w); ctx.fillStyle = C[z > 0 ? 4 : 2]; ctx.fillRect(Math.round(x - u[0] * i + n[0] * far * Math.sin(w)), Math.round(y - u[1] * i + n[1] * far * Math.sin(w)), 1, 1); }
@@ -103,7 +106,7 @@ function starShot(ctx, name, deg, x, y, d, ms, v, gone = null, flash = 0) {
 
 // ---- how he shoots: the arrow flies from where its point is now, and whoever stands nearer than that is met too
 function cbLoose(o) {
-  const [ux, uy] = uv(o.deg), b = 12, s = cbShot({ ...o, x: o.x - ux * b, y: o.y - uy * b, range: o.range + b }); s.late = b; cbShotStep(s, b / s.v); return s;
+  const [ux, uy] = uv(o.deg), b = o.back ?? 12, s = cbShot({ ...o, x: o.x - ux * b, y: o.y - uy * b, range: o.range + b }); s.late = b; cbShotStep(s, b / s.v); return s;
 }
 // what it does to whoever it meets, drawn the way it flew
 function cbStruck(name, x, y, deg, o = {}) { const v = VFX[name]; if (v) cbVfx(name, x, y + 14, { ...o, dir: v.dirs ? dir8(deg) : null }); else cbImpact(name, x, y); }

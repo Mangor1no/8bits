@@ -1594,402 +1594,1590 @@
   "walking-staff": {
    "attack": {
     "down": {
-     "frame": 4,
-     "x": 23,
-     "y": 59,
+     "frame": 3,
+     "x": 27,
+     "y": 49,
      "dx": 0,
      "dy": 1,
      "shot": "arcane-bolt"
     },
     "left": {
-     "frame": 4,
-     "x": 5,
-     "y": 36,
+     "frame": 3,
+     "x": 6,
+     "y": 33,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "right": {
-     "frame": 4,
+     "frame": 3,
      "x": 58,
-     "y": 36,
+     "y": 34,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "up": {
-     "frame": 4,
-     "x": 42,
-     "y": 9,
+     "frame": 3,
+     "x": 45,
+     "y": 16,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "down-left": {
-     "frame": 4,
-     "x": 5,
-     "y": 36,
+     "frame": 3,
+     "x": 12,
+     "y": 45,
      "dx": -1,
-     "dy": 0,
+     "dy": 1,
      "shot": "arcane-bolt"
     },
     "down-right": {
-     "frame": 4,
-     "x": 58,
-     "y": 36,
+     "frame": 3,
+     "x": 50,
+     "y": 47,
      "dx": 1,
-     "dy": 0,
+     "dy": 1,
      "shot": "arcane-bolt"
     },
     "up-left": {
-     "frame": 4,
-     "x": 5,
-     "y": 36,
+     "frame": 3,
+     "x": 10,
+     "y": 23,
      "dx": -1,
-     "dy": 0,
+     "dy": -1,
      "shot": "arcane-bolt"
     },
     "up-right": {
-     "frame": 4,
+     "frame": 3,
+     "x": 55,
+     "y": 23,
+     "dx": 1,
+     "dy": -1,
+     "shot": "arcane-bolt"
+    }
+   },
+   "back": {
+    "down": {
+     "frame": 3,
+     "x": 27,
+     "y": 49,
+     "dx": 0,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "left": {
+     "frame": 3,
+     "x": 5,
+     "y": 33,
+     "dx": -1,
+     "dy": 0,
+     "shot": "arcane-spark"
+    },
+    "right": {
+     "frame": 3,
      "x": 58,
-     "y": 36,
+     "y": 34,
      "dx": 1,
      "dy": 0,
-     "shot": "arcane-bolt"
+     "shot": "arcane-spark"
+    },
+    "up": {
+     "frame": 3,
+     "x": 45,
+     "y": 16,
+     "dx": 0,
+     "dy": -1,
+     "shot": "arcane-spark"
+    },
+    "down-left": {
+     "frame": 3,
+     "x": 11,
+     "y": 45,
+     "dx": -1,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "down-right": {
+     "frame": 3,
+     "x": 50,
+     "y": 47,
+     "dx": 1,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "up-left": {
+     "frame": 3,
+     "x": 10,
+     "y": 23,
+     "dx": -1,
+     "dy": -1,
+     "shot": "arcane-spark"
+    },
+    "up-right": {
+     "frame": 3,
+     "x": 55,
+     "y": 23,
+     "dx": 1,
+     "dy": -1,
+     "shot": "arcane-spark"
+    }
+   },
+   "third": {
+    "down": {
+     "frame": 4,
+     "x": 15,
+     "y": 22,
+     "dx": 0,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "left": {
+     "frame": 4,
+     "x": 12,
+     "y": 21,
+     "dx": -1,
+     "dy": 0,
+     "shot": "rune-burst"
+    },
+    "right": {
+     "frame": 4,
+     "x": 51,
+     "y": 23,
+     "dx": 1,
+     "dy": 0,
+     "shot": "rune-burst"
+    },
+    "up": {
+     "frame": 4,
+     "x": 49,
+     "y": 21,
+     "dx": 0,
+     "dy": -1,
+     "shot": "rune-burst"
+    },
+    "down-left": {
+     "frame": 4,
+     "x": 14,
+     "y": 22,
+     "dx": -1,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "down-right": {
+     "frame": 4,
+     "x": 15,
+     "y": 23,
+     "dx": 1,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "up-left": {
+     "frame": 4,
+     "x": 49,
+     "y": 20,
+     "dx": -1,
+     "dy": -1,
+     "shot": "rune-burst"
+    },
+    "up-right": {
+     "frame": 4,
+     "x": 51,
+     "y": 23,
+     "dx": 1,
+     "dy": -1,
+     "shot": "rune-burst"
+    }
+   },
+   "cast": {
+    "down": {
+     "frame": 4,
+     "x": 27,
+     "y": 47,
+     "dx": 0,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "left": {
+     "frame": 4,
+     "x": 7,
+     "y": 33,
+     "dx": -1,
+     "dy": 0,
+     "shot": "lightning-lance"
+    },
+    "right": {
+     "frame": 4,
+     "x": 57,
+     "y": 34,
+     "dx": 1,
+     "dy": 0,
+     "shot": "lightning-lance"
+    },
+    "up": {
+     "frame": 4,
+     "x": 45,
+     "y": 18,
+     "dx": 0,
+     "dy": -1,
+     "shot": "lightning-lance"
+    },
+    "down-left": {
+     "frame": 4,
+     "x": 12,
+     "y": 44,
+     "dx": -1,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "down-right": {
+     "frame": 4,
+     "x": 49,
+     "y": 46,
+     "dx": 1,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "up-left": {
+     "frame": 4,
+     "x": 11,
+     "y": 24,
+     "dx": -1,
+     "dy": -1,
+     "shot": "lightning-lance"
+    },
+    "up-right": {
+     "frame": 4,
+     "x": 54,
+     "y": 24,
+     "dx": 1,
+     "dy": -1,
+     "shot": "lightning-lance"
     }
    },
    "run_attack": {
     "down": {
-     "frame": 4,
-     "x": 23,
-     "y": 58,
+     "frame": 3,
+     "x": 27,
+     "y": 48,
      "dx": 0,
      "dy": 1,
      "shot": "arcane-bolt"
     },
     "left": {
-     "frame": 4,
-     "x": 5,
-     "y": 34,
+     "frame": 3,
+     "x": 8,
+     "y": 33,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "right": {
-     "frame": 4,
-     "x": 58,
+     "frame": 3,
+     "x": 56,
      "y": 34,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "up": {
-     "frame": 4,
-     "x": 42,
-     "y": 8,
+     "frame": 3,
+     "x": 45,
+     "y": 17,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "down-left": {
-     "frame": 4,
-     "x": 5,
-     "y": 34,
+     "frame": 3,
+     "x": 13,
+     "y": 44,
      "dx": -1,
-     "dy": 0,
+     "dy": 1,
      "shot": "arcane-bolt"
     },
     "down-right": {
-     "frame": 4,
-     "x": 58,
-     "y": 34,
+     "frame": 3,
+     "x": 49,
+     "y": 47,
      "dx": 1,
-     "dy": 0,
+     "dy": 1,
      "shot": "arcane-bolt"
     },
     "up-left": {
-     "frame": 4,
-     "x": 5,
-     "y": 34,
+     "frame": 3,
+     "x": 11,
+     "y": 23,
      "dx": -1,
-     "dy": 0,
+     "dy": -1,
      "shot": "arcane-bolt"
     },
     "up-right": {
-     "frame": 4,
-     "x": 58,
+     "frame": 3,
+     "x": 54,
+     "y": 23,
+     "dx": 1,
+     "dy": -1,
+     "shot": "arcane-bolt"
+    }
+   },
+   "run_back": {
+    "down": {
+     "frame": 3,
+     "x": 27,
+     "y": 48,
+     "dx": 0,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "left": {
+     "frame": 3,
+     "x": 7,
+     "y": 33,
+     "dx": -1,
+     "dy": 0,
+     "shot": "arcane-spark"
+    },
+    "right": {
+     "frame": 3,
+     "x": 57,
      "y": 34,
      "dx": 1,
      "dy": 0,
-     "shot": "arcane-bolt"
+     "shot": "arcane-spark"
+    },
+    "up": {
+     "frame": 3,
+     "x": 45,
+     "y": 17,
+     "dx": 0,
+     "dy": -1,
+     "shot": "arcane-spark"
+    },
+    "down-left": {
+     "frame": 3,
+     "x": 12,
+     "y": 44,
+     "dx": -1,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "down-right": {
+     "frame": 3,
+     "x": 49,
+     "y": 47,
+     "dx": 1,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "up-left": {
+     "frame": 3,
+     "x": 11,
+     "y": 23,
+     "dx": -1,
+     "dy": -1,
+     "shot": "arcane-spark"
+    },
+    "up-right": {
+     "frame": 3,
+     "x": 54,
+     "y": 23,
+     "dx": 1,
+     "dy": -1,
+     "shot": "arcane-spark"
+    }
+   },
+   "run_third": {
+    "down": {
+     "frame": 4,
+     "x": 15,
+     "y": 19,
+     "dx": 0,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "left": {
+     "frame": 4,
+     "x": 13,
+     "y": 18,
+     "dx": -1,
+     "dy": 0,
+     "shot": "rune-burst"
+    },
+    "right": {
+     "frame": 4,
+     "x": 51,
+     "y": 20,
+     "dx": 1,
+     "dy": 0,
+     "shot": "rune-burst"
+    },
+    "up": {
+     "frame": 4,
+     "x": 49,
+     "y": 18,
+     "dx": 0,
+     "dy": -1,
+     "shot": "rune-burst"
+    },
+    "down-left": {
+     "frame": 4,
+     "x": 14,
+     "y": 19,
+     "dx": -1,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "down-right": {
+     "frame": 4,
+     "x": 15,
+     "y": 20,
+     "dx": 1,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "up-left": {
+     "frame": 4,
+     "x": 49,
+     "y": 17,
+     "dx": -1,
+     "dy": -1,
+     "shot": "rune-burst"
+    },
+    "up-right": {
+     "frame": 4,
+     "x": 50,
+     "y": 20,
+     "dx": 1,
+     "dy": -1,
+     "shot": "rune-burst"
+    }
+   },
+   "run_cast": {
+    "down": {
+     "frame": 4,
+     "x": 27,
+     "y": 47,
+     "dx": 0,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "left": {
+     "frame": 4,
+     "x": 9,
+     "y": 33,
+     "dx": -1,
+     "dy": 0,
+     "shot": "lightning-lance"
+    },
+    "right": {
+     "frame": 4,
+     "x": 55,
+     "y": 35,
+     "dx": 1,
+     "dy": 0,
+     "shot": "lightning-lance"
+    },
+    "up": {
+     "frame": 4,
+     "x": 45,
+     "y": 19,
+     "dx": 0,
+     "dy": -1,
+     "shot": "lightning-lance"
+    },
+    "down-left": {
+     "frame": 4,
+     "x": 13,
+     "y": 44,
+     "dx": -1,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "down-right": {
+     "frame": 4,
+     "x": 48,
+     "y": 46,
+     "dx": 1,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "up-left": {
+     "frame": 4,
+     "x": 12,
+     "y": 25,
+     "dx": -1,
+     "dy": -1,
+     "shot": "lightning-lance"
+    },
+    "up-right": {
+     "frame": 4,
+     "x": 53,
+     "y": 25,
+     "dx": 1,
+     "dy": -1,
+     "shot": "lightning-lance"
     }
    }
   },
   "crook-staff": {
    "attack": {
     "down": {
-     "frame": 4,
-     "x": 22,
-     "y": 60,
+     "frame": 3,
+     "x": 27,
+     "y": 49,
      "dx": 0,
      "dy": 1,
      "shot": "arcane-bolt"
     },
     "left": {
-     "frame": 4,
-     "x": 4,
-     "y": 36,
+     "frame": 3,
+     "x": 6,
+     "y": 33,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "right": {
-     "frame": 4,
-     "x": 59,
-     "y": 36,
+     "frame": 3,
+     "x": 58,
+     "y": 34,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "up": {
-     "frame": 4,
-     "x": 42,
-     "y": 8,
+     "frame": 3,
+     "x": 45,
+     "y": 16,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "down-left": {
-     "frame": 4,
-     "x": 4,
-     "y": 36,
+     "frame": 3,
+     "x": 12,
+     "y": 45,
      "dx": -1,
-     "dy": 0,
+     "dy": 1,
      "shot": "arcane-bolt"
     },
     "down-right": {
-     "frame": 4,
-     "x": 59,
-     "y": 36,
+     "frame": 3,
+     "x": 50,
+     "y": 47,
      "dx": 1,
-     "dy": 0,
+     "dy": 1,
      "shot": "arcane-bolt"
     },
     "up-left": {
-     "frame": 4,
-     "x": 4,
-     "y": 36,
+     "frame": 3,
+     "x": 10,
+     "y": 23,
      "dx": -1,
-     "dy": 0,
+     "dy": -1,
      "shot": "arcane-bolt"
     },
     "up-right": {
-     "frame": 4,
-     "x": 59,
-     "y": 36,
+     "frame": 3,
+     "x": 55,
+     "y": 23,
+     "dx": 1,
+     "dy": -1,
+     "shot": "arcane-bolt"
+    }
+   },
+   "back": {
+    "down": {
+     "frame": 3,
+     "x": 27,
+     "y": 49,
+     "dx": 0,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "left": {
+     "frame": 3,
+     "x": 5,
+     "y": 33,
+     "dx": -1,
+     "dy": 0,
+     "shot": "arcane-spark"
+    },
+    "right": {
+     "frame": 3,
+     "x": 58,
+     "y": 34,
      "dx": 1,
      "dy": 0,
-     "shot": "arcane-bolt"
+     "shot": "arcane-spark"
+    },
+    "up": {
+     "frame": 3,
+     "x": 45,
+     "y": 16,
+     "dx": 0,
+     "dy": -1,
+     "shot": "arcane-spark"
+    },
+    "down-left": {
+     "frame": 3,
+     "x": 11,
+     "y": 45,
+     "dx": -1,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "down-right": {
+     "frame": 3,
+     "x": 50,
+     "y": 47,
+     "dx": 1,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "up-left": {
+     "frame": 3,
+     "x": 10,
+     "y": 23,
+     "dx": -1,
+     "dy": -1,
+     "shot": "arcane-spark"
+    },
+    "up-right": {
+     "frame": 3,
+     "x": 55,
+     "y": 23,
+     "dx": 1,
+     "dy": -1,
+     "shot": "arcane-spark"
+    }
+   },
+   "third": {
+    "down": {
+     "frame": 4,
+     "x": 15,
+     "y": 22,
+     "dx": 0,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "left": {
+     "frame": 4,
+     "x": 12,
+     "y": 21,
+     "dx": -1,
+     "dy": 0,
+     "shot": "rune-burst"
+    },
+    "right": {
+     "frame": 4,
+     "x": 51,
+     "y": 23,
+     "dx": 1,
+     "dy": 0,
+     "shot": "rune-burst"
+    },
+    "up": {
+     "frame": 4,
+     "x": 49,
+     "y": 21,
+     "dx": 0,
+     "dy": -1,
+     "shot": "rune-burst"
+    },
+    "down-left": {
+     "frame": 4,
+     "x": 14,
+     "y": 22,
+     "dx": -1,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "down-right": {
+     "frame": 4,
+     "x": 15,
+     "y": 23,
+     "dx": 1,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "up-left": {
+     "frame": 4,
+     "x": 49,
+     "y": 20,
+     "dx": -1,
+     "dy": -1,
+     "shot": "rune-burst"
+    },
+    "up-right": {
+     "frame": 4,
+     "x": 51,
+     "y": 23,
+     "dx": 1,
+     "dy": -1,
+     "shot": "rune-burst"
+    }
+   },
+   "cast": {
+    "down": {
+     "frame": 4,
+     "x": 27,
+     "y": 47,
+     "dx": 0,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "left": {
+     "frame": 4,
+     "x": 7,
+     "y": 33,
+     "dx": -1,
+     "dy": 0,
+     "shot": "lightning-lance"
+    },
+    "right": {
+     "frame": 4,
+     "x": 57,
+     "y": 34,
+     "dx": 1,
+     "dy": 0,
+     "shot": "lightning-lance"
+    },
+    "up": {
+     "frame": 4,
+     "x": 45,
+     "y": 18,
+     "dx": 0,
+     "dy": -1,
+     "shot": "lightning-lance"
+    },
+    "down-left": {
+     "frame": 4,
+     "x": 12,
+     "y": 44,
+     "dx": -1,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "down-right": {
+     "frame": 4,
+     "x": 49,
+     "y": 46,
+     "dx": 1,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "up-left": {
+     "frame": 4,
+     "x": 11,
+     "y": 24,
+     "dx": -1,
+     "dy": -1,
+     "shot": "lightning-lance"
+    },
+    "up-right": {
+     "frame": 4,
+     "x": 54,
+     "y": 24,
+     "dx": 1,
+     "dy": -1,
+     "shot": "lightning-lance"
     }
    },
    "run_attack": {
     "down": {
-     "frame": 4,
-     "x": 22,
-     "y": 59,
+     "frame": 3,
+     "x": 27,
+     "y": 48,
      "dx": 0,
      "dy": 1,
      "shot": "arcane-bolt"
     },
     "left": {
-     "frame": 4,
-     "x": 4,
-     "y": 34,
+     "frame": 3,
+     "x": 8,
+     "y": 33,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "right": {
-     "frame": 4,
-     "x": 59,
+     "frame": 3,
+     "x": 56,
      "y": 34,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "up": {
-     "frame": 4,
-     "x": 42,
-     "y": 7,
+     "frame": 3,
+     "x": 45,
+     "y": 17,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "down-left": {
-     "frame": 4,
-     "x": 4,
-     "y": 34,
+     "frame": 3,
+     "x": 13,
+     "y": 44,
      "dx": -1,
-     "dy": 0,
+     "dy": 1,
      "shot": "arcane-bolt"
     },
     "down-right": {
-     "frame": 4,
-     "x": 59,
-     "y": 34,
+     "frame": 3,
+     "x": 49,
+     "y": 47,
      "dx": 1,
-     "dy": 0,
+     "dy": 1,
      "shot": "arcane-bolt"
     },
     "up-left": {
-     "frame": 4,
-     "x": 4,
-     "y": 34,
+     "frame": 3,
+     "x": 11,
+     "y": 23,
      "dx": -1,
-     "dy": 0,
+     "dy": -1,
      "shot": "arcane-bolt"
     },
     "up-right": {
-     "frame": 4,
-     "x": 59,
+     "frame": 3,
+     "x": 54,
+     "y": 23,
+     "dx": 1,
+     "dy": -1,
+     "shot": "arcane-bolt"
+    }
+   },
+   "run_back": {
+    "down": {
+     "frame": 3,
+     "x": 27,
+     "y": 48,
+     "dx": 0,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "left": {
+     "frame": 3,
+     "x": 7,
+     "y": 33,
+     "dx": -1,
+     "dy": 0,
+     "shot": "arcane-spark"
+    },
+    "right": {
+     "frame": 3,
+     "x": 57,
      "y": 34,
      "dx": 1,
      "dy": 0,
-     "shot": "arcane-bolt"
+     "shot": "arcane-spark"
+    },
+    "up": {
+     "frame": 3,
+     "x": 45,
+     "y": 17,
+     "dx": 0,
+     "dy": -1,
+     "shot": "arcane-spark"
+    },
+    "down-left": {
+     "frame": 3,
+     "x": 12,
+     "y": 44,
+     "dx": -1,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "down-right": {
+     "frame": 3,
+     "x": 49,
+     "y": 47,
+     "dx": 1,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "up-left": {
+     "frame": 3,
+     "x": 11,
+     "y": 23,
+     "dx": -1,
+     "dy": -1,
+     "shot": "arcane-spark"
+    },
+    "up-right": {
+     "frame": 3,
+     "x": 54,
+     "y": 23,
+     "dx": 1,
+     "dy": -1,
+     "shot": "arcane-spark"
+    }
+   },
+   "run_third": {
+    "down": {
+     "frame": 4,
+     "x": 15,
+     "y": 19,
+     "dx": 0,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "left": {
+     "frame": 4,
+     "x": 13,
+     "y": 18,
+     "dx": -1,
+     "dy": 0,
+     "shot": "rune-burst"
+    },
+    "right": {
+     "frame": 4,
+     "x": 51,
+     "y": 20,
+     "dx": 1,
+     "dy": 0,
+     "shot": "rune-burst"
+    },
+    "up": {
+     "frame": 4,
+     "x": 49,
+     "y": 18,
+     "dx": 0,
+     "dy": -1,
+     "shot": "rune-burst"
+    },
+    "down-left": {
+     "frame": 4,
+     "x": 14,
+     "y": 19,
+     "dx": -1,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "down-right": {
+     "frame": 4,
+     "x": 15,
+     "y": 20,
+     "dx": 1,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "up-left": {
+     "frame": 4,
+     "x": 49,
+     "y": 17,
+     "dx": -1,
+     "dy": -1,
+     "shot": "rune-burst"
+    },
+    "up-right": {
+     "frame": 4,
+     "x": 50,
+     "y": 20,
+     "dx": 1,
+     "dy": -1,
+     "shot": "rune-burst"
+    }
+   },
+   "run_cast": {
+    "down": {
+     "frame": 4,
+     "x": 27,
+     "y": 47,
+     "dx": 0,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "left": {
+     "frame": 4,
+     "x": 9,
+     "y": 33,
+     "dx": -1,
+     "dy": 0,
+     "shot": "lightning-lance"
+    },
+    "right": {
+     "frame": 4,
+     "x": 55,
+     "y": 35,
+     "dx": 1,
+     "dy": 0,
+     "shot": "lightning-lance"
+    },
+    "up": {
+     "frame": 4,
+     "x": 45,
+     "y": 19,
+     "dx": 0,
+     "dy": -1,
+     "shot": "lightning-lance"
+    },
+    "down-left": {
+     "frame": 4,
+     "x": 13,
+     "y": 44,
+     "dx": -1,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "down-right": {
+     "frame": 4,
+     "x": 48,
+     "y": 46,
+     "dx": 1,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "up-left": {
+     "frame": 4,
+     "x": 12,
+     "y": 25,
+     "dx": -1,
+     "dy": -1,
+     "shot": "lightning-lance"
+    },
+    "up-right": {
+     "frame": 4,
+     "x": 53,
+     "y": 25,
+     "dx": 1,
+     "dy": -1,
+     "shot": "lightning-lance"
     }
    }
   },
   "orb-staff": {
    "attack": {
     "down": {
-     "frame": 4,
-     "x": 22,
-     "y": 60,
+     "frame": 3,
+     "x": 27,
+     "y": 49,
      "dx": 0,
      "dy": 1,
      "shot": "arcane-bolt"
     },
     "left": {
-     "frame": 4,
-     "x": 4,
-     "y": 36,
+     "frame": 3,
+     "x": 6,
+     "y": 33,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "right": {
-     "frame": 4,
-     "x": 59,
-     "y": 36,
+     "frame": 3,
+     "x": 58,
+     "y": 34,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "up": {
-     "frame": 4,
-     "x": 42,
-     "y": 8,
+     "frame": 3,
+     "x": 45,
+     "y": 16,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "down-left": {
-     "frame": 4,
-     "x": 4,
-     "y": 36,
+     "frame": 3,
+     "x": 12,
+     "y": 45,
      "dx": -1,
-     "dy": 0,
+     "dy": 1,
      "shot": "arcane-bolt"
     },
     "down-right": {
-     "frame": 4,
-     "x": 59,
-     "y": 36,
+     "frame": 3,
+     "x": 50,
+     "y": 47,
      "dx": 1,
-     "dy": 0,
+     "dy": 1,
      "shot": "arcane-bolt"
     },
     "up-left": {
-     "frame": 4,
-     "x": 4,
-     "y": 36,
+     "frame": 3,
+     "x": 10,
+     "y": 23,
      "dx": -1,
-     "dy": 0,
+     "dy": -1,
      "shot": "arcane-bolt"
     },
     "up-right": {
-     "frame": 4,
-     "x": 59,
-     "y": 36,
+     "frame": 3,
+     "x": 55,
+     "y": 23,
+     "dx": 1,
+     "dy": -1,
+     "shot": "arcane-bolt"
+    }
+   },
+   "back": {
+    "down": {
+     "frame": 3,
+     "x": 27,
+     "y": 49,
+     "dx": 0,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "left": {
+     "frame": 3,
+     "x": 5,
+     "y": 33,
+     "dx": -1,
+     "dy": 0,
+     "shot": "arcane-spark"
+    },
+    "right": {
+     "frame": 3,
+     "x": 58,
+     "y": 34,
      "dx": 1,
      "dy": 0,
-     "shot": "arcane-bolt"
+     "shot": "arcane-spark"
+    },
+    "up": {
+     "frame": 3,
+     "x": 45,
+     "y": 16,
+     "dx": 0,
+     "dy": -1,
+     "shot": "arcane-spark"
+    },
+    "down-left": {
+     "frame": 3,
+     "x": 11,
+     "y": 45,
+     "dx": -1,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "down-right": {
+     "frame": 3,
+     "x": 50,
+     "y": 47,
+     "dx": 1,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "up-left": {
+     "frame": 3,
+     "x": 10,
+     "y": 23,
+     "dx": -1,
+     "dy": -1,
+     "shot": "arcane-spark"
+    },
+    "up-right": {
+     "frame": 3,
+     "x": 55,
+     "y": 23,
+     "dx": 1,
+     "dy": -1,
+     "shot": "arcane-spark"
+    }
+   },
+   "third": {
+    "down": {
+     "frame": 4,
+     "x": 15,
+     "y": 22,
+     "dx": 0,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "left": {
+     "frame": 4,
+     "x": 12,
+     "y": 21,
+     "dx": -1,
+     "dy": 0,
+     "shot": "rune-burst"
+    },
+    "right": {
+     "frame": 4,
+     "x": 51,
+     "y": 23,
+     "dx": 1,
+     "dy": 0,
+     "shot": "rune-burst"
+    },
+    "up": {
+     "frame": 4,
+     "x": 49,
+     "y": 21,
+     "dx": 0,
+     "dy": -1,
+     "shot": "rune-burst"
+    },
+    "down-left": {
+     "frame": 4,
+     "x": 14,
+     "y": 22,
+     "dx": -1,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "down-right": {
+     "frame": 4,
+     "x": 15,
+     "y": 23,
+     "dx": 1,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "up-left": {
+     "frame": 4,
+     "x": 49,
+     "y": 20,
+     "dx": -1,
+     "dy": -1,
+     "shot": "rune-burst"
+    },
+    "up-right": {
+     "frame": 4,
+     "x": 51,
+     "y": 23,
+     "dx": 1,
+     "dy": -1,
+     "shot": "rune-burst"
+    }
+   },
+   "cast": {
+    "down": {
+     "frame": 4,
+     "x": 27,
+     "y": 47,
+     "dx": 0,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "left": {
+     "frame": 4,
+     "x": 7,
+     "y": 33,
+     "dx": -1,
+     "dy": 0,
+     "shot": "lightning-lance"
+    },
+    "right": {
+     "frame": 4,
+     "x": 57,
+     "y": 34,
+     "dx": 1,
+     "dy": 0,
+     "shot": "lightning-lance"
+    },
+    "up": {
+     "frame": 4,
+     "x": 45,
+     "y": 18,
+     "dx": 0,
+     "dy": -1,
+     "shot": "lightning-lance"
+    },
+    "down-left": {
+     "frame": 4,
+     "x": 12,
+     "y": 44,
+     "dx": -1,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "down-right": {
+     "frame": 4,
+     "x": 49,
+     "y": 46,
+     "dx": 1,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "up-left": {
+     "frame": 4,
+     "x": 11,
+     "y": 24,
+     "dx": -1,
+     "dy": -1,
+     "shot": "lightning-lance"
+    },
+    "up-right": {
+     "frame": 4,
+     "x": 54,
+     "y": 24,
+     "dx": 1,
+     "dy": -1,
+     "shot": "lightning-lance"
     }
    },
    "run_attack": {
     "down": {
-     "frame": 4,
-     "x": 22,
-     "y": 59,
+     "frame": 3,
+     "x": 27,
+     "y": 48,
      "dx": 0,
      "dy": 1,
      "shot": "arcane-bolt"
     },
     "left": {
-     "frame": 4,
-     "x": 4,
-     "y": 34,
+     "frame": 3,
+     "x": 8,
+     "y": 33,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "right": {
-     "frame": 4,
-     "x": 59,
+     "frame": 3,
+     "x": 56,
      "y": 34,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "up": {
-     "frame": 4,
-     "x": 42,
-     "y": 7,
+     "frame": 3,
+     "x": 45,
+     "y": 17,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "down-left": {
-     "frame": 4,
-     "x": 4,
-     "y": 34,
+     "frame": 3,
+     "x": 13,
+     "y": 44,
      "dx": -1,
-     "dy": 0,
+     "dy": 1,
      "shot": "arcane-bolt"
     },
     "down-right": {
-     "frame": 4,
-     "x": 59,
-     "y": 34,
+     "frame": 3,
+     "x": 49,
+     "y": 47,
      "dx": 1,
-     "dy": 0,
+     "dy": 1,
      "shot": "arcane-bolt"
     },
     "up-left": {
-     "frame": 4,
-     "x": 4,
-     "y": 34,
+     "frame": 3,
+     "x": 11,
+     "y": 23,
      "dx": -1,
-     "dy": 0,
+     "dy": -1,
      "shot": "arcane-bolt"
     },
     "up-right": {
-     "frame": 4,
-     "x": 59,
+     "frame": 3,
+     "x": 54,
+     "y": 23,
+     "dx": 1,
+     "dy": -1,
+     "shot": "arcane-bolt"
+    }
+   },
+   "run_back": {
+    "down": {
+     "frame": 3,
+     "x": 27,
+     "y": 48,
+     "dx": 0,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "left": {
+     "frame": 3,
+     "x": 7,
+     "y": 33,
+     "dx": -1,
+     "dy": 0,
+     "shot": "arcane-spark"
+    },
+    "right": {
+     "frame": 3,
+     "x": 57,
      "y": 34,
      "dx": 1,
      "dy": 0,
-     "shot": "arcane-bolt"
+     "shot": "arcane-spark"
+    },
+    "up": {
+     "frame": 3,
+     "x": 45,
+     "y": 17,
+     "dx": 0,
+     "dy": -1,
+     "shot": "arcane-spark"
+    },
+    "down-left": {
+     "frame": 3,
+     "x": 12,
+     "y": 44,
+     "dx": -1,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "down-right": {
+     "frame": 3,
+     "x": 49,
+     "y": 47,
+     "dx": 1,
+     "dy": 1,
+     "shot": "arcane-spark"
+    },
+    "up-left": {
+     "frame": 3,
+     "x": 11,
+     "y": 23,
+     "dx": -1,
+     "dy": -1,
+     "shot": "arcane-spark"
+    },
+    "up-right": {
+     "frame": 3,
+     "x": 54,
+     "y": 23,
+     "dx": 1,
+     "dy": -1,
+     "shot": "arcane-spark"
+    }
+   },
+   "run_third": {
+    "down": {
+     "frame": 4,
+     "x": 15,
+     "y": 19,
+     "dx": 0,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "left": {
+     "frame": 4,
+     "x": 13,
+     "y": 18,
+     "dx": -1,
+     "dy": 0,
+     "shot": "rune-burst"
+    },
+    "right": {
+     "frame": 4,
+     "x": 51,
+     "y": 20,
+     "dx": 1,
+     "dy": 0,
+     "shot": "rune-burst"
+    },
+    "up": {
+     "frame": 4,
+     "x": 49,
+     "y": 18,
+     "dx": 0,
+     "dy": -1,
+     "shot": "rune-burst"
+    },
+    "down-left": {
+     "frame": 4,
+     "x": 14,
+     "y": 19,
+     "dx": -1,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "down-right": {
+     "frame": 4,
+     "x": 15,
+     "y": 20,
+     "dx": 1,
+     "dy": 1,
+     "shot": "rune-burst"
+    },
+    "up-left": {
+     "frame": 4,
+     "x": 49,
+     "y": 17,
+     "dx": -1,
+     "dy": -1,
+     "shot": "rune-burst"
+    },
+    "up-right": {
+     "frame": 4,
+     "x": 50,
+     "y": 20,
+     "dx": 1,
+     "dy": -1,
+     "shot": "rune-burst"
+    }
+   },
+   "run_cast": {
+    "down": {
+     "frame": 4,
+     "x": 27,
+     "y": 47,
+     "dx": 0,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "left": {
+     "frame": 4,
+     "x": 9,
+     "y": 33,
+     "dx": -1,
+     "dy": 0,
+     "shot": "lightning-lance"
+    },
+    "right": {
+     "frame": 4,
+     "x": 55,
+     "y": 35,
+     "dx": 1,
+     "dy": 0,
+     "shot": "lightning-lance"
+    },
+    "up": {
+     "frame": 4,
+     "x": 45,
+     "y": 19,
+     "dx": 0,
+     "dy": -1,
+     "shot": "lightning-lance"
+    },
+    "down-left": {
+     "frame": 4,
+     "x": 13,
+     "y": 44,
+     "dx": -1,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "down-right": {
+     "frame": 4,
+     "x": 48,
+     "y": 46,
+     "dx": 1,
+     "dy": 1,
+     "shot": "lightning-lance"
+    },
+    "up-left": {
+     "frame": 4,
+     "x": 12,
+     "y": 25,
+     "dx": -1,
+     "dy": -1,
+     "shot": "lightning-lance"
+    },
+    "up-right": {
+     "frame": 4,
+     "x": 53,
+     "y": 25,
+     "dx": 1,
+     "dy": -1,
+     "shot": "lightning-lance"
     }
    }
   },

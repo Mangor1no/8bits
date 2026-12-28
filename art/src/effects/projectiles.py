@@ -288,7 +288,7 @@ def draw_lightning_lance(f, o, u, i):
 
 
 def draw_arcane_hit(f, o, i):
-    """An Arcane shot landing (for the previews; the game plays CraftPix's cp-arcane-pop)."""
+    """An Arcane shot landing (for the previews; the game plays volt-hit)."""
     burst(f, o, i, 6, ARC, rays=6, reach=8, core=3, ring_at=6)
 
 
@@ -352,7 +352,7 @@ IMPACTS = {imp.name: imp for imp in [
     Impact('slash-hit', 'pixellab', 7, fps=16),
     Impact('smash-hit', 'pixellab', 8, size=40, fps=16),
     Impact('fox-hit', 'pixellab', 8, size=40, fps=16),
-    Impact('arcane-hit', draw_arcane_hit, 6, size=32, fps=16),       # the Mage's shots (the game: cp-arcane-pop)
+    Impact('arcane-hit', draw_arcane_hit, 6, size=32, fps=16),       # the Mage's shots (the game: volt-hit)
     Impact('icebreak', 'pixellab', 12, size=112, fps=20),
     # the other five classes' basics (class-paths.md: Basics); placed with their anchor on the cell centre
     Impact('shield-bash', 'pixellab', 8, size=80, fps=16),        # Knight finisher, on the target
@@ -376,11 +376,11 @@ PROJECTILES = [
     Projectile('bolt', 'Crossbow bolt', 'Artificer: basic attack (crossbow)', 'pixellab', 2, lead=6,
                speed=14, impact='bolt-hit'),
     Projectile('arcane-bolt', 'Arcane bolt', 'Mage: combo hit 1 and half charge (staff)', draw_arcane_bolt, 4,
-               lead=6, speed=10, impact='arcane-hit'),
-    Projectile('arcane-spark', 'Spark Fan', 'Mage: combo hit 2 (staff)', draw_arcane_spark, 2, lead=4, speed=12,
+               lead=6, speed=20, impact='arcane-hit'),
+    Projectile('arcane-spark', 'Spark Fan', 'Mage: combo hit 2 (staff)', draw_arcane_spark, 2, lead=4, speed=18,
                impact='arcane-hit', notes='three in a 30 degree fan from the staff, 4 tiles; 1 Static each'),
     Projectile('lightning-lance', 'Lightning Lance', 'Mage: full charge (staff)', draw_lightning_lance, 4,
-               size=48, lead=14, speed=18, impact='arcane-hit', pierce=True,
+               size=48, lead=14, speed=34, impact='arcane-hit', pierce=True,
                notes='a spear of lightning from the staff along 12 tiles, through everything; 2 Static on each'),
     Projectile('shadow-bolt', 'Shadow bolt', 'Shadows: the Shooter archetype', 'pixellab', 8, lead=4,
                speed=4.5, impact='shadow-hit', notes='slower than Lio runs, so it can be walked out of'),

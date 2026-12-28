@@ -84,7 +84,7 @@ def fitted(name, pose):
         return hidden(name, pose)
     if pose.holds in gear.BOWS:
         return one_piece(name, pose)
-    if pose.holds not in gear.HEAVY or pose.dropped or pose.butt is not None:
+    if pose.holds not in gear.HEAVY and pose.holds not in gear.STAVES or pose.dropped or pose.butt is not None:
         return pose
     q = staged(name, pose)
     if 'blade' in q.gone:

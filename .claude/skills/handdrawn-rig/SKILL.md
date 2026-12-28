@@ -975,9 +975,9 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
 - **Words stand beside him, on the calm floor**, and at the end over the two of them. The six stand round them in half a circle, open towards us, so that nobody is before the two faces.
 - **Read the story again before you write a number down.** "For three hundred years he has carried all of it" stood in three files. The story says that he died fifty years ago.
 
-## Lio himself (the Knight, the Breaker, the Assassin and the Archer, 2026-12-28; the other classes follow)
-`src/handdrawn/lio/`: his body from solids as the last bosses' (`loft`, `rod`, `ball`), his head by the pixel, one set of poses for eight true views, 107 drawings a view. From `art/src`: `python3 -m handdrawn.lio.sheets knight|heavy|daggers|bow` (a minute after
-a change of the drawing code, seconds after one of a pose), `python3 -m handdrawn.lio.order knight|heavy|daggers|bow`, `python3 -m handdrawn.lio.points` (where the point of what he holds is, and where his arrows leave). His size, his cell and his look are the old hero's: the user wants him better, not other.
+## Lio himself (the Knight, the Breaker, the Assassin, the Archer and the Mage, 2026-12-28; the other classes follow)
+`src/handdrawn/lio/`: his body from solids as the last bosses' (`loft`, `rod`, `ball`), his head by the pixel, one set of poses for eight true views, 107 drawings a view. From `art/src`: `python3 -m handdrawn.lio.sheets knight|heavy|daggers|bow|staff` (a minute after
+a change of the drawing code, seconds after one of a pose), `python3 -m handdrawn.lio.order knight|heavy|daggers|bow|staff`, `python3 -m handdrawn.lio.points` (where the point of what he holds is, and where his arrows and bolts leave). His size, his cell and his look are the old hero's: the user wants him better, not other.
 - **A head this small is painted, never worked out** (`heads.py`). The first one was made of solids: his hair was another heap of strands in each drawing, his eyes were pressed under a low fringe, and the verdict was "I hate that face" and
   "It's worse than the old face". Now skull, hair and face are maps of letters, five turns of each, three of them mirrored, moved by whole pixels only. Bowed, hair and face come down over the skull and the chin stays; long hair swings row by row.
 - **A head is a ball** ("it's still flat like a rectangle from my perspective"). It had a level crown, straight sides, 21 px wide and 16 high over the scarf, one brown nearly everywhere: a box, though every feature on it was right by then.
@@ -1031,6 +1031,19 @@ a change of the drawing code, seconds after one of a pose), `python3 -m handdraw
   - An eye in the sky has a round black pupil and one glint. A cross of light in it is a headlamp.
   - Venom's ground: moss with holes in it, vines, one flower no wider than he is. Nearly black, it was a pit. Puffs all alike in a ring are beads: uneven ones, that crumble.
   - What holds an enemy must be where he is: his knockback went on after the pin, and the arrow stood beside him (`e.kb = null`). A tint over a whole figure looks like glass; the effect at his feet says it (0.12, venom 0.24).
+- **A staff** (`mage.py`): one hand has it, by a third of its length, and the other one points. Its head goes first and in a bow, for what is in it has to be flung; its foot stays on the ground where he leans on it, however he breathes. In each view it leans
+  another way (`see`), or it is a bar across his face or a stump.
+- **What the Mage's lightning taught** (`_volt.js`, `_cloud.js`, `page/js/combat-volt.js`):
+  - A bolt is a way of long straight pieces with sharp turns, a few forks, thick at its root. It never takes the same way twice: while it is hot (0.17 s) it is struck anew every 50 ms, then it cools and breaks up from its middle. Out of the sky a thin one runs ahead of it (42 ms).
+    Its last pieces have no dark edge, or they are beads on a string.
+  - What it leaves has to be seen as a whole: the chain stands until the last leap has landed, each piece thicker than the one before.
+  - A rune circle writes itself: a point of light goes round, then the signs one after another, then the star. The signs stay upright as it turns, or nobody can read them.
+  - Many small hits a second (the ball's) take a small star at the end of the bolt, no effect with a light of its own: with those the ball was gone in a white square.
+  - One-shots that a loop takes over from need `softEnd: false` in their `meta`. They fade in their last four drawings otherwise, and the circle turned grey before it began to turn.
+  - The field: one darkness takes over from the other where that one is (`cbDim`), or it lights up between them; and it flashes with a crushing blow once in 0.65 s at the most, however many there are.
+  - What is seen to touch somebody hurts them. The chain's bolt reached farther than its rule, and an orc stood in it unharmed.
+  - A storm cloud of round balls is a wall of boulders. Scalloped edges, small pale puffs low down that catch the light from below, thin lit rims, and it hangs over the field's upper edge.
+- **Names in `cb.objs`**: the arenas ask things there for `goes`, `stands`, `burst`, `ring`, `born`, `lights`, `over` … and call them. Before a thing of the hero's gets a new function or mark, `grep` the page for that name: `o.goes` broke the Bog Wyrm's end.
 - **What lies on the ground after the fall is the longest thing in the cell.** Nobody saw that the bow's lower limb was cut off. Ask the sheets which drawings touch the edge of their cell, for every weapon and every kind of hair.
 - **A companion is a figure of the fight, not a picture laid over it** (`foxNew` in `page/js/combat-fox.js`): it stands in the order of depth, comes out of something (a ring of flames that stand up first, a tenth of a second before it), runs, bites, comes back, goes.
 - **A slim animal on four legs, seen end-on, is a totem pole** (`handdrawn/fox.py`). From the front and from behind draw it one and a half times as broad, its tail beside it and swinging once a stride, its cheeks' ruff out, eyes and nose by the pixel. Ears laid flat from behind make a box of its
@@ -1265,4 +1278,4 @@ a change of the drawing code, seconds after one of a pose), `python3 -m handdraw
 - 2026-12-28: Lio himself, the Knight first: "Let's work on the main character, I think we need to upgrade its style & vfx like we did with the bosses". 107 drawings a view, 856 in all, in eight ranks, two faces, six kinds of hair and with three swords
   (idle 10, step 5, run 8, attack 8, back 8, third 8, run_attack 8, run_back 8, run_third 8, hold 8, cast 8, run_cast 8, hurt 5, death 7), nine new effects. The face was turned down twice and painted anew by hand, then the side view's eye and hair, then
   the whole head, "flat like a rectangle", as a ball with one light on it, in all six kinds of hair. Then the Breaker (page 49): the same 107 drawings with six weapons in two hands, thirteen effects of ice. Then the Assassin (page 50): three pairs of blades, thirty effects of fire, claws and shadow, and
-  a fox of 112 drawings that runs beside him. Then the Archer (page 51): three bows, twenty-four effects of starlight and nightshade, and arrows that leave stars behind them. The staff, the crossbow and the plain sword are still the old hero.
+  a fox of 112 drawings that runs beside him. Then the Archer (page 51): three bows, twenty-four effects of starlight and nightshade, and arrows that leave stars behind them. Then the Mage (page 52): three staves, twenty-eight effects of lightning and cloud, and bolts drawn as they fall. The crossbow and the plain sword are still the old hero.

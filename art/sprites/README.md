@@ -23,8 +23,8 @@ Previews of all of it are in [`../previews/`](../previews/).
   crouches, rises onto his toes with his weapon up, a ball of light gathering over his head, and
   releases it on frame index 4 (like an attack's hit) with a ring of light on the ground. Every
   stance has it. Companions keep the 24 rows.
-- **The Knight, the Breaker, the Assassin and the Archer are drawn anew** (2026-12-28, `src/handdrawn/lio`; the other classes follow) and have 14
-  actions: `knight/`, `heavy/`, `daggers/`, `bow/`, their fifteen weapons in `weapons/` and `full/` are 20 columns wide, 7 blocks of 8 rows,
+- **The Knight, the Breaker, the Assassin, the Archer and the Mage are drawn anew** (2026-12-28, `src/handdrawn/lio`; the other two follow) and have 14
+  actions: `knight/`, `heavy/`, `daggers/`, `bow/`, `staff/`, their eighteen weapons in `weapons/` and `full/` are 20 columns wide, 7 blocks of 8 rows,
   two actions side by side in a block, the second from column 10: idle 10 + step 5, run 8 + back 8,
   attack 8 + third 8, run attack 8 + run back 8, hurt 5 + run third 8, death 7 + hold 8, cast 8 + run cast 8.
 - **Suggested frame times (ms):** idle 140, run 90, attack 80, run attack 80, hurt 100, death 140,
@@ -36,12 +36,12 @@ Previews of all of it are in [`../previews/`](../previews/).
 |---|---|
 | `full/<face>-<rank>.png` | The whole hero as a Knight with his broadsword and his face's starting hair, all in one sheet (`male-wick` … `female-keeper`): the game plays these. |
 | `<stance>/base/<face>-<rank>.png` | The body and that rank's outfit: no hair, no weapon. Stances: `sword` (no class), `knight`, `heavy`, `daggers`, `bow`, `staff`, `crossbow`. |
-| `<stance>/hair/<style>-<rank>.png` | One hair style alone, for either face. That of the Knight, the Breaker, the Assassin and the Archer goes with every rank: `<stance>/hair/<style>.png`. |
+| `<stance>/hair/<style>-<rank>.png` | One hair style alone, for either face. That of the five redrawn classes goes with every rank: `<stance>/hair/<style>.png`. |
 | `weapons/<weapon>-back.png`, `weapons/<weapon>-front.png` | The weapon behind him and in front of him, with its own effects (slash arcs, cracks, the release of a shot). The same for every face, rank and hair. |
-| `power/<weapon>/<rank>.png` | Rank power over the attack and run-attack rows, from Spark up (Wick has none). Laid out like the hero sheets (56 rows). Not for the Knight, the Breaker, the Assassin and the Archer: their rank is in the light of their effects. |
-| `points.json` | The Knight, the Breaker, the Assassin and the Archer: where the tip of each sword or dagger, the head of each axe and hammer, or the point of the arrow on each bow is while he holds a charge, per direction, from the anchor: the star that says it is full sits there. |
+| `power/<weapon>/<rank>.png` | Rank power over the attack and run-attack rows, from Spark up (Wick has none). Laid out like the hero sheets (56 rows). Not for the five redrawn classes: their rank is in the light of their effects. |
+| `points.json` | The five redrawn classes: where the tip of each sword or dagger, the head of each axe, hammer and staff, or the point of the arrow on each bow is while he holds a charge, per direction, from the anchor: the star that says it is full sits there. |
 | `aura/<rank>.png` | The aura circle, Blaze up: 3 frames of 64 × 56, looping, drawn under the hero at the same anchor. |
-| `projectile-spawns.json` | For each ranged weapon, action and direction: the frame the shot leaves on, where its head starts (x, y in the cell) and which way it flies. The bows' come from `handdrawn/lio/points.py`: the point of the arrow as it was on the string. |
+| `projectile-spawns.json` | For each ranged weapon, action and direction: the frame the shot leaves on, where its head starts (x, y in the cell) and which way it flies. The bows' and the staves' come from `handdrawn/lio/points.py`: the point of the arrow as it was on the string, the head of the staff as it stops. |
 
 **Draw order:** aura → weapon back → base → hair → weapon front → rank power. Any weapon goes with
 any face, rank and hair.
@@ -69,7 +69,7 @@ effect's frame size, anchor, rows, fps and segments.
 | Path | What |
 |---|---|
 | `arts/<name>-back.png`, `arts/<name>-front.png` | An effect round the hero, drawn under him (back) and over him (front), its anchor on his. **Swings** (`shield-charge`, `cleave`, `flare-slash`, `dawnbreaker-cut`): 192 × 160, one row per direction, played frame for frame with his attack (Shield Charge with his run attack, the game sliding him). **Avalanche Rift** (`avalanche-rift`): 224 × 224, one row per direction, from his frame index 4; the rift runs 5 tiles along his aim. **Round him** (`ground-slam`, `whirlwind`, `blood-rush`, `hallowed-ground`, `wickhaven-stand`, `beacon`): one row, starting on his frame index 4. |
-| `arts/<name>.png` | An effect that is not on him: `starfall-zone` (on the ground where the arrows fall), `venom-cloud` (on the ground where the Venom Arrow hit), `mine-armed` (a Clockwork Mine where it landed: start, then blinking till it goes off), `rend-flurry` (over the target). The Mage's effects are CraftPix's, in `craftpix/` (`craftpix.json`). |
+| `arts/<name>.png` | An effect that is not on him: `starfall-zone` (on the ground where the arrows fall), `venom-cloud` (on the ground where the Venom Arrow hit), `mine-armed` (a Clockwork Mine where it landed: start, then blinking till it goes off), `rend-flurry` (over the target). |
 | `arts/fox-step.png` | The Fox Step streak under him while he dashes: 16 directions × 4 frames, 96 × 96, centred on his anchor. |
 
 Some effects have **segments** (`start`, `loop`, `end`): play the start once, loop while the Art
@@ -85,10 +85,7 @@ tint and damage-number size the game applies on a hit). Every stance has its set
 charge has a `kind`: `shot` (projectiles from the weapon's spawn point), `melee` (a reach and an arc;
 its impact plays on each enemy hit), `ground` (an impact on the ground under the target, or a set
 distance ahead) or `dash` (he moves along the aim and hits what he passes). The Mage's
-pieces: `projectiles/arcane-bolt.png`, `projectiles/arcane-spark.png`, `projectiles/lightning-lance.png`
-(drawn in code), from `runes/`: `rune-s` (the rune he leaves, and Rune Burst's flash), and from `craftpix/`: `cp-rune-burst` (the finisher, on the ground under the target),
-`cp-blink` (where he Blinks from and to), `cp-arcane-pop`
-(the shots' hits) and `cp-arcane-burst` (Overload); the staff's charge glow is drawn by the game. The other classes' are named in
+are pixelfx's (`volt-*`), and the bolts themselves are drawn by the page (`page/js/combat-volt.js`). The other classes' are named in
 their `moves` (impacts placed with their anchor on the cell centre: on the target's body for hits,
 on the ground for `judgement`, `avalanche-drop`, `glacier-breaker` and `step-dust`), plus
 `arts/fire-line.png`. The preview page's Combat tab plays every class (pick it in Class).
@@ -153,17 +150,6 @@ frame size and anchor (see `art/src/cast/beasts.py`).
 paving worn to sand at the edges, the back wall with its foot at y = 32, banners, pots, a tree. The dusk one is the
 same pixels pulled toward violet and darkened. `column-a.png`, `column-b.png` (and `-dusk`): the broken columns
 drawn on the two pillar spots, their foot on the spot; on temple ground a pillar blocks only the column's 12 × 6 foot.
-
-## `fx/runes/`: the Mage's rune circles (drawn in code)
-
-Drawn by `src/effects/runes.py` (no free pack has one that fits) and listed in `fx/runes.json` in `vfx.json`'s
-format, each with a `back` sheet (on the floor, under everyone) and a `light` sheet (a soft glow added on top); the
-anchor is the circle's middle on the floor. A circle seen from above (0.6 as tall as wide): an outer ring with a
-dark edge and four nodes, a band of glyphs, an inner ring, a hexagram and a bright heart. `rune` (64 wide, Storm
-Rune) and `rune-s` (44 wide, Blink's rune and Rune Burst's flash), each as `-draw` (traces itself on, 0.33 s; it
-doesn't fade at its end, the loop takes over), the plain name (turning: nodes round, hexagram the other way, a light
-along the glyphs; loops), `-hot` (`rune` only: every glyph flickering white just before it goes off), `-fire`
-(white, then spreading and fading, the glyphs floating up) and `-out` (fading away).
 
 ## `fx/craftpix/` (from CraftPix)
 

@@ -245,7 +245,7 @@ function cbDrawDummy(ctx, e) {
   if (orc) drawOrc(oc, e, frozen ? e.freezeAt : g);
   else drawDummy(oc, AX, AY, frozen ? [] : e.hits, frozen ? e.freezeAt : g, e.hitDir);
   const tint = g < e.flashUntil ? ['#ffffff', VFX_TONE.hitFlash] : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6] : g < e.pinnedUntil ? ['#c8e0ff', 0.12]
-    : e.static && g < e.staticUntil ? ['#c684ff', e.static >= 5 && Math.floor(g / 80) % 2 ? 0.55 : 0.08 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.24, 0.08 * e.venom)]
+    : e.static && g < e.staticUntil ? ['#c684ff', 0.05 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.24, 0.08 * e.venom)]
     : e.burn ? ['#f05a1c', Math.min(0.5, 0.06 * e.burn)] : e.rend ? ['#c02a2a', Math.min(0.45, 0.08 * e.rend)]
     : e.chill ? ['#a8ecff', 0.15 * e.chill] : e.big && !orc ? ['#5a3a20', 0.35] : null;
   if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, off.width, off.height); oc.globalAlpha = 1; }
@@ -432,11 +432,12 @@ function cbDraw() {
   for (const s of cb.shots) {
     const p = PROJ.projectiles[s.name], [ux, uy] = uv(s.deg), k = Math.floor((g - s.t0) / (1000 / p.fps));
     const fd = p.rows === 1 ? (p.fixed_dir ?? 0) : s.deg, [fx, fy] = uv(fd);
-    if (ST_SHOTS[s.name]) starShot(ctx, s.name, s.deg, s.x, s.y, Math.max(0, s.travelled - (s.late || 0)), g - s.t0, s.v, s.doneAt ? g - s.doneAt : null, s.flash);
+    if (shotLooks(s)) (ST_SHOTS[s.name] ? starShot : vtShot)(ctx, ST_SHOTS[s.name] ? s.name : s.look || s.name, s.deg, s.x, s.y, Math.max(0, s.travelled - (s.late || 0)), g - s.t0, s.v, s.doneAt ? g - s.doneAt : null, s.flash);
     else if (p.rows === 1) projFrame(ctx, s.name, fd, k, s.x - fx * p.lead, s.y - fy * p.lead);
     else shotFrame(ctx, s.name, s.deg, k, s.x, s.y, s.travelled, g - s.t0, s.look, s.doneAt ? 1 - (g - s.doneAt) / SHOT_FADE_MS : 1);
     void ux; void uy;
   }
+  vtStatics(ctx);
   for (const b of cb.bolts) cbDrawBolt(ctx, b, g);
   for (const a of cb.anims) if (a.imp) {
     const f = Math.floor((g - a.g0) / (1000 / PROJ.impacts[a.name].fps)), x = Math.round(a.x), y = Math.round(a.y);
@@ -446,7 +447,7 @@ function cbDraw() {
   for (const a of cb.anims) if (a.vfx && !a.under) vfxFrame(ctx, a.name, 'front', cbVfxK(a), a.dir, vx(a), vy(a), a);
   for (const a of cb.anims) if (a.vfx) vfxFrame(ctx, a.name, 'light', cbVfxK(a), a.dir, vx(a), vy(a), a);
   for (const o of cb.objs) if (o.lights) for (const [n, k, x, y, d = null] of o.lights()) vfxFrame(ctx, n, 'light', k, d, x, y);
-  if (cb.charging && M.charge.effect === 'arcane-charge') { const [sx, sy] = cbHand(), held = g - cb.charging.from; cbArcaneCharge(ctx, sx, sy, held, held >= M.charge.full.at_ms); }
+  if (cb.charging && cbStance() === 'staff' && h.mode !== 'titan' && POINTS[cbWeapon()]?.[h.face]) vtCharge(ctx, h.x, h.y, POINTS[cbWeapon()][h.face], g - cb.charging.from, g);
   else if (cb.charging && M.charge.effect) { const [sx, sy] = cbHand(); effectFrame(ctx, M.charge.effect, 'front', Math.floor(g / 66) % 8, 0, sx, sy); }
   for (const n of cb.nums) {
     const e = g - n.g0; if (e > 800) continue;
