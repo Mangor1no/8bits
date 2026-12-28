@@ -355,7 +355,7 @@ function cbDraw() {
     ctx.globalAlpha = cb.dim.amt * VFX_TONE.dim * Math.max(0, k); ctx.fillStyle = '#05070c'; cbFill(ctx); ctx.globalAlpha = 1;
   }
   const vx = a => a.follow ? h.x : a.x, vy = a => a.follow ? h.y : a.y;
-  for (const a of cb.anims) if (a.vfx) vfxFrame(ctx, a.name, 'back', cbVfxK(a), a.dir, vx(a), vy(a), a);
+  for (const a of cb.anims) if (a.vfx && !a.air) vfxFrame(ctx, a.name, 'back', cbVfxK(a), a.dir, vx(a), vy(a), a);
   for (const s of cb.shots) { const p = PROJ.projectiles[s.name]; if (p.vfx) waveFrame(ctx, p, ['back'], s.deg, s.x, s.y, g - s.t0, s.doneAt ? 1 - (g - s.doneAt) / SHOT_FADE_MS : 1); }
   for (const o of cb.objs) if (o.ground && o.draw) o.draw(ctx);
   glGround(ctx);
@@ -373,6 +373,7 @@ function cbDraw() {
   stStands(list); fgStands(list);
   const past = a => a.vfx && (a.his || a.gold) && !a.under && !a.follow && a.foot < h.y - 6;                 // one of his own that goes off further back than he stands: he is in front of it
   list.push({ y: h.y - 0.01, hero: true, draw: c => { for (const l of ['front', 'light']) for (const a of cb.anims) if (past(a)) vfxFrame(c, a.name, l, cbVfxK(a), a.dir, vx(a), vy(a), a); } });          // (its light, too: he stands dark before it)
+  for (const a of cb.anims) if (a.air) list.push({ y: vy(a) - 0.02, hero: true, draw: c => vfxFrame(c, a.name, 'back', cbVfxK(a), a.dir, vx(a), vy(a), a) });          // (air: a blade's arc: its far half doesn't lie on the ground but hangs behind him, over whoever stands further back)
   for (const o of cb.objs) { if (o.drawList) list.push(...o.drawList()); else if (o.sortY && o.draw) list.push({ y: o.sortY(), draw: c => o.draw(c) }); }
   const tk = h.toss && !cb.titan && g - h.toss.g0 < h.toss.ms ? (g - h.toss.g0) / h.toss.ms : -1;
   const ride = (h.ride && g - h.ride.g0 < h.ride.ms ? 10 : 0) + (tk >= 0 ? Math.round(h.toss.hgt * 4 * tk * (1 - tk) + (h.toss.low ?? 0) * (1 - tk) + (h.toss.up ?? 0) * tk) : 0);          // (low, up: he sets off, or arrives, on something: mdThrows)

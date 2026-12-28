@@ -145,7 +145,7 @@ const ART = {
   // Breaker
   'glacier-cleave'(a, s) {
     const h = cb.hero;
-    cbVfx('glacier-cleave', h.x, h.y, { dir: dir8(h.aim) }); cb.shake = { from: cb.real, ms: 160, amp: 2 };
+    cbVfx('glacier-cleave', h.x, h.y, { air: true, dir: dir8(h.aim) }); cb.shake = { from: cb.real, ms: 160, amp: 2 };
     let n = 0;
     for (const e of alive()) if (dist(h, e) <= T(a.reach_tiles) + 8 && Math.abs(angDiff(angTo(h, e), h.aim)) <= a.arc_deg / 2 + 10) {
       cbImpact('frost-hit', e.x, e.y - 14); cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'frost', m: { applies: '2 Chill' }, src: [h.x, h.y], gauge: false }); n++;
@@ -204,7 +204,7 @@ const ART = {
   },
   'avalanche'(a, s) {
     const g0 = cb.g, hitDown = new Set(), hitUp = new Set();
-    cbDim(a.roll_ms * (s ? 2 : 1) + 900, 0.4); cbVfx('frost-cleave', cb.hero.x, cb.hero.y, { his: true, dir: dir8(cb.hero.aim) });      // (his axe in the ground sets it off)
+    cbDim(a.roll_ms * (s ? 2 : 1) + 900, 0.4); cbVfx('frost-cleave', cb.hero.x, cb.hero.y, { his: true, air: true, dir: dir8(cb.hero.aim) });      // (his axe in the ground sets it off)
     const roll = (from, to, t0, set, row) => ({ until: t0 + a.roll_ms + 100, over: true, update() {
       const k = (cb.g - t0) / a.roll_ms; if (k < 0) return;
       this.fy = from + (to - from) * Math.min(1, k);
@@ -248,7 +248,7 @@ const ART = {
       cb.ghosts.push({ x: h.x, y: h.y, pose: cbHeroPose(), g0: cb.g, ms: stop + 420 - step * i });
       const x = q.x + ux * r, y = q.y + uy * r * 0.8; if (!blocked(x, y, 4)) { h.slide = null; h.x = x; h.y = y; }
       h.aim = angTo(h, q); h.face = dirOf8(h.aim); const [blow, f] = BLOWS[i % 5]; h.seq = [[blow, f, step + 40], [blow, 5, 60], [blow, 6, 60]]; h.t0 = cb.g;
-      cbVfx(blow === 'back' ? 'fang-cut-back' : 'fang-cut', h.x, h.y, { his: true, dir: dir8(h.aim) });
+      cbVfx(blow === 'back' ? 'fang-cut-back' : 'fang-cut', h.x, h.y, { his: true, air: true, dir: dir8(h.aim) });
       if (i < targets.length) cbVfx('fang-lines', q.x, q.y, { hold: true, until: cb.g + stop - step * (i + 0.6) });
     });
     cbAt(cb.g + stop, () => {
@@ -286,7 +286,7 @@ const ART = {
   'pinning-shot'(a, s) {
     const h = cb.hero, [hx, hy] = cbHand(), deg = cbShotDeg(hx, hy, a.range_tiles), carry = [];
     stLooses('sky-loose');
-    cbLoose({ name: 'piercing-shot', x: hx, y: hy, deg, range: T(a.range_tiles), pierce: true, carry, onHit: (e, sh, idx) => {
+    cbLoose({ name: 'piercing-shot', x: hx, y: hy, deg, range: T(a.range_tiles), near: true, pierce: true, carry, onHit: (e, sh, idx) => {
       cbStruck('sky-pierce', ...body(e, sh), deg);
       cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'star', src: [h.x, h.y], pierceIdx: idx, kb: 0 });
       if (!e.dead && !e.big && (s || carry.length === 0)) { carry.push(e); e.carried = { by: 'arrow' }; }
@@ -509,13 +509,14 @@ const ART = {
   },
   // the Story Arts (any weapon). They are gold in every rank: this light was given to him
   'flare-slash'(a, s) {                              // the edge of a sun flares up along his blade; from the bow, the staff or the crossbow a slice of it flies off by itself
-    const h = cb.hero, lit = new Map(), hits = (e, x, y, o) => { if (cb.g - (lit.get(e) ?? -1e9) > 120) { cbImpact('dawn-hit', x, y); lit.set(e, cb.g); } cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'gold', src: [h.x, h.y], ...o }); };
+    const h = cb.hero, lit = new Map(), hits = (e, x, y, o) => { if (cb.g - (lit.get(e) ?? -1e9) > 120) { cbImpact('light-hit', x, y); lit.set(e, cb.g); }          // (small stars: three big ones side by side hid the sun's edge)
+      cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'gold', src: [h.x, h.y], ...o }); };
     if (!cbMelee()) {
       const [hx, hy] = cbHand(), deg = cbShotDeg(hx, hy, a.range_tiles), n = s ? 3 : 1;
-      for (let k = 0; k < n; k++) cbShot({ name: 'flare-shot', x: hx, y: hy, deg: deg + (k - (n - 1) / 2) * 18, radius: 16, range: T(a.range_tiles), pierce: true, onHit: (e, sh) => hits(e, sh.x, sh.y) });
+      for (let k = 0; k < n; k++) cbBeside(cbShot({ name: 'flare-shot', x: hx, y: hy, deg: deg + (k - (n - 1) / 2) * 18, radius: 16, range: T(a.range_tiles), pierce: true, onHit: (e, sh) => hits(e, sh.x, sh.y) }));
       return;
     }
-    cbVfx(s ? 'flare-ring' : 'flare-slash', h.x, h.y, { follow: true, dir: dir8(h.aim) });
+    cbVfx(s ? 'flare-ring' : 'flare-slash', h.x, h.y, { follow: true, air: true, dir: dir8(h.aim) });
     let n = 0; const there = q => dist(h, q) <= T(a.reach_tiles) + 8 + (q.r || 0) && Math.abs(angDiff(angTo(h, q), h.aim)) <= (s ? 180 : 75);
     for (const e of alive()) if (there(e)) hits(e, e.x, e.y - 14, { gauge: n++ === 0 });
     for (const o of [...cb.objs]) if (o.struck && there(cbAtObj(o, h.x, h.y))) o.struck();
@@ -523,7 +524,7 @@ const ART = {
   'dawnbreaker-cut'(a, s) {                          // "step in, turn the wrist, cut upward like the sun rising": and it rises out of the ground before him, and a bigger one behind it, and a bigger one still
     const h = cb.hero, [ux, uy] = uv(h.aim), { x, y } = h, got = new Set();
     cbDim(900, 0.45); cb.shake = { from: cb.real, ms: 300, amp: 4 };
-    if (cbMelee()) cbVfx('dawnbreak-cut', x, y, { follow: true, dir: dir8(h.aim) });
+    if (cbMelee()) cbVfx('dawnbreak-cut', x, y, { follow: true, air: true, dir: dir8(h.aim) });
     for (let k = 0; k < (s ? 4 : 3); k++) cbAt(cb.g + 30 + k * 70, () => {
       const q = { x: x + ux * (18 + 16 * k), y: y + uy * (18 + 16 * k) }, r = [15, 20, 25, 31][k] + 8, there = o => Math.hypot(o.x - q.x, (o.y - q.y) / 0.8) <= r + (o.r || 0);
       cbVfx(`dawnbreak-${k + 1}`, q.x, q.y, { gold: true });          // (gold: his, and the same light in every rank)

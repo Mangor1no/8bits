@@ -152,7 +152,7 @@ function cbImpact(name, x, y, delay = 0) {        // a pixelfx effect when one h
   if (PROJ.impacts[name]) cb.anims.push({ imp: true, name, x, y, g0: cb.g + delay }); }
 function cbVfx(name, x, y, o = {}) {           // a pixelfx effect at (x, y) on the ground; returns its anim
   const v = VFX[name]; if (!v) return null;
-  const a = { vfx: true, name, x, y, foot: o.foot ?? y, g0: cb.g + (o.delay || 0), dir: o.dir || null, follow: !!o.follow, hold: !!o.hold, under: !!o.under, his: !!o.his || /^(sky|volt|forge)-/.test(name), gold: !!o.gold, while: o.while,
+  const a = { vfx: true, name, x, y, foot: o.foot ?? y, g0: cb.g + (o.delay || 0), dir: o.dir || null, follow: !!o.follow, hold: !!o.hold, under: !!o.under, his: !!o.his || /^(sky|volt|forge)-/.test(name), gold: !!o.gold, air: !!o.air, while: o.while,
     until: o.until ?? cb.g + (o.delay || 0) + (v.loop ? 1e9 : v.frames * 1000 / v.fps) };
   cb.anims.push(a); return a;
 }
@@ -170,7 +170,7 @@ function cbPlay(action, from, to, ms) {
 // the light a blow draws in the air: it begins with the drawing in which the blade comes down, and goes where he goes. from, ms: which drawing he begins with, and how long each stands
 function cbSwing(m, from, ms) {
   if (!m.swing) return; const h = cb.hero, [name, at] = m.swing;
-  const a = cbVfx(name, h.x, h.y, { his: true, follow: true, delay: m.swing_ms ?? Math.max(0, at - from) * ms, dir: dir8(h.aim) }), lets = VFX[name]?.cues?.loose;
+  const a = cbVfx(name, h.x, h.y, { his: true, follow: true, air: true, delay: m.swing_ms ?? Math.max(0, at - from) * ms, dir: dir8(h.aim) }), lets = VFX[name]?.cues?.loose;
   if (a && lets != null) cbAt(a.g0 + lets * 1000, () => Object.assign(a, { follow: false, x: h.x, y: h.y, foot: h.y }));          // (what he has let go stays where it was)
 }
 // Dawn Wheel: he draws back, goes round once with the blade at full stretch (from his right, over his left, and on: as its light does), and stands where he faced. [action, drawing, ms, eighths he is turned by]
@@ -407,6 +407,16 @@ function cbShotStep(s, dt) {
     }
   }
 }
+// whoever stands beside his weapon, nearer to him than its point, is met as it goes off: from its point on, the shot would fly past them
+function cbBeside(s) {
+  const h = cb.hero, far = Math.hypot(s.x - h.x, s.y + 14 - h.y) + 10, by = new Map();
+  for (const e of alive()) { const q = nearOn(e, h), d = apart(q, h); if (!s.hits.has(e) && d <= far && (d < 4 || Math.abs(angDiff(angTo(h, q), h.aim)) <= 45)) by.set(e, d); }
+  for (const e of [...by.keys()].sort((a, b) => by.get(a) - by.get(b))) {
+    if (s.done) return;
+    const at = [s.x, s.y]; [s.x, s.y] = body(e, h); s.hits.add(e); s.onHit(e, s, s.idx++); [s.x, s.y] = at;
+    if (s.pierce === false || (typeof s.pierce === 'number' && s.idx > s.pierce)) s.done = true;
+  }
+}
 
 // ---- one move (combo hit, half or full charge) on its release frame
 function cbDo(m, opt = {}) {
@@ -420,7 +430,7 @@ function cbDo(m, opt = {}) {
     const range = T(m.range_tiles || (m.pierce ? 12 : 7));
     (m.fan || [0]).forEach((off, k) => {
       const [hx, hy] = cbHand(), loose = { bow: cbLoose, staff: vtLoose, crossbow: fgLoose }[st], drawn = !!loose, deg = cbShotDeg(hx, hy, m.range_tiles || 7) + off;
-      const s0 = (loose ?? cbShot)({ name: (m.projectiles || ['arrow'])[k] || m.projectiles[0], look: SHOT_LOOK[m.name], x: hx, y: hy, deg, range,
+      const s0 = (loose ?? cbShot)({ name: (m.projectiles || ['arrow'])[k] || m.projectiles[0], look: SHOT_LOOK[m.name], x: hx, y: hy, deg, range, near: true,
         pierce: m.pierce ? true : false, wide: m.width_px,
         onEnd: m.bursts ? s => {                      // a charge on a burning fuse goes off wherever it comes down
           cbStruck(m.impact, s.x, s.y, s.deg); const at = { x: s.x, y: s.y + 14 }; for (const o of alive()) if (apart(nearOn(o, at), at) <= T(m.area_tiles) + (o.r || 0)) cbHit(o, { ...base, what: m.name + ' blast', gauge: false, src: [at.x, at.y], quiet: true });
@@ -542,7 +552,7 @@ function cbDown() {
     if (cb.g < cb.hero.busyUntil) { cbAt(cb.hero.busyUntil, start); return; }
     if (cb.titan) { cb.titan.breathes(); return; }
     const c = cb.charging = { t0: cb.g, from: cb.down.g }, { gather: G, opens: O } = cbMoves().charge, first = O ? VFX[O].frames * 1000 / VFX[O].fps : 0; cb.hero.seq = null;
-    if (G) for (const [n, delay, until] of [...(O ? [[O, 0, cb.g + first]] : []), [G, first, 1e9 + cb.g]]) cbVfx(n, cb.hero.x, cb.hero.y, { his: true, follow: true, delay, until, while: () => cb.charging === c });          // (opens: what writes itself first)
+    if (G) for (const [n, delay, until] of [...(O ? [[O, 0, cb.g + first]] : []), [G, first, 1e9 + cb.g]]) cbVfx(n, cb.hero.x, cb.hero.y, { his: true, follow: true, air: true, delay, until, while: () => cb.charging === c });          // (opens: what writes itself first)
   };
   cbAt(cb.g + cbFlow().tap_or_hold_ms, start);
 }
@@ -595,7 +605,7 @@ function cbStep() {
     cbAt(cb.g + 60, () => { for (const e of alive()) if (dist(e, from) < A.radius_px) cbHit(e, { what: 'Shadow puff', dmg: A.damage * 100, tier: 'light', m: { applies: A.applies }, src: [from.x, from.y] }); });
   } else if (st === 'bow') {
     cbAt(cb.g + 120, () => { cbAim(8); const [hx, hy] = cbHand();
-      cbLoose({ name: 'arrow', x: hx, y: hy, deg: cbShotDeg(hx, hy, 8), range: T(8), flash: 10, onHit: (e2, s) => { cbStruck('sky-hit', s.x, s.y, s.deg); cbHit(e2, { what: 'Backflip arrow', dmg: A.damage * 100, tier: 'light', src: [h.x, h.y] }); } }); });
+      cbLoose({ name: 'arrow', x: hx, y: hy, deg: cbShotDeg(hx, hy, 8), range: T(8), near: true, flash: 10, onHit: (e2, s) => { cbStruck('sky-hit', s.x, s.y, s.deg); cbHit(e2, { what: 'Backflip arrow', dmg: A.damage * 100, tier: 'light', src: [h.x, h.y] }); } }); });
   } else if (st === 'staff') {
     cb.objs.push(cbRune(from.x, from.y, A.rune_ms));
   } else if (st === 'crossbow') {

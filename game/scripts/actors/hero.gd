@@ -210,7 +210,7 @@ func _update_swing(input: Vector2) -> void:
 	anim = _swings(input)
 	if not swing_lit and f >= int(swing["swing"][1]):
 		swing_lit = true
-		FX.vfx(self, swing["swing"][0], Vector2.ZERO, dir)
+		FX.vfx(self, swing["swing"][0], Vector2.ZERO, dir).around(sprite)
 	if not swing_hit and f >= lands(swing):
 		swing_hit = true
 		_land(swing)

@@ -106,7 +106,7 @@ function starShot(ctx, name, deg, x, y, d, ms, v, gone = null, flash = 0) {
 
 // ---- how he shoots: the arrow flies from where its point is now, and whoever stands nearer than that is met too
 function cbLoose(o) {
-  const [ux, uy] = uv(o.deg), b = o.back ?? 12, s = cbShot({ ...o, x: o.x - ux * b, y: o.y - uy * b, range: o.range + b }); s.late = b; cbShotStep(s, b / s.v); return s;
+  const [ux, uy] = uv(o.deg), b = o.back ?? 12, s = cbShot({ ...o, x: o.x - ux * b, y: o.y - uy * b, range: o.range + b }); s.late = b; cbShotStep(s, b / s.v); if (o.near && !s.done) cbBeside(s); return s;
 }
 // what it does to whoever it meets, drawn the way it flew
 function cbStruck(name, x, y, deg, o = {}) { const v = VFX[name]; if (v) cbVfx(name, x, y + 14, { ...o, dir: v.dirs ? dir8(deg) : null }); else cbImpact(name, x, y); }

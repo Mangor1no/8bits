@@ -134,6 +134,7 @@ func road() -> void:
 	var lit := func(on: Node) -> Array: return on.get_children().filter(func(n): return n is FX.Vfx and not n.is_queued_for_deletion()).map(func(n): return n.info["name"])
 	var blows := []
 	var took := []
+	var hangs := []
 	for i in 3:
 		hero.touch_attack = true
 		await until(func(): return not hero.swing.is_empty(), 10)
@@ -141,9 +142,12 @@ func road() -> void:
 		await until(func(): return hero.swing_hit, 40)
 		took.append(Game.now() - from)
 		blows.append([hero.anim, lit.call(hero)[-1], hero.sprite.frame % hero.sprite.hframes])
+		var arc := hero.get_child(hero.sprite.get_index() - 1) as FX.Vfx
+		hangs.append(arc != null and arc.info["sheets"].has("back") and arc.parts[0].z_index == 0 and arc.parts[1].z_index > 0)
 		await until(func(): return hero.swing.is_empty(), 60)
 	check(blows == [["attack", "Dawn cut", 3], ["back", "Dawn cut, back", 13], ["third", "Shield burst", 14]], "his three blows are drawn and lit each in its own way %s" % [blows])
 	check(took[0] <= 130 and took[1] <= 130 and took[2] <= 230, "and they land as soon as they are seen to %s ms" % [took])
+	check(hangs == [true, true, true], "and the far half of each arc hangs right behind him, over whoever stands further back %s" % [hangs])
 	hero.touch_move = Vector2(-1, 0)
 	hero.touch_attack = true
 	await until(func(): return not hero.swing.is_empty(), 10)

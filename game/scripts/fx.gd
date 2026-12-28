@@ -149,6 +149,12 @@ class Vfx extends Node2D:
 			add_child(s)
 		_process(0.0)
 
+	func around(figure: Node2D) -> void:
+		## A blade's arc: its far half doesn't lie on the ground but hangs right behind this figure, over whoever stands further back.
+		figure.get_parent().move_child(self, figure.get_index())
+		if info["sheets"].has("back"):
+			parts[0].z_index = 0
+
 	func _process(_dt: float) -> void:
 		var k := from + int((Game.now() - born) * float(info["fps"]) / 1000.0)
 		if k >= int(info["frames"]):
