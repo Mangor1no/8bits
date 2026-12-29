@@ -106,7 +106,7 @@ func road() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 57, 30, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 57, 31, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -452,6 +452,9 @@ func folk() -> void:
 					await folk_guards(s, m)
 				elif b["does"] == "dive":
 					await folk_dives(s, m)
+				elif b.has("slow"):
+					await folk_nets(s, m)
+		await folk_room(s)
 		if not s.fight.get("big", false):
 			var first: Dictionary = s.fight["moves"][-1]
 			for i in 3:
@@ -493,6 +496,25 @@ func folk_begins(s: Folk, m: Dictionary) -> void:
 	s._begin(hero, m)
 
 
+func folk_room(s: Folk) -> void:
+	## Two of them on one spot, and on Lio's: they make room, and step back to arm's length.
+	s._drops()
+	var other: Folk = Foe.of(s.kind)
+	for f: Folk in [s, other]:
+		f.position = Vector2(120, 150)
+		f.next_attack = never
+	level().world.add_child(other)
+	other.risen = 0
+	other._up()
+	hero.position = Vector2(120, 153)
+	await frames(90)
+	var room := Folk.far(s.position - other.position)
+	var arm := minf(Folk.far(s.position - hero.position), Folk.far(other.position - hero.position))
+	check(room >= 2.0 * float(s.fight["r"]) + 8.0 and arm >= minf(12.0, s._reach() * 0.7), "%s: two of them make room (%d px), and stand off him (%d px)" % [s.kind, room, arm])
+	other.queue_free()
+	await frames(2)
+
+
 func folk_guards(s: Folk, m: Dictionary) -> void:
 	## Behind its shield next to nothing hurts it from the front, but from behind all of it does.
 	folk_begins(s, m)
@@ -515,6 +537,20 @@ func folk_dives(s: Folk, m: Dictionary) -> void:
 	check(not s.under and s.is_in_group("foe") and s.position.distance_to(hero.position) < 40.0, "%s: and it comes up beside him" % s.kind)
 
 
+func folk_nets(s: Folk, m: Dictionary) -> void:
+	## Caught, he can hardly walk, and is hauled in; a Step frees him.
+	folk_begins(s, m)
+	hero.position = s.position + Vector2(0, 100)
+	await until(func() -> bool: return hero.netted_until > Game.now(), 200)
+	var slow := hero._pace()
+	await until(func() -> bool: return s.beat_i > 0, 200)
+	var near := s.position.distance_to(hero.position)
+	check(slow < 0.5 and near < 48.0, "%s: he is caught (%.1f of his pace) and hauled in, to %d px" % [s.kind, slow, near])
+	hero._start_step(Vector2.RIGHT)
+	check(hero._pace() == 1.0, "%s: a Step frees him" % s.kind)
+	await until(func() -> bool: return s.move.is_empty() and get_tree().get_nodes_in_group("thrown").is_empty(), 200)
+
+
 func folk_move(s: Folk, m: Dictionary) -> void:
 	## Lio stands in its way, and it strikes him; he leaves the red, and it doesn't.
 	var last: int = m["beats"].size() - 1
@@ -527,7 +563,7 @@ func folk_move(s: Folk, m: Dictionary) -> void:
 		if leaves:
 			hero.position = Vector2(300, 262)
 			hero.hp = 1000
-		await until(func() -> bool: return s.move.is_empty(), 400)
+		await until(func() -> bool: return s.move.is_empty() and get_tree().get_nodes_in_group("thrown").is_empty(), 400)
 		check((hero.hp == 1000) == leaves, "%s, %s: %s (%d)" % [s.kind, m["name"], "who has left the red is safe" if leaves else "who stands in the red is hit", 1000 - hero.hp])
 		s.next_attack = never
 

@@ -772,57 +772,13 @@ def treant(anim, t):
     return fall(m, t, 1) if anim == 'death' else m
 
 
-# ---- the shadow scarecrow: rags and straw on a pole, hopping
-STRAW = ramp('#3A2A0E', '#6A5018', '#9A7A2A', '#C8A240', '#E8C860', '#FFE89A')
-SACK = ramp('#1C1410', '#34261C', '#4E3A2A', '#6A503A', '#8A6C4E')
-RAGS = ramp('#0E0A16', '#1E1730', '#2E2346', '#41325E', '#574478')
-POLE = ramp('#0C0806', '#1E140C', '#30200E', '#463018', '#5E4222')
-
-
-def scarecrow(anim, t):
-    hop, lean, arms, shake = 0.0, 0.0, 0.0, 0.0
-    if anim == 'idle':
-        lean = S(t) * 4
-    elif anim == 'run':                              # it hops on its pole
-        hop = max(0.0, S(t)) * 5
-        lean = 6
-    elif anim == 'attack':                           # 0 still, 1 sinking, 2 rising, then shudders, straw bristling, arms flung up
-        i = int(t * 8 + 0.01)
-        shake = [0, 0, 0, 1, -1, 1, -1, 0][i]
-        arms = [0, 0, 0.3, 1, 1, 0.8, 0.4, 0][i]
-    z = hop
-    m = limb((0, 0, z), (0, 0, z + 19), 0.8, 0.8, POLE, 'pole', step=0.6)
-    m += limb((-8.5, 0.2, z + 14 + arms * 3), (8.5, 0.2, z + 14 + arms * 3), 0.7, 0.7, POLE, 'bar', step=0.6)
-    m.append(ell((0, 0.6, z + 11.5), (4.0, 3.0, 4.6), RAGS, 'coat'))
-    m.append(ell((0, 0.6, z + 7.6), (3.4, 2.6, 1.6), RAGS, 'coat', bias=-0.3))
-    for sx in (1, -1):
-        sl = (sx * 6.0, 0.4, z + 13.8 + arms * 3.4)
-        m.append(ell(sl, (3.0, 1.9, 1.7), RAGS, 'sleeve', roll=-sx * arms * 25))
-        m.append(ell((sx * 9.0, 0.4, z + 13.6 + arms * 4.4), (1.3, 1.1, 1.4), STRAW, 'straw'))
-        m.append(ell((sx * 1.6, 0.6, z + 6.8), (1.0, 1.0, 1.6), STRAW, 'straw'))
-    m.append(ell((0, 0.4, z + 19.3), (3.6, 3.4, 3.4), SACK, 'head'))
-    m.append(ell((0, 0.2, z + 22.2), (4.4, 4.2, 0.7), STRAW, 'hat'))
-    m.append(ell((0, 0.2, z + 23.4), (2.4, 2.3, 1.7), STRAW, 'hat'))
-    for sx in (1, -1):
-        m.append(ell((sx * 1.3, 3.2, z + 20.0), (0.6, 0.4, 0.6), EMBER, 'eye', glow=True, bias=1.0))
-    m.append(ell((0, 3.3, z + 18.4), (1.6, 0.3, 0.3), ramp('#06040A', '#12091A'), 'stitch', bias=0.6))
-    if arms > 0.5:                                   # straw bristling out all over
-        for k in range(8):
-            a = k / 8 * TAU
-            m.append(ell((math.cos(a) * 5.2, math.sin(a) * 3.2 + 0.6, z + 11 + math.sin(a * 2) * 2), (0.5, 0.5, 1.6), STRAW, 'bristle',
-                         yaw=math.degrees(a), pitch=70))
-    m = turn(m, roll=lean + shake * 6, about=(0, 0, z))
-    return fall(m, t, 1) if anim == 'death' else m
-
-
 MODELS['bramble-snake'] = snake
 MODELS['fog-crab'] = crab
 MODELS['sand-scorpion'] = scorpion
 MODELS['rot-treant'] = treant
-MODELS['shadow-scarecrow'] = scarecrow
 SCALE.update({'shadow-crow': 1.45, 'ice-bat': 1.45, 'ink-moth': 1.6, 'drowned-lantern': 2.2, 'murk-slime': 1.5,
               'cinder-slime': 1.5, 'ink-slime': 1.5, 'bramble-snake': 1.5, 'fog-crab': 1.5, 'sand-scorpion': 1.55,
-              'rot-treant': 1.45, 'shadow-scarecrow': 1.55, 'dusk-hare': 1.3})
+              'rot-treant': 1.45, 'dusk-hare': 1.3})
 
 
 def build_all():
@@ -838,5 +794,5 @@ def build_all():
 
 
 # the hand-drawn surfaces the modelled kinds' palettes get (sculpt.render finish 'mats')
-FINISH['mats'] = {id(r): k for k, rs in (('bark', (BARK, POLE)), ('leaf', (LEAF, WEED)), ('cloth', (RAGS, SACK)),
+FINISH['mats'] = {id(r): k for k, rs in (('bark', (BARK,)), ('leaf', (LEAF, WEED)),
                                          ('scale', (FOG, FOG_CLAW, SAND, SAND_DARK, VINE))) for r in rs}

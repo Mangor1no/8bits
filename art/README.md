@@ -81,8 +81,8 @@ committed sheets stay as they are.
 
 ## LPC (the shadow people and the orcs, in 8 directions)
 
-The humanoid shadows that aren't drawn by hand yet (snow shade, mine shade, slag imp, net wraith, silent
-ghost, page wraith) and the practice orcs are built from the
+The humanoid shadows that aren't drawn by hand yet (mine shade, slag imp, silent ghost, page wraith)
+and the practice orcs are built from the
 [Universal LPC Spritesheet Character Generator](https://github.com/liberatedpixelcup/Universal-LPC-Spritesheet-Character-Generator)'s
 layers. Clone it (a sparse checkout of `spritesheets/`, `sheet_definitions/` and `sources/` is enough) into the
 git-ignored `vendor/lpc/`; `python3 build.py mobs` then composes each kind from its LPC items

@@ -14,6 +14,8 @@ const BRACED := 1500
 const REST := 380
 const LIES := 900                                      # ms: what it was lies there; then it blinks out
 const BLINKS := 480
+const ROOM := 10.0                                     # px between two of them
+const ARM := 0.85                                      # nearer to him than so much of its reach, it steps back
 const AT_ONCE := 3                                     # so many of them go for him; the others wait round him
 const SHIELD := 75.0                                   # degrees to either side of a guard's way: there next to nothing gets through
 
@@ -32,6 +34,7 @@ var mark := Boss.Marker.new()
 var goes: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]            # from here to there, with the blow
 var again: Dictionary = {}                             # its moves: when it can do each of them again
 var hunts_since := 0
+var backs := false                                    # it steps back
 var felt: Array = []                                   # when it was struck
 var braced := 0
 var risen := 0
@@ -68,6 +71,10 @@ func _ready() -> void:
 		again[m["id"]] = Game.now() + randi_range(0, int(m["every"][0]) / 2)
 		for b: Dictionary in m["beats"]:
 			shown.append_array(_effects(b) + _effects(b.get("stays", {})) + (["mob-clang"] if b["does"] == "guard" else []))
+			if b.has("what"):
+				shown.append(b["what"])
+			for n: Dictionary in b.get("again", []):
+				shown.append_array(_effects(n))
 	for n: String in shown:
 		kept.append(FX.Vfx.sheets_of(n))
 	get_parent().add_child.call_deferred(mark)
@@ -168,6 +175,7 @@ func _physics_process(dt: float) -> void:
 		return
 	var hero := get_tree().get_first_node_in_group("hero") as Hero
 	velocity = Vector2.ZERO
+	backs = false
 	if t < risen:
 		_up()
 		if hero:
@@ -189,8 +197,30 @@ func _physics_process(dt: float) -> void:
 				hunts_since = t
 			_hunts(hero, to)
 	dir = dir8(Vector2.from_angle(aim))
+	if t >= risen and up == 0.0 and not under:
+		velocity += _apart(hero)
 	move_and_slide()
 	_frame(info["anims"][anim], anim == rest_anim or anim == "walk")
+
+
+func _frame(a: Array, loop: bool) -> void:
+	super(a, loop)
+	if backs:
+		set_frame(int(a[0]) + dir, int(a[1]) - 1 - anim_time() / int(a[2]) % int(a[1]))
+
+
+func _apart(hero: Hero) -> Vector2:
+	## No two of them stand on one spot, nor on him.
+	var away := Vector2.ZERO
+	for f: Folk in get_tree().get_nodes_in_group("horde"):
+		var d := (global_position - f.global_position) / Vector2(1, Boss.Marker.FLAT_RING)
+		if f != self and not f.dead and d.length() < float(fight["r"]) + float(f.fight["r"]) + ROOM:
+			away += d.normalized() if d.length() > 0.5 else Vector2.RIGHT.rotated(get_index())
+	if hero and not hero.dead:
+		var d := (global_position - hero.global_position) / Vector2(1, Boss.Marker.FLAT_RING)
+		if d.length() < 12.0:
+			away += d.normalized() if d.length() > 0.5 else Vector2.RIGHT
+	return away * Vector2(1, Boss.Marker.FLAT_RING) * 45.0
 
 
 func _lies() -> void:
@@ -242,9 +272,10 @@ func _hunts(hero: Hero, to: Vector2) -> void:
 		goal = hero.global_position + (-to).normalized().rotated(round_ * 0.38) * Vector2(1, 0.8) * Game.TILE * 3.2
 		v *= 0.65
 	elif d <= _reach():
-		play(rest_anim)
-		if d < 12.0:
-			velocity = -to.normalized() * 30.0         # (not on top of him)
+		backs = d < _reach() * ARM                     # (its eyes stay on him)
+		play("walk" if backs else rest_anim)
+		if backs:
+			velocity = -to.normalized() * v * 0.7
 		return
 	var way := goal - global_position
 	if way.length() < 3.0:
@@ -315,9 +346,11 @@ func _marks(hero: Hero) -> void:
 			mark.mark(spot, float(beat["r"]))
 			if beat["does"] == "leap":                   # beside him, on its own side
 				to = spot - (spot - at).normalized() * float(beat.get("short", 11.0)) * Vector2(1, 0.8)
-		"lane":
-			to = at + _way(aim, float(beat["len"]))
-			mark.mark(at, float(beat["w"]), to - at)
+		"lane":                                         # it goes so far with it (go), or all of it
+			var end := at + _way(aim, float(beat["len"]))
+			mark.mark(at, float(beat["w"]), end - at)
+			if not beat.has("go"):
+				to = end
 		_:
 			mark.visible = false
 	mark.progress = filled
@@ -359,6 +392,11 @@ func _does(hero: Hero) -> void:
 			_strikes(hero)
 		"dive":
 			_hides(true)
+		"throws":
+			var thrown := Thrown.new()
+			thrown.of(self, hero, beat, mark.position, hit_at - tells_from)
+			mark.visible = false
+			get_parent().add_child(thrown)
 
 
 func _strikes(hero: Hero) -> void:
@@ -415,22 +453,45 @@ func _goes_on(hero: Hero, dt: float) -> void:
 				velocity = Vector2.from_angle(aim) * float(beat["speed"]) * _quick()
 
 
+func throws(b: Dictionary) -> bool:
+	## It is still about it: what it threw is on its rope.
+	return not move.is_empty() and did and is_same(beat, b)
+
+
+func goes_on(b: Dictionary) -> bool:
+	## Or it has gone on to what comes after that.
+	return not move.is_empty() and move["beats"].any(func(o: Dictionary) -> bool: return is_same(o, b))
+
+
+func hand() -> Vector2:
+	## Where the hand is that holds the rope (sheets.py: HOLDS), from its feet.
+	if not info.get("holds", {}).has(anim):
+		return Vector2.INF
+	var each: Array = info["holds"][anim][dir]
+	var at: Array = each[mini(anim_time() / int(info["anims"][anim][2]), each.size() - 1)]
+	return Vector2(at[0], at[1])
+
+
 static func _effects(b: Dictionary) -> Array:
 	var fx: Variant = b.get("fx", [])
 	return fx if fx is Array else [fx]
 
 
 func _harms(hero: Hero, area: Boss.Marker, from: Vector2) -> bool:
-	## Lio, if he stands in it: he is thrown so far (push below 0: he is pulled).
+	return harms(hero, area, from, beat)
+
+
+static func harms(hero: Hero, area: Boss.Marker, from: Vector2, b: Dictionary) -> bool:
+	## Lio, if he stands in it: he is thrown so far (push below 0: he is pulled). True if it hurt him.
 	if hero == null or hero.dead or not area.holds(hero.global_position):
 		return false
 	var before := hero.hp
-	var push := float(beat.get("push", 6))
-	hero.take_hit(roundi(float(beat["dmg"]) * HARM), from if push >= 0.0 else hero.global_position * 2.0 - from,
-		{"flash_frames": 2, "knockback_px": absf(push), "hitstop_ms": 50, "shake_px": float(beat.get("shake", 2)), "shake_ms": 130}, 0)
+	var push := float(b.get("push", 0 if b.has("slow") else 6))
+	hero.take_hit(roundi(float(b["dmg"]) * HARM), from if push >= 0.0 else hero.global_position * 2.0 - from,
+		{"flash_frames": 2, "knockback_px": absf(push), "hitstop_ms": 50, "shake_px": float(b.get("shake", 2)), "shake_ms": 130}, 0)
 	if hero.hp < before:
 		FX.vfx(hero, "mob-hit", Vector2(0, -13))
-	return true
+	return hero.hp < before
 
 
 class Pool extends Node2D:
@@ -456,3 +517,153 @@ class Pool extends Node2D:
 			return
 		next = Game.now() + 700
 		hero.take_hit(harm, hero.global_position, {"flash_frames": 2, "hitstop_ms": 0, "shake_px": 1, "shake_ms": 90}, 0)
+
+
+class Thrown extends Node2D:
+	## What one of them has let go of: it flies by itself, smashes where the red is, and goes on from there if it still can.
+	## Whoever is caught in it can hardly walk (a Step frees him, and so does a blow on who threw it), and is hauled in.
+	const HAULS := 34.0                                # px: so near to him
+	const HEAVE := 170.0                               # ms
+	const CORD := Color8(0xBF, 0xB3, 0xB5)
+	const CORD_DARK := Color8(0x2A, 0x22, 0x34)
+
+	var who: Folk
+	var b: Dictionary
+	var what: Dictionary
+	var hops: Array[Dictionary] = []                   # one after the other: from, to, when it is there, its mark
+	var i := 0
+	var born := 0
+	var since := 0
+	var lead := 0
+	var at := Vector2.ZERO
+	var up := 0.0
+	var lies: FX.Vfx
+	var lain := Vector2.ZERO
+	var caught := false
+	var heaves: Array = []
+	var heave := 0
+	var pulls := Vector2.ZERO
+	var picture := Sprite2D.new()
+	var cast_shadow: Sprite2D
+
+	func of(thrower: Folk, hero: Hero, beat_: Dictionary, spot: Vector2, told: int) -> void:
+		who = thrower
+		b = beat_
+		what = FX.info(b["what"])
+		lead = told
+		born = Game.now()
+		since = born
+		at = thrower.global_position + Vector2.from_angle(thrower.aim) * Vector2(6, 4)
+		up = float(b.get("high", 22))
+		var way := (spot - at).normalized()
+		var all := int(b["air"])
+		hops.append(_hop(b, at, spot, up, all))
+		for n: Dictionary in b.get("again", []):
+			var to: Vector2 = hops[-1]["to"] + way * float(n["on"]) * Vector2(1, 0.8)
+			all += int(n["air"])
+			hops.append(_hop(n, hops[-1]["to"], to, 0.0, all))
+		if hero:
+			heaves = b.get("haul", []).duplicate()
+
+	func _hop(of_: Dictionary, from: Vector2, to: Vector2, high: float, all: int) -> Dictionary:
+		var m := Boss.Marker.new()
+		m.z_index = -1
+		m.mark(to, float(of_["r"]))
+		add_child(m)
+		return {"b": of_, "from": from, "to": to, "high": high, "all": all, "mark": m}
+
+	func _ready() -> void:
+		add_to_group("thrown")
+		var wide := int(b.get("shade", 6))
+		cast_shadow = Actor.make_shadow(Vector2i(wide * 2 + 1, roundi(wide * 0.8) + 1))
+		add_child(cast_shadow)
+		picture.texture = Game.tex("fx/" + what["sheets"]["front"])
+		picture.hframes = int(what["cols"])
+		picture.vframes = picture.texture.get_height() / int(what["frame"][1])
+		picture.centered = false
+		picture.offset = -Vector2(what["anchor"][0], what["anchor"][1])
+		add_child(picture)
+		_shows()
+
+	func _shows() -> void:
+		## (it stands among the others where it is over the ground)
+		var flies := i < hops.size()
+		position = at.round() if flies else position
+		for h: Dictionary in hops:
+			(h["mark"] as Boss.Marker).position = (h["to"] as Vector2).round() - position
+		picture.visible = flies
+		cast_shadow.visible = flies
+		picture.position = Vector2(0, -roundf(up))
+		var k := int((Game.now() - born) * float(what["fps"]) / 1000.0)
+		picture.frame = posmod(k, int(what["frames"])) if what["loop"] else mini(k, int(what["frames"]) - 1)
+		queue_redraw()
+
+	func _physics_process(dt: float) -> void:
+		var t := Game.now()
+		var hero := get_tree().get_first_node_in_group("hero") as Hero
+		for h: Dictionary in hops:
+			var m: Boss.Marker = h["mark"]
+			if m.landed_at < 0:
+				m.progress = float(lead + t - born) / float(lead + int(h["all"]))
+		if i < hops.size():
+			var h := hops[i]
+			var k := minf(1.0, float(t - since) / float(h["b"]["air"]))
+			at = (h["from"] as Vector2).lerp(h["to"], k)
+			up = float(h["high"]) * (1.0 - k) + 4.0 * float(h["b"]["up"]) * k * (1.0 - k)
+			if k >= 1.0:
+				_lands(hero, h)
+		elif not caught and t > since + 120:
+			queue_free()
+			return
+		if caught:
+			_holds(hero, t, dt)
+		_shows()
+
+	func _lands(hero: Hero, h: Dictionary) -> void:
+		var m: Boss.Marker = h["mark"]
+		m.land()
+		since = Game.now()
+		i += 1
+		for n: String in Folk._effects(h["b"]):
+			lies = FX.vfx(get_parent(), n, h["to"])
+		m.position = h["to"]                           # (it asks where it lies on the floor)
+		if Folk.harms(hero, m, h["from"], h["b"]) and h["b"].has("slow"):
+			caught = true
+			lain = lies.position - hero.global_position
+			hero.netted_until = since + int(h["b"]["slow"])
+
+	func _holds(hero: Hero, t: int, dt: float) -> void:
+		## What he is caught in goes with him, till he is free.
+		if hero == null or t >= hero.netted_until or not is_instance_valid(who) or who.dead or not who.throws(b) and not who.goes_on(b):
+			caught = false
+			if hero:
+				hero.netted_until = 0
+			return
+		if is_instance_valid(lies):
+			lies.position = (hero.global_position + lain).round()
+		if heaves and t - born >= int(heaves[0][0]):
+			var to := who.global_position - hero.global_position
+			pulls = to.normalized() * clampf((to.length() - HAULS) * float(heaves[0][1]), 0.0, 52.0)
+			heaves.pop_front()
+			heave = t
+		if t < heave + HEAVE and t >= hero.step_until:   # fast, then easing off
+			var k := 1.0 - float(t - heave) / HEAVE
+			hero.move_and_collide(pulls * 3.0 * k * k * dt * 1000.0 / HEAVE)
+
+	func _draw() -> void:
+		## The rope, from his hand.
+		if not is_instance_valid(who) or not who.throws(b) or who.hand() == Vector2.INF or i >= hops.size() and not caught:
+			return
+		var from := (who.global_position + who.hand()).round() - position
+		var to := Vector2(0, -roundf(up))
+		if i >= hops.size():
+			if not is_instance_valid(lies):
+				return
+			var side := (who.global_position - lies.position).sign()
+			to = lies.position + side * Vector2(24, 8) - position
+		var n := maxi(2, roundi(maxf(absf(to.x - from.x), absf(to.y - from.y))))
+		for dark in [true, false]:
+			for q in n + 1:
+				var k := float(q) / n
+				var p := (from.lerp(to, k) + Vector2(0, 16.0 * k * (1.0 - k) * minf(1.0, n / 60.0))).round()
+				draw_rect(Rect2(p + (Vector2.DOWN if dark else Vector2.ZERO), Vector2.ONE), CORD_DARK if dark else CORD)

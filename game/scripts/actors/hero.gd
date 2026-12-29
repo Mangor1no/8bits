@@ -37,6 +37,7 @@ var step_charges := 2
 var step_recharge_at := 0
 var safe_until := 0
 var hurt_until := 0
+var netted_until := 0                                  # caught in a net: he can hardly walk (a Step frees him)
 var toss_from := -TOSS_MS
 var toss_way := Vector2.ZERO
 var touch_move := Vector2.ZERO
@@ -110,7 +111,7 @@ func _physics_process(_dt: float) -> void:
 	elif queued:
 		_start_swing(input)
 	else:
-		velocity = input * SPEED
+		velocity = input * SPEED * _pace()
 		if input.length() > 0.1:
 			dir = dir8(input)
 			play("run")
@@ -148,7 +149,12 @@ func _eased_out() -> Vector2:
 	return push * 8.0
 
 
+func _pace() -> float:
+	return 0.4 if Game.now() < netted_until else 1.0
+
+
 func _start_step(input: Vector2) -> void:
+	netted_until = 0
 	var s: Dictionary = moves["step"]
 	var v := input if input.length() > 0.1 else Vector2.from_angle(dir * PI / 4.0)
 	step_vec = v.normalized() * float(s["tiles"]) * Game.TILE / (float(s["ms"]) / 1000.0)
@@ -206,7 +212,7 @@ func _swings(input: Vector2) -> String:
 func _update_swing(input: Vector2) -> void:
 	var ms: int = int(swing["ms"])
 	var f := anim_time() / ms
-	velocity = input * SPEED * float(flow["move_while_attacking"])
+	velocity = input * SPEED * _pace() * float(flow["move_while_attacking"])
 	anim = _swings(input)
 	if not swing_lit and f >= int(swing["swing"][1]):
 		swing_lit = true

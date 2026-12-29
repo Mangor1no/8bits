@@ -4169,6 +4169,33 @@
    "place": "ground",
    "desc": "A blow glances off a shield: a flat star, gold sparks."
   },
+  "mob-clong": {
+   "name": "Clong",
+   "frame": [
+    64,
+    62
+   ],
+   "anchor": [
+    33,
+    35
+   ],
+   "frames": 18,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.72,
+   "dirs": null,
+   "cols": 18,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-clong-back.png",
+    "front": "vfx/mob-clong-front.png",
+    "light": "vfx/mob-clong-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A bell strikes the floor: two rings of brass light run out, then the light goes out in dark smoke."
+  },
   "mob-crack": {
    "name": "Hollow crack",
    "frame": [
@@ -4231,6 +4258,69 @@
    "cues": {},
    "place": "ground",
    "desc": "A broad crescent of the last light, from its right to its left."
+  },
+  "mob-fists": {
+   "name": "Both fists",
+   "frame": [
+    78,
+    65
+   ],
+   "anchor": [
+    48,
+    40
+   ],
+   "frames": 18,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.72,
+   "dirs": null,
+   "cols": 18,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-fists-back.png",
+    "front": "vfx/mob-fists-front.png",
+    "light": "vfx/mob-fists-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The floor splits in a star, ice stands up out of it in a ring, snow jumps and rolls out."
+  },
+  "mob-gaff": {
+   "name": "Gaff",
+   "frame": [
+    128,
+    116
+   ],
+   "anchor": [
+    64,
+    68
+   ],
+   "frames": 12,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.46,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-gaff-back.png",
+    "front": "vfx/mob-gaff-front.png",
+    "light": "vfx/mob-gaff-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A thrust: a white line, and water that is thrown up to both sides of it."
   },
   "mob-hit": {
    "name": "Dusk hit",
@@ -4313,6 +4403,133 @@
    "cues": {},
    "place": "ground",
    "desc": "Ink that stands on the ground: it shimmers, rings run over it, bubbles come up; then it dries."
+  },
+  "mob-lightsout": {
+   "name": "Lights out",
+   "frame": [
+    122,
+    85
+   ],
+   "anchor": [
+    57,
+    48
+   ],
+   "frames": 14,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.56,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 14,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-lightsout-back.png",
+    "front": "vfx/mob-lightsout-front.png",
+    "light": "vfx/mob-lightsout-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A ring of brass light with night right behind it; smoke rolls out under it."
+  },
+  "mob-lightsout-far": {
+   "name": "Lights out, farther",
+   "frame": [
+    158,
+    100
+   ],
+   "anchor": [
+    74,
+    60
+   ],
+   "frames": 14,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.56,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 14,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-lightsout-far-back.png",
+    "front": "vfx/mob-lightsout-far-front.png",
+    "light": "vfx/mob-lightsout-far-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The same ring, a good step wider."
+  },
+  "mob-net": {
+   "name": "Net",
+   "frame": [
+    85,
+    62
+   ],
+   "anchor": [
+    38,
+    38
+   ],
+   "frames": 19,
+   "fps": 15,
+   "loop": false,
+   "duration": 1.2,
+   "dirs": null,
+   "cols": 19,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-net-back.png",
+    "front": "vfx/mob-net-front.png",
+    "light": "vfx/mob-net-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A net falls flat with a splash, lies there with its corks round it, and is hauled away."
+  },
+  "mob-netfly": {
+   "name": "Net in the air",
+   "frame": [
+    66,
+    39
+   ],
+   "anchor": [
+    33,
+    19
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.5,
+   "soft_end": false,
+   "dirs": null,
+   "cols": 13,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/mob-netfly-front.png",
+    "light": null
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A bundle of net that opens to a dome with corks round its rim, turning."
   },
   "mob-nip": {
    "name": "Nip",
@@ -4467,6 +4684,114 @@
    "place": "ground",
    "desc": "Straight down from over his shoulder: a white edge, night in its middle."
   },
+  "mob-snowball": {
+   "name": "Snowball",
+   "frame": [
+    18,
+    18
+   ],
+   "anchor": [
+    7,
+    7
+   ],
+   "frames": 6,
+   "fps": 12,
+   "loop": true,
+   "duration": 0.5,
+   "dirs": null,
+   "cols": 6,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/mob-snowball-front.png",
+    "light": null
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A ball of packed snow that turns as it flies."
+  },
+  "mob-snowburst": {
+   "name": "Snowball lands",
+   "frame": [
+    71,
+    77
+   ],
+   "anchor": [
+    38,
+    54
+   ],
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.62,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-snowburst-back.png",
+    "front": "vfx/mob-snowburst-front.png",
+    "light": "vfx/mob-snowburst-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "It bursts: a white flash, lumps of snow, powder that rolls out, a cold ring."
+  },
+  "mob-snowpuff": {
+   "name": "Snowball breaks",
+   "frame": [
+    48,
+    45
+   ],
+   "anchor": [
+    24,
+    27
+   ],
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.62,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-snowpuff-back.png",
+    "front": "vfx/mob-snowpuff-front.png",
+    "light": "vfx/mob-snowpuff-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The last of it breaks: a smaller ring, powder and a few lumps."
+  },
+  "mob-straw": {
+   "name": "Straw burst",
+   "frame": [
+    96,
+    77
+   ],
+   "anchor": [
+    46,
+    50
+   ],
+   "frames": 18,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.7,
+   "dirs": null,
+   "cols": 18,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-straw-back.png",
+    "front": "vfx/mob-straw-front.png",
+    "light": "vfx/mob-straw-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "It lands: a ring runs out, earth jumps, and straw flies all round and lies there."
+  },
   "mob-sweep": {
    "name": "Hollow sweep",
    "frame": [
@@ -4502,6 +4827,42 @@
    "cues": {},
    "place": "ground",
    "desc": "A great crescent with a white edge and night in its middle; violet runs after it."
+  },
+  "mob-whirl": {
+   "name": "Sickle whirl",
+   "frame": [
+    110,
+    80
+   ],
+   "anchor": [
+    56,
+    51
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.52,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 13,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-whirl-back.png",
+    "front": "vfx/mob-whirl-front.png",
+    "light": "vfx/mob-whirl-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A cut right round it, and straw that flies off all round."
   },
   "parry": {
    "name": "Parry",

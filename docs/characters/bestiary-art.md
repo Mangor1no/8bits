@@ -10,7 +10,7 @@ References were image searches, used only to look at shape and proportion. Nothi
 
 | Group | Builder | Method |
 |---|---|---|
-| 18 beast mobs | `art/src/builders/mob_drawn.py` | Parts placed in 3D (x across, y forward, z up), turned to each view, projected for the game's three-quarter camera and drawn back to front at the hero's pixel size: flat tones, a lit top and shaded underside, the dark plum line on the silhouette only. Hurt flash and death smoke come from `shadow_common`. |
+| 17 beast mobs | `art/src/builders/mob_drawn.py` | Parts placed in 3D (x across, y forward, z up), turned to each view, projected for the game's three-quarter camera and drawn back to front at the hero's pixel size: flat tones, a lit top and shaded underside, the dark plum line on the silhouette only. Hurt flash and death smoke come from `shadow_common`. |
 | All 27 bosses | `art/handdrawn/<boss>*.pxo` | Pixelorama projects, one per view, rigged with Skeletor. First pass: curves placed by hand and inked at pixel size, posed by one skeleton for all eight directions (`art/src/handdrawn/<boss>/`, skill `handdrawn-rig`). 1.5 to 3 times the hero's height. |
 | The shadow folk (people mobs) | `art/src/handdrawn/shades/` | Drawn by hand since 2026-12-29, 18 to 28 px high, every one of them smaller than Lio: one small skeleton with its own measures for each kind, all eight views drawn (none is mirrored), and each kind's way to fight written beside its drawings. |
 | The people mobs still to be redrawn | `art/src/builders/mob_people.py` | The old rig, at Lio's height. |
@@ -36,7 +36,6 @@ References were image searches, used only to look at shape and proportion. Nothi
 | Fog crab | Top-down crab sprites | Barnacled shell, eyes on stalks, one big claw, mist round its feet | Raises and snaps the claw |
 | Sand scorpion | Top-down scorpion sprites | Banded sand-tan plates, pincers, a thick arching tail, a dark sting | Pincers snap, the sting strikes with venom |
 | Rot treant | Treant / evil stump sprites | Walking stump, root feet, branch arms, glowing knot-eyes, moss and mushrooms | Branch-arm slam |
-| Shadow scarecrow | Scarecrow enemy sprites | Hops on its pole, a stitched sack head, a hat, a ragged coat, straw hands | Sickle swing |
 
 All the flyers have fly, attack, hurt and death; all the ground mobs have idle, run, attack, hurt and death.
 
@@ -85,6 +84,10 @@ falls to the ground and lies there for a second. Each kind's moves are written o
 | Hollow knight, 25 px | A suit of armour that stands where a Keeper stood: cracked plate with violet light in it, frost on the gauntlets, nobody inside; the sun on the shield is still gold | Shield Wall: comes at Lio behind the shield (from the front only a tenth hurts it), then the sword sweeps far to both sides; Bash and Smash: the shield throws him back, and the sword comes down where he lands; Smash |
 | Ink shade, 25 px | A scribe who wrote for the Book until only the ink was left: a dripping hood with two pale lights, a robe that ends in a pool; the quill is still white | Ink Step: it runs down into its pool, slides under Lio with the quill like a fin, and shoots up; the ink stays and hurts; Quill Cut |
 | Gloomling, 18 px (new) | Scraps of the Night, each with the one thing that it found: a saucepan, a paper hat, a teacup, a mitten | A swarm: Pounce, one after the other, onto where he stands; Nip |
+| Shadow scarecrow, 25 px | Someone put it up to watch a field, and nobody came back for the harvest: a straw hat, a sack for a face, one leg that is its pole, straw out of both sleeves; the sickle is still bright | Straw Burst: it sinks down, leaps high, comes down on Lio in a burst of straw and whirls at once; Sickle Whirl: all the way round |
+| Snuffer, 26 px (new) | A lamplighter who puts lamps out now: four cold candle stubs on his hat, a cloak; the brass bell on his pole is still polished | Lights Out: two whirls with the bell, the second wider than the first; Snuff: the bell comes down on Lio like on a candle |
+| Net wraith, 24 px | A fisherman who went out in the fog: weed for a beard, a net on his back; the sou'wester is still yellow | Fishing Net: whirls it round his head and throws it; whoever is caught walks at two fifths of his pace and is hauled in on the rope, and the gaff follows at once. A Step frees Lio, and so does breaking the fisherman's move off; Gaff |
+| Snow shade, 26 px and broad | A guide of the pass who stayed out there: a crust of snow, an ice beard, huge fists; the string of prayer flags is still bright | Snowball: a ball bigger than his head comes down on Lio, bounces on over him and bursts once more; Both Fists |
 
 ## People mobs that are still the old ones (drawn in `mob_people.py`)
 
@@ -92,16 +95,14 @@ They are drawn on the rig in the cast's chibi proportions: a big head with a rea
 
 | Mob | Design | Attack |
 |---|---|---|
-| Snow shade | A frost troll: horned helm, an ice mantle, an underbite with tusks, a club | Snowball: scoops, then hurls |
 | Mine shade | A goblin-faced orc miner: overalls, a kettle helmet with its lamp still lit, a pickaxe | Cave-in: the pick into the floor |
 | Slag imp | Curled horns, pointed ears, bat wings, a lizard tail, slag glowing through its skin; it hovers | Slag Glob |
-| Net wraith | A drowned fisherman: leather cap, straggly dripping beard, open vest, trident, a net | Fishing Net: flung out |
 | Silent ghost | A yurei: a white robe, long black hair down her back and over her face, floating | Hush: arms up, a pale ring |
 | Page wraith | A hooded scribe of ink, a quill-wand, pages turning round it | Written Lines |
 
 No boss or mob is built from LPC layers any more (only the arena's practice orcs are).
 
-References checked: hollow-armour knights (a dark plate helm with a lit visor slit), hooded shades (a void face with two eyes), winged imps, sirens on rocks in surf, yurei ghost girls, frost knights, ghost miners and orc guards. Then the rest, one per figure: knights with a mirror for a shield (the Mirror Knight: Lio's bare head over night-blue plate), shadow doubles of the player (Shadow Lio), drowned fishermen with tridents (the net wraith), spear squads (the Hollow Vanguard), hooded spellcasters (the page wraith) and a frightened child wrapped in darkness (Pip). Each design above was drawn after them.
+References checked: hollow-armour knights (a dark plate helm with a lit visor slit), hooded shades (a void face with two eyes), winged imps, sirens on rocks in surf, yurei ghost girls, ghost miners and orc guards. Then the rest, one per figure: knights with a mirror for a shield (the Mirror Knight: Lio's bare head over night-blue plate), shadow doubles of the player (Shadow Lio), spear squads (the Hollow Vanguard), hooded spellcasters (the page wraith) and a frightened child wrapped in darkness (Pip). Each design above was drawn after them.
 
 Each boss's reference is also the look column in `villains-and-bosses.md` §4, and each mob's its entry in `page/js/combat-shadows.js`.
 

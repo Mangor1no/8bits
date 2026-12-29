@@ -250,6 +250,57 @@ def sword(e, pose, long=9.5, wide=1.25, bar=2.2, ink='pm', guard='CDE', wound='w
     blade(e, at(2.2), way, g, long, wide, snap, part, ink, core=core)
 
 
+def staff(e, pose, long, back, paint, thick=.62, part='held', side=1):
+    """A pole: so far on from the fist, and so far back from it."""
+    snap, at, way, g = grip_of(e, pose, side)
+    e.lay(part, rod(e, at(-back), at(long), ((0, thick), (1, thick)), snap, n=8), paint)
+    return snap, at, way, g
+
+
+def bent(e, at, g, points, thick, snap, paint, part='held'):
+    """Something thin and bent at the end of what it holds: points (along it, across it), so thick at each."""
+    e.lay(part, hose(e, [tuple(p + c * q for p, q in zip(at(d), g)) for d, c in points], thick, unit(cross(g, tuple(b - a for a, b in zip(at(0), at(1))))), snap, n=8), paint)
+
+
+def sickle(e, pose, big=3.9, ink='pnm', part='held', side=1):
+    """A short handle, and a blade like the moon, that curls away from whoever has it."""
+    snap, at, way, g = staff(e, pose, 2.2, 1.6, WOOD, .75, part, side)
+    if part not in pose.loose:
+        a, b = e.px(at(2.0)), e.px(tuple(p + big * q for p, q in zip(at(2.0), g)))
+        if (b[0] - a[0]) * (a[0] - e.px(pose.chest().o)[0]) + .4 * (b[1] - a[1]) < 0:
+            g = tuple(-q for q in g)
+    arc = [(2.0 + big * math.cos(math.radians(a)), big + big * math.sin(math.radians(a))) for a in (-90, -55, -20, 15, 50, 85, 115)]
+    bent(e, at, g, arc, [.9, 1.05, 1.15, 1.1, .95, .7, .25], snap, lambda s: ink[0] if s.light > .25 else ink[1] if s.light > -.35 else ink[2], part)
+
+
+def snuffer(e, pose, long=14.5, back=7.4, big=3.2, part='held', side=1):
+    """A lamplighter's pole with a brass bell at its end, that goes over a flame and puts it out. It hangs with its mouth down, or looks where pose.mouth has it (ahead, to its right, up)."""
+    snap, at, way, g = staff(e, pose, long, back, lambda s: WOOD(s, -.05), .62, part, side)
+    fwd = pose.ground().way(1, 0, 0)
+    flat_ = unit((way[0], way[1], 0)) if math.hypot(way[0], way[1]) > .5 else fwd
+    down = pose.ground().way(*pose.mouth) if pose.mouth else (0, 0, -1)
+    down = unit(tuple(d - .1 * v for d, v in zip(down, pose.lag(1.2, lambda p: p.palm(side), 4))))
+    tip = at(long)
+    o = tuple(p + 2.2 * q for p, q in zip(tip, flat_)) if not pose.mouth else at(long + .8)
+    if not pose.mouth:
+        e.lay(part, hose(e, [tip, tuple(p + 1.2 * q + (.8 if i == 2 else 0) for i, (p, q) in enumerate(zip(tip, flat_))), o], [.62] * 3, across(e, flat_), snap, n=8), lambda s: 'D' if s.light > .2 else 'C')
+    r = unit(cross(down, fwd if abs(dot(down, fwd)) < .9 else (0, 0, 1)))
+    f = Frame(o, cross(r, down), r, down)
+    e.lay(part, loft(e, f, turned((-.3, .6), (.3, 1.5), (1.4, big * .62), (2.9, big * .78), (3.9, big), (4.5, big * 1.04), n=18), snap), lambda s: 'B' if s.cap > 0 else 'E' if s.t > 3.9 and s.light > .3 else BRASS(s, .06))
+
+
+def gaff(e, pose, long=11.5, back=6.0, part='held', side=1):
+    """A fisher's pole with a spike and a hook."""
+    snap, at, way, g = staff(e, pose, long, back, lambda s: WOOD(s, -.05), .62, part, side)
+    tone = lambda s: 'p' if s.light > .2 else 'n'
+    if part not in pose.loose:                      # (the hook looks away from him)
+        a, b = e.px(at(long)), e.px(tuple(p + 4 * q for p, q in zip(at(long), g)))
+        if (b[0] - a[0]) * (a[0] - e.px(pose.chest().o)[0]) < 0:
+            g = tuple(-q for q in g)
+    e.lay(part, rod(e, at(long - .6), at(long + 3.2), ((0, .95), (.4, .7), (1, .3)), snap, n=8), tone)
+    bent(e, at, g, [(long - .2, 0), (long + 1.6, 1.4), (long + 2.0, 3.2), (long + .8, 4.7), (long - 1.2, 4.9), (long - 2.4, 3.9)], [.55, .6, .62, .6, .5, .25], snap, tone, part)
+
+
 def feather(e, pose, long=12.5, wide=1.9, bend=1.6, tone='IHG', stain='Pb', part='held', side=1):
     """A quill as long as a sabre: bent, two tones to either side of its shaft, split here and there, its end soaked with ink."""
     snap, at, way, g = grip_of(e, pose, side)

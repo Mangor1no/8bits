@@ -2,10 +2,8 @@
 (a big head with a readable face on a short body, Lio's height), each its own figure with its own attack
 (combat-shadows.js names the abilities):
 
-  snow-shade        a frost troll: horned helm, a mantle of ice, a club; Snowball
   mine-shade        an orc miner: overalls, a kettle helmet with its lamp still lit, a pickaxe; Cave-in
   slag-imp          curled horns, bat wings, a lizard tail, slag glowing through its skin; Slag Glob
-  net-wraith        a drowned fisherman: cap, open vest, dripping beard, trident and net; Fishing Net
   silent-ghost      a yurei: long black hair over her face, a white robe, floating; Hush
   page-wraith       a hooded scribe of ink with a quill-wand and pages turning round it; Written Lines
 
@@ -70,39 +68,6 @@ def head(r, o, S, skin, eyes, glow=True, deco=None, bias=0.2):
 
 def blade(r, a, b, pal, w=0.5, bias=0.4):
     r.limb([a, b], w, w * 0.6, pal, bias=bias)
-
-
-# ---- the snow shade: a frost troll
-FTROLL = P(0.56, 0.22, 0.7)
-FTROLL_D = P(0.58, 0.28, 0.5)
-SNOW = P(0.58, 0.06, 0.98)
-
-
-def snow_shade(r, anim, t, i, n, p):
-    u = [0, -0.5, -1.0, -0.6, 0.6, 1.0, 0.6, 0][i] if anim == 'attack' else 0.0
-    p['arms'] = {1: (0.8 + max(0.0, -u) * 2.4, max(0.0, u) * 8 - max(0.0, -u) * 2 + 0.6, 0.3), -1: (1.2, 0.6, -0.2)}
-    p['crouch'] += max(0.0, -u) * 1.2
-    S = chibi(body=FTROLL, dark=FTROLL_D, skin=FTROLL_D, hipw=1.9, lr=1.4, belly=(3.4, 2.4), chest=(3.8, 3.2, 3.2, 5.4),
-              sw=3.8, ar=1.3, hand=1.3, hr=3.8)
-    o = BR.biped(r, S, p)
-    for s in (-1, 1):
-        sh = o['sh%d' % s]
-        r.ball((sh[0] + s * 0.3, sh[1], sh[2] + 0.4), 2.0, 1.3, BR.FROSTE, bias=0.25 if r.near(s) else -0.4)
-    hc = head(r, o, S, FTROLL, (150, 230, 255))
-    hx, hy, hz = hc
-    r.ball((hx, hy + 2.4, hz - 2.0), 2.8, 1.4, FTROLL, side=2.0, bias=0.45)                # an underbite
-    for s in (-1, 1):
-        r.limb([(hx + s * 1.2, hy + 3.4, hz - 2.4), (hx + s * 1.4, hy + 3.8, hz - 0.8)], 0.4, 0.2, SNOW, bias=0.9)   # tusks
-    r.ball((hx, hy - 0.2, hz + 2.2), 3.8, 1.6, STEEL, bias=0.3)                           # horned helm
-    for s in (-1, 1):
-        r.limb([(hx + s * 3.0, hy, hz + 2.4), (hx + s * 4.6, hy + 0.4, hz + 3.6), (hx + s * 4.2, hy + 1.0, hz + 5.2)], 0.7, 0.3, P(0.1, 0.15, 0.85), bias=0.32)
-    hr_ = o['hand1']
-    if u < 0:
-        r.ball((hr_[0], hr_[1] + 0.6, hr_[2] + 0.4), 1.4, 1.3, SNOW, bias=1.0)
-    elif u > 0.6:
-        r.ball((hr_[0], hr_[1] + 0.6 + (i - 4) * 2.4, hr_[2] + 1.0), 1.4, 1.3, SNOW, bias=3)
-    hl = o['hand-1']
-    blade(r, hl, (hl[0] - 0.4, hl[1] + 1.6, max(0.6, hl[2] - 4.6)), WOOD, 0.9, 0.5 if r.near(-1) else -0.6)   # the club
 
 
 # ---- the mine shade: an orc miner
@@ -180,39 +145,6 @@ def slag_imp(r, anim, t, i, n, p):
         r.ball((hr_[0], hr_[1] + 3.0 + (i - 4) * 2.4, hr_[2] + 1.4), 1.0, 1.0, P(0.07, 0.9, 1.0), bias=3)
 
 
-# ---- the net wraith: a drowned fisherman
-SEA = P(0.45, 0.22, 0.62)
-SEA_D = P(0.46, 0.28, 0.44)
-VEST = P(0.08, 0.38, 0.45)
-NETC = P(0.12, 0.2, 0.75)
-
-
-def net_wraith(r, anim, t, i, n, p):
-    cast = [0, 0.4, 0.8, 1.0, 1.0, 0.8, 0.4, 0][i] if anim == 'attack' else 0.0
-    p['arms'] = {1: (1.2, 4.0, 0.0), -1: (1.2 + cast * 4.0, 0.8 + cast * 4.4, -0.4)}
-    S = chibi(body=VEST, dark=VEST.darker(0.2), skin=SEA, armpal=SEA)
-    o = BR.biped(r, S, p)
-    hc = head(r, o, S, SEA, (180, 255, 230))
-    hx, hy, hz = hc
-    r.ball((hx, hy - 0.2, hz + 2.4), 3.7, 1.6, VEST, bias=0.3)                             # a leather cap
-    r.ball((hx, hy, hz + 2.4), 4.4, 0.4, VEST.darker(0.1), side=4.4, bias=0.29)
-    r.ball((hx, hy + 2.8, hz - 2.4), 2.2, 1.8, P(0.45, 0.1, 0.82), side=1.4, bias=0.5)    # a straggly beard
-    q = (t * 2) % 1
-    r.px((hx, hy + 3.4, hz - 4.0 - q * 3), (150, 220, 230), bias=0.9)                       # dripping
-    hr_ = o['hand1']
-    tip = (hr_[0] + 0.2, hr_[1] + 0.4, hr_[2] + 7.0)
-    tb = 0.4 if r.near(1) else -0.6
-    r.limb([(hr_[0], hr_[1], 0.6), tip], 0.3, 0.3, WOOD, bias=tb)
-    for kx in (-1, 0, 1):
-        r.limb([(tip[0] + kx * 0.8, tip[1], tip[2]), (tip[0] + kx * 0.9, tip[1], tip[2] + 1.6)], 0.3, 0.2, STEEL, bias=tb + 0.02)
-    hl = o['hand-1']
-    net = lambda cc, x, y, w, ry: [r.pic.paint([q2], NETC, 4) for q2 in cc if (q2[0] + q2[1]) % 2 == 0]   # noqa: E731
-    if cast > 0.5:
-        r.ball((hl[0] - 0.8, hl[1] + 4.0 + cast * 2.4, hl[2] + 0.8), 3.0, 2.4, NETC, side=1.0, bias=1.6, deco=net)
-    else:
-        r.ball((hl[0], hl[1] + 0.6, hl[2] - 0.6), 1.3, 1.5, NETC, bias=0.5 if r.near(-1) else -0.4, deco=net)
-
-
 # ---- the silent ghost: a yurei
 GHOSTW = P(0.6, 0.06, 0.92)
 GHAIR = P(0.72, 0.2, 0.18)
@@ -281,8 +213,7 @@ def page_wraith(r, anim, t, i, n, p):
         r.poly([(q[0] - 0.7, q[1], q[2]), (q[0] + 0.7, q[1], q[2] + 0.2), (q[0] + 0.7, q[1], q[2] + 1.4), (q[0] - 0.7, q[1], q[2] + 1.2)], PAGEP, bias=0.1)
 
 
-for _kind, _fn in (('snow-shade', snow_shade), ('mine-shade', mine_shade), ('slag-imp', slag_imp),
-                   ('net-wraith', net_wraith), ('silent-ghost', silent_ghost), ('page-wraith', page_wraith)):
+for _kind, _fn in (('mine-shade', mine_shade), ('slag-imp', slag_imp), ('silent-ghost', silent_ghost), ('page-wraith', page_wraith)):
     MD.MOBS[_kind] = (person(_fn), ANIMS)
 
 

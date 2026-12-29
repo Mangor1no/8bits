@@ -16,7 +16,8 @@ from .palette import PAL
 
 ROOT = Path(__file__).resolve().parents[4] / 'art/sprites'
 BOOK = ROOT / 'enemies/shadows.json'
-KINDS = {'long-night-shade': 'soldier', 'hollow-knight': 'knight', 'ink-shade': 'inkshade', 'gloomling': 'gloomling'}
+KINDS = {'long-night-shade': 'soldier', 'hollow-knight': 'knight', 'ink-shade': 'inkshade', 'gloomling': 'gloomling',
+         'shadow-scarecrow': 'scarecrow', 'snuffer': 'snuffer', 'net-wraith': 'fisher', 'snow-shade': 'snowman'}
 DIRS = ['side', 'down-side', 'down', 'down-side-left', 'side-left', 'up-side-left', 'up', 'up-side']             # right, then clockwise, as everywhere
 SIDE = 4096
 
@@ -26,9 +27,9 @@ def kind_of(name):
 
 
 def one(job):
-    """All the drawings of a kind in one direction: [(action, drawing, its picture as letters, its eyes)]"""
+    """All the drawings of a kind in one direction: [(action, drawing, its picture as letters, its eyes)], and where its hand is in those that HOLDS names"""
     name, view, look = job
-    kind, out = kind_of(name), []
+    kind, out, at = kind_of(name), [], {}
     if look:
         kind.LOOK = look
     actions = hold.clear(kind, kind.actions(), (view,))
@@ -40,7 +41,9 @@ def one(job):
                 im.paste(ink, (0, 0), mk)
                 face.paste(ink if part == 'head' else 0, (0, 0), mk)
             out.append((act, i, im.tobytes(), eyes(face)))
-    return out
+            if act in getattr(kind, 'HOLDS', {}):
+                at.setdefault(act, []).append(hand(view, pose, kind.BUILD, kind.HOLDS[act]))
+    return out, at
 
 
 def eyes(im):
@@ -62,6 +65,14 @@ def eyes(im):
     return sorted(out) if len(out) < 3 else []
 
 
+def hand(view, pose, build, side):
+    """Where that hand is in the picture, px from where it stands (a rope goes from there)."""
+    e, p = drawing.Eye(drawing.canvas(), drawing.EYES[view]), drawing.staged(view, pose)
+    p.build = build
+    x, y = e.px(p.palm(side))
+    return [round(x), -round(y)]
+
+
 def painted(im, pal):
     out = im.copy()
     used = {n for _, n in out.getcolors(256)}
@@ -78,7 +89,7 @@ def build(names=None):
         got = dict(zip(jobs, pool.map(one, jobs)))
     for name in names:
         kind = kind_of(name)
-        cells = {(act, i, v, o): (Image.frombytes('L', (drawing.W, drawing.H), data), seen) for o in looks[name] for v in DIRS for act, i, data, seen in got[name, v, o]}
+        cells = {(act, i, v, o): (Image.frombytes('L', (drawing.W, drawing.H), data), seen) for o in looks[name] for v in DIRS for act, i, data, seen in got[name, v, o][0]}
         boxes = [im.getbbox() for im, _ in cells.values() if im.getbbox()]
         x0, y0, x1, y1 = min(b[0] for b in boxes) - 1, min(b[1] for b in boxes) - 1, max(b[2] for b in boxes) + 1, max(b[3] for b in boxes) + 1
         assert x0 >= 0 and y0 >= 0 and x1 <= drawing.W and y1 <= drawing.H, f'{name} runs off its canvas'
@@ -106,7 +117,7 @@ def build(names=None):
                 painted(sheet.convert('P'), {**PAL, **getattr(kind, 'PAL', {})}).save(path, optimize=True, transparency=0)
         light = {act: [[[[x - x0, y - y0] for x, y in cells[act, i, v, looks[name][0]][1]] for i in range(n)] for v in DIRS] for act, (n, _) in actions.items() if act != 'death'}
         book[name] = {'sheet': f'enemies/{name}.png', 'cell': c, 'anchor': [drawing.CX - x0, drawing.GY - y0], 'dirs': ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'], 'anims': anims, 'eyes': light,
-                      'fight': kind.FIGHT, **({'looks': [f'enemies/{name}' + (f'-{o}' if i else '') + '.png' for i, o in enumerate(looks[name])]} if looks[name][0] else {})}
+                      'fight': kind.FIGHT, **({'holds': {act: [got[name, v, looks[name][0]][1][act] for v in DIRS] for act in kind.HOLDS}} if hasattr(kind, 'HOLDS') else {}), **({'looks': [f'enemies/{name}' + (f'-{o}' if i else '') + '.png' for i, o in enumerate(looks[name])]} if looks[name][0] else {})}
         for old in ('dissolve', 'knockdown'):       # (their end is drawn; the baked ones go)
             (ROOT / f'enemies/deaths/{name}-{old}.png').unlink(missing_ok=True)
         print(f'{name}: cell {c}, {sum(n for n, _ in actions.values()) * 8} drawings, {len(pages)} sheet(s)')

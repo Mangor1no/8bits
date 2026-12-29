@@ -6,9 +6,12 @@
 // same numbers. A move is a row of beats. A beat first tells: its wind-up is drawn (wind), and red on the floor shows what will be hit. Then it does it (does), with its drawings (play):
 //   strike  whoever is in the red is hit; it goes so many px on with it (go)      leap    it flies to the red (air ms, up px high) and strikes as it lands
 //   dive    it runs along under the floor till it is under him (speed)            guard   it comes at him behind its shield: from the front next to nothing gets through
+//   throws  it lets go of what it has (what: how that looks in the air), which flies to the red by itself (air, up) and smashes there; again: how often it goes on from there, and how. slow: whoever is caught in it can hardly walk for so
+//           many ms (a Step frees him, and so does a blow on who threw it); haul: and is pulled in, [ms after the throw, how much of the way] each time
 // Of any beat: hidden (it is still under the floor as it tells), stays (what it leaves there hurts whoever steps in it), steady (no blow breaks it off), fx: an effect with directions hangs round it, any other lies on the red.
 const MB_RISES = 620, MB_AFTER = 240;                // ms: it comes up out of the ground; they begin one after the other, so far apart
 const MB_FLINCH = { most: 2, within: 1300, braced: 1500, rest: 380 };       // a blow breaks what it is about to do; two of them in so many ms, and it is braced against the next ones for so long
+const MB_ROOM = 10, MB_ARM = 0.85;                   // px between two of them; nearer to him than so much of its reach, it steps back
 const mbFolk = kind => !!SHADOW_FIGHT[kind]?.folk;
 const mbQuick = e => (e.fastUntil ?? 0) > cb.g ? 1.35 : 1;                   // (who hears the drum)
 const mbTurn = (e, h) => { e.aim = angTo(e, h); e.face = uv(e.aim); };
@@ -17,7 +20,7 @@ function mbLearn() {                                 // what shadows.json says o
 }
 const mbSheet = e => SHADOWS[e.shadow].looks?.[e.id % SHADOWS[e.shadow].looks.length] ?? SHADOWS[e.shadow].sheet;                     // not all of a kind look alike
 function mbNeeds(e) {                                // its pictures and those of its blows, or the first of each would go by unseen
-  const S = SHADOWS[e.shadow], beats = mbF(e).moves.flatMap(m => m.beats), fx = ['mob-rise', 'mob-hit', 'mob-burn', ...beats.flatMap(b => [b.fx, b.stays?.fx]).flat(), ...(beats.some(b => b.does === 'guard') ? ['mob-clang'] : [])];
+  const S = SHADOWS[e.shadow], beats = mbF(e).moves.flatMap(m => m.beats), fx = ['mob-rise', 'mob-hit', 'mob-burn', ...beats.flatMap(b => [b.fx, b.what, b.stays?.fx, ...(b.again ?? []).map(n => n.fx)]).flat(), ...(beats.some(b => b.does === 'guard') ? ['mob-clang'] : [])];
   return [mbSheet(e), ...Object.values(S.anims).map(a => a[3]), ...fx.flatMap(n => Object.values(VFX[n]?.sheets ?? {}).filter(Boolean).map(FX))].filter(Boolean).map(img);
 }
 
@@ -39,7 +42,7 @@ function mbMarks(e, a) {                             // where this beat will str
   else if (b.shape === 'disc') {
     a.spot = b.at === 'lio' ? mbSpot(h.x, h.y) : mbSpot(x + ux * (b.at ?? 0), y + uy * (b.at ?? 0) * 0.8);
     m = avDisc(...a.spot, b.r); if (b.does === 'leap') { const [lx, ly] = uv(angTo(e, { x: a.spot[0], y: a.spot[1] })), s = b.short ?? 11; a.to = [a.spot[0] - lx * s, a.spot[1] - ly * s * 0.8]; }          // (beside him, on its own side)
-  } else if (b.shape === 'lane') { const n = mbWay(e, a.ang, b.len); a.to = [e.x + ux * n, e.y + uy * n]; m = avLane(e.x, e.y, ...a.to, b.w); }
+  } else if (b.shape === 'lane') { const n = mbWay(e, a.ang, b.len); if (b.go === undefined) a.to = [e.x + ux * n, e.y + uy * n]; m = avLane(e.x, e.y, e.x + ux * n, e.y + uy * n, b.w); }          // (go: only so far with it; else it runs all of it)
   if (m) m.fill = a.mark?.fill ?? 0;
   a.mark = m; a.looked = [e.x, e.y, a.ang, h.x, h.y];
 }
@@ -86,6 +89,42 @@ function mbStrikes(e, a, b) {                        // here it lands: what is r
   const [x, y] = b.shape === 'disc' ? a.spot : a.to; a.mark.landed = cb.g;
   mbFx(b, a, x, y); mbShake(b); mbHits(e, a.mark.holds, a.m.name, b, a.from[0], a.from[1]); if (b.stays) mbStays(e, a, b.stays, x, y);
 }
+const MB_HAULS = 34;                                  // px: so near to him
+const mbNetted = h => cb.g < (h.slowed?.until ?? 0) && cb.lastStep < h.slowed.from;                 // he can hardly walk: combat-loop.js
+function mbThrows(e, a, b) {                         // it flies, smashes where the red is, and goes on from there if it still can
+  const what = a.m.name, V = VFX[b.what], lead = a.hit - a.g0, [x0, y0] = [e.x + uv(a.ang)[0] * 6, e.y + uv(a.ang)[1] * 4], way = uv(angTo({ x: x0, y: y0 }, { x: a.spot[0], y: a.spot[1] })); let all = lead + b.air;
+  const hops = [{ ...b, to: a.spot, mark: a.mark, from: [x0, y0], high: b.high ?? 22, whole: all }]; a.mark = null;
+  for (const n of b.again ?? []) { const p = hops[hops.length - 1].to, to = mbSpot(p[0] + way[0] * n.on, p[1] + way[1] * n.on * 0.8); all += n.air; hops.push({ push: b.push, ...n, to, mark: avDisc(...to, n.r), from: p, high: 0, whole: all }); }
+  let ms = 0, i = 0, since = 0, X = x0, Y = y0, Z = 0, lies = null, caught = null;
+  const free = () => { caught = null; cb.hero.slowed = null; };
+  const o = bdAdd({ ground: true, x: x0, y: y0, until: Infinity,
+    update(step) {
+      ms += step; const H = hops[i]; for (const n of hops) if (n.mark.landed === null) n.mark.fill = (lead + ms) / n.whole;
+      if (H) {
+        const k = Math.min(1, (ms - since) / H.air); X = H.from[0] + (H.to[0] - H.from[0]) * k; Y = H.from[1] + (H.to[1] - H.from[1]) * k; Z = H.high * (1 - k) + 4 * H.up * k * (1 - k);
+        if (k >= 1) {
+          const h = cb.hero; H.mark.landed = cb.g; since = ms; i++; mbShake(H); mbHits(e, H.mark.holds, what, H, ...H.from); for (const n of [H.fx].flat()) lies = cbVfx(n, ...H.to); if (H.stays) mbStays(e, a, H.stays, ...H.to);
+          if (H.slow && h.hurtAt === cb.g) { h.slowed = { from: cb.g, until: cb.g + H.slow }; caught = { x: lies.x - h.x, y: lies.y - h.y, haul: [...(H.haul ?? [])] }; }
+        }
+      }
+      if (caught) {                                  // what it is caught in goes with him, till he is free
+        const h = cb.hero; if (!mbNetted(h) || e.act !== a) free();
+        else { lies.x = h.x + caught.x; lies.y = h.y + caught.y; if (ms >= caught.haul[0]?.[0]) { const [, k] = caught.haul.shift(); if (!cb.titan) h.knock = { ang: angTo(h, e), v: bdHeld((dist(h, e) - MB_HAULS) * k, 0, 52) * 1.5, ms: 170, until: cb.g + 170 }; } }
+      }
+      if (i >= hops.length && !caught && ms > since + 70) o.until = cb.g;
+    },
+    draw(ctx) { for (const n of hops) n.mark.draw(ctx); },
+    drawList() {
+      const out = [], S = SHADOWS[e.shadow], f = Math.min(S.anims[b.play][1] - 1, Math.floor((cb.g - a.hit) / S.anims[b.play][2])), at = S.holds?.[b.play];
+      if (at && e.act === a && a.b === b && (i < hops.length || caught)) { const [hx, hy] = at[Math.max(0, S.dirs.indexOf(dir8(e.aim)))][f], q = i < hops.length ? [X, Y - Z] : [lies.x + Math.sign(e.x - lies.x) * 24, lies.y + Math.sign(e.y - lies.y) * 8]; out.push({ y: Math.max(e.y, q[1]) + 0.1, draw: c => mbRope(c, e.x + hx, e.y + hy, ...q) }); }
+      if (i < hops.length) out.push({ y: Y, draw: c => { groundShadow(c, X, Y, b.shade ?? 6, (b.shade ?? 6) * 0.4); const k = Math.floor(ms * V.fps / 1000); for (const l of ['back', 'front']) vfxFrame(c, b.what, l, V.loop ? k : Math.min(k, V.frames - 1), null, X, Y - Z); } });
+      return out;
+    } });
+}
+function mbRope(ctx, x0, y0, x1, y1) {               // a line that hangs a little
+  const n = Math.max(2, Math.round(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+  for (const [dy, tone] of [[1, '#2a2234'], [0, '#bfb3b5']]) { ctx.fillStyle = tone; for (let i = 0; i <= n; i++) { const k = i / n; ctx.fillRect(Math.round(x0 + (x1 - x0) * k), Math.round(y0 + (y1 - y0) * k + 16 * k * (1 - k) * Math.min(1, n / 60)) + dy, 1, 1); } }
+}
 function mbStays(e, a, S, x, y) {                    // and this stays there for a while, and hurts whoever steps in it
   const holds = (px, py) => lcFar(x, y, px, py) <= S.r, what = a.m.name; let next = cb.g + 600; cbVfx(S.fx, x, y);
   bdAdd({ ground: true, x, y, until: cb.g + S.ms, update() { if (cb.g >= next && holds(cb.hero.x, cb.hero.y)) { next = cb.g + 700; cbStrikeHero(e, holds, what, S.dmg); } } });
@@ -102,6 +141,7 @@ const MB_DOES = {
       if (k >= 1) { a.struck = true; mbStrikes(e, a, b); }
     },
   },
+  throws: { begins: mbThrows },
   dive: {
     begins(e) { e.away = true; },                    // nobody can strike it there
     goes(e, a, b, step) {
@@ -131,12 +171,12 @@ function mbSlides(e, a, ms) {                        // it goes on with its blow
 // ---- how it gets there
 function mbApart(e, step) {                          // no two of them stand on one spot, nor on him
   let x = 0, y = 0; const v = 0.045 * step;
-  for (const o of alive()) if (o !== e && o.shadow && !SHADOW_FIGHT[o.shadow].fly) { const dx = e.x - o.x, dy = (e.y - o.y) / LC_LEAN, d = Math.hypot(dx, dy) || 1, r = e.r + o.r + 2; if (d < r) { x += (dx || (e.id < o.id ? -1 : 1)) / d; y += dy / d; } }
+  for (const o of alive()) if (o !== e && o.shadow && !SHADOW_FIGHT[o.shadow].fly) { const dx = e.x - o.x, dy = (e.y - o.y) / LC_LEAN, d = Math.hypot(dx, dy) || 1, r = e.r + o.r + MB_ROOM; if (d < r) { x += (dx || (e.id < o.id ? -1 : 1)) / d; y += dy / d; } }
   const h = cb.hero, d = lcFar(h.x, h.y, e.x, e.y); if (d < 12) { x += (e.x - h.x || 0.5) / (d || 1); y += (e.y - h.y) / LC_LEAN / (d || 1); }
   if (x || y) cbClampMove(e, e.x + x * v, e.y + y * v * LC_LEAN, (px, py) => blockedFor(e, px, py));
 }
 function mbStep(e, step) {
-  const F = mbF(e), h = cb.hero, a = e.act;
+  const F = mbF(e), h = cb.hero, a = e.act; e.backs = false;
   if (cb.g < e.rises) { mbTurn(e, h); return; }
   if (e.mbUp && !a) e.mbUp = Math.max(0, e.mbUp - 0.2 * step);                   // struck out of the air
   if (!e.away && !e.mbUp) mbApart(e, step);
@@ -166,7 +206,9 @@ function mbStep(e, step) {
     const [ox, oy] = uv(angTo(to, e) + e.orbit * 22), R = T(3.2); cbShadowMove(e, to.x + ox * R, to.y + oy * R * 0.8, v * 0.65, step); return;
   }
   const reach = Math.max(12, Math.min(...F.moves.filter(m => !m.every[1] || !m.near).map(m => m.far)) - 7);
-  if (d > reach) cbShadowMove(e, to.x, to.y, v, step); else mbTurn(e, to);
+  if (d > reach) { cbShadowMove(e, to.x, to.y, v, step); return; }
+  if (d < reach * MB_ARM) { const [ux, uy] = uv(angTo(to, e)); cbShadowMove(e, e.x + ux * 20, e.y + uy * 20, v * 0.7, step); e.backs = true; }          // its eyes stay on him
+  mbTurn(e, to);
 }
 const MB_WHEN = {};
 
@@ -182,7 +224,7 @@ function mbShow(e, t) {
   }
   const hurt = e.hits.length ? t - e.hits[e.hits.length - 1] : 1e9;
   if (hurt < n('hurt') * A.hurt[2]) return ['hurt', at('hurt', hurt), e.aim, e.mbUp, 0];
-  const k = e.moving ? 'walk' : 'idle'; return [k, at(k, t * (e.moving ? mbQuick(e) : 1) + e.seed) % n(k), e.aim, 0, 0];
+  const k = e.moving ? 'walk' : 'idle', f = at(k, t * (e.moving ? mbQuick(e) : 1) + e.seed) % n(k); return [k, e.moving && e.backs ? n(k) - 1 - f : f, e.aim, 0, 0];
 }
 const MB_LIES = 900, MB_BLINKS = 480;                // ms: what it was lies there; then it blinks out
 function mbGone(e) { const A = SHADOWS[e.shadow].anims.death, k = cb.g - e.diedAt - 60 - A[1] * A[2] - MB_LIES; return k > MB_BLINKS || k > 0 && Math.floor(k / 60) % 2 === 0; }

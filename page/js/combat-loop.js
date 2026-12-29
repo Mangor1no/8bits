@@ -65,6 +65,7 @@ function cbFrame(dt) {
   let sp = cb.titan ? cb.titan.pace : h.mode === 'blizzard' ? 0.8 : cb.charging ? cbFlow().move_while_charging : h.seq ? cbFlow().move_while_attacking : 1;
   if (cb.g < h.rootUntil || h.slide || cb.g < cb.timestopUntil) sp = 0;
   if (cb.real < (h.stopUntil || 0)) sp = 0;         // his own hit stop
+  if (mbNetted(h)) sp *= 0.4;                       // caught in a net
   if (h.held && cb.g < h.held.until) { h.x = h.held.by.x; h.y = h.held.by.y + 2; sp = 0; }
   if (cb.current && cb.g >= cb.current.from && cb.g < cb.current.until && !h.held) {
     const [ux, uy] = uv(cb.current.ang), v = cb.current.v * step; cbClampMove(h, h.x + ux * v, h.y + uy * v, (x, y) => blocked(x, y, 4));

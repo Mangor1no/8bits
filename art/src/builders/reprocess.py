@@ -27,7 +27,7 @@ SPRITES = os.path.join(ROOT, 'sprites')
 BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16
 EMBER_HOT, EMBER, CINDER = (0xFF, 0xD2, 0x7A), (0xFF, 0x8A, 0x3D), (0x8A, 0x3A, 0x1E)
 BEASTS = ['gloom-wolf', 'frost-wolf', 'dusk-fox', 'thorn-boar', 'rot-stag', 'dusk-hare']        # roll onto their backs
-UPRIGHT = ['snow-shade', 'mine-shade', 'slag-imp']  # fall flat
+UPRIGHT = ['mine-shade', 'slag-imp']  # fall flat
 DISSOLVE_FRAMES, DISSOLVE_MS, BODY_S = 20, 40, 0.38
 
 

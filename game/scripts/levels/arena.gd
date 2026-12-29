@@ -5,7 +5,7 @@ extends Level
 
 const PILLARS := [[-5, 108], [221, 196]]             # the foot of each broken column
 const OWN_PILLARS := {"echo": [[94, 118], [122, 226]]}          # where a hall has its own
-const WAVE := [["hollow-knight", Vector2(120, 104)], ["ink-shade", Vector2(204, 126)], ["gloomling", Vector2(40, 92)], ["gloomling", Vector2(66, 120)], ["gloomling", Vector2(24, 136)]]
+const WAVE := [["snow-shade", Vector2(120, 100)], ["snuffer", Vector2(206, 122)], ["shadow-scarecrow", Vector2(40, 116)], ["net-wraith", Vector2(262, 96)], ["gloomling", Vector2(78, 136)]]
 
 var alive := 0
 var cleared := false
