@@ -33,6 +33,13 @@ var wander_to := Vector2.ZERO
 var next_wander := 0
 
 
+static func of(what: String) -> Foe:
+	## One of that kind: the shadow folk fight in their own way (Folk).
+	var f: Foe = Folk.new() if Game.data("enemies/shadows.json")[what].has("fight") else Foe.new()
+	f.kind = what
+	return f
+
+
 func _ready() -> void:
 	add_to_group("foe")
 	info = Game.data("enemies/shadows.json")[kind]

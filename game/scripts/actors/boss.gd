@@ -407,8 +407,7 @@ func _call(hero: Hero, kind: String, most: int) -> void:
 	for side_ in [-1.0, 1.0]:
 		if pack.size() >= most:
 			break
-		var w := Foe.new()
-		w.kind = kind
+		var w := Foe.of(kind)
 		w.position = _flank(hero, side_)
 		get_parent().add_child(w)
 		w.next_attack = Game.now() + 1500

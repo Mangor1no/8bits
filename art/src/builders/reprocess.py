@@ -27,7 +27,7 @@ SPRITES = os.path.join(ROOT, 'sprites')
 BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16
 EMBER_HOT, EMBER, CINDER = (0xFF, 0xD2, 0x7A), (0xFF, 0x8A, 0x3D), (0x8A, 0x3A, 0x1E)
 BEASTS = ['gloom-wolf', 'frost-wolf', 'dusk-fox', 'thorn-boar', 'rot-stag', 'dusk-hare']        # roll onto their backs
-UPRIGHT = ['hollow-knight', 'long-night-shade', 'ink-shade', 'snow-shade', 'mine-shade', 'slag-imp']  # fall flat
+UPRIGHT = ['hollow-knight', 'ink-shade', 'snow-shade', 'mine-shade', 'slag-imp']  # fall flat
 DISSOLVE_FRAMES, DISSOLVE_MS, BODY_S = 20, 40, 0.38
 
 
@@ -216,7 +216,7 @@ def build():
             cleaned.append((os.path.relpath(path, SPRITES), shadow, dithered))
     for p, s, d in cleaned:
         print(f'reprocess: {p}: ' + (f'baked shadow removed ({s} px)' if s else f'{d} translucent px dithered'))
-    shadows = _deaths(os.path.join(SPRITES, 'enemies', 'shadows.json'), lambda idx: list(idx))
+    shadows = _deaths(os.path.join(SPRITES, 'enemies', 'shadows.json'), lambda idx: [k for k in idx if 'fight' not in idx[k]])          # (the end of the folk is drawn: handdrawn/shades)
     bosses = _deaths(os.path.join(SPRITES, 'enemies', 'bosses.json'), lambda idx: list(idx))
     # a review sheet: each kind's dissolve facing down, every other frame, on a mid ground
     rows = [(k, d[0][::2]) for k, _, d in shadows + bosses]

@@ -332,7 +332,7 @@ function cbKill(e, h) {
   if (e.boss && BOSSES[e.boss].bargain && !e.scripted) { slHad(e, null); return; }
   if (e.boss && BOSSES[e.boss].throne && !e.scripted) { htHad(e, null); return; }
   e.dead = true; e.diedAt = cb.g; e.swing = null; e.carried = null;
-  if (e.shadow) e.act = null;
+  if (e.shadow) { e.act = null; if (mbFolk(e.shadow)) mbFalls(e); }
   if (e.boss) {                                      // a boss isn't killed: the shadow burns off and what it was is left
     glEnd(e); bdEnd(e); lcEnd(e); sgEnd(e); bwEnd(e); avEnd(e); iwEnd(e); ssEnd(e); cgEnd(e); mdEnd(e); lnEnd(e); vgEnd(e); twEnd(e); cdEnd(e);
     const B = BOSSES[e.boss]; e.act = null;

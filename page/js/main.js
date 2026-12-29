@@ -79,7 +79,7 @@ async function main() {
   if (!D) throw new Error('art/previews/page-data.js is missing: rebuild it (python3 build.py page)');
   [ARTS, PROJ, SPAWN, POINTS] = [D.arts, D.projectiles, D.spawns, D.points];
   VFX = D.vfx ? D.vfx.effects : {};
-  SHADOWS = D.shadows || {};
+  SHADOWS = D.shadows || {}; mbLearn();
   if (!Object.keys(SHADOWS).length) for (const k of Object.keys(SHADOW_GROUPS)) $('cbFoe').querySelector(`[value=${k}]`).remove();
   for (const [k, b] of Object.entries(D.bosses || {})) if (BOSS_FIGHT[k]) BOSSES[k] = { ...b, ...BOSS_FIGHT[k], ax: b.anchor[0], ay: b.anchor[1] };
   for (const [k, F] of Object.entries(BOSS_FIGHT)) if (F.art && D.bosses && D.bosses[F.art]) {   // the same knight again: his sheet, this fight
@@ -93,6 +93,7 @@ async function main() {
       Caster: ['Burst', 'it sinks; a red circle under you', F.burst && F.burst.dmg, 'leave the circle'],
       Swarm: ['Dive', 'none: they are weak', F.peck && F.peck.dmg, 'kill them fast; sweeping Arts take the flock'] })[F.arch];
     const cards = Object.entries(SHADOW_FIGHT).filter(([k, F]) => F.card && SHADOWS[k]).map(([k, F]) => {
+      if (F.folk) return { id: k, group: (F.card.group ?? 3) > 1 ? Array.from({ length: F.card.group ?? 3 }, () => [k]) : [[k]], where: F.card.where, look: F.card.look, moves: F.moves.map(m => [m.name, ...m.says]) };
       const [n, tell, dmg, beat] = base(F), A = F.ability;
       return { id: k, group: k === 'dusk-hare' || F.fly ? [[k], [k], [k], [k]] : [[k], [k]], where: F.card.where, look: F.card.look,
         moves: [[n, tell, String(dmg), beat], [A.name, A.tell, A.hits, A.beat]] };

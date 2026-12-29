@@ -15,6 +15,7 @@ fx/vfx.json
 fx/vfx/dawn-cut-*.png
 fx/vfx/shield-burst-*.png
 fx/vfx/guard-step-*.png
+fx/vfx/mob-*.png
 fx/projectiles.json
 fx/impacts/*.png
 arena/temple.png

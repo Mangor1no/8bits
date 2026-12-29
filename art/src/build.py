@@ -10,7 +10,8 @@ Parts (each writes game-ready sheets to art/sprites/ and review sheets to art/pr
   page      the moves and what flies in their catalogues (arts.json, projectiles.json), and the preview page's data file (a second; run it after editing effects/)
   vfx       the effects drawn with pixelfx (pixelfx/src/fx/8bits): sprites/fx/vfx/, vfx.json (needs Node)
   craftpix  the temple arena and the orc foes, from the CraftPix packs in art/vendor/craftpix/ (skipped without them)
-  mobs      every shadow (shadows.json): the people from LPC (lpc_assets), the creatures modelled in 3D (creatures)
+  mobs      every shadow (shadows.json): the creatures modelled in 3D (creatures), and the shades
+  shades    the shadow folk, drawn by hand in all eight views (src/handdrawn/shades), with the way each kind fights (a few seconds a kind)
   bosses    every boss in 8 directions, drawn by hand (src/handdrawn, handdrawn_assets) (bosses.json)
   regions   a first area for every region from the CraftPix packs (needs numpy, scipy: scripts/art regions)
   extras    art for the remaining technique skills: rune circle, title parallax, UI frame and icons, potion
@@ -29,7 +30,7 @@ import importlib
 
 PARTS = {'hero': 'hero_assets', 'props': 'prop_assets',
          'cast': 'cast_assets', 'page': 'page_data', 'vfx': 'vfx_assets', 'craftpix': 'craftpix_assets',
-         'mobs': 'creatures:build_all', 'bosses': 'boss_assets', 'lpc': 'lpc_assets', 'creatures': 'creatures',
+         'mobs': 'creatures:build_all', 'shades': 'shade_assets', 'bosses': 'boss_assets', 'lpc': 'lpc_assets', 'creatures': 'creatures',
          'overworld': 'overworld_assets', 'regions': 'regions', 'extras': 'extras', 'reprocess': 'reprocess',
          'handdrawn': 'handdrawn_assets'}    # each builder is imported only when its part runs (some need numpy)
 

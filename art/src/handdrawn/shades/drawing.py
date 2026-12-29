@@ -1,0 +1,348 @@
+"""The tools the shadow folk are drawn with: solids laid out once (lib/plate.py), at the size they have in the game, and seen from all eight sides; at each place one sees what is nearest there (Eye). Their eyes and all
+that is brightest on them are placed by the pixel. The lines round and between the parts are pen.compose's."""
+import math
+
+from PIL import Image, ImageChops
+
+from handdrawn.doubt.drawing import Eye as Base
+from handdrawn.doubt.drawing import _level, ball, hose, loft, rod, tones  # noqa: F401
+from lib.pen import Canvas, Part, compose, flat, lick, pinholes
+from lib.plate import Frame, cross, dot, ring, turned, unit  # noqa: F401
+
+from .palette import DARK, FAR, PAL
+from .skeleton import DEPTH, EYES, clamp, mix, near, staged  # noqa: F401
+
+W, H, CX, GY = 112, 104, 56, 72                     # what they are drawn on: more than a cell, so that nothing is cut off
+TAU = math.tau
+SIDE = {1: 'right', -1: 'left'}
+
+
+def canvas():
+    return Canvas(W, H, CX, GY)
+
+
+class Eye(Base):
+    dark, deep, k = DARK, FAR, 1.0
+    burnt, things = frozenset(), ()                 # the places where its body is gone already, and the parts that don't burn: the things it had
+
+    def lay(self, part, seen, paint):
+        if self.burnt and part not in self.things:
+            seen = {q: s for q, s in seen.items() if q not in self.burnt}
+        super().lay(part, seen, paint)
+
+
+SMOKE = tones('abcde', -.42, .04, .5, .88)
+IRON = tones('klmnp', -.3, .16, .56, .9)
+WINE = tones('qrstu', -.3, .2, .62, .93)
+WOOD = tones('wxyz', -.2, .3, .8)
+BRASS = tones('BCDE', -.2, .3, .8)
+LINEN = tones('FGHI', -.3, .16, .66)
+
+
+def jag(a, wide):
+    """0 to 1 and back again, once in so many degrees: a ragged edge."""
+    return abs(((a / wide) % 1) * 2 - 1)
+
+
+# ---- the body
+def torso(e, pose, rings, paint, part='body'):
+    c = pose.chest()
+    e.chest_snap = e.spot(c.o)
+    e.lay(part, loft(e, c, rings, e.chest_snap, caps=False), paint)
+
+
+def skirt(e, pose, rings, paint, part='skirt', wave=.5):
+    """What hangs from its hips: it comes after them, a knee that comes up lifts it, and the wind has it."""
+    h = pose.hips()
+    snap = e.hip_snap = e.spot(h.o)
+    g = Frame(h.o, *_level(h, .5)) if not pose.lies else h
+    lag, w = pose.lag(1.4, lambda p: p.hips().o, 2.6), pose.wind
+    legs = [pose.leg(s)[1] for s in (1, -1)]
+    long = -min(p[2] for r in rings for p in r)
+
+    def swung(p):
+        q, k = g(*p), clamp(-p[2] / long, 0, 1)
+        a = math.atan2(p[1], p[0])
+        out = [q[i] + lag[i] * k + 2.2 * w[i] * k * k for i in range(3)]
+        r = wave * k * math.sin(3 * a + TAU * pose.flow)
+        out[0] += r * math.cos(a)
+        out[1] += r * math.sin(a)
+        for knee in legs:
+            d = knee[0] - h.o[0]
+            if d > 1.2 and p[0] > 0:
+                out[0] += .4 * (d - 1.2) * k
+                out[2] += .3 * (d - 1.2) * k
+        return tuple(out)
+    e.lay(part, loft(e, g, rings, snap, placed=[[swung(p) for p in r] for r in rings], caps=False, inside=True), paint)
+
+
+def leg(e, pose, side, cloth, boot, thick=(1.5, 1.35), shoe=(2.5, 1.35, 1.6), shaft=2.0):
+    """cloth, boot: painters. shoe: how long, how broad, how high it is; shaft: so high up the boot goes."""
+    hip, knee, ankle, foot = pose.leg(side)
+    name, snap = f'{SIDE[side]} leg', e.hip_snap
+    e.lay(name, rod(e, hip, knee, ((-.1, thick[0]), (1.08, thick[1])), snap, n=10), cloth)
+    e.lay(name, rod(e, knee, ankle, ((-.08, thick[1]), (1, thick[1] * .92)), snap, n=10), cloth)
+    x, r, z, up, out = foot
+    g = Frame((x, r, z)).turned(yaw=out + pose.turn, pitch=-up)
+    snap = e.spot((x, r, z))
+    f = Frame(g.o, g.u, tuple(-q for q in g.r), g.f)
+    L, B, T = shoe
+    e.lay(name, loft(e, f, [ring(t * L, T * a, .1, B * c, n=12, square=.25) for t, a, c in ((-.62, .6, .6), (-.46, 1.0, .95), (.2, 1.0, 1.0), (.74, .8, .95), (1.0, .5, .55))], snap), boot)
+    if shaft:
+        e.lay(name, rod(e, g(-.3, 0, .8), g(-.3, 0, shaft), ((0, thick[1] * 1.05), (1, thick[1] * 1.16)), snap, n=10), boot)
+
+
+def arm(e, pose, side, sleeve, hand, cuff=None, thick=(1.4, 1.3), big=1.4):
+    a, el, w = pose.arm(side)
+    name, snap = f'{SIDE[side]} arm', e.chest_snap
+    e.lay(name, rod(e, a, el, ((-.1, thick[0]), (1.05, thick[1])), snap, n=10), sleeve)
+    d = max(.1, math.dist(el, w))
+    e.lay(name, rod(e, el, w, ((-.08, thick[1]), (.5, thick[1]), (.55, thick[1] * (1.18 if cuff else 1)), (1, thick[1] * (1.12 if cuff else .9))), snap, n=10), lambda s: (cuff or sleeve)(s) if s.t > .55 * d else sleeve(s))
+    e.lay(f'{SIDE[side]} hand', ball(e, pose.palm(side), big, snap, n=10), hand)
+
+
+def pad(e, pose, side, big, paint, out=.5, up=.9):
+    """What it has on a shoulder."""
+    q = pose.chest()(pose.build.shoulder[0], side * (pose.build.shoulder[1] + out), pose.build.shoulder[2] + up)
+    e.lay(f'{SIDE[side]} pad', ball(e, q, big, e.chest_snap, n=12, f=pose.chest()), paint)
+
+
+# ---- the head: it turns by eighths, so in each view it is always the same drawing
+def head_frame(e, pose):
+    """The head as this view shows it, and which eighth of a turn from us it looks: 0 at us, 1 to 3 to our right, 4 away, -1 to -3 to our left."""
+    f = pose.head()
+    a = math.degrees(math.atan2(f.f[1], f.f[0])) - e.v.yaw
+    if abs(f.f[2]) > .94:
+        a = math.degrees(math.atan2(f.u[1], f.u[0])) - e.v.yaw
+    k = near((a - 90) / 45)
+    turn = (4 - k) % 8 - 4
+    nod = near(math.degrees(math.asin(clamp(-f.f[2], -1, 1))) / 12)
+    roll = near(math.degrees(math.asin(clamp(f.r[2], -1, 1))) / -9)
+    return Frame(f.o).turned(yaw=e.v.yaw + 90 + 45 * k, pitch=12 * nod, roll=clamp(9 * roll, -90, 90)), turn if turn > -4 else 4
+
+
+def skull(e, pose, big=4.2, paint=lambda s: 'v', flat_=1.0):
+    e.head, e.facing = head_frame(e, pose)
+    e.head_snap = e.spot(e.head.o)
+    e.lay('head', loft(e, e.head, turned(*((flat_ * big * math.sin(math.radians(a)), max(.3, big * math.cos(math.radians(a)))) for a in (-80, -50, -20, 20, 50, 80)), n=16), e.head_snap), paint)
+
+
+def hat(e, rings, paint, at=(0, 0, 0), part='hat', caps=True, inside=False, pose=None):
+    f, snap = Frame(e.head(*at), e.head.f, e.head.r, e.head.u), e.head_snap
+    if pose and 'hat' in pose.loose:
+        f, snap = fallen(e, pose, 'hat')
+    e.lay(part, loft(e, f, rings, snap, caps=caps, inside=inside), paint)
+
+
+def fallen(e, pose, what):
+    """Something that has come off it. pose.loose[what]: (f, x, y, z, yaw, pitch, roll): so far ahead of where it stood, then so far aside in the picture (to where its right hand shows), towards us, up; and how it
+    lies, seen by us: from every side it shows the same face."""
+    f, x, y, z, yaw, pitch, roll = pose.loose[what]
+    g = Frame(aside(e, f, x, y, z)).turned(yaw=e.v.yaw + 90 + yaw, pitch=pitch, roll=roll)
+    return g, e.spot(g.o)
+
+
+def aside(e, f, x, y, z):
+    v = e.v
+    x *= -1 if v.s < -.3 or v.s < .3 and v.c < 0 else 1
+    return f + x * v.c - y * v.s, x * v.s + y * v.c, z
+
+
+# where its eyes are, from the middle of its skull, for each turn of its head: the top left pixel of each (across, up)
+SPOTS = {0: ((-3, 0), (1, 0)), 1: ((-1, 0), (3, 0)), 2: ((2, 0),)}
+LOOKS = {'open': ('ih', 'hg'), 'low': ('hh',), 'shut': ('gg',), 'wide': ('ji', 'ih', 'hg'), 'hurt': ('h.', '.h')}
+
+
+def eyes(e, pose, spots=SPOTS, looks=LOOKS, drop=0, on=('head',), part='head'):
+    """Two embers, two pixels by two; from the side there is one. Flared (glow) they are a row higher, and white-hot."""
+    k = abs(e.facing)
+    if k > 2 or pose.eyes == 'none':
+        return
+    rows = looks[pose.eyes]
+    x, z = e.px(e.head.o)
+    x, z = near(x + e.head_snap[0]), near(z + e.head_snap[1]) - drop
+    nod = clamp(near(-e.head.f[2] * 5), -1, 2)
+    for n, (dx, dz) in enumerate(spots[k]):
+        dx = -dx - len(rows[0]) if e.facing < 0 else dx
+        lit = [r[::-1] if e.facing < 0 else r for r in rows]
+        e.stamp((x + dx, z + dz - nod + (len(rows) > 2)), lit, part, on)
+
+
+# ---- smoke that comes off it
+def wisps(e, pose, roots, part='wisp', ink='bc', reach=5.0, wide=3.0):
+    """Licks of smoke. roots: (where from, which way in degrees in the picture, how long, its beat); the wind bends them."""
+    p = Part(e.cv, part)
+    v, w = e.v, pose.wind
+    ax, az = w[0] * v.c + w[1] * v.s, w[2] + DEPTH * (w[0] * v.s - w[1] * v.c)
+    for q, deg, long, beat in roots:
+        x, z = e.px(q)
+        s = math.sin(TAU * (pose.flow + beat))
+        tx, tz = math.cos(math.radians(deg)) + 1.4 * ax, math.sin(math.radians(deg)) + 1.4 * az
+        a = math.degrees(math.atan2(tz, tx)) + 9 * s
+        p.fill(lick(x, z, a, reach * long * (1 + .16 * s), wide, 26 * s), ink[0])
+        p.tone(lick(x, z, a, reach * long * .6, wide * .6, 26 * s), ink[1])
+    if p.mask.getbbox():
+        d = min(e.far(q) for q, *_ in roots) - 6
+        e.pen(part, p.tidy(), lambda a, b: d)
+
+
+# ---- what it holds
+def across(e, way):
+    """The way that is square to `way` in the picture."""
+    q = cross(way, unit((-e.v.s, e.v.c, .5)))
+    return unit(q) if dot(q, q) > .02 else (0.0, 0.0, 1.0)
+
+
+def grip_of(e, pose, side=1):
+    """The middle of its fist, how it is pushed onto whole pixels, and the places along what it holds."""
+    q, way = pose.palm(side), pose.points(side)
+    what = 'held' if side > 0 else 'left held'
+    if what in pose.loose:
+        f, x, y, z, a, flat_ = pose.loose[what]     # a: the way it points in the picture; flat: whether it lies on the ground
+        q, o = aside(e, f, x, y, z), aside(e, 0, 1, 0, 0)
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        way = unit(tuple(c * p + (s / DEPTH * w if flat_ else 0) for p, w in zip(o, (e.v.s, -e.v.c, 0))) if flat_ else (c * o[0], c * o[1], s))
+    return e.spot(q), (lambda d: tuple(p + d * x for p, x in zip(q, way))), way, across(e, way)
+
+
+def blade(e, a, way, g, long, wide, snap, part='held', ink='pm', tip=.82):
+    """Two edges and a ridge between them: one half in the light, one not."""
+    n = unit(cross(g, way))
+    if n[2] * .5 - n[0] * e.v.s + n[1] * e.v.c < 0:
+        n = tuple(-v for v in n)
+    rows = [[(.5, 0, t), (0, k * wide, t), (-.5, 0, t), (0, -k * wide, t)] for t, k in ((0, 1), (long * .5, 1), (long * tip, .92), (long, .14))]
+    lit = 1 if g[2] * .7 - (g[0] * e.v.c + g[1] * e.v.s) * .6 > 0 else -1
+    e.lay(part, loft(e, Frame(a, n, g, way), rows, snap, hard=True), lambda s: ink[0] if s.p[1] * lit > .05 else ink[1])
+
+
+def sword(e, pose, long=9.5, wide=1.25, bar=2.2, ink='pm', guard='CDE', wound='wy', side=1):
+    snap, at, way, g = grip_of(e, pose, side)
+    part = 'held' if side > 0 else 'left held'
+    e.lay(part, rod(e, at(-2.4), at(1.4), ((0, .95), (.25, .7), (1, .7)), snap, n=8), lambda s: wound[s.light > .3])
+    m = at(1.7)
+    e.lay(part, rod(e, tuple(p - bar * x for p, x in zip(m, g)), tuple(p + bar * x for p, x in zip(m, g)), ((0, .7), (1, .7)), snap, n=8), lambda s: guard[(s.light > -.1) + (s.light > .5)])
+    blade(e, at(2.2), way, g, long, wide, snap, part, ink)
+
+
+def shield(e, pose, outline, rows, paint, off=1.9, side=-1):
+    """On its arm: its face looks `off` (to its right, up). outline(k): its edge, k times as large; rows: (how far before it, k)."""
+    _, el, w = pose.arm(side)
+    face = pose.points(side)
+    r = unit(cross((0, 0, 1), face))
+    u = cross(face, r)
+    o = mix(el, w, .6)
+    f = Frame(tuple(p + off * q for p, q in zip(o, face)), r, u, face)
+    if 'shield' in pose.loose:
+        g, _ = fallen(e, pose, 'shield')
+        f = Frame(g.o, g.f, g.r, g.u)               # (its face is up when nothing is said)
+    e.lay('shield', loft(e, f, [[(x, y, t) for x, y in outline(k)] for t, k in rows], e.spot(f.o)), paint)
+
+
+def disc(big, n=20):
+    return lambda k: [(big * k * math.cos(TAU * i / n), big * k * math.sin(TAU * i / n)) for i in range(n)]
+
+
+# ---- all of it together
+def by_sight(at, names):
+    """The parts, back to front: each where the fewest of its neighbours in the picture lie wrong: under what is nearer than it is where they touch, over what is farther."""
+    over = {}
+    for (x, y), (d, _, part, _) in at.items():
+        for q in ((x + 1, y), (x, y + 1), (x + 1, y + 1), (x + 1, y - 1)):
+            o = at.get(q)
+            if o and o[2] != part:
+                k = (part, o[2]) if d > o[0] else (o[2], part)
+                over[k] = over.get(k, 0) + 1
+    out = []
+    for turn in range(3):
+        for n in names:
+            home = out.index(n) if n in out else len(out)
+            if n in out:
+                out.remove(n)
+            wrong = lambda i: (sum(over.get((m, n), 0) for m in out[:i]) + sum(over.get((n, m), 0) for m in out[i:]), abs(i - home))
+            out.insert(min(range(len(out) + 1), key=wrong), n)
+    return out
+
+
+THINGS = 'hat', 'shield', 'held', 'left held'
+
+
+def noise(x, y):
+    """0 to 1, the same for the same place always, in soft patches of three pixels."""
+    def at(i, j):
+        n = (i * 374761393 + j * 668265263) & 0xFFFFFFFF
+        n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+        return ((n ^ (n >> 16)) & 1023) / 1023
+    u, w = x / 3.0, y / 3.0
+    i, j = math.floor(u), math.floor(w)
+    a, b = u - i, w - j
+    return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b
+
+
+def burning(at, k):
+    """Where the fire has eaten the smoke already: from the outside in, and in patches."""
+    left, out = set(at), set()
+    if not left:
+        return out
+    deep, ring_, n = {}, left, 0
+    while ring_:                                    # how far inside it each place lies
+        n += 1
+        rim = {q for q in ring_ if any((q[0] + i, q[1] + j) not in ring_ for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+        deep.update(dict.fromkeys(rim, n))
+        ring_ = ring_ - rim
+    return {q for q in left if deep[q] / n * .5 + noise(*q) * .5 < k}
+
+
+LEAST = (3, 'fedcba'), (3, 'utsrq'), (3, 'zyxw'), (2, 'pnmlk'), (2, 'EDCB'), (2, 'IHGF')
+
+
+def parts(kind, name, pose, cv=None, keep=None):
+    """One drawing of one of them: its parts, back to front."""
+    pose = staged(name, pose)
+    pose.build = kind.BUILD
+    for p in pose.before:
+        p.build = kind.BUILD
+    e = Eye(cv or canvas(), EYES[name])
+    if pose.melt:
+        body = Eye(e.cv, e.v)
+        kind.draw(body, pose)
+        body.close()
+        e.things = getattr(kind, 'THINGS', THINGS)
+        e.burnt = frozenset(burning({q for q, a in body.at.items() if a[2] not in e.things}, pose.melt))
+    kind.draw(e, pose)
+    e.close()
+    if pose.melt:                                   # its edge is on fire
+        for q in [q for q, a in e.at.items() if a[2] not in e.things]:
+            open_ = sum((q[0] + i, q[1] + j) not in e.at for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if open_:
+                d, _, part, _ = e.at[q]
+                e.at[q] = d, 'j' if open_ > 1 else 'i', part, True
+    if keep is not None:
+        keep.update(at=dict(e.at), pose=pose, eye=e)
+    order = by_sight(e.at, list(dict.fromkeys(a[2] for a in e.at.values())))
+    v = e.v
+    far = 'left' if v.c > .3 else 'right' if v.c < -.3 else None
+    on = e.parts(order, {f'{far} {n}' for n in ('leg', 'arm', 'hand', 'pad')})
+    if 'wisp' in on:
+        on['wisp'].edge = 'a'
+    if pose.melt:
+        for n in on:
+            if n not in e.things:
+                on[n].edge = 'h'
+    return [on[n] for n in order if on[n].mask.getbbox()]
+
+
+def layers(kind, name, pose, least=LEAST):
+    got = compose(parts(kind, name, pose), DARK, seal=4, shade='o', least=least)
+    solid = Image.new('L', got[0][1].size)
+    for _, _, mk in got:
+        solid = ImageChops.lighter(solid, mk)
+    for patch in pinholes(solid, 3):
+        for x, y in patch:
+            ink, mk = next((ink, mk) for _, ink, mk in got[::-1] if any(mk.getpixel((x + i, y + j)) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))))
+            ink.putpixel((x, y), ord('o'))
+            mk.putpixel((x, y), 255)
+    return got
+
+
+def ink(kind, name, pose):
+    return flat(layers(kind, name, pose), {**PAL, **getattr(kind, 'PAL', {})})

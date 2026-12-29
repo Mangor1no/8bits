@@ -144,8 +144,12 @@ burst), hurt 4 (a flash and a shake) and death (it falls, then comes apart into 
 the Elite's violet aura, the ground shadow and a flyer's height are drawn by the game. Every kind keeps the ember
 eyes and a dark coloured outline, but has its own shape and colours, so no two read alike.
 
+- **The shadow folk, drawn by hand** (`build.py shades`, `src/handdrawn/shades`): `long-night-shade`. All eight views are
+  drawn, 18 to 28 px high. Their animations: idle, walk, attack_windup, attack, hurt, death (the smoke burns away, what they wore
+  falls and stays) and some of their own. `fight` holds their HP, speed and moves for the page and the game. A sheet higher
+  than 4096 px goes on in `<kind>-2.png`.
 - **The people, from LPC** (`builders/lpc_assets.py`, credits in [art/LPC-CREDITS.md](../LPC-CREDITS.md)):
-  `hollow-knight`, `long-night-shade`, `ink-shade`, `snow-shade` (a troll), `mine-shade`, `slag-imp` (winged, horned,
+  `hollow-knight`, `ink-shade`, `snow-shade` (a troll), `mine-shade`, `slag-imp` (winged, horned,
   tailed), `net-wraith`, and `silent-ghost` and `page-wraith`, which float, their legs thinning into wisps. Each is LPC
   items recoloured to the region's ramp, scaled to Lio's height and given its diagonals in code.
 - **The creatures, modelled in 3D** (`builders/creatures.py` on `lib/sculpt.py`: each is built of ellipsoids and

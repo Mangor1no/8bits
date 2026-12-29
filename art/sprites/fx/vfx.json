@@ -4043,6 +4043,159 @@
    "place": "ground",
    "desc": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce."
   },
+  "mob-backcut": {
+   "name": "Dusk cut, back",
+   "frame": [
+    114,
+    86
+   ],
+   "anchor": [
+    57,
+    50
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-backcut-back.png",
+    "front": "vfx/mob-backcut-front.png",
+    "light": "vfx/mob-backcut-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The same crescent the other way, a little further."
+  },
+  "mob-burn": {
+   "name": "Let go",
+   "frame": [
+    77,
+    73
+   ],
+   "anchor": [
+    39,
+    52
+   ],
+   "frames": 20,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.8,
+   "dirs": null,
+   "cols": 20,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-burn-back.png",
+    "front": "vfx/mob-burn-front.png",
+    "light": "vfx/mob-burn-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Its smoke burns off: gold sparks, a ring over the ground, and the last of the smoke rolls away."
+  },
+  "mob-cut": {
+   "name": "Dusk cut",
+   "frame": [
+    106,
+    86
+   ],
+   "anchor": [
+    50,
+    56
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-cut-back.png",
+    "front": "vfx/mob-cut-front.png",
+    "light": "vfx/mob-cut-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A broad crescent of the last light, from its right to its left."
+  },
+  "mob-hit": {
+   "name": "Dusk hit",
+   "frame": [
+    44,
+    39
+   ],
+   "anchor": [
+    21,
+    17
+   ],
+   "frames": 8,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.3,
+   "dirs": null,
+   "cols": 8,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/mob-hit-front.png",
+    "light": "vfx/mob-hit-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A small crooked star, sparks."
+  },
+  "mob-rise": {
+   "name": "Out of the ground",
+   "frame": [
+    43,
+    50
+   ],
+   "anchor": [
+    22,
+    34
+   ],
+   "frames": 20,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.8,
+   "dirs": null,
+   "cols": 20,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-rise-back.png",
+    "front": "vfx/mob-rise-front.png",
+    "light": "vfx/mob-rise-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A pool of night opens, smoke runs in to it, and embers fly up."
+  },
   "parry": {
    "name": "Parry",
    "frame": [

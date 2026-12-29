@@ -124,12 +124,12 @@ class Vfx extends Node2D:
 
 	static func sheets_of(name: String) -> Array:
 		## Its pictures, for whoever keeps them ready.
-		return Game.data("fx/vfx.json")["effects"][name]["sheets"].values().map(func(p: String) -> Texture2D: return Game.tex("fx/" + p))
+		return Game.data("fx/vfx.json")["effects"][name]["sheets"].values().filter(func(p: Variant) -> bool: return p != null).map(func(p: String) -> Texture2D: return Game.tex("fx/" + p))
 
 	func _ready() -> void:
 		born = Game.now()
 		for layer: String in ["back", "front", "light"]:
-			if not info["sheets"].has(layer):
+			if not info["sheets"].get(layer):
 				continue
 			var s := Sprite2D.new()
 			var size := float(info["light_scale"]) if layer == "light" else 1.0                 # (the light's sheet is smaller: it is soft anyway)
@@ -152,7 +152,7 @@ class Vfx extends Node2D:
 	func around(figure: Node2D) -> void:
 		## A blade's arc: its far half doesn't lie on the ground but hangs right behind this figure, over whoever stands further back.
 		figure.get_parent().move_child(self, figure.get_index())
-		if info["sheets"].has("back"):
+		if info["sheets"].get("back"):
 			parts[0].z_index = 0
 
 	func _process(_dt: float) -> void:

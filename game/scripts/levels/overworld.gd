@@ -73,8 +73,7 @@ func _ready() -> void:
 	for e in d.get("exits", []):
 		_exit(e)
 	for f in d.get("foes", []):
-		var foe := Foe.new()
-		foe.kind = f["kind"]
+		var foe := Foe.of(f["kind"])
 		foe.position = Vector2(f["pos"][0], f["pos"][1])
 		foe.aggro = 90.0
 		world.add_child(foe)

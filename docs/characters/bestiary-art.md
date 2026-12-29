@@ -12,7 +12,8 @@ References were image searches, used only to look at shape and proportion. Nothi
 |---|---|---|
 | 18 beast mobs | `art/src/builders/mob_drawn.py` | Parts placed in 3D (x across, y forward, z up), turned to each view, projected for the game's three-quarter camera and drawn back to front at the hero's pixel size: flat tones, a lit top and shaded underside, the dark plum line on the silhouette only. Hurt flash and death smoke come from `shadow_common`. |
 | All 27 bosses | `art/handdrawn/<boss>*.pxo` | Pixelorama projects, one per view, rigged with Skeletor. First pass: curves placed by hand and inked at pixel size, posed by one skeleton for all eight directions (`art/src/handdrawn/<boss>/`, skill `handdrawn-rig`). 1.5 to 3 times the hero's height. |
-| 9 people mobs | `art/src/builders/mob_people.py` | The rig in the cast's chibi proportions, at Lio's height. |
+| The shadow folk (people mobs) | `art/src/handdrawn/shades/` | Drawn by hand since 2026-12-29, 18 to 28 px high, every one of them smaller than Lio: one small skeleton with its own measures for each kind, all eight views drawn (none is mirrored), and each kind's way to fight written beside its drawings. |
+| The people mobs still to be redrawn | `art/src/builders/mob_people.py` | The old rig, at Lio's height. |
 
 ## Mobs
 
@@ -71,15 +72,24 @@ All the flyers have fly, attack, hurt and death; all the ground mobs have idle, 
 | Shadow Lio (Ch 26; drawn in Pixelorama) | The pen's nib, with its slit and its breather hole; iron gall ink, which bites into the page and flakes when it is old; a clasped book with silver corners; Peter Schlemihl, who sold his shadow for a purse that is never empty, and has nobody any more; the several shadows of a player under floodlights; hammer and anvil (one side holds, the other strikes); Badeline's chase in *Celeste* (she runs where one has run oneself, a little later); the story's "Lio, older, in black Keeper armor, holding a black lantern. Lio, if he'd said yes" | Lio, grown up, with Lio's own face and hair, and light where his eyes are. He is made out of the Book: its ink is his long coat, the coat's inner side are its pages, with writing on them, and the silver corners of its cover sit on the corners of his coat. Black plate on shoulders, arms and shins; a sword like a pen, with the slit of a nib; a lantern with a fire that is black in the middle and violet at its edge. Ink runs off him, and it runs upwards. Round his neck there is nothing (all eight views are drawn, none mirrored) | idle, walk, dash, cut_windup and cut, back_windup and back (the other way), swing (the lantern, once round himself), pour_windup and pour (its fire), raise, hold and fell (the sword comes down, and the ink flies), split (he opens his arms, and his shadows tear loose), drop (he comes down out of the sky, and his sword is stuck), reel, dazed, kneel, form (out of the ink), crumble (dried ink) |
 | The Hollow Keeper (Ch 27; drawn in Pixelorama) | A total eclipse: the black disc with a rim of white light, the streamers round it, and Baily's beads and the diamond ring as the sun comes back; the glow of sunset all round the horizon while it lasts; Gwyn in *Dark Souls*, a king who burnt himself out and is only an old man in the end; halos behind the heads of saints; the meteor hammer (a weight on a long chain, swung round and round, and let go); frost on a window, which grows like ferns; how the light streams out when a black shell bursts; people who go along behind one another (the farandole, a conga line, the party in *EarthBound*); the story's "old man in a coat, the statue's face, but warm" | Old Aldric, bare-headed, with the face from Chapter 21, tired; hair and beard as white as frost, long and straight. Behind his head stands a small black sun with a white-hot rim and violet rays. The Black Knight's plate, full of cracks with light in them, one dented pauldron, a torn cape, wine-red inside; frosted gauntlets and boots; the great sword in one hand, the black lantern in the other, and when he needs both hands for something else the sword stands stuck in the floor beside him. At two fifths of his strength armour and halo burst, and what is left is an old man in a burgundy Keeper's coat, smaller than one had thought; the flame of his lantern is gold now and then. 87 px with his halo, 74 without (all eight views are drawn, none mirrored) | idle, walk, run, cut_windup and cut, back_windup and back (the other way), fall_windup and fall (from above), dawn_windup and dawn (all round before him), throw_windup and throw (his sword), e_walk, punch_windup and punch (with empty hands), catch, tear, heave and hurl (his throne), whirl_windup, whirl and slam (the lantern on its chain), lights_windup, lights and home (his small suns), reel, break (his armour bursts); and without it, as `b_`: idle, walk, run and all the strokes; net_windup, net and sheath, call_windup, call and bring (the black sun) |
 
-## People mobs (drawn in `mob_people.py`)
+## The shadow folk (drawn by hand in `handdrawn/shades/`)
 
-The nine people mobs are drawn on the rig in the cast's chibi proportions: a big head with a readable face on a short
-body, at Lio's height. Each is its own figure, with its own attack:
+People whom the Night has taken. They are smaller than Lio (he is 33 to 35 px), and each wears one thing in its true colours
+that says who it was. When one of them is struck down, its smoke burns away from the outside in, and what it wore for so long
+falls to the ground and lies there for a second. Each kind's moves are written once, in its own file (`FIGHT`), and go through
+`shadows.json` to the page (`combat-mobs.js`) and to the game (`folk.gd`).
+
+| Kind | Who it was, and its clue | How it fights |
+|---|---|---|
+| Long Night shade, 25 px | One of the many who marched for the Dark: a kettle hat with nothing under it but two embers; the shield is still red | A broad cut; Two Cuts: at once another from the other side, a step further on |
+
+## People mobs that are still the old ones (drawn in `mob_people.py`)
+
+They are drawn on the rig in the cast's chibi proportions: a big head with a readable face on a short body, at Lio's height:
 
 | Mob | Design | Attack |
 |---|---|---|
 | Hollow knight | A small copy of the Hollow Keeper: cracked black plate, T-visor with ember eyes, heater shield | Shield Wall, a sword cut |
-| Long-night shade | A shadow foot-soldier: nasal helm, tattered cape, legs fading into smoke, a longsword | Two Cuts |
 | Ink shade | Hooded, ink-black, dripping, two pale eyes in the dark of the hood, a curved sabre | Ink Step: melts into its puddle and runs |
 | Snow shade | A frost troll: horned helm, an ice mantle, an underbite with tusks, a club | Snowball: scoops, then hurls |
 | Mine shade | A goblin-faced orc miner: overalls, a kettle helmet with its lamp still lit, a pickaxe | Cave-in: the pick into the floor |

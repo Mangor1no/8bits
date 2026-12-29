@@ -105,8 +105,7 @@ func _ready() -> void:
 	add_camera(field, "The Ruined Temple")
 	await get_tree().create_timer(0.6).timeout
 	for w in WAVE:
-		var f := Foe.new()
-		f.kind = w[0]
+		var f := Foe.of(w[0])
 		f.position = w[1]
 		f.died.connect(_on_foe_died)
 		world.add_child(f)

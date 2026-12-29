@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "colossus", "look", "herald", "council", "bargain", "throne"]
+const PARTS := ["road", "places", "folk", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "colossus", "look", "herald", "council", "bargain", "throne"]
 
 var fails := 0
 var l: Node
@@ -401,7 +401,7 @@ func places() -> void:
 			check(d["times"]["rows"].size() == 5 and l.ground.texture == Game.tex(d["times"]["ground"][Game.tod]), "%s: the ground shows the time of day's row" % a["name"])
 		if roaming.size() > 0:
 			var rf: Foe = roaming[0]
-			var want: String = "knockdown" if rf.info["anims"].has("knockdown") else "dissolve"
+			var want: String = "death" if rf is Folk else "knockdown" if rf.info["anims"].has("knockdown") else "dissolve"
 			rf.take_hit(999, rf.position + Vector2(0, 10), {"hitstop_ms": 0}, 0)
 			await frames(12)
 			check(rf.anim == want, "%s: a %s dies by %s" % [a["name"], rf.kind, want])
@@ -414,6 +414,85 @@ func places() -> void:
 	await frames(120)
 	hero.touch_move = Vector2.ZERO
 	check(hero.position.y > 280 and hero.position.y < 345, "the sea stops him at the shore (y %.0f)" % hero.position.y)
+
+
+func folk() -> void:
+	# the shadow folk: each of them is smaller than Lio, comes up out of the ground, tells every blow and strikes with it; who has left the red isn't hit;
+	# a blow breaks theirs, but not a third time at once; and what they wore for so long lies there when they are gone
+	Game.go("arena", "start")
+	await wait_for("arena.gd", 900)
+	await frames(50)
+	for f in get_tree().get_nodes_in_group("foe"):
+		f.queue_free()
+	hero = get_tree().get_first_node_in_group("hero")
+	var all: Dictionary = Game.data("enemies/shadows.json")
+	var kinds: Array = all.keys().filter(func(k: String) -> bool: return all[k].has("fight"))
+	var wolf := Foe.of("gloom-wolf")
+	check(kinds.size() > 0 and wolf is not Folk, "%d kinds of folk fight in their own way" % kinds.size())
+	wolf.free()
+	var lio := tall(hero.sprite, 0)
+	for kind: String in kinds:
+		var s: Folk = Foe.of(kind)
+		s.position = Vector2(120, 150)
+		hero.position = Vector2(120, 190)
+		level().world.add_child(s)
+		s.next_attack = never
+		await frames(3)
+		check(s.risen > Game.now() and s.sprite.position.y > 8.0 and not s.shadow.visible, "%s: it comes up out of the ground" % kind)
+		await until(func() -> bool: return Game.now() >= s.risen, 60)
+		await frames(2)
+		var high := tall(s.sprite, int(s.info["anims"]["idle"][0]) + 2)
+		check(s.sprite.position.y == 0.0 and s.shadow.visible and high < lio, "%s: %d px high beside Lio's %d" % [kind, high, lio])
+		for m: Dictionary in s.fight["moves"]:
+			await folk_move(s, m)
+		if not s.fight.get("big", false):
+			var first: Dictionary = s.fight["moves"][-1]
+			for i in 3:
+				s._drops()
+				s.stun_until = 0
+				s._begin(hero, first)
+				await frames(3)
+				s.take_hit(1, hero.position, blow, 100)
+			check(not s.move.is_empty() and s.braced > Game.now(), "%s: two blows break its own, the third doesn't" % kind)
+		s._drops()
+		s.take_hit(9999, hero.position, blow, 0)
+		var lies: Array = s.info["anims"]["death"]
+		await frames(int(int(lies[1]) * int(lies[2]) * 0.06) + 6)
+		check(is_instance_valid(s) and s.anim == "death" and s.sprite.visible and s.gone, "%s: what it wore lies there" % kind)
+		var mark: Node = s.mark
+		await until_gone(s)
+		check(not is_instance_valid(s), "%s: and then it is gone" % kind)
+		await until_gone(mark)
+		hero.hp = 100
+	Game.hero_hp = 100
+
+
+func tall(sprite: Sprite2D, row: int) -> int:
+	## So many px high is the first drawing of that row.
+	var sheet := sprite.texture.get_image()
+	var cell := Vector2i(sheet.get_width() / sprite.hframes, sheet.get_height() / sprite.vframes)
+	return sheet.get_region(Rect2i(Vector2i(0, row * cell.y), cell)).get_used_rect().size.y
+
+
+func folk_move(s: Folk, m: Dictionary) -> void:
+	## Lio stands in its way, and it strikes him; he leaves the red, and it doesn't.
+	for leaves in [false, true]:
+		s._drops()
+		s.position = Vector2(120, 150)
+		s.velocity = Vector2.ZERO
+		s.stun_until = 0
+		hero.position = s.position + Vector2(0, clampf(float(m["far"]) * 0.5, 20.0, 60.0))
+		hero.hp = 1000
+		hero.max_hp = 1000
+		hero.safe_until = 0
+		s._begin(hero, m)
+		check(s.mark.visible, "%s, %s: the floor shows where" % [s.kind, m["name"]])
+		await until(func() -> bool: return s.hit_at - Game.now() < 120, 200)
+		if leaves:
+			hero.position = Vector2(300, 262)
+		await until(func() -> bool: return s.move.is_empty(), 400)
+		check((hero.hp == 1000) == leaves, "%s, %s: %s (%d)" % [s.kind, m["name"], "who has left the red is safe" if leaves else "who stands in the red is hit", 1000 - hero.hp])
+		s.next_attack = never
 
 
 func bosses() -> void:

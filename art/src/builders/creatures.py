@@ -362,8 +362,9 @@ def build_kind(kind):
 
 def kinds():
     from builders import mob_drawn as MD, mob_people  # noqa: F401  (registers the people mobs in MD.MOBS)
+    from handdrawn.shades.sheets import KINDS as FOLK
     ks = list(QUADS) + list(MODELS)
-    return ks + [k for k in MD.MOBS if k not in ks]
+    return [k for k in ks + [k for k in MD.MOBS if k not in ks] if k not in FOLK]         # (those are drawn by hand)
 
 
 def build(only=None):
@@ -825,12 +826,13 @@ SCALE.update({'shadow-crow': 1.45, 'ice-bat': 1.45, 'ink-moth': 1.6, 'drowned-la
 
 
 def build_all():
-    """Every shadow, from scratch: the people from LPC (lpc_assets), the creatures modelled here."""
-    from . import lpc_assets
+    """Every shadow, from scratch: the creatures modelled here, and the folk drawn by hand (handdrawn/shades)."""
+    from . import lpc_assets, shade_assets
     with open(out('sprites', 'enemies', 'shadows.json'), 'w') as fh:
         json.dump({}, fh)
     lpc_assets.build()
     build()
+    shade_assets.build()
     from . import page_data
     page_data.page_data()                            # the page reads shadows.json through page-data.js
 

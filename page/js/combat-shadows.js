@@ -53,11 +53,6 @@ const SHADOW_FIGHT = {
     ability: { id: 'cavein', name: 'Cave-in', shape: 'circles', at: 'walk', n: 4, gap: 200, r: 13, tele: 800, dmg: 35, look: 'rock', every: 6500, cast: 600,
       tell: 'it strikes the floor; red circles walk out toward you', hits: 'rocks fall one after another: 35', beat: 'step off their line' },
     card: { where: 'The Ember Mines', look: 'A miner-shaped shadow with a pick, from the deep tunnels.' } },
-  'long-night-shade': { name: 'Long Night shade', arch: 'Rusher', hp: 1500, speed: 44, r: 6, top: 40,
-    bite: { tele: 420, reach: 18, lunge: 10, area: 12, dmg: 30, rest: [1000, 1600] },
-    ability: { id: 'twocuts', name: 'Two Cuts', shape: 'cone', combo: 2, comboGap: 320, offset: 25, reach: 30, half: 45, tele: 520, dmg: 28, near: 28, every: 5000,
-      tell: 'it raises its sword; a red cone, then one from the other side', hits: 'two cuts: 28 each', beat: 'Step through the second' },
-    card: { where: "Concord (the Long Night, in memory); Wickhaven's walls (Ch 24)", look: 'A soldier of the Long Night: a swordsman of smoke.' } },
   'hollow-knight': { name: 'hollow knight', arch: 'Brute', hp: 3400, speed: 22, r: 7, top: 41, big: true,
     slam: { tele: 800, rx: 20, ahead: 16, dmg: 55, rest: [1300, 2000] },
     ability: { id: 'shield', name: 'Shield Wall', shape: 'guard', ms: 2400, near: T(4), every: 7000,
@@ -154,7 +149,7 @@ const cbShadowGroup = () => !Object.keys(SHADOWS).length ? null : cbFoe().starts
 const cbFoesSwing = () => cbEnv ? !!cbEnv.live : $('cbSwings').checked;
 function cbShadow(kind, i, elite) {
   const F = SHADOW_FIGHT[kind], e = cbEnemy(i), hp = Math.round(F.hp * (elite ? ELITE.hp : 1));
-  return Object.assign(e, { shadow: kind, elite: !!elite, hp, max: hp, big: !!F.big, r: F.r, act: null, aim: 90, moving: false, token: false, phase: 1, cd: {},
+  return Object.assign(e, { shadow: kind, elite: !!elite, hp, max: hp, big: !!F.big, r: F.r, act: null, aim: 90, moving: false, token: false, phase: 1, cd: {}, fresh: !!F.folk, rises: 0, flinched: null, braced: 0, mbUp: 0, fastUntil: 0,
     nextAbility: 2500 + i * 600 + Math.random() * 2500,
     nextSwing: 1400 + i * 450 + Math.random() * 800, nextCharge: 3000 + Math.random() * 1500, orbit: Math.random() < 0.5 ? 1 : -1,
     orbAng: Math.random() * 360, seed: Math.floor(Math.random() * 1000) },
@@ -207,6 +202,7 @@ function cbHerdRuns(e, a, step) {
 function cbShadowStep(e, step) {
   const F = SHADOW_FIGHT[e.shadow], h = cb.hero, a = e.act;
   e.moving = false;
+  if (F.folk) { if (e.fresh) { e.fresh = false; mbRises(e, e.id * 80); } mbStep(e, step); return; }                                  // (the people: combat-mobs.js)
   if (a && a.kind === 'herd') { cbHerdRuns(e, a, step); return; }
   if (e.herd) { e.aim = angTo(e, h); e.face = uv(e.aim); if (cb.g >= e.nextSwing && cbFoesSwing() && alive().filter(o => o.act?.kind === 'herd').length < HERD.most) cbHerd(e, e.aim); return; }
   if (a && a.A) { gbAct(e, a, step); if (cb.g >= a.end) { e.act = null; e.nextSwing = cb.g + 700; } return; }   // its own ability
@@ -347,6 +343,7 @@ function cbShadowBolt(e, ang) {
 }
 function cbShadowTelegraph(ctx, e) {
   if (e.act && e.act.A) { cbBossTelegraph(ctx, e); return; }
+  if (e.act?.kind === 'folk') { if (!e.dead) e.act.mark?.draw(ctx); return; }
   const a = e.act; if (a?.kind === 'herd' && !e.dead && cb.g >= a.g0) { a.mark.draw(ctx); return; }
   if (!a || e.dead || !a.hit || cb.g >= a.hit || a.kind === 'spit') return;
   const f = Math.max(0, Math.min(1, (cb.g - a.g0) / (a.hit - a.g0)));
@@ -376,9 +373,10 @@ function cbDrawShadow(ctx, e) {
   let px0 = e.x, py0 = e.y, sink = 0, hide = false;      // where it is drawn, how far into the ground, or not at all
   const frozen = g < e.frozenUntil || g < e.statueUntil, t = frozen ? e.freezeAt : g;
   const hurtAt = e.hits.length ? e.hits[e.hits.length - 1] : -1e9, fly = !!F.fly;
-  let anim = 'idle', f = 0, deg = e.aim;
+  let anim = 'idle', f = 0, deg = e.aim, up = 0;
   const loop = name => { anim = name; f = Math.floor((t + e.seed) / A[name][2]); };
-  if (e.dead) { anim = 'death'; f = fly && g - e.diedAt < 250 ? 0 : Math.min(A.death[1] - 1, Math.floor((g - e.diedAt - (fly ? 250 : 0)) / A.death[2])); if (fly && g - e.diedAt < 250) anim = 'hurt'; }
+  if (F.folk) { if (e.dead && mbGone(e)) return; [anim, f, deg, up, sink] = mbShow(e, t); if (e.fresh || t < (e.born ?? 0)) return; }
+  else if (e.dead) { anim = 'death'; f = fly && g - e.diedAt < 250 ? 0 : Math.min(A.death[1] - 1, Math.floor((g - e.diedAt - (fly ? 250 : 0)) / A.death[2])); if (fly && g - e.diedAt < 250) anim = 'hurt'; }
   else if (a && a.A && A.attack && !['charge', 'leap'].includes(a.kind)) {   // its own ability: the attack, timed to land on the hit
     deg = a.ang; anim = 'attack'; f = Math.max(0, Math.floor((t - a.hit + Math.min(a.hit - a.g0, A.attack[1] * A.attack[2] * 0.5)) / A.attack[2]));
   }
@@ -415,11 +413,11 @@ function cbDrawShadow(ctx, e) {
     : e.static && g < e.staticUntil ? ['#c684ff', 0.05 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.24, 0.08 * e.venom)]
     : e.burn ? ['#f05a1c', Math.min(0.26, 0.03 * e.burn)] : e.rend ? ['#c02a2a', Math.min(0.45, 0.08 * e.rend)] : e.chill ? ['#a8ecff', 0.15 * e.chill] : null;
   if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1; }
-  const lift = cbShadowLift(e) + (e.lift ? cbLiftH(e) : 0), [ax, ay] = S.anchor;
+  const lift = cbShadowLift(e) + (e.lift ? cbLiftH(e) : 0) + up, [ax, ay] = S.anchor;
   const x = Math.round(px0 - ax), y = Math.round(py0 - ay - lift + sink * (F.top + 2));
   let fade = 1;
-  if (e.dead) { const k = (g - e.diedAt) / 1100; if (k >= 1) return; fade = 1 - Math.max(0, (k - 0.55) / 0.45); }
-  if (fade > 0.5) groundShadow(ctx, px0, py0 + 1, fly ? 5 : F.big ? 11 : 8, fly ? 2 : 3);   // its shadow on the ground (a multiply; gone as it fades)
+  if (e.dead && !F.folk) { const k = (g - e.diedAt) / 1100; if (k >= 1) return; fade = 1 - Math.max(0, (k - 0.55) / 0.45); }
+  if (fade > 0.5 && !(F.folk && sink > 0.4)) groundShadow(ctx, px0, py0 + 1, fly ? 5 : F.big ? 11 : 8, fly ? 2 : 3);   // its shadow on the ground (a multiply; gone as it fades)
   if (e.elite && !e.dead) {                          // an Elite: a violet aura round it, pulsing
     const p = 0.5 + 0.5 * Math.sin(g / 180);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(154,106,224,${(0.18 + 0.12 * p).toFixed(2)})`;
@@ -445,16 +443,17 @@ function cbDrawShadow(ctx, e) {
   // the ember eyes: a faint glow always, flaring as a Rusher winds up its bite
   const eyes = !e.dead && !frozen && S.eyes && S.eyes[anim] && S.eyes[anim][di] && S.eyes[anim][di][fi];
   if (eyes && eyes.length) {
-    const flare = a && a.kind === 'bite' && t < a.hit ? Math.min(1, (t - a.g0) / (a.hit - a.g0)) : a && (a.kind === 'charge' || a.kind === 'herd') && t < a.hit ? 0.7 : 0;
+    const flare = a && ['bite', 'folk'].includes(a.kind) && t < a.hit ? Math.min(1, (t - a.g0) / (a.hit - a.g0)) : a && (a.kind === 'charge' || a.kind === 'herd') && t < a.hit ? 0.7 : 0;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    for (const [px, py] of eyes) {
+    for (const [px, py] of eyes) { if (sink && y + py + 2 > py0) continue;          // (they are in the ground yet)
       ctx.fillStyle = `rgba(255,138,61,${(0.22 + 0.5 * flare).toFixed(2)})`; ctx.fillRect(x + px - 1, y + py - 1, 3, 3);
       if (flare > 0.2) { ctx.fillStyle = `rgba(255,210,122,${(0.35 * flare).toFixed(2)})`; ctx.fillRect(x + px - 2, y + py - 2, 5, 5); }
     }
     ctx.restore();
   }
+  if (F.folk && sink > 0.4) return;
   // smoke curling off it; when it falls, the smoke lifts away in a last puff
-  const motes = e.dead ? 9 : F.big ? 5 : 3, life = e.dead ? 700 : 1000;
+  const motes = e.dead ? F.folk ? 0 : 9 : F.big ? 5 : 3, life = e.dead ? 700 : 1000;
   for (let i = 0; i < motes; i++) {
     const s = e.dead ? Math.min(1, (g - e.diedAt) / life + i * 0.03) : ((g + e.seed * 13) / life + i / motes) % 1;
     if (e.dead && s >= 1) continue;

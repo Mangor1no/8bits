@@ -3,7 +3,6 @@
 (combat-shadows.js names the abilities):
 
   hollow-knight     a small copy of the Hollow Keeper: cracked black plate, T-visor, heater shield; Shield Wall
-  long-night-shade  a shadow foot-soldier, nasal helm, tattered cape, legs fading into smoke; Two Cuts
   ink-shade         hooded, ink-black, dripping, a curved sabre; Ink Step (melts to a puddle and runs)
   snow-shade        a frost troll: horned helm, a mantle of ice, a club; Snowball
   mine-shade        an orc miner: overalls, a kettle helmet with its lamp still lit, a pickaxe; Cave-in
@@ -100,36 +99,6 @@ def hollow_knight(r, anim, t, i, n, p):
     hr_ = o['hand1']
     tip = (hr_[0] - 0.4, hr_[1] - 0.6, hr_[2] + 6.0) if up > 0.3 else (hr_[0] - 1.6, hr_[1] + 6.0, max(0.6, hr_[2] - 2.0)) if u < 0 else (hr_[0] + 0.4, hr_[1] + 1.6, 0.6)
     blade(r, hr_, tip, STEEL, 0.6, 2.0 if u else (0.4 if r.near(1) else -0.6))
-
-
-# ---- the long-night shade
-SHADE = P(0.75, 0.3, 0.42)
-SHADE_D = P(0.76, 0.33, 0.28)
-
-
-def long_night_shade(r, anim, t, i, n, p):
-    u = [0, 0.6, 1.0, -0.8, 0.4, 1.0, -0.8, 0][i] if anim == 'attack' else 0.0
-    p['arms'] = {1: (1.6 + abs(u) * 2.4, 4.0 + u * 1.6 if u else 0.4, 0.8 + u * 2.4 if u else 0.0), -1: (0.4, 0.2, 0)}
-    S = chibi(body=SHADE, dark=SHADE_D, skin=SHADE_D, legpal=SHADE_D)
-    sway = math.sin(2 * math.pi * t) * 0.5
-    r.poly([(-2.6, -1.2, 9.0), (2.6, -1.2, 9.0), (3.0 + sway, -2.6, 2.0), (1.0, -2.8, 3.2), (-0.8, -3.0, 1.4), (-3.0 + sway, -2.6, 2.6)],
-           SHADE_D, bias=-1.2)                                      # the tattered cape
-    o = BR.biped(r, S, p)
-    for k in range(3):                                              # legs fading to smoke
-        q = (t + k / 3) % 1
-        r.ball(((k - 1) * 1.2, 0.4, 0.5 + q * 1.4), 1.0 * (1 - q * 0.5), 0.7, SHADE_D, bias=0.6)
-    hc = head(r, o, S, SHADE, EMBER[0])
-    hx, hy, hz = hc
-    r.ball((hx, hy - 0.6, hz + 2.4), 3.7, 1.9, STEEL, bias=0.25)                           # the nasal helm over the crown
-    r.ball((hx, hy, hz + 1.2), 3.9, 0.5, STEEL.darker(0.15), side=3.9, bias=0.26)          # its rim
-    r.limb([(hx, hy + 3.5, hz + 1.2), (hx, hy + 3.7, hz - 0.4)], 0.3, 0.25, STEEL, bias=0.9)
-    hr_ = o['hand1']
-    tip = (hr_[0] - u * 5.5, hr_[1] + 4.0, hr_[2] + 0.8) if u else (hr_[0] + 0.5, hr_[1] + 1.6, max(0.6, hr_[2] - 5.0))
-    blade(r, hr_, tip, STEEL, 0.5, 2.0 if u else (0.4 if r.near(1) else -0.6))
-    if anim == 'attack' and i in (2, 5):
-        for k in range(7):
-            a = (k / 6 - 0.5) * 2.0
-            r.px((hr_[0] - math.sin(a) * 5 * (1 if i == 2 else -1), hr_[1] + 3 + math.cos(a) * 3, hr_[2]), (200, 170, 250), bias=4)
 
 
 # ---- the ink shade
@@ -370,7 +339,7 @@ def page_wraith(r, anim, t, i, n, p):
         r.poly([(q[0] - 0.7, q[1], q[2]), (q[0] + 0.7, q[1], q[2] + 0.2), (q[0] + 0.7, q[1], q[2] + 1.4), (q[0] - 0.7, q[1], q[2] + 1.2)], PAGEP, bias=0.1)
 
 
-for _kind, _fn in (('hollow-knight', hollow_knight), ('long-night-shade', long_night_shade), ('ink-shade', ink_shade),
+for _kind, _fn in (('hollow-knight', hollow_knight), ('ink-shade', ink_shade),
                    ('snow-shade', snow_shade), ('mine-shade', mine_shade), ('slag-imp', slag_imp),
                    ('net-wraith', net_wraith), ('silent-ghost', silent_ghost), ('page-wraith', page_wraith)):
     MD.MOBS[_kind] = (person(_fn), ANIMS)
