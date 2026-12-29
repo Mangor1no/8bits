@@ -82,6 +82,9 @@ falls to the ground and lies there for a second. Each kind's moves are written o
 | Kind | Who it was, and its clue | How it fights |
 |---|---|---|
 | Long Night shade, 25 px | One of the many who marched for the Dark: a kettle hat with nothing under it but two embers; the shield is still red | A broad cut; Two Cuts: at once another from the other side, a step further on |
+| Hollow knight, 25 px | A suit of armour that stands where a Keeper stood: cracked plate with violet light in it, frost on the gauntlets, nobody inside; the sun on the shield is still gold | Shield Wall: comes at Lio behind the shield (from the front only a tenth hurts it), then the sword sweeps far to both sides; Bash and Smash: the shield throws him back, and the sword comes down where he lands; Smash |
+| Ink shade, 25 px | A scribe who wrote for the Book until only the ink was left: a dripping hood with two pale lights, a robe that ends in a pool; the quill is still white | Ink Step: it runs down into its pool, slides under Lio with the quill like a fin, and shoots up; the ink stays and hurts; Quill Cut |
+| Gloomling, 18 px (new) | Scraps of the Night, each with the one thing that it found: a saucepan, a paper hat, a teacup, a mitten | A swarm: Pounce, one after the other, onto where he stands; Nip |
 
 ## People mobs that are still the old ones (drawn in `mob_people.py`)
 
@@ -89,8 +92,6 @@ They are drawn on the rig in the cast's chibi proportions: a big head with a rea
 
 | Mob | Design | Attack |
 |---|---|---|
-| Hollow knight | A small copy of the Hollow Keeper: cracked black plate, T-visor with ember eyes, heater shield | Shield Wall, a sword cut |
-| Ink shade | Hooded, ink-black, dripping, two pale eyes in the dark of the hood, a curved sabre | Ink Step: melts into its puddle and runs |
 | Snow shade | A frost troll: horned helm, an ice mantle, an underbite with tusks, a club | Snowball: scoops, then hurls |
 | Mine shade | A goblin-faced orc miner: overalls, a kettle helmet with its lamp still lit, a pickaxe | Cave-in: the pick into the floor |
 | Slag imp | Curled horns, pointed ears, bat wings, a lizard tail, slag glowing through its skin; it hovers | Slag Glob |

@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2026-12-29, written with page 58.
+Note of 2026-12-29, written with page 59.
 
 ## The task
 
@@ -10,31 +10,37 @@ eight sides, each of them smaller than Lio (he is 33 to 35 px high), each with m
 
 | Page | What | Your verdict |
 |---|---|---|
-| **58** | **The Long Night shade, the first of them** (this commit) | open |
+| **58** | The Long Night shade, the first of them | open |
+| **59** | **Hollow knight, ink shade, and a new kind: gloomlings** (this commit) | open |
 
-## What page 58 brings
+## What page 59 brings
 
-- **The soldier**: 25 px, a kettle hat with two embers under it, a red shield, a short sword. He cuts broadly, and at once again
-  from the other side. A blow of Lio's breaks what he is about to do, but not a third time at once.
-- They come up out of a pool of night. Struck down, the smoke burns away and hat, shield and sword fall and lie there.
-- Page and game read the same numbers (`fight` in `shadows.json`, written in `art/src/handdrawn/shades/<kind>.py`).
+- **Hollow knight**, 25 px: an empty suit of armour with a gold sun on its shield. He walks at Lio behind the shield, and from
+  the front next to nothing hurts him: run round him. Then he sweeps, or throws Lio back and smashes where he lands.
+- **Ink shade**, 25 px: a scribe made of ink. It runs down into its pool, slides under Lio with the quill sticking out like a
+  fin, and shoots up. The ink stays there and hurts.
+- **Gloomlings** (new), 18 px: a swarm, each with something it has found on its head. They jump on Lio one after the other.
+- Who hasn't been struck yet has no bar over its head, or a crowd is nothing but bars.
 
-To see him: preview page, **Foes** tab, "Long Night shade"; in the Combat tab he is in "Concord" and "The siege".
+To see them: preview page, **Foes** tab, by their names; in the Combat tab the two are in "Heart of Night", and the gloomlings
+there and in "Whispering Woods". In the playable game the arena's shadows are now a knight, an ink shade and three gloomlings.
 
-## Next: the others, about three to a page
+## Next: the others, about four to a page
 
 | Kind | Region | Its trick |
 |---|---|---|
-| Hollow knight | Heart of Night | walks at Lio behind his shield, then sweeps |
-| Ink shade | Heart of Night | melts into a puddle, bursts up under him |
-| Page wraith | Sylvanreach | a fan of pages; two crossing lines of writing |
-| Snow shade | Frostpeak | a big snowball that bounces on |
-| Mine shade | Ember Mines | brings the ground up in a row towards him |
-| Slag imp | Cinder Desert | throws slag that burns on |
-| Net wraith | Saltmere | throws his net and hauls Lio in |
-| Silent ghost | Concord | glides through him; two rings of silence |
 | Shadow scarecrow | Mossback Hills | leaps up and comes down in straw |
-| New: gloomling, snuffer, powder imp, dune shade, drummer, thorn archer | Woods, Mines, Desert, Concord, Sylvanreach | a swarm, a brute, a bomber, a dancer, one who drives the others on, a shooter |
+| Snuffer (new) | Whispering Woods | a lamplighter's shadow, brings a great bell down on Lio |
+| Net wraith | Saltmere | throws his net and hauls Lio in |
+| Snow shade | Frostpeak | a big snowball that bounces on |
+| Slag imp | Cinder Desert | throws slag that burns on |
+| Mine shade | Ember Mines | brings the ground up in a row towards him |
+| Powder imp (new) | Ember Mines | runs at him with a lit keg |
+| Dune shade (new) | Cinder Desert | a whirl of two knives |
+| Silent ghost | Concord | glides through him; two rings of silence |
+| Drummer (new) | Concord | drives the others on: strike him first |
+| Page wraith | Sylvanreach | a fan of pages; two crossing lines of writing |
+| Thorn archer (new) | Sylvanreach | three arrows; a rain of them |
 
 The beasts, slimes and flyers stay as they are until you ask for them.
 

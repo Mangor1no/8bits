@@ -8,7 +8,6 @@ const DEFAULT := {"hp": 40, "speed": 40.0, "damage": 8, "reach": 20.0, "cooldown
 const STATS := {
 	"gloom-wolf": {"hp": 40, "speed": 46.0, "damage": 8, "reach": 20.0, "cooldown": 1100},
 	"frost-wolf": {"hp": 44, "speed": 46.0, "damage": 9, "reach": 20.0, "cooldown": 1100},
-	"hollow-knight": {"hp": 60, "speed": 32.0, "damage": 12, "reach": 22.0, "cooldown": 1400},
 	"rot-stag": {"hp": 70, "speed": 30.0, "damage": 12, "reach": 24.0, "cooldown": 1500},
 	"rot-treant": {"hp": 80, "speed": 22.0, "damage": 14, "reach": 24.0, "cooldown": 1600},
 	"murk-slime": {"hp": 30, "speed": 24.0}, "cinder-slime": {"hp": 30, "speed": 24.0}, "ink-slime": {"hp": 30, "speed": 24.0},

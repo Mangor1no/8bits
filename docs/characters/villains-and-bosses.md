@@ -46,7 +46,8 @@ every other kind also has **one ability of its own**, no two alike (checked with
 | frost wolf | Frost Howl (a ring round it) | | rot stag | Antler Charge (a line) |
 | snow shade | Snowball (bounces off the walls) | | page wraith | Written Lines (lines in sequence) |
 | ice bat | Ice Shards (a fan of three) | | ink slime | Ink Blot (follows Lio, then stays) |
-| hollow knight | Shield Wall (hit it from behind) | | ink shade | Ink Step (a dash leaving ink) |
+| hollow knight | Shield Wall (hit it from behind) | | ink shade | Ink Step (a pool that comes up under Lio) |
+| gloomling (new; in every region) | Pounce (one after the other) | | | |
 
 Art: the CraftPix hunt animals, slimes, orcs, swordsmen and vampires recoloured onto each region's shadow ramp
 (`art/src/builders/craftpix_assets.py`), and PixelLab for the snake, scarecrow, crab, lantern, bat, scorpion, moth and treant

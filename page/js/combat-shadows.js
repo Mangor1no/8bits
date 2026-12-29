@@ -53,11 +53,6 @@ const SHADOW_FIGHT = {
     ability: { id: 'cavein', name: 'Cave-in', shape: 'circles', at: 'walk', n: 4, gap: 200, r: 13, tele: 800, dmg: 35, look: 'rock', every: 6500, cast: 600,
       tell: 'it strikes the floor; red circles walk out toward you', hits: 'rocks fall one after another: 35', beat: 'step off their line' },
     card: { where: 'The Ember Mines', look: 'A miner-shaped shadow with a pick, from the deep tunnels.' } },
-  'hollow-knight': { name: 'hollow knight', arch: 'Brute', hp: 3400, speed: 22, r: 7, top: 41, big: true,
-    slam: { tele: 800, rx: 20, ahead: 16, dmg: 55, rest: [1300, 2000] },
-    ability: { id: 'shield', name: 'Shield Wall', shape: 'guard', ms: 2400, near: T(4), every: 7000,
-      tell: 'it raises its shield (a pale arc on that side)', hits: 'hits from the front do a tenth for 2.4 s', beat: 'get behind it' },
-    card: { where: 'The Heart of Night; Wickhaven (Ch 24)', look: "The Hollow Keeper's knights: armour with ink where the man should be." } },
   'net-wraith': { name: 'net wraith', arch: 'Caster', hp: 1000, speed: 20, r: 6, top: 42, keep: [T(5), T(7)],
     burst: { tele: 1000, sink: 300, r: 20, dmg: 32, rest: [2800, 3800] },
     ability: { id: 'net', name: 'Fishing Net', shape: 'tether', ms: 3000, dmg: 10, at: 18, look: 'water', far: T(2), every: 7000,
@@ -123,15 +118,10 @@ const SHADOW_FIGHT = {
     ability: { id: 'roots', name: 'Root Grab', shape: 'pull', r: 44, pull: 0.03, tele: 1100, dmg: 35, look: 'thorns', near: T(5), every: 7500,
       tell: 'its roots spread; a red ring round it, and Lio is dragged in (1.1 s)', hits: 'the roots snap shut: 35', beat: 'walk out against the drag, or Step out' },
     card: { where: 'Sylvanreach; the Thornwall', look: 'A small tree of black rot that pulled itself out of the forest round the Thornwall.' } },
-  'ink-shade': { name: 'ink shade', arch: 'Rusher', hp: 1800, speed: 46, r: 6, top: 37,
-    bite: { tele: 400, reach: 18, lunge: 12, area: 12, dmg: 32, rest: [1000, 1500] },
-    ability: { id: 'inkstep', name: 'Ink Step', shape: 'charge', trail: 'ink', trailMs: 3000, trailDmg: 10, len: T(7), w: 10, ms: 380, tele: 800, dmg: 34, far: 40, near: T(8), every: 6000,
-      tell: 'it melts into a puddle; a red line (0.8 s)', hits: 'it runs the line as ink: 34, and the ink stays 3 s', beat: 'step off the line, and off the ink' },
-    card: { where: 'The Heart of Night', look: "The Book's own soldiers: shapes of near-black ink with a violet sheen." } },
 };
 const ELITE = { hp: 2.5, charge: { tele: 1000, len: T(5), w: 9, ms: 260, dmg: 40, every: [4500, 6500] } };
 const SHADOW_GROUPS = {                              // [kind, elite]: the arena's waves by region
-  woods: [['gloom-wolf', true], ['gloom-wolf'], ['shadow-crow'], ['shadow-crow'], ['shadow-crow'], ['murk-slime'], ['cinder-slime'], ['bramble-snake'], ['bramble-snake']],
+  woods: [['gloom-wolf', true], ['gloom-wolf'], ['shadow-crow'], ['shadow-crow'], ['gloomling'], ['gloomling'], ['gloomling'], ['murk-slime'], ['cinder-slime'], ['bramble-snake']],
   hills: [['thorn-boar'], ['dusk-fox'], ['dusk-fox'], ['shadow-scarecrow'], ['gloom-wolf'], ['murk-slime'], ['dusk-hare'], ['dusk-hare'], ['dusk-hare']],
   saltmere: [['fog-crab'], ['fog-crab'], ['net-wraith'], ['drowned-lantern'], ['drowned-lantern'], ['drowned-lantern'], ['murk-slime']],
   frostpeak: [['frost-wolf', true], ['frost-wolf'], ['frost-wolf'], ['snow-shade'], ['ice-bat'], ['ice-bat'], ['ice-bat']],
@@ -141,15 +131,15 @@ const SHADOW_GROUPS = {                              // [kind, elite]: the arena
   sylvanreach: [['rot-treant'], ['rot-stag'], ['page-wraith'], ['ink-moth'], ['ink-moth'], ['ink-moth'], ['ink-slime']],
   siege: [['thorn-boar'], ['fog-crab'], ['snow-shade'], ['gloom-wolf', true], ['dusk-fox'], ['sand-scorpion'], ['long-night-shade'], ['murk-slime'], ['slag-imp'],
     ['silent-ghost'], ['shadow-crow'], ['ice-bat'], ['ink-moth']],
-  heart: [['hollow-knight'], ['hollow-knight'], ['ink-shade'], ['ink-shade'], ['ink-slime'], ['page-wraith']],
+  heart: [['hollow-knight'], ['ink-shade'], ['ink-shade'], ['gloomling'], ['gloomling'], ['hollow-knight'], ['ink-slime'], ['page-wraith']],
 };
 let SHADOWS = {};                                    // shadows.json (main)
 const rnd = (a, b) => a + Math.random() * (b - a);
 const cbShadowGroup = () => !Object.keys(SHADOWS).length ? null : cbFoe().startsWith('show:') ? FOES.find(f => 'show:' + f.id === cbFoe()).group : SHADOW_GROUPS[cbFoe()];
 const cbFoesSwing = () => cbEnv ? !!cbEnv.live : $('cbSwings').checked;
 function cbShadow(kind, i, elite) {
-  const F = SHADOW_FIGHT[kind], e = cbEnemy(i), hp = Math.round(F.hp * (elite ? ELITE.hp : 1));
-  return Object.assign(e, { shadow: kind, elite: !!elite, hp, max: hp, big: !!F.big, r: F.r, act: null, aim: 90, moving: false, token: false, phase: 1, cd: {}, fresh: !!F.folk, rises: 0, flinched: null, braced: 0, mbUp: 0, fastUntil: 0,
+  const F = SHADOW_FIGHT[kind], e = cbEnemy(i), hp = Math.round(F.hp * (elite ? ELITE.hp : 1)); e.shadow = kind; if (F.folk) e.needs = mbNeeds(e);
+  return Object.assign(e, { elite: !!elite, hp, max: hp, big: !!F.big, r: F.r, act: null, aim: 90, moving: false, token: false, phase: 1, cd: {}, fresh: !!F.folk, rises: 0, flinched: null, braced: 0, mbUp: 0, fastUntil: 0,
     nextAbility: 2500 + i * 600 + Math.random() * 2500,
     nextSwing: 1400 + i * 450 + Math.random() * 800, nextCharge: 3000 + Math.random() * 1500, orbit: Math.random() < 0.5 ? 1 : -1,
     orbAng: Math.random() * 360, seed: Math.floor(Math.random() * 1000) },
@@ -408,16 +398,16 @@ function cbDrawShadow(ctx, e) {
   }
   const oc = cbShadowOff.getContext('2d');
   oc.clearRect(0, 0, c, c); oc.globalCompositeOperation = 'source-over';
-  blit(oc, S.sheet, fi * c, (row0 + di) * c, c, c, 0, 0);
+  blit(oc, A[anim][3] || (F.folk ? mbSheet(e) : S.sheet), fi * c, (row0 + di) * c, c, c, 0, 0);
   const tint = g < e.flashUntil ? ['#ffffff', VFX_TONE.hitFlash] : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6] : g < e.pinnedUntil ? ['#c8e0ff', 0.12]
-    : e.static && g < e.staticUntil ? ['#c684ff', 0.05 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.24, 0.08 * e.venom)]
+    : e.static && g < e.staticUntil ? ['#c684ff', 0.05 * e.static] : g < e.dazzleUntil ? ['#ffd45a', F.folk ? 0.12 : 0.3] : e.venom ? ['#70b434', Math.min(0.24, 0.08 * e.venom)]
     : e.burn ? ['#f05a1c', Math.min(0.26, 0.03 * e.burn)] : e.rend ? ['#c02a2a', Math.min(0.45, 0.08 * e.rend)] : e.chill ? ['#a8ecff', 0.15 * e.chill] : null;
   if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1; }
   const lift = cbShadowLift(e) + (e.lift ? cbLiftH(e) : 0) + up, [ax, ay] = S.anchor;
   const x = Math.round(px0 - ax), y = Math.round(py0 - ay - lift + sink * (F.top + 2));
   let fade = 1;
   if (e.dead && !F.folk) { const k = (g - e.diedAt) / 1100; if (k >= 1) return; fade = 1 - Math.max(0, (k - 0.55) / 0.45); }
-  if (fade > 0.5 && !(F.folk && sink > 0.4)) groundShadow(ctx, px0, py0 + 1, fly ? 5 : F.big ? 11 : 8, fly ? 2 : 3);   // its shadow on the ground (a multiply; gone as it fades)
+  if (fade > 0.5 && !(F.folk && (sink > 0.4 || e.away))) groundShadow(ctx, px0, py0 + 1, fly ? 5 : F.big ? 11 : 8, fly ? 2 : 3);   // its shadow on the ground (a multiply; gone as it fades)
   if (e.elite && !e.dead) {                          // an Elite: a violet aura round it, pulsing
     const p = 0.5 + 0.5 * Math.sin(g / 180);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(154,106,224,${(0.18 + 0.12 * p).toFixed(2)})`;
@@ -451,7 +441,7 @@ function cbDrawShadow(ctx, e) {
     }
     ctx.restore();
   }
-  if (F.folk && sink > 0.4) return;
+  if (F.folk && (sink > 0.4 || e.away || e.hp === e.max && !e.elite)) return;                       // (who hasn't been struck yet has no bar: they come in crowds)
   // smoke curling off it; when it falls, the smoke lifts away in a last puff
   const motes = e.dead ? F.folk ? 0 : 9 : F.big ? 5 : 3, life = e.dead ? 700 : 1000;
   for (let i = 0; i < motes; i++) {

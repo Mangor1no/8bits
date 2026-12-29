@@ -35,6 +35,10 @@ static func impact(parent: Node, name: String, pos: Vector2, z := 40) -> Sprite2
 	return s
 
 
+static func info(name: String) -> Dictionary:
+	return Game.data("fx/vfx.json")["effects"][name]
+
+
 static func vfx(on: Node, name: String, at: Vector2, facing := 0, from := 0) -> Vfx:
 	## One of the big effects (fx/vfx.json, drawn by art/src/pixelfx): a part of it lies behind everyone, a part before them, and
 	## its light is added to what is there. On a figure it goes with that figure.

@@ -7,6 +7,7 @@ extends Foe
 
 const HARM := 0.4                                      # the page's Lio has more HP
 const RISES := 620                                     # ms: it comes up out of the ground
+const AFTER := 240                                     # they begin one after the other, so far apart
 const FLINCHES := 2                                    # so many blows within so many ms break its own; then it is braced for so long
 const WITHIN := 1300
 const BRACED := 1500
@@ -14,6 +15,9 @@ const REST := 380
 const LIES := 900                                      # ms: what it was lies there; then it blinks out
 const BLINKS := 480
 const AT_ONCE := 3                                     # so many of them go for him; the others wait round him
+const SHIELD := 75.0                                   # degrees to either side of a guard's way: there next to nothing gets through
+
+static var next_of_all := 0
 
 var fight: Dictionary
 var move: Dictionary = {}                              # what it does,
@@ -33,6 +37,9 @@ var braced := 0
 var risen := 0
 var round_ := 1.0                                      # which way it goes round him
 var gone := false
+var under := false                                     # it is under the floor: nobody can strike it there
+var up := 0.0                                          # px over the ground
+var landed := false
 var kept: Array = []                                   # the pictures of its effects, so that none is loaded in a fight
 
 
@@ -49,12 +56,20 @@ func _ready() -> void:
 	hp = max_hp
 	high = float(fight["top"]) * 0.45
 	round_ = [-1.0, 1.0].pick_random()
+	add_to_group("horde")
+	if info.has("looks"):                              # not all of a kind look alike
+		base_sheet = Game.tex(info["looks"].pick_random())
+		sprite.texture = base_sheet
+	for a: Array in info["anims"].values():
+		if a.size() > 3:
+			kept.append(Game.tex(a[3]))
+	var shown := ["mob-burn", "mob-hit"]
 	for m: Dictionary in fight["moves"]:
 		again[m["id"]] = Game.now() + randi_range(0, int(m["every"][0]) / 2)
 		for b: Dictionary in m["beats"]:
-			if b.has("fx"):
-				kept.append(FX.Vfx.sheets_of(b["fx"]))
-	kept.append(FX.Vfx.sheets_of("mob-burn"))
+			shown.append_array(_effects(b) + _effects(b.get("stays", {})) + (["mob-clang"] if b["does"] == "guard" else []))
+	for n: String in shown:
+		kept.append(FX.Vfx.sheets_of(n))
 	get_parent().add_child.call_deferred(mark)
 	if aggro <= 0.0:                                   # (who roams the land stands there already)
 		risen = Game.now() + RISES
@@ -77,15 +92,47 @@ func _quick() -> float:
 
 
 func _drops() -> void:
+	## (what is in the air then falls)
 	move = {}
 	beat = {}
 	mark.visible = false
+	_hides(false)
+
+
+func _hides(yes: bool) -> void:
+	if yes == under:
+		return
+	under = yes
+	shadow.visible = not yes
+	collision_layer = 0 if yes or dead else FOES
+	collision_mask = WALLS if yes else WALLS | FOES
+	if yes:
+		remove_from_group("foe")
+	else:
+		add_to_group("foe")
+
+
+func guards() -> bool:
+	return not move.is_empty() and did and beat["does"] == "guard"
+
+
+func take_hit(damage: int, from: Vector2, tier: Dictionary, stun_ms := 0) -> void:
+	if under:
+		return
+	var to := from - global_position
+	if guards() and absf(angle_difference(aim, to.angle())) < deg_to_rad(SHIELD):
+		damage = maxi(1, damage / 10)
+		stun_ms = 0
+		tier = tier.duplicate()
+		tier["knockback_px"] = 0
+		FX.vfx(get_parent(), "mob-clang", global_position + to.normalized() * Vector2(8, 5) - Vector2(0, 11))
+	super(damage, from, tier, stun_ms)
 
 
 func on_hit() -> void:
 	var t := Game.now()
 	if hp > 0 and not move.is_empty():
-		if t >= hit_at or t < braced:
+		if t >= hit_at + int(beat.get("air", 0)) or t < braced or beat.has("steady"):
 			return                                     # its blow is on its way
 		felt = felt.filter(func(w: int) -> bool: return t - w < WITHIN) + [t]
 		if felt.size() > FLINCHES:
@@ -100,7 +147,7 @@ func on_hit() -> void:
 
 func on_death() -> void:
 	_drops()
-	sink(0.0)
+	sink(-up)
 	anim = ""
 	play("death")
 	if shadow:
@@ -113,6 +160,9 @@ func _physics_process(dt: float) -> void:
 	if frozen():
 		return
 	var t := Game.now()
+	if up > 0.0 and move.is_empty():
+		up = maxf(0.0, up - 200.0 * dt)
+		sink(-up)
 	if dead:
 		_lies()
 		return
@@ -155,15 +205,15 @@ func _lies() -> void:
 		queue_free()
 
 
-func far(to: Vector2) -> float:
+static func far(to: Vector2) -> float:
 	## How far that is over the ground, which is seen at a slant.
 	return (to / Vector2(1, Boss.Marker.FLAT_RING)).length()
 
 
 func _turn_is_mine(to: Vector2) -> bool:
 	var nearer := 0
-	for f in get_tree().get_nodes_in_group("foe"):
-		if f != self and f is Folk and not f.dead and (not f.move.is_empty() or f.global_position.distance_to(global_position + to) < to.length()):
+	for f: Folk in get_tree().get_nodes_in_group("horde"):
+		if f != self and not f.dead and (not f.move.is_empty() or f.global_position.distance_to(global_position + to) < to.length()):
 			nearer += 1
 	return nearer < AT_ONCE
 
@@ -173,7 +223,7 @@ func _hunts(hero: Hero, to: Vector2) -> void:
 	var d := far(to)
 	var mine := _turn_is_mine(to)
 	aim = to.angle()
-	if mine and t >= next_attack:
+	if mine and t >= next_attack and t >= next_of_all:
 		for m: Dictionary in fight["moves"]:
 			if t >= int(again[m["id"]]) and d <= float(m["far"]) and d >= float(m.get("near", 0)):
 				_begin(hero, m)
@@ -218,6 +268,7 @@ func _reach() -> float:
 func _begin(hero: Hero, m: Dictionary) -> void:
 	move = m
 	beat_i = 0
+	next_of_all = Game.now() + AFTER
 	again[m["id"]] = Game.now() + randi_range(int(m["every"][0]), int(m["every"][1]))
 	_tells(hero)
 
@@ -233,6 +284,7 @@ func _tells(hero: Hero) -> void:
 		anim = ""
 		play(beat["wind"])
 	mark.visible = false
+	_hides(beat.has("hidden"))
 	_marks(hero)
 
 
@@ -261,6 +313,8 @@ func _marks(hero: Hero) -> void:
 		"disc":
 			var spot := hero.global_position if hero and beat.get("at") is String else to + ahead * float(beat.get("at", 0.0)) * Vector2(1, 0.8)
 			mark.mark(spot, float(beat["r"]))
+			if beat["does"] == "leap":                   # beside him, on its own side
+				to = spot - (spot - at).normalized() * float(beat.get("short", 11.0)) * Vector2(1, 0.8)
 		"lane":
 			to = at + _way(aim, float(beat["len"]))
 			mark.mark(at, float(beat["w"]), to - at)
@@ -278,7 +332,7 @@ func _acts(hero: Hero, dt: float) -> void:
 			if absf(angle_difference(to, aim)) > 0.07 or global_position.distance_to(goes[0]) > 2.0 or beat.get("at") is String:
 				aim = to
 				_marks(hero)
-		mark.progress = float(t - tells_from) / float(hit_at - tells_from)
+		mark.progress = float(t - tells_from) / float(hit_at + int(beat.get("air", 0)) - tells_from)
 		return
 	if not did:
 		did = true
@@ -287,7 +341,7 @@ func _acts(hero: Hero, dt: float) -> void:
 		anim = ""
 		play(beat["play"])
 		_does(hero)
-	_goes_on(dt)
+	_goes_on(hero, dt)
 	if t >= ends_at:
 		if beat_i + 1 < move["beats"].size():
 			beat_i += 1
@@ -298,26 +352,72 @@ func _acts(hero: Hero, dt: float) -> void:
 
 
 func _does(hero: Hero) -> void:
+	landed = false
 	match beat["does"]:
 		"strike":
-			mark.land()
-			_effect(mark.position)
-			_harms(hero, mark, goes[0])
+			_hides(false)
+			_strikes(hero)
+		"dive":
+			_hides(true)
 
 
-func _goes_on(dt: float) -> void:
+func _strikes(hero: Hero) -> void:
+	## Here it lands: what is red is hit.
+	mark.land()
+	for n: String in _effects(beat):                   # one with directions hangs round it, any other lies on the red
+		if FX.info(n)["dirs"]:
+			var fx := FX.vfx(get_parent(), n, goes[1], dir8(Vector2.from_angle(aim)))
+			if not beat.has("flat"):
+				fx.around(self)
+		else:
+			FX.vfx(get_parent(), n, mark.position)
+	_harms(hero, mark, goes[0])
+	if beat.has("stays"):
+		var pool := Pool.new()
+		pool.position = mark.position
+		pool.of(beat["stays"])
+		get_parent().add_child(pool)
+
+
+func _goes_on(hero: Hero, dt: float) -> void:
+	var t := Game.now()
+	var to := hero.global_position - global_position if hero else Vector2.ZERO
 	match beat["does"]:
 		"strike":                                      # it goes on with its blow: fast, then braking
-			var k := minf(1.0, float(Game.now() - hit_at) / 100.0)
+			var k := minf(1.0, float(t - hit_at) / 100.0)
 			velocity = (goes[0].lerp(goes[1], 1.0 - (1.0 - k) * (1.0 - k)) - global_position) / dt if k < 1.0 else Vector2.ZERO
+		"leap":                                        # it flies to the red, which stays there till it lands
+			if landed:
+				return
+			var k := minf(1.0, float(t - hit_at) / float(beat["air"]))
+			global_position = goes[0].lerp(goes[1], k)
+			up = 4.0 * float(beat["up"]) * k * (1.0 - k)
+			sink(-up)
+			mark.progress = float(t - tells_from) / float(hit_at + int(beat["air"]) - tells_from)
+			if k >= 1.0:
+				landed = true
+				_strikes(hero)
+		"dive":                                        # it runs along under the floor till it is under him
+			aim = to.angle()
+			velocity = to.normalized() * minf(float(beat["speed"]) * minf(1.0, 0.3 + float(t - hit_at) / 250.0), to.length() / dt)
+			if to.length() < 5.0:
+				ends_at = t
+		"guard":                                       # it comes at him behind its shield, and turns only so fast
+			var turn := angle_difference(aim, to.angle())
+			var most := deg_to_rad(float(beat["turns"])) * dt
+			var d := far(to)
+			aim += clampf(turn, -most, most)
+			if d <= float(beat["until"]) and absf(turn) < 0.87:
+				ends_at = t                            # there: on to the next
+			elif t >= ends_at:
+				beat_i = move["beats"].size()          # it never got to him
+			elif d > float(beat["until"]):
+				velocity = Vector2.from_angle(aim) * float(beat["speed"]) * _quick()
 
 
-func _effect(at: Vector2) -> void:
-	if not beat.has("fx"):
-		return
-	var fx := FX.vfx(get_parent(), beat["fx"], at, dir8(Vector2.from_angle(aim)))
-	if fx.info["dirs"] and not beat.has("flat"):
-		fx.around(self)                                # a blade's arc hangs in the air
+static func _effects(b: Dictionary) -> Array:
+	var fx: Variant = b.get("fx", [])
+	return fx if fx is Array else [fx]
 
 
 func _harms(hero: Hero, area: Boss.Marker, from: Vector2) -> bool:
@@ -331,3 +431,28 @@ func _harms(hero: Hero, area: Boss.Marker, from: Vector2) -> bool:
 	if hero.hp < before:
 		FX.vfx(hero, "mob-hit", Vector2(0, -13))
 	return true
+
+
+class Pool extends Node2D:
+	## What it leaves on the floor: it stays there for a while, and hurts whoever steps in it.
+	var broad := 20.0
+	var harm := 1
+	var until := 0
+	var next := 0
+
+	func of(what: Dictionary) -> void:
+		broad = float(what["r"])
+		harm = roundi(float(what["dmg"]) * HARM)
+		until = Game.now() + int(what["ms"])
+		next = Game.now() + 600
+		FX.vfx(self, what["fx"], Vector2.ZERO)
+
+	func _physics_process(_dt: float) -> void:
+		if Game.now() >= until + 300:
+			queue_free()
+			return
+		var hero := get_tree().get_first_node_in_group("hero") as Hero
+		if Game.now() < next or Game.now() >= until or hero == null or hero.dead or Folk.far(hero.global_position - global_position) > broad:
+			return
+		next = Game.now() + 700
+		hero.take_hit(harm, hero.global_position, {"flash_frames": 2, "hitstop_ms": 0, "shake_px": 1, "shake_ms": 90}, 0)

@@ -2,8 +2,6 @@
 (a big head with a readable face on a short body, Lio's height), each its own figure with its own attack
 (combat-shadows.js names the abilities):
 
-  hollow-knight     a small copy of the Hollow Keeper: cracked black plate, T-visor, heater shield; Shield Wall
-  ink-shade         hooded, ink-black, dripping, a curved sabre; Ink Step (melts to a puddle and runs)
   snow-shade        a frost troll: horned helm, a mantle of ice, a club; Snowball
   mine-shade        an orc miner: overalls, a kettle helmet with its lamp still lit, a pickaxe; Cave-in
   slag-imp          curled horns, bat wings, a lizard tail, slag glowing through its skin; Slag Glob
@@ -72,62 +70,6 @@ def head(r, o, S, skin, eyes, glow=True, deco=None, bias=0.2):
 
 def blade(r, a, b, pal, w=0.5, bias=0.4):
     r.limb([a, b], w, w * 0.6, pal, bias=bias)
-
-
-# ---- the hollow knight
-def hollow_knight(r, anim, t, i, n, p):
-    u = swing(i) if anim == 'attack' else 0.0
-    up = max(0.0, u)
-    p['arms'] = {1: (1.0 + (3.5 if u < 0 else 0), up * 8 + 0.4, 0.2), -1: (2.0, 2.6, -0.8)}
-    S = chibi(body=BR.KARMOR, dark=BR.KARMOR_D, skin=BR.KFROST, chest_deco=BR._cracks(r, 2, 3))
-    o = BR.biped(r, S, p)
-    hc = head(r, o, S, BR.KARMOR, None, deco=BR._cracks(r, 1, 7))
-    hx, hy, hz = hc
-    for kx in (-1, 0, 1):                                           # the T-visor
-        r.px((hx + kx * 0.7, hy + 3.4, hz), (14, 10, 20), hc, bias=0.8)
-    for kz in (0.7, 1.4):
-        r.px((hx, hy + 3.4, hz - kz), (14, 10, 20), hc, bias=0.8)
-    for s in (-1, 1):
-        r.px((hx + s * 0.8, hy + 3.5, hz), BR.KEYE, hc, bias=0.85)
-    r.limb([(hx, hy + 2.6, hz + 3.0), (hx, hy - 2.6, hz + 3.0)], 0.5, 0.4, BR.KARMOR_D, bias=0.25)   # a ridge over the helm
-    hl = o['hand-1']
-    sx, sy, sz = hl[0], hl[1] + 1.0, hl[2] + 0.6
-    front = r.near(-1) or r.ca > 0.3
-    r.poly([(sx - 1.8, sy, sz + 2.4), (sx + 1.8, sy, sz + 2.4), (sx + 1.6, sy, sz - 1.0), (sx, sy, sz - 3.0), (sx - 1.6, sy, sz - 1.0)],
-           BR.KARMOR_D, bias=0.9 if front else -0.7)
-    r.px((sx, sy + 0.1, sz + 0.2), (138, 122, 168), bias=0.95 if front else -0.65)
-    hr_ = o['hand1']
-    tip = (hr_[0] - 0.4, hr_[1] - 0.6, hr_[2] + 6.0) if up > 0.3 else (hr_[0] - 1.6, hr_[1] + 6.0, max(0.6, hr_[2] - 2.0)) if u < 0 else (hr_[0] + 0.4, hr_[1] + 1.6, 0.6)
-    blade(r, hr_, tip, STEEL, 0.6, 2.0 if u else (0.4 if r.near(1) else -0.6))
-
-
-# ---- the ink shade
-INKB = P(0.68, 0.38, 0.28)
-INKB_L = P(0.66, 0.32, 0.42)
-
-
-def ink_shade(r, anim, t, i, n, p):
-    melt = [0, 0.4, 0.9, 1.0, 1.0, 0.6, 0.2, 0][i] if anim == 'attack' else 0.0
-    p['crouch'] += melt * 3.4
-    p['lean'] += melt * 2.4
-    p['arms'] = {1: (2.4 + melt * 1.6, 0.8, 0.3), -1: (0.8, 0.4, 0.4)}
-    S = chibi(body=INKB, dark=INKB, skin=INKB_L, lr=0.9, ar=0.8)
-    r.ball((0, 1.0 + melt * 2.4, 0.2), 3.2 + melt * 2.4, 0.7, INKB, side=3.0 + melt * 1.6, bias=-3)   # its puddle
-    o = BR.biped(r, S, p)
-    hc = head(r, o, S, INKB_L, (236, 220, 255))
-    hx, hy, hz = hc
-    r.ball((hx, hy - 0.6, hz + 0.6), 3.9, 3.8, INKB_L, side=3.6, bias=0.15)                # the hood round the face
-    r.poly([(hx - 1.0, hy - 2.4, hz + 3.6), (hx + 1.0, hy - 2.4, hz + 3.6), (hx, hy - 4.6, hz + 5.0)], INKB_L, bias=0.14)
-    r.ball((hx, hy + 2.6, hz - 0.4), 2.4, 2.4, P(0.68, 0.4, 0.14), side=0.6, bias=0.3)     # the dark in the hood
-    for s in (-1, 1):
-        r.px((hx + s * 1.0, hy + 3.4, hz - 0.2), (236, 220, 255), hc, bias=0.9)
-    for k in range(4):                                              # drips
-        q = (t * 2 + k / 4) % 1
-        r.px(((k - 1.5) * 1.4, 1.0, 7.0 - q * 6.0), INKB_L.col(1), bias=0.8)
-    hr_ = o['hand1']
-    tip = (hr_[0] + 0.4, hr_[1] + 5.0, hr_[2] - 0.8) if melt > 0.5 else (hr_[0] + 0.5, hr_[1] + 1.6, max(0.6, hr_[2] - 5.0))
-    mid = ((hr_[0] + tip[0]) / 2 + 0.7, (hr_[1] + tip[1]) / 2, (hr_[2] + tip[2]) / 2 + 0.4)
-    r.limb([hr_, mid, tip], 0.45, 0.25, STEEL, bias=1.6 if melt > 0.5 else (0.4 if r.near(1) else -0.6))
 
 
 # ---- the snow shade: a frost troll
@@ -339,8 +281,7 @@ def page_wraith(r, anim, t, i, n, p):
         r.poly([(q[0] - 0.7, q[1], q[2]), (q[0] + 0.7, q[1], q[2] + 0.2), (q[0] + 0.7, q[1], q[2] + 1.4), (q[0] - 0.7, q[1], q[2] + 1.2)], PAGEP, bias=0.1)
 
 
-for _kind, _fn in (('hollow-knight', hollow_knight), ('ink-shade', ink_shade),
-                   ('snow-shade', snow_shade), ('mine-shade', mine_shade), ('slag-imp', slag_imp),
+for _kind, _fn in (('snow-shade', snow_shade), ('mine-shade', mine_shade), ('slag-imp', slag_imp),
                    ('net-wraith', net_wraith), ('silent-ghost', silent_ghost), ('page-wraith', page_wraith)):
     MD.MOBS[_kind] = (person(_fn), ANIMS)
 

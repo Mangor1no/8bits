@@ -106,7 +106,7 @@ func road() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 57, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 57, 30, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -248,7 +248,7 @@ func road() -> void:
 	check(await wait_for("arena.gd"), "the road east leads to the arena")
 	await frames(60)
 	var foes := get_tree().get_nodes_in_group("foe")
-	check(foes.size() == 3, "three shadows wait in the arena (%d)" % foes.size())
+	check(foes.size() == 5, "five shadows wait in the arena (%d)" % foes.size())
 	hero = get_tree().get_first_node_in_group("hero")
 
 	# a real swing: stand beside a foe, press attack, it loses HP
@@ -269,10 +269,12 @@ func road() -> void:
 	check(hero.hp == hp_before - 8, "i-frames ignore the second hit (%d -> %d)" % [hp_before, hero.hp])
 
 	# finish them and the road leads home
-	for foe in get_tree().get_nodes_in_group("foe"):
-		foe.take_hit(999, hero.position, {"hitstop_ms": 0}, 0)
+	await until(func() -> bool:
+		for foe in get_tree().get_nodes_in_group("foe"):                 # (the ink shade can be under the floor just now)
+			foe.take_hit(999, hero.position, {"hitstop_ms": 0}, 0)
+		return get_tree().get_nodes_in_group("horde").all(func(x): return x.dead), 300)
 	await frames(20)
-	check(get_tree().get_nodes_in_group("foe").all(func(x): return x.dead), "every shadow falls")
+	check(get_tree().get_nodes_in_group("horde").all(func(x): return x.dead), "every shadow falls")
 	check(await wait_for("overworld.gd", 900), "the cleared arena sends him home")
 	hero = get_tree().get_first_node_in_group("hero")
 	check(hero != null and hero.position == Vector2(938, 368), "he comes back on the east road")
@@ -445,6 +447,11 @@ func folk() -> void:
 		check(s.sprite.position.y == 0.0 and s.shadow.visible and high < lio, "%s: %d px high beside Lio's %d" % [kind, high, lio])
 		for m: Dictionary in s.fight["moves"]:
 			await folk_move(s, m)
+			for b: Dictionary in m["beats"]:
+				if b["does"] == "guard":
+					await folk_guards(s, m)
+				elif b["does"] == "dive":
+					await folk_dives(s, m)
 		if not s.fight.get("big", false):
 			var first: Dictionary = s.fight["moves"][-1]
 			for i in 3:
@@ -474,22 +481,52 @@ func tall(sprite: Sprite2D, row: int) -> int:
 	return sheet.get_region(Rect2i(Vector2i(0, row * cell.y), cell)).get_used_rect().size.y
 
 
+func folk_begins(s: Folk, m: Dictionary) -> void:
+	s._drops()
+	s.position = Vector2(120, 150)
+	s.velocity = Vector2.ZERO
+	s.stun_until = 0
+	hero.position = s.position + Vector2(0, clampf(float(m["far"]) * 0.5, 20.0, 60.0))
+	hero.hp = 1000
+	hero.max_hp = 1000
+	hero.safe_until = 0
+	s._begin(hero, m)
+
+
+func folk_guards(s: Folk, m: Dictionary) -> void:
+	## Behind its shield next to nothing hurts it from the front, but from behind all of it does.
+	folk_begins(s, m)
+	await until(func() -> bool: return s.guards(), 200)
+	var had := s.hp
+	s.take_hit(10, hero.position, blow, 0)
+	var front := had - s.hp
+	s.take_hit(10, s.position * 2.0 - hero.position, blow, 0)
+	check(front == 1 and had - s.hp == 11 and s.guards(), "%s: its shield holds from the front (%d), and its back is open (%d)" % [s.kind, front, had - s.hp - front])
+	s.hp = had
+
+
+func folk_dives(s: Folk, m: Dictionary) -> void:
+	folk_begins(s, m)
+	await until(func() -> bool: return s.under, 200)
+	var had := s.hp
+	s.take_hit(10, hero.position, blow, 0)
+	check(s.under and s.hp == had and not s.is_in_group("foe"), "%s: under the floor nobody can strike it" % s.kind)
+	await until(func() -> bool: return s.move.is_empty(), 400)
+	check(not s.under and s.is_in_group("foe") and s.position.distance_to(hero.position) < 40.0, "%s: and it comes up beside him" % s.kind)
+
+
 func folk_move(s: Folk, m: Dictionary) -> void:
 	## Lio stands in its way, and it strikes him; he leaves the red, and it doesn't.
+	var last: int = m["beats"].size() - 1
 	for leaves in [false, true]:
-		s._drops()
-		s.position = Vector2(120, 150)
-		s.velocity = Vector2.ZERO
-		s.stun_until = 0
-		hero.position = s.position + Vector2(0, clampf(float(m["far"]) * 0.5, 20.0, 60.0))
-		hero.hp = 1000
-		hero.max_hp = 1000
-		hero.safe_until = 0
-		s._begin(hero, m)
-		check(s.mark.visible, "%s, %s: the floor shows where" % [s.kind, m["name"]])
-		await until(func() -> bool: return s.hit_at - Game.now() < 120, 200)
+		folk_begins(s, m)
+		if last > 0:
+			await until(func() -> bool: return s.move.is_empty() or s.beat_i == last, 400)
+		check(s.mark.visible and not s.move.is_empty(), "%s, %s: the floor shows where" % [s.kind, m["name"]])
+		await until(func() -> bool: return s.move.is_empty() or s.hit_at - Game.now() < 120, 200)
 		if leaves:
 			hero.position = Vector2(300, 262)
+			hero.hp = 1000
 		await until(func() -> bool: return s.move.is_empty(), 400)
 		check((hero.hp == 1000) == leaves, "%s, %s: %s (%d)" % [s.kind, m["name"], "who has left the red is safe" if leaves else "who stands in the red is hit", 1000 - hero.hp])
 		s.next_attack = never

@@ -37,6 +37,11 @@ WINE = tones('qrstu', -.3, .2, .62, .93)
 WOOD = tones('wxyz', -.2, .3, .8)
 BRASS = tones('BCDE', -.2, .3, .8)
 LINEN = tones('FGHI', -.3, .16, .66)
+PLATE = tones('JKLMNO', -.45, -.1, .24, .6, .9)
+FROST = tones('STUV', -.35, .1, .6)
+PLUM = tones('WXYZ', -.25, .25, .8)
+LEAF = tones('1234', -.2, .3, .78)
+OCHRE = tones('5678', -.25, .25, .75)
 
 
 def jag(a, wide):
@@ -74,6 +79,22 @@ def skirt(e, pose, rings, paint, part='skirt', wave=.5):
                 out[2] += .3 * (d - 1.2) * k
         return tuple(out)
     e.lay(part, loft(e, g, rings, snap, placed=[[swung(p) for p in r] for r in rings], caps=False, inside=True), paint)
+
+
+def cape(e, pose, rows, paint, part='cape', wave=.7, at=(-1.3, 0, 4.4), most=3.6):
+    """What hangs down its back. rows: (so far down, half as wide, how thick, so far behind it); it comes after the body, and the wind has it."""
+    c, g = pose.chest(), pose.ground().turned(yaw=.5 * pose.twist)
+    o, w = c(*at), pose.wind
+    lag, long = pose.lag(1.5, lambda p: p.chest()(*at), most), rows[-1][0]
+    rings, placed = [], []
+    for down, wide, thick, back in rows:
+        k = down / long
+        m = g.way(-back - 3.0 * pose.flap * k * k, wave * k * math.sin(TAU * pose.flow + 1.6 * k), 0)
+        q = [o[i] + m[i] + lag[i] * k + 2.4 * w[i] * k * k for i in range(3)]
+        q[2] = max(.6, q[2] - down)
+        rings.append(ring(-down, thick, thick, wide, n=20))
+        placed.append([tuple(p + d for p, d in zip(q, g.way(a, b, 0))) for a, b, _ in rings[-1]])
+    e.lay(part, loft(e, Frame(o), rings, e.spot(o), placed=placed, caps=False, inside=True), paint)
 
 
 def leg(e, pose, side, cloth, boot, thick=(1.5, 1.35), shoe=(2.5, 1.35, 1.6), shaft=2.0):
@@ -127,10 +148,15 @@ def skull(e, pose, big=4.2, paint=lambda s: 'v', flat_=1.0):
     e.lay('head', loft(e, e.head, turned(*((flat_ * big * math.sin(math.radians(a)), max(.3, big * math.cos(math.radians(a)))) for a in (-80, -50, -20, 20, 50, 80)), n=16), e.head_snap), paint)
 
 
-def hat(e, rings, paint, at=(0, 0, 0), part='hat', caps=True, inside=False, pose=None):
-    f, snap = Frame(e.head(*at), e.head.f, e.head.r, e.head.u), e.head_snap
+def worn(e, pose, at=(0, 0, 0)):
+    """The frame of what it has on its head, or of where that lies now, and how it is pushed onto whole pixels."""
     if pose and 'hat' in pose.loose:
-        f, snap = fallen(e, pose, 'hat')
+        return fallen(e, pose, 'hat')
+    return Frame(e.head(*at), e.head.f, e.head.r, e.head.u), e.head_snap
+
+
+def hat(e, rings, paint, at=(0, 0, 0), part='hat', caps=True, inside=False, pose=None):
+    f, snap = worn(e, pose, at)
     e.lay(part, loft(e, f, rings, snap, caps=caps, inside=inside), paint)
 
 
@@ -205,23 +231,51 @@ def grip_of(e, pose, side=1):
     return e.spot(q), (lambda d: tuple(p + d * x for p, x in zip(q, way))), way, across(e, way)
 
 
-def blade(e, a, way, g, long, wide, snap, part='held', ink='pm', tip=.82):
-    """Two edges and a ridge between them: one half in the light, one not."""
+def blade(e, a, way, g, long, wide, snap, part='held', ink='pm', tip=.82, core=None):
+    """Two edges and a ridge between them: one half in the light, one not. core: what glows along its middle."""
     n = unit(cross(g, way))
     if n[2] * .5 - n[0] * e.v.s + n[1] * e.v.c < 0:
         n = tuple(-v for v in n)
     rows = [[(.5, 0, t), (0, k * wide, t), (-.5, 0, t), (0, -k * wide, t)] for t, k in ((0, 1), (long * .5, 1), (long * tip, .92), (long, .14))]
     lit = 1 if g[2] * .7 - (g[0] * e.v.c + g[1] * e.v.s) * .6 > 0 else -1
-    e.lay(part, loft(e, Frame(a, n, g, way), rows, snap, hard=True), lambda s: ink[0] if s.p[1] * lit > .05 else ink[1])
+    e.lay(part, loft(e, Frame(a, n, g, way), rows, snap, hard=True), lambda s: core if core and abs(s.p[1]) < .34 and s.t < .8 * long else ink[0] if s.p[1] * lit > .05 else ink[1])
 
 
-def sword(e, pose, long=9.5, wide=1.25, bar=2.2, ink='pm', guard='CDE', wound='wy', side=1):
+def sword(e, pose, long=9.5, wide=1.25, bar=2.2, ink='pm', guard='CDE', wound='wy', side=1, core=None):
     snap, at, way, g = grip_of(e, pose, side)
     part = 'held' if side > 0 else 'left held'
     e.lay(part, rod(e, at(-2.4), at(1.4), ((0, .95), (.25, .7), (1, .7)), snap, n=8), lambda s: wound[s.light > .3])
     m = at(1.7)
     e.lay(part, rod(e, tuple(p - bar * x for p, x in zip(m, g)), tuple(p + bar * x for p, x in zip(m, g)), ((0, .7), (1, .7)), snap, n=8), lambda s: guard[(s.light > -.1) + (s.light > .5)])
-    blade(e, at(2.2), way, g, long, wide, snap, part, ink)
+    blade(e, at(2.2), way, g, long, wide, snap, part, ink, core=core)
+
+
+def feather(e, pose, long=12.5, wide=1.9, bend=1.6, tone='IHG', stain='Pb', part='held', side=1):
+    """A quill as long as a sabre: bent, two tones to either side of its shaft, split here and there, its end soaked with ink."""
+    snap, at, way, g = grip_of(e, pose, side)
+    e.lay(part, rod(e, at(-3.0), at(2.2), ((0, .35), (.4, .7), (1, .6)), snap, n=8), lambda s: stain[1] if s.t < 1.2 else tone[1])
+    n = unit(cross(g, way))
+    if n[2] * .5 - n[0] * e.v.s + n[1] * e.v.c < 0:
+        n = tuple(-v for v in n)
+    rows = [(0, .3), (.12, .8), (.3, 1.0), (.55, .96), (.78, .74), (.93, .4), (1.0, .08)]
+    c = lambda k: bend * (k * k - .3 * k)
+    lit = 1 if g[2] * .7 - (g[0] * e.v.c + g[1] * e.v.s) * .6 > 0 else -1
+
+    def paint(s):
+        k = s.t / long
+        y = s.p[1] - c(k)
+        if (abs(k - .42) < .035 and y > .5) or (abs(k - .66) < .035 and y < -.5):
+            return None
+        if k > .84 + .05 * math.sin(3 * y):
+            return stain[0] if y * lit > 0 else stain[1]
+        return tone[2] if abs(y) < .3 else tone[0] if y * lit > 0 else tone[1]
+    e.lay(part, loft(e, Frame(at(1.6), n, g, way), [[(.4, c(k), k * long), (0, c(k) + w * wide, k * long), (-.4, c(k), k * long), (0, c(k) - w * wide, k * long)] for k, w in rows], snap, hard=True), paint)
+
+
+def pool(e, big, paint, part='pool', at=(0, 0), wave=0.0, flow=0.0):
+    """What stands on the ground under it: a flat, uneven pool."""
+    edge = lambda k, z: [(at[0] + big * k * (1 + wave * math.sin(3 * a + TAU * flow)) * math.cos(a), at[1] + big * k * (1 + wave * math.sin(3 * a + TAU * flow)) * math.sin(a), z) for a in (TAU * i / 24 for i in range(24))]
+    e.lay(part, loft(e, Frame(), [edge(1, .02), edge(.98, .1), edge(.86, .22)], (0, 0)), paint)
 
 
 def shield(e, pose, outline, rows, paint, off=1.9, side=-1):
@@ -236,6 +290,13 @@ def shield(e, pose, outline, rows, paint, off=1.9, side=-1):
         g, _ = fallen(e, pose, 'shield')
         f = Frame(g.o, g.f, g.r, g.u)               # (its face is up when nothing is said)
     e.lay('shield', loft(e, f, [[(x, y, t) for x, y in outline(k)] for t, k in rows], e.spot(f.o)), paint)
+
+
+def heater(w=3.7, up=3.2, down=5.4):
+    """A knight's shield: straight on top, round at its sides, and it runs down to a point."""
+    side = [(w, up), (w * 1.04, up * .2), (w * .94, -down * .3), (w * .7, -down * .6), (w * .36, -down * .86)]
+    full = side + [(0, -down)] + [(-x, y) for x, y in side[::-1]] + [(-w * .5, up * 1.02), (0, up * 1.06), (w * .5, up * 1.02)]
+    return lambda k: [(x * k, y * k) for x, y in full[::-1]]
 
 
 def disc(big, n=20):
@@ -264,6 +325,7 @@ def by_sight(at, names):
 
 
 THINGS = 'hat', 'shield', 'held', 'left held'
+PALE = {'open': ('VR', 'RQ'), 'low': ('QQ',), 'shut': ('PP',), 'wide': ('VV', 'VR', 'RQ'), 'hurt': ('R.', '.R')}          # the eyes of what the Book has touched
 
 
 def noise(x, y):
@@ -292,7 +354,7 @@ def burning(at, k):
     return {q for q in left if deep[q] / n * .5 + noise(*q) * .5 < k}
 
 
-LEAST = (3, 'fedcba'), (3, 'utsrq'), (3, 'zyxw'), (2, 'pnmlk'), (2, 'EDCB'), (2, 'IHGF')
+LEAST = (3, 'fedcba'), (3, 'utsrq'), (3, 'zyxw'), (2, 'pnmlk'), (2, 'EDCB'), (2, 'IHGF'), (3, 'ONMLKJ'), (2, 'VUTS'), (3, 'ZYXW'), (3, '4321'), (3, '8765')
 
 
 def parts(kind, name, pose, cv=None, keep=None):

@@ -4079,6 +4079,42 @@
    "place": "ground",
    "desc": "The same crescent the other way, a little further."
   },
+  "mob-bash": {
+   "name": "Shield bash",
+   "frame": [
+    104,
+    82
+   ],
+   "anchor": [
+    52,
+    50
+   ],
+   "frames": 9,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.34,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 9,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-bash-back.png",
+    "front": "vfx/mob-bash-front.png",
+    "light": "vfx/mob-bash-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A short bow of light right before the shield; sparks of its gold."
+  },
   "mob-burn": {
    "name": "Let go",
    "frame": [
@@ -4105,6 +4141,60 @@
    "cues": {},
    "place": "ground",
    "desc": "Its smoke burns off: gold sparks, a ring over the ground, and the last of the smoke rolls away."
+  },
+  "mob-clang": {
+   "name": "Clang",
+   "frame": [
+    47,
+    31
+   ],
+   "anchor": [
+    22,
+    13
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.26,
+   "dirs": null,
+   "cols": 7,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/mob-clang-front.png",
+    "light": "vfx/mob-clang-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A blow glances off a shield: a flat star, gold sparks."
+  },
+  "mob-crack": {
+   "name": "Hollow crack",
+   "frame": [
+    92,
+    64
+   ],
+   "anchor": [
+    41,
+    37
+   ],
+   "frames": 18,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.7,
+   "dirs": null,
+   "cols": 18,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-crack-back.png",
+    "front": "vfx/mob-crack-front.png",
+    "light": "vfx/mob-crack-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The floor splits in a star with violet light in it, slabs jump, a ring runs out."
   },
   "mob-cut": {
    "name": "Dusk cut",
@@ -4169,6 +4259,151 @@
    "place": "ground",
    "desc": "A small crooked star, sparks."
   },
+  "mob-inkburst": {
+   "name": "Ink burst",
+   "frame": [
+    88,
+    74
+   ],
+   "anchor": [
+    37,
+    47
+   ],
+   "frames": 18,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.72,
+   "dirs": null,
+   "cols": 18,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-inkburst-back.png",
+    "front": "vfx/mob-inkburst-front.png",
+    "light": "vfx/mob-inkburst-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A crown of ink shoots up round it, breaks into drops and falls; a violet ring runs out."
+  },
+  "mob-inkpool": {
+   "name": "Ink pool",
+   "frame": [
+    53,
+    30
+   ],
+   "anchor": [
+    26,
+    15
+   ],
+   "frames": 31,
+   "fps": 12,
+   "loop": false,
+   "duration": 2.5,
+   "soft_end": false,
+   "dirs": null,
+   "cols": 31,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-inkpool-back.png",
+    "front": null,
+    "light": null
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Ink that stands on the ground: it shimmers, rings run over it, bubbles come up; then it dries."
+  },
+  "mob-nip": {
+   "name": "Nip",
+   "frame": [
+    28,
+    27
+   ],
+   "anchor": [
+    14,
+    20
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.26,
+   "dirs": null,
+   "cols": 7,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/mob-nip-front.png",
+    "light": "vfx/mob-nip-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Three short scratches, white and then red."
+  },
+  "mob-pounce": {
+   "name": "Pounce",
+   "frame": [
+    44,
+    35
+   ],
+   "anchor": [
+    22,
+    23
+   ],
+   "frames": 12,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.44,
+   "dirs": null,
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-pounce-back.png",
+    "front": "vfx/mob-pounce-front.png",
+    "light": "vfx/mob-pounce-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A small ring runs out, smoke rolls away low, a few embers."
+  },
+  "mob-quill": {
+   "name": "Quill cut",
+   "frame": [
+    111,
+    88
+   ],
+   "anchor": [
+    54,
+    54
+   ],
+   "frames": 12,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.44,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-quill-back.png",
+    "front": "vfx/mob-quill-front.png",
+    "light": "vfx/mob-quill-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A crescent of wet ink with a violet edge; drops of it fly on."
+  },
   "mob-rise": {
    "name": "Out of the ground",
    "frame": [
@@ -4195,6 +4430,78 @@
    "cues": {},
    "place": "ground",
    "desc": "A pool of night opens, smoke runs in to it, and embers fly up."
+  },
+  "mob-smash": {
+   "name": "Hollow smash",
+   "frame": [
+    114,
+    103
+   ],
+   "anchor": [
+    54,
+    72
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-smash-back.png",
+    "front": "vfx/mob-smash-front.png",
+    "light": "vfx/mob-smash-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Straight down from over his shoulder: a white edge, night in its middle."
+  },
+  "mob-sweep": {
+   "name": "Hollow sweep",
+   "frame": [
+    139,
+    92
+   ],
+   "anchor": [
+    70,
+    58
+   ],
+   "frames": 12,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.46,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-sweep-back.png",
+    "front": "vfx/mob-sweep-front.png",
+    "light": "vfx/mob-sweep-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A great crescent with a white edge and night in its middle; violet runs after it."
   },
   "parry": {
    "name": "Parry",

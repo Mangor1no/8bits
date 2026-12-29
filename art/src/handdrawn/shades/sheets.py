@@ -1,7 +1,8 @@
 """The shadow folk's sheets, for the page and the game. From art/src: python3 -m handdrawn.shades.sheets [kind ...] (or build.py shades)
 
 One sheet a kind, sprites/enemies/<kind>.png: a block of eight rows for each action, one row a direction (DIRS). A second one, <kind>-2.png, where the first would be longer than phones take. Its entry in shadows.json
-says which rows, how many drawings and how long each is up, where its eyes are (they glow), and how it fights (FIGHT in the kind's own file: the page and the game read the same numbers)."""
+says which rows, how many drawings and how long each is up, where its eyes are (they glow), and how it fights (FIGHT in the kind's own file: the page and the game read the same numbers). Not all of a kind need look alike:
+LOOKS are drawn on a sheet each, laid out the same (looks: the gloomlings, and what each of them has found)."""
 import importlib
 import json
 import sys
@@ -15,7 +16,7 @@ from .palette import PAL
 
 ROOT = Path(__file__).resolve().parents[4] / 'art/sprites'
 BOOK = ROOT / 'enemies/shadows.json'
-KINDS = {'long-night-shade': 'soldier'}
+KINDS = {'long-night-shade': 'soldier', 'hollow-knight': 'knight', 'ink-shade': 'inkshade', 'gloomling': 'gloomling'}
 DIRS = ['side', 'down-side', 'down', 'down-side-left', 'side-left', 'up-side-left', 'up', 'up-side']             # right, then clockwise, as everywhere
 SIDE = 4096
 
@@ -26,8 +27,10 @@ def kind_of(name):
 
 def one(job):
     """All the drawings of a kind in one direction: [(action, drawing, its picture as letters, its eyes)]"""
-    name, view = job
+    name, view, look = job
     kind, out = kind_of(name), []
+    if look:
+        kind.LOOK = look
     actions = hold.clear(kind, kind.actions(), (view,))
     for act, (poses, _) in actions.items():
         for i, pose in enumerate(poses):
@@ -69,12 +72,13 @@ def painted(im, pal):
 def build(names=None):
     book = json.loads(BOOK.read_text())
     names = list(names or KINDS)
-    jobs = [(n, v) for n in names for v in DIRS]
+    looks = {n: getattr(kind_of(n), 'LOOKS', (None,)) for n in names}
+    jobs = [(n, v, o) for n in names for o in looks[n] for v in DIRS]
     with ProcessPoolExecutor() as pool:
         got = dict(zip(jobs, pool.map(one, jobs)))
     for name in names:
         kind = kind_of(name)
-        cells = {(act, i, v): (Image.frombytes('L', (drawing.W, drawing.H), data), seen) for v in DIRS for act, i, data, seen in got[name, v]}
+        cells = {(act, i, v, o): (Image.frombytes('L', (drawing.W, drawing.H), data), seen) for o in looks[name] for v in DIRS for act, i, data, seen in got[name, v, o]}
         boxes = [im.getbbox() for im, _ in cells.values() if im.getbbox()]
         x0, y0, x1, y1 = min(b[0] for b in boxes) - 1, min(b[1] for b in boxes) - 1, max(b[2] for b in boxes) + 1, max(b[3] for b in boxes) + 1
         assert x0 >= 0 and y0 >= 0 and x1 <= drawing.W and y1 <= drawing.H, f'{name} runs off its canvas'
@@ -90,17 +94,19 @@ def build(names=None):
             pages[-1].append((act, row, n))
             anims[act] = [row, n, ms] + ([f'enemies/{name}-{len(pages)}.png'] if len(pages) > 1 else [])
             row += 8
-        for p, acts in enumerate(pages):
-            sheet = Image.new('L', (c * max(n for _, _, n in acts), c * 8 * len(acts)))
-            for act, at, n in acts:
-                for d, v in enumerate(DIRS):
-                    for i in range(n):
-                        sheet.paste(cells[act, i, v][0].crop((x0, y0, x0 + c, y0 + c)), (i * c, (at + d) * c))
-            path = ROOT / 'enemies' / (name + (f'-{p + 1}' if p else '') + '.png')
-            painted(sheet.convert('P'), {**PAL, **getattr(kind, 'PAL', {})}).save(path, optimize=True, transparency=0)
-        light = {act: [[[[x - x0, y - y0] for x, y in cells[act, i, v][1]] for i in range(n)] for v in DIRS] for act, (n, _) in actions.items() if act != 'death'}
+        assert len(looks[name]) == 1 or len(pages) == 1, f'{name} has too many drawings to have looks as well'
+        for o in looks[name]:
+            for p, acts in enumerate(pages):
+                sheet = Image.new('L', (c * max(n for _, _, n in acts), c * 8 * len(acts)))
+                for act, at, n in acts:
+                    for d, v in enumerate(DIRS):
+                        for i in range(n):
+                            sheet.paste(cells[act, i, v, o][0].crop((x0, y0, x0 + c, y0 + c)), (i * c, (at + d) * c))
+                path = ROOT / 'enemies' / (name + (f'-{o}' if o != looks[name][0] else '') + (f'-{p + 1}' if p else '') + '.png')
+                painted(sheet.convert('P'), {**PAL, **getattr(kind, 'PAL', {})}).save(path, optimize=True, transparency=0)
+        light = {act: [[[[x - x0, y - y0] for x, y in cells[act, i, v, looks[name][0]][1]] for i in range(n)] for v in DIRS] for act, (n, _) in actions.items() if act != 'death'}
         book[name] = {'sheet': f'enemies/{name}.png', 'cell': c, 'anchor': [drawing.CX - x0, drawing.GY - y0], 'dirs': ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'], 'anims': anims, 'eyes': light,
-                      'fight': kind.FIGHT}
+                      'fight': kind.FIGHT, **({'looks': [f'enemies/{name}' + (f'-{o}' if i else '') + '.png' for i, o in enumerate(looks[name])]} if looks[name][0] else {})}
         for old in ('dissolve', 'knockdown'):       # (their end is drawn; the baked ones go)
             (ROOT / f'enemies/deaths/{name}-{old}.png').unlink(missing_ok=True)
         print(f'{name}: cell {c}, {sum(n for n, _ in actions.values()) * 8} drawings, {len(pages)} sheet(s)')

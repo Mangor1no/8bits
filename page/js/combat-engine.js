@@ -267,7 +267,7 @@ function cbHit(e, h) {
   if (e.guardUntil > cb.g) {                         // a boss's Guard: from the front only a tenth gets through
     const src = h.src ? { x: h.src[0], y: h.src[1] } : cb.hero;
     const front = Math.abs(angDiff(angTo(e, src), e.aim)) < 75;
-    if (front !== !!e.guardBack) { h.dmg = Math.round(h.dmg * 0.1); notes.push(e.guardBack ? 'NOTHING: face it' : 'BLOCKED: get behind it'); if (e.act?.st === 'guard') glThrowBack(e); }
+    if (front !== !!e.guardBack) { h.dmg = Math.round(h.dmg * 0.1); notes.push(e.guardBack ? 'NOTHING: face it' : 'BLOCKED: get behind it'); if (e.act?.st === 'guard') glThrowBack(e); else if (e.shadow) mbClangs(e, src, h); }
   }
   bdHurt(e, h, notes); lcHurt(e, h); bwHurt(e, h, notes); avHurt(e); iwHurt(e); bkHurt(e, h, notes); ssHurt(e, h, notes); cgHurt(e, h, notes); mdHurt(e, h, notes); lnHurt(e, h, notes); vgHurt(e, h, notes); dsHurt(e, h, notes); twHurt(e, h, notes); cdHurt(e, h, notes); kgHurt(e, h, notes); ldHurt(e, h, notes); gcHurt(e, h, notes); nhHurt(e, h, notes); hvHurt(e, h, notes); slHurt(e, h, notes);
   if (h.note) notes.push(h.note);
@@ -288,7 +288,7 @@ function cbHit(e, h) {
   e.hitDir = dirOf(ang); e.hits.push(cb.g);
   const px = (h.kb ? T(h.kb) : 0) + t.knockback_px;
   const frozen = cb.g < e.frozenUntil || cb.g < e.pinnedUntil;
-  if (px > 1 && !e.big && !frozen && !e.carried) { const [ux, uy] = uv(ang); e.kb = { vx: ux * px * 6, vy: uy * px * 6, until: cb.g + 170 + (t.hitstop_ms || 0), crash: h.crash || (cbStance() === 'heavy' && px >= 16), from: h }; }
+  if (px > 1 && !e.big && !frozen && !e.carried && !h.still) { const [ux, uy] = uv(ang); e.kb = { vx: ux * px * 6, vy: uy * px * 6, until: cb.g + 170 + (t.hitstop_ms || 0), crash: h.crash || (cbStance() === 'heavy' && px >= 16), from: h }; }
   if (h.stun) e.stunUntil = Math.max(e.stunUntil, cb.g + h.stun);
   if (t.hitstop_ms) {                                // hit stop freezes only the two fighters; effects run on (combat-hit-feel)
     e.stopUntil = Math.max(e.stopUntil || 0, cb.real + t.hitstop_ms);
