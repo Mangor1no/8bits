@@ -4115,6 +4115,35 @@
    "place": "ground",
    "desc": "A short bow of light right before the shield; sparks of its gold."
   },
+  "mob-boom": {
+   "name": "Keg",
+   "frame": [
+    160,
+    133
+   ],
+   "anchor": [
+    73,
+    85
+   ],
+   "frames": 24,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.94,
+   "dirs": null,
+   "cols": 24,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-boom-back.png",
+    "front": "vfx/mob-boom-front.png",
+    "light": "vfx/mob-boom-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "A great ball of fire that goes to violet smoke; two rings run out, staves and hoops fly, the ground is black."
+  },
   "mob-burn": {
    "name": "Let go",
    "frame": [
@@ -4141,6 +4170,33 @@
    "cues": {},
    "place": "ground",
    "desc": "Its smoke burns off: gold sparks, a ring over the ground, and the last of the smoke rolls away."
+  },
+  "mob-cavein": {
+   "name": "Cave-in",
+   "frame": [
+    71,
+    68
+   ],
+   "anchor": [
+    37,
+    46
+   ],
+   "frames": 19,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.74,
+   "dirs": null,
+   "cols": 19,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-cavein-back.png",
+    "front": "vfx/mob-cavein-front.png",
+    "light": "vfx/mob-cavein-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A hole opens with a red glow far down in it; rock breaks up round it, stones and dust fly; it closes."
   },
   "mob-clang": {
    "name": "Clang",
@@ -4223,6 +4279,42 @@
    "place": "ground",
    "desc": "The floor splits in a star with violet light in it, slabs jump, a ring runs out."
   },
+  "mob-cross": {
+   "name": "Crossed knives",
+   "frame": [
+    125,
+    96
+   ],
+   "anchor": [
+    68,
+    54
+   ],
+   "frames": 12,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.46,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-cross-back.png",
+    "front": "vfx/mob-cross-front.png",
+    "light": "vfx/mob-cross-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Two crescents that cross before it, one over the other."
+  },
   "mob-cut": {
    "name": "Dusk cut",
    "frame": [
@@ -4258,6 +4350,33 @@
    "cues": {},
    "place": "ground",
    "desc": "A broad crescent of the last light, from its right to its left."
+  },
+  "mob-devil": {
+   "name": "Dust devil",
+   "frame": [
+    64,
+    64
+   ],
+   "anchor": [
+    31,
+    44
+   ],
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.62,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-devil-back.png",
+    "front": "vfx/mob-devil-front.png",
+    "light": "vfx/mob-devil-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Sand that whirls round it from the ground up, and two bright edges in it; it flies apart in the end."
   },
   "mob-fists": {
    "name": "Both fists",
@@ -4403,6 +4522,42 @@
    "cues": {},
    "place": "ground",
    "desc": "Ink that stands on the ground: it shimmers, rings run over it, bubbles come up; then it dries."
+  },
+  "mob-ladle": {
+   "name": "Hot ladle",
+   "frame": [
+    113,
+    83
+   ],
+   "anchor": [
+    57,
+    50
+   ],
+   "frames": 14,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.54,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 14,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-ladle-back.png",
+    "front": "vfx/mob-ladle-front.png",
+    "light": "vfx/mob-ladle-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A crescent of red heat, and drops of slag that fly on out of it and lie there glowing."
   },
   "mob-lightsout": {
    "name": "Lights out",
@@ -4558,6 +4713,33 @@
    "place": "ground",
    "desc": "Three short scratches, white and then red."
   },
+  "mob-pick": {
+   "name": "Pick",
+   "frame": [
+    100,
+    78
+   ],
+   "anchor": [
+    53,
+    42
+   ],
+   "frames": 18,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.7,
+   "dirs": null,
+   "cols": 18,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-pick-back.png",
+    "front": "vfx/mob-pick-front.png",
+    "light": "vfx/mob-pick-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Sparks off the iron; the floor splits, stones jump, dust rolls out."
+  },
   "mob-pounce": {
    "name": "Pounce",
    "frame": [
@@ -4647,6 +4829,88 @@
    "cues": {},
    "place": "ground",
    "desc": "A pool of night opens, smoke runs in to it, and embers fly up."
+  },
+  "mob-slag": {
+   "name": "Slag lands",
+   "frame": [
+    80,
+    66
+   ],
+   "anchor": [
+    38,
+    38
+   ],
+   "frames": 18,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.7,
+   "dirs": null,
+   "cols": 18,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-slag-back.png",
+    "front": "vfx/mob-slag-front.png",
+    "light": "vfx/mob-slag-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "It bursts: a white flash, a crown of slag that shoots up and falls, drops all round, a ring of heat."
+  },
+  "mob-slagfly": {
+   "name": "Slag in the air",
+   "frame": [
+    24,
+    27
+   ],
+   "anchor": [
+    12,
+    21
+   ],
+   "frames": 6,
+   "fps": 12,
+   "loop": true,
+   "duration": 0.5,
+   "dirs": null,
+   "cols": 6,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/mob-slagfly-front.png",
+    "light": "vfx/mob-slagfly-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A glowing lump with scraps of crust on it, turning; flames stand up from it."
+  },
+  "mob-slagpool": {
+   "name": "Slag on the ground",
+   "frame": [
+    52,
+    41
+   ],
+   "anchor": [
+    26,
+    27
+   ],
+   "frames": 31,
+   "fps": 12,
+   "loop": false,
+   "duration": 2.5,
+   "soft_end": false,
+   "dirs": null,
+   "cols": 31,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-slagpool-back.png",
+    "front": "vfx/mob-slagpool-front.png",
+    "light": "vfx/mob-slagpool-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Plates of crust with fire in the seams, and small flames on it; it cools, and is gone."
   },
   "mob-smash": {
    "name": "Hollow smash",

@@ -293,7 +293,7 @@ def render_kind(kind, spec):
                 px = im.load()
                 for x, y in pupils:
                     px[x, y] = (*cp.EMBER, 255)
-                if spec.get('paint') and pupils:            # its own pieces drawn on (the mine shade's helmet lamp)
+                if spec.get('paint') and pupils:            # its own pieces drawn on
                     spec['paint'](im, a, d, i, pupils)
                 if spec.get('float'):
                     im = _float(im, i, len(fs), feet, k)

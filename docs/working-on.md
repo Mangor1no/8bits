@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2026-12-29, written with page 60.
+Note of 2026-12-29, written with page 61.
 
 ## The task
 
@@ -15,32 +15,27 @@ percentage, so this note is brought up to date with every page: tell me when it 
 |---|---|---|
 | **58** | The Long Night shade, the first of them | open |
 | **59** | Hollow knight, ink shade, and a new kind: gloomlings | open |
-| **60** | **Shadow scarecrow, net wraith, snow shade, and a new kind: the snuffer** (this commit) | open |
+| **60** | Shadow scarecrow, net wraith, snow shade, and a new kind: the snuffer | open |
+| **61** | **Slag imp, mine shade, and two new kinds: powder imps and dune shades** (this commit) | open |
 
-## What page 60 brings
+## What page 61 brings
 
-- **Shadow scarecrow**, 25 px: a straw hat, a sack for a face, one leg that is its pole. It leaps high, comes down on Lio in a
-  burst of straw and whirls round with its sickle at once.
-- **Snuffer** (new), 26 px: a lamplighter who puts lamps out now, cold candle stubs on his hat. He whirls his brass bell round
-  twice, the second time wider, or brings it down on Lio like on a candle.
-- **Net wraith**, 24 px: a fisherman in a yellow sou'wester. He throws his net: whoever is caught can hardly walk, is hauled
-  in on the rope, and the gaff follows. A Step frees Lio.
-- **Snow shade**, 26 px and broad: a mountain guide under a crust of snow. He throws a snowball bigger than his head, which
-  bounces on over Lio and bursts once more, or strikes the ground with both fists.
-- After a blow all of the folk step back to arm's length now and keep more room between them, so that no heap stands on Lio.
+- **Slag imp**, 22 px: what the forges tipped out at night, a black crust with fire in the cracks. It throws two globs of
+  slag, one onto Lio and one to where he is running, and the ground burns on under both. Up close it swings the hot ladle.
+- **Mine shade**, 23 px and broad: a miner with his lamp still lit. He drives his pick into the floor, and the ground breaks
+  open in a row towards Lio and past him. Then the pick is stuck for a second: go.
+- **Powder imp** (new), 18 px, a keg as big as itself. It runs at Lio with the fuse burning and blows itself up, and every
+  shadow in the circle with it. Struck down before, its keg lies there and goes up a moment later: best among the others.
+- **Dune shade** (new), 24 px: a caravan guard in an ochre scarf. It whirls through Lio three times in a pillar of sand, both
+  knives out; then it is dizzy for a second. Up close both knives cross.
 
-To see them: preview page, **Foes** tab, by their names; in the Combat tab the scarecrows are in "Mossback Hills", the net
-wraiths in "Saltmere", the snow shades in "Frostpeak", the snuffer in "Whispering Woods". In the playable game the arena's
-shadows are now one of each of the four, and a gloomling.
+To see them: preview page, **Foes** tab, by their names; in the Combat tab "Ember Mines" (mine shades, powder imps, slag imps)
+and "Cinder Desert" (dune shades, slag imps). In the playable game the arena's shadows are now these four, with two powder imps.
 
-## Next: the others, about four to a page
+## Next: the last four of the folk, page 62
 
 | Kind | Region | Its trick |
 |---|---|---|
-| Slag imp | Cinder Desert | throws slag that burns on |
-| Mine shade | Ember Mines | brings the ground up in a row towards him |
-| Powder imp (new) | Ember Mines | runs at him with a lit keg |
-| Dune shade (new) | Cinder Desert | a whirl of two knives |
 | Silent ghost | Concord | glides through him; two rings of silence |
 | Drummer (new) | Concord | drives the others on: strike him first |
 | Page wraith | Sylvanreach | a fan of pages; two crossing lines of writing |
@@ -51,7 +46,8 @@ effects in `art/src/pixelfx/src/fx/8bits/mob-*.js`; what a move `does` is played
 `game/scripts/actors/folk.gd`, from the same numbers. The old code-drawn version of a kind is taken out of
 `art/src/builders/` with it.
 
-The beasts, slimes and flyers stay as they are until you ask for them.
+With them: the regions' lists of foes (`foes` in `art/src/builders/regions.py`), and a section on the folk in the
+`handdrawn-rig` skill. The beasts, slimes and flyers stay as they are until you ask for them.
 
 ## Waiting for you
 

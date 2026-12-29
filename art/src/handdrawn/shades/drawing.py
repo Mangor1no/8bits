@@ -212,6 +212,18 @@ def wisps(e, pose, roots, part='wisp', ink='bc', reach=5.0, wide=3.0):
         e.pen(part, p.tidy(), lambda a, b: d)
 
 
+STAR = ('.i..', 'ijj.', '.jji', '..i.'), ('i..i', '.jj.', '.jj.', 'i..i'), ('..i.', '.jji', 'ijj.', '.i..')
+
+
+def spark(e, q, n, part='spark'):
+    """A burning end: white-hot, and its rays are others in each drawing."""
+    x, y = (near(v) for v in e.px(q))
+    for j, row in enumerate(STAR[int(n) % 3]):
+        for i, ch in enumerate(row):
+            if ch != '.':
+                e.at[x - 2 + i, y + 2 - j] = e.far(q) + 40, ch, part, True
+
+
 # ---- what it holds
 def across(e, way):
     """The way that is square to `way` in the picture."""
@@ -435,8 +447,9 @@ def parts(kind, name, pose, cv=None, keep=None):
     v = e.v
     far = 'left' if v.c > .3 else 'right' if v.c < -.3 else None
     on = e.parts(order, {f'{far} {n}' for n in ('leg', 'arm', 'hand', 'pad')})
-    if 'wisp' in on:
-        on['wisp'].edge = 'a'
+    for n, edge in (('wisp', 'a'), ('spark', 'g')):
+        if n in on:
+            on[n].edge = edge
     if pose.melt:
         for n in on:
             if n not in e.things:

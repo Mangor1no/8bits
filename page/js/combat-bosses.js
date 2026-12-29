@@ -196,11 +196,9 @@ function gbGround(e, A, p) {
       let x = cb.hero.x, y = cb.hero.y;
       if (A.at === 'rain') { const s = A.spread ?? T(3); x += (Math.random() - 0.5) * 2 * s; y += (Math.random() - 0.5) * 1.4 * s; }
       else if (A.at === 'around') { const an = Math.random() * Math.PI * 2, r = (A.near ?? 60) * (0.4 + 0.6 * Math.random()); x = e.x + Math.cos(an) * r; y = e.y + Math.sin(an) * r * 0.62; }
-      else if (A.at === 'walk') { const [ux, uy] = uv(e.walkAng ?? 90), d = 22 + i * (A.r ?? 14) * 1.7; x = e.x + ux * d; y = e.y + uy * d; }
       x = Math.max(CB.L + 16, Math.min(CB.R - 16, x)); y = Math.max(CB.TOP + 20, Math.min(CB.H - 10, y));
       cbThornGround(e, 'circle', { x, y, r: A.r ?? 14, tele, what: A.name, dmg: A.dmg, look, linger: A.linger, ldmg: A.ldmg });
     });
-    e.walkAng = angTo(e, h);
   } else if (A.shape === 'summon') {
     cbAt(g + Math.round((A.cast ?? 700) * 0.6), () => gbCall(e, A, p));
   }
@@ -828,7 +826,7 @@ function seRift(e, a) {                               // the ground splits, away
 //   missiles  bounce (off the walls), boomerang (out and back), split (bursts at the end), home (turns after Lio),
 //             radial (all round it), spiral (a stream turning round it), trail (leaves puddles)
 //   lines     cross (four from it), seq (one after another, each at Lio), edge (wall to wall through Lio, both ways)
-//   circles   at: lio | rain | around | walk (a chain from it to Lio), follow (one circle tracks Lio, then lands),
+//   circles   at: lio | rain | around, follow (one circle tracks Lio, then lands),
 //             grid (a checkerboard over the arena, then its other half), linger (the burst leaves a puddle)
 //   charge    daze (into a column), bounces (charges again at Lio), trail
 //   leap      hops (leaps again), shock (a wave when it lands), burrow (under the ground)

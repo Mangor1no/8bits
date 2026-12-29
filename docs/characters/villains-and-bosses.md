@@ -22,7 +22,7 @@
 | Mossback Hills (Arc 2) | Thorn boars, dusk foxes, shadow scarecrows, dusk hares |
 | Saltmere Coast (Arc 3) | Fog crabs, drowned lanterns, net-wraiths |
 | Frostpeak (Arc 4) | Frost wolves, snow shades, ice bats |
-| Cinder Desert / Ember Mines (Arc 5) | Sand scorpions, slag imps, mine shades (the miners of the mine-cart roads) |
+| Cinder Desert / Ember Mines (Arc 5) | Sand scorpions, dune shades (the caravans' guards), slag imps, mine shades (the miners of the mine-cart roads), powder imps |
 | Concord Ruins / memory (Arc 6) | **Silent shouting ghosts** of all six races (translucent, no sound), Long Night shadows |
 | Sylvanreach (Arc 7) | Ink moths, rot-treants, page wraiths, rot stags, ink slimes |
 | The siege (Arc 8) | The black army: every enemy type from Arcs 1–7 at once |
@@ -37,8 +37,8 @@ every other kind also has **one ability of its own**, no two alike (checked with
 | Shadow | Ability | | Shadow | Ability |
 |---|---|---|---|---|
 | bramble-snake | Thorn Whip (one broad strip) | | sand scorpion | Burrow (comes up under Lio) |
-| dusk fox | Zigzag (three dashes, each re-aimed) | | slag imp | Slag Glob (a slow bolt leaving burning slag) |
-| dusk hare | Hop Hop Hop (three hops at Lio) | | mine shade | Cave-in (rocks falling toward Lio) |
+| dusk fox | Zigzag (three dashes, each re-aimed) | | slag imp | Slag Glob (one onto Lio, one to where he runs; the ground burns on) |
+| dusk hare | Hop Hop Hop (three hops at Lio) | | mine shade | Cave-in (the ground breaks open in a row through Lio) |
 | shadow scarecrow | Straw Burst (leaps onto Lio, then whirls) | | Long Night shade | Two Cuts (two cones) |
 | fog crab | Fog Surge (a ring rolling out) | | silent ghost | Hush (a closing mark on Lio) |
 | drowned lantern | Lantern Glare (a sweeping beam) | | ink moth | Ink Dust (two rings rippling out) |
@@ -48,6 +48,7 @@ every other kind also has **one ability of its own**, no two alike (checked with
 | ice bat | Ice Shards (a fan of three) | | ink slime | Ink Blot (follows Lio, then stays) |
 | hollow knight | Shield Wall (hit it from behind) | | ink shade | Ink Step (a pool that comes up under Lio) |
 | gloomling (new; in every region) | Pounce (one after the other) | | snuffer (new) | Lights Out (two whirls, the second wider) |
+| powder imp (new) | Short Fuse (blows itself up, and the others with it) | | dune shade (new) | Dust Devil (three times through Lio) |
 
 Art: the CraftPix hunt animals, slimes, orcs, swordsmen and vampires recoloured onto each region's shadow ramp
 (`art/src/builders/craftpix_assets.py`), and PixelLab for the snake, scarecrow, crab, lantern, bat, scorpion, moth and treant

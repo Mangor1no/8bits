@@ -88,6 +88,10 @@ falls to the ground and lies there for a second. Each kind's moves are written o
 | Snuffer, 26 px (new) | A lamplighter who puts lamps out now: four cold candle stubs on his hat, a cloak; the brass bell on his pole is still polished | Lights Out: two whirls with the bell, the second wider than the first; Snuff: the bell comes down on Lio like on a candle |
 | Net wraith, 24 px | A fisherman who went out in the fog: weed for a beard, a net on his back; the sou'wester is still yellow | Fishing Net: whirls it round his head and throws it; whoever is caught walks at two fifths of his pace and is hauled in on the rope, and the gaff follows at once. A Step frees Lio, and so does breaking the fisherman's move off; Gaff |
 | Snow shade, 26 px and broad | A guide of the pass who stayed out there: a crust of snow, an ice beard, huge fists; the string of prayer flags is still bright | Snowball: a ball bigger than his head comes down on Lio, bounces on over him and bursts once more; Both Fists |
+| Slag imp, 22 px | What the forges of the Ember Mines tip out at night, and it got up: a black crust with fire in every crack, ears like a bat's; the ladle was thrown out with it | Slag Glob: two globs, one onto Lio and one to where he is running, and the ground burns on under both; Hot Ladle. It keeps its distance |
+| Mine shade, 23 px and broad | The shift that was below when the gallery came down, beard and boots and all; the lamp on the helmet is still burning | Cave-in: the pick goes into the floor, and the ground breaks open in a row towards Lio and past him; then the pick is stuck for a second; Pick |
+| Powder imp, 18 px (new) | The smallest of the shift carried the powder, because nobody else fitted through; one was forgotten: a leather cap, goggles, a keg as big as the rest of it | Short Fuse: runs at Lio with the fuse burning and blows itself up, with everyone who stands in the circle. Struck down first, its keg lies there and goes up a moment later: best among the others |
+| Dune shade, 24 px (new) | A guard of a caravan that never came out of the desert: only the eyes show; the scarf is still the ochre of the guild | Dust Devil: three times through Lio in a pillar of sand, both knives out, each time aimed anew; then it is dizzy for a second; Crossed Knives |
 
 ## People mobs that are still the old ones (drawn in `mob_people.py`)
 
@@ -95,8 +99,6 @@ They are drawn on the rig in the cast's chibi proportions: a big head with a rea
 
 | Mob | Design | Attack |
 |---|---|---|
-| Mine shade | A goblin-faced orc miner: overalls, a kettle helmet with its lamp still lit, a pickaxe | Cave-in: the pick into the floor |
-| Slag imp | Curled horns, pointed ears, bat wings, a lizard tail, slag glowing through its skin; it hovers | Slag Glob |
 | Silent ghost | A yurei: a white robe, long black hair down her back and over her face, floating | Hush: arms up, a pale ring |
 | Page wraith | A hooded scribe of ink, a quill-wand, pages turning round it | Written Lines |
 

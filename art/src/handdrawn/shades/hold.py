@@ -92,6 +92,9 @@ def clear(kind, actions, names=tuple(EYES)):
     out = {}
     for act, (poses, ms) in actions.items():
         poses = [copy.copy(p) for p in poses]
+        if act in kind.HELD.get('planned', ()):     # (there every view holds it as it was planned: over its shoulder)
+            out[act] = poses, ms
+            continue
         for side in kind.HELD.get('sides', (1,)):
             what = 'held' if side > 0 else 'left held'
             for name in names:

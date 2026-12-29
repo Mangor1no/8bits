@@ -27,7 +27,6 @@ SPRITES = os.path.join(ROOT, 'sprites')
 BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16
 EMBER_HOT, EMBER, CINDER = (0xFF, 0xD2, 0x7A), (0xFF, 0x8A, 0x3D), (0x8A, 0x3A, 0x1E)
 BEASTS = ['gloom-wolf', 'frost-wolf', 'dusk-fox', 'thorn-boar', 'rot-stag', 'dusk-hare']        # roll onto their backs
-UPRIGHT = ['mine-shade', 'slag-imp']  # fall flat
 DISSOLVE_FRAMES, DISSOLVE_MS, BODY_S = 20, 40, 0.38
 
 
@@ -138,10 +137,9 @@ def _on_floor(r, floor):
     return r
 
 
-def knockdown(cell, dir_name, beast):
-    """Falls backward, away from where it faces. An upright figure tips to 15, 35, 60 and 90 degrees and lies
-    flat; a four-legged beast (drawn side-on, already lying along the ground) tips back 15 and 35 degrees,
-    then rolls onto its back, legs up."""
+def knockdown(cell, dir_name):
+    """Falls backward, away from where it faces: a four-legged beast (drawn side-on, already lying along the ground)
+    tips back 15 and 35 degrees, then rolls onto its back, legs up."""
     a = cell[..., 3] > 0
     if not a.any():
         return [cell] * 4
@@ -149,10 +147,7 @@ def knockdown(cell, dir_name, beast):
     floor = ys.max()
     centre = ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2)
     sign = -1 if 'left' in dir_name or dir_name in ('west', 'north-west', 'south-west') else 1
-    if beast:
-        return [_on_floor(rotsprite(cell, sign * d, centre), floor) for d in (15, 35)] + \
-               [_on_floor(np.flipud(cell), floor)] * 2
-    return [_on_floor(rotsprite(cell, sign * d, centre), floor) for d in (15, 35, 60, 90)]
+    return [_on_floor(rotsprite(cell, sign * d, centre), floor) for d in (15, 35)] + [_on_floor(np.flipud(cell), floor)] * 2
 
 
 def _sheet_of(rows, cell):
@@ -193,8 +188,8 @@ def _deaths(index_path, kinds_of):
             e['anims']['dissolve'] = [0, DISSOLVE_FRAMES, DISSOLVE_MS, path]
         _save(_sheet_of(rows, c), out('sprites', *path.split('/')))
         burnt = rows[dirs.index('down') if 'down' in dirs else 2]
-        if kind in BEASTS + UPRIGHT:
-            rows = [knockdown(x, dirs[d], kind in BEASTS) for d, x in enumerate(cells)]
+        if kind in BEASTS:
+            rows = [knockdown(x, dirs[d]) for d, x in enumerate(cells)]
             kpath = f'enemies/deaths/{kind}-knockdown.png'
             _save(_sheet_of(rows, c), out('sprites', *kpath.split('/')))
             e['anims']['knockdown'] = [0, 4, 50, kpath]

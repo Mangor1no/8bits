@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "folk", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "colossus", "look", "herald", "council", "bargain", "throne"]
+const PARTS := ["road", "places", "folk", "folk_more", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "colossus", "look", "herald", "council", "bargain", "throne"]
 
 var fails := 0
 var l: Node
@@ -106,7 +106,7 @@ func road() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 57, 31, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 57, 33, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -419,7 +419,15 @@ func places() -> void:
 
 
 func folk() -> void:
-	# the shadow folk: each of them is smaller than Lio, comes up out of the ground, tells every blow and strikes with it; who has left the red isn't hit;
+	await folk_of(0)
+
+
+func folk_more() -> void:
+	await folk_of(1)
+
+
+func folk_of(half: int) -> void:
+	# every second of the shadow folk, so that two halves can run side by side: each of them is smaller than Lio, comes up out of the ground, tells every blow and strikes with it; who has left the red isn't hit;
 	# a blow breaks theirs, but not a third time at once; and what they wore for so long lies there when they are gone
 	Game.go("arena", "start")
 	await wait_for("arena.gd", 900)
@@ -433,7 +441,7 @@ func folk() -> void:
 	check(kinds.size() > 0 and wolf is not Folk, "%d kinds of folk fight in their own way" % kinds.size())
 	wolf.free()
 	var lio := tall(hero.sprite, 0)
-	for kind: String in kinds:
+	for kind: String in kinds.filter(func(k: String) -> bool: return kinds.find(k) % 2 == half):
 		var s: Folk = Foe.of(kind)
 		s.position = Vector2(120, 150)
 		hero.position = Vector2(120, 190)
@@ -445,6 +453,11 @@ func folk() -> void:
 		await frames(2)
 		var high := tall(s.sprite, int(s.info["anims"]["idle"][0]) + 2)
 		check(s.sprite.position.y == 0.0 and s.shadow.visible and high < lio, "%s: %d px high beside Lio's %d" % [kind, high, lio])
+		await folk_room(s)
+		if s.fight.has("last"):                        # (it lives only once)
+			await folk_kegs(s)
+			hero.hp = 100
+			continue
 		for m: Dictionary in s.fight["moves"]:
 			await folk_move(s, m)
 			for b: Dictionary in m["beats"]:
@@ -452,9 +465,12 @@ func folk() -> void:
 					await folk_guards(s, m)
 				elif b["does"] == "dive":
 					await folk_dives(s, m)
+				elif b["does"] == "rests":
+					await folk_rests(s, m)
 				elif b.has("slow"):
 					await folk_nets(s, m)
-		await folk_room(s)
+				if b.has("loop") or b.has("winds"):
+					await folk_loops(s, m, b)
 		if not s.fight.get("big", false):
 			var first: Dictionary = s.fight["moves"][-1]
 			for i in 3:
@@ -501,11 +517,12 @@ func folk_room(s: Folk) -> void:
 	s._drops()
 	var other: Folk = Foe.of(s.kind)
 	for f: Folk in [s, other]:
-		f.position = Vector2(120, 150)
-		f.next_attack = never
+		f.position = Vector2(120 if f == s else 123, 150)
 	level().world.add_child(other)
 	other.risen = 0
 	other._up()
+	other.next_attack = never
+	s.next_attack = never
 	hero.position = Vector2(120, 153)
 	await frames(90)
 	var room := Folk.far(s.position - other.position)
@@ -551,14 +568,100 @@ func folk_nets(s: Folk, m: Dictionary) -> void:
 	await until(func() -> bool: return s.move.is_empty() and get_tree().get_nodes_in_group("thrown").is_empty(), 200)
 
 
+func folk_loops(s: Folk, m: Dictionary, b: Dictionary) -> void:
+	## A row of drawings that goes round goes round: after its last one comes its first.
+	folk_begins(s, m)
+	hero.position = Vector2(300, 262)
+	hero.safe_until = Game.now() + 20000
+	var ends := b.has("loop")
+	var a: Array = s.info["anims"][b["play" if ends else "wind"]]
+	await until(func() -> bool: return s.move.is_empty() or is_same(s.beat, b) and s.did == ends, 600)
+	var seen := []
+	var from := Game.now()
+	while is_same(s.beat, b) and s.did == ends:
+		if Game.now() - from > int(a[1]) * int(a[2]) and not s.sprite.frame in seen:
+			seen.append(s.sprite.frame)
+		await frames(1)
+	var long := Game.now() - from - int(a[1]) * int(a[2])
+	check(long < 2 * int(a[2]) or seen.size() > 1, "%s, %s: %s goes round (%d drawings in the %d ms after its first round)" % [s.kind, m["name"], a, seen.size(), long])
+	hero.safe_until = 0
+	s._drops()
+	for t in get_tree().get_nodes_in_group("thrown"):
+		t.queue_free()
+
+
+func folk_rests(s: Folk, m: Dictionary) -> void:
+	## And then it has to stand still for a moment: whoever strikes it then isn't answered.
+	folk_begins(s, m)
+	hero.safe_until = Game.now() + 20000
+	await until(func() -> bool: return s.move.is_empty() or s.beat["does"] == "rests" and s.did, 600)
+	var from := Game.now()
+	var where := s.position
+	s.take_hit(1, hero.position, blow, 100)
+	await until(func() -> bool: return s.move.is_empty(), 200)
+	check(Game.now() - from > 600 and not s.mark.visible and s.position.distance_to(where) < 30.0, "%s, %s: then it rests, %d ms" % [s.kind, m["name"], Game.now() - from])
+	hero.safe_until = 0
+
+
+func folk_kegs(s: Folk) -> void:
+	## It runs at him with its fuse burning, and goes up with whoever stands near it; struck down first, what it carried goes up all the same, a moment later.
+	var kind := s.kind
+	var at := s.position
+	for falls in [false, true]:
+		if falls:
+			s = Foe.of(kind)
+			s.position = at
+			level().world.add_child(s)
+			s.risen = 0
+			s._up()
+			s.next_attack = never
+			await frames(2)
+		var other: Folk = Foe.of("mine-shade")
+		other.position = at + Vector2(30, 0)
+		level().world.add_child(other)
+		other.risen = 0
+		other._up()
+		other.next_attack = never
+		var gone_ := [0]                               # (an Array: a lambda takes a number as it is)
+		s.died.connect(func() -> void: gone_[0] += 1)
+		var m: Dictionary = s.fight["moves"][0]
+		folk_begins(s, m)
+		hero.position = s.position + Vector2(0, 100)
+		other.position = s.position + Vector2(30, 0)
+		var had := other.hp
+		if falls:
+			await frames(3)
+			s.take_hit(9999, hero.position, blow, 0)
+			var kegs: Array = get_tree().get_nodes_in_group("thrown")
+			check(s.dead and kegs.size() == 1 and kegs[0].mark.visible, "%s: struck down, and its keg lies there with the fuse burning" % kind)
+			hero.position = s.position + Vector2(0, 20)
+			await until(func() -> bool: return get_tree().get_nodes_in_group("thrown").is_empty(), 120)
+		else:
+			await until(func() -> bool: return not is_instance_valid(s) or s.beat_i == 1, 300)
+			var near := Folk.far(s.position - hero.position)
+			other.position = s.position + Vector2(30, 0)
+			check(near < 24.0 and s.mark.visible and s.mark.radius > 40.0, "%s: it runs at him (%d px from him), and the ring is as wide as what comes" % [kind, near])
+			s.take_hit(1, hero.position, blow, 0)
+			check(not s.move.is_empty(), "%s: no blow stops it now, only one that fells it" % kind)
+			await until_gone(s)
+		await frames(4)
+		check(not is_instance_valid(s) and gone_[0] == 1, "%s: nothing is left of it, and it counts once" % kind)
+		check(hero.hp < 1000 and other.hp < had - 20, "%s: %s hurts him (%d) and who stands there with it (%d of %d)" % [kind, "the keg" if falls else "it", 1000 - hero.hp, had - other.hp, had])
+		other.queue_free()
+		await frames(2)
+
+
 func folk_move(s: Folk, m: Dictionary) -> void:
 	## Lio stands in its way, and it strikes him; he leaves the red, and it doesn't.
 	var last: int = m["beats"].size() - 1
+	while m["beats"][last]["does"] == "rests":
+		last -= 1
 	for leaves in [false, true]:
 		folk_begins(s, m)
 		if last > 0:
 			await until(func() -> bool: return s.move.is_empty() or s.beat_i == last, 400)
-		check(s.mark.visible and not s.move.is_empty(), "%s, %s: the floor shows where" % [s.kind, m["name"]])
+		var shown: bool = s.mark.visible or s.row != null and s.row.marks.filter(func(o: Boss.Marker) -> bool: return o.visible).size() > 2
+		check(shown and not s.move.is_empty(), "%s, %s: the floor shows where" % [s.kind, m["name"]])
 		await until(func() -> bool: return s.move.is_empty() or s.hit_at - Game.now() < 120, 200)
 		if leaves:
 			hero.position = Vector2(300, 262)

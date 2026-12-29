@@ -2,8 +2,6 @@
 (a big head with a readable face on a short body, Lio's height), each its own figure with its own attack
 (combat-shadows.js names the abilities):
 
-  mine-shade        an orc miner: overalls, a kettle helmet with its lamp still lit, a pickaxe; Cave-in
-  slag-imp          curled horns, bat wings, a lizard tail, slag glowing through its skin; Slag Glob
   silent-ghost      a yurei: long black hair over her face, a white robe, floating; Hush
   page-wraith       a hooded scribe of ink with a quill-wand and pages turning round it; Written Lines
 
@@ -20,7 +18,6 @@ W, H, GX, GY = MD.W, MD.H, MD.GX, MD.GY
 COUNTS = {'idle': 4, 'walk': 8, 'attack': 8, 'death': 6}
 ANIMS = [('idle', 4, 360), ('walk', 8, 100), ('attack', 8, 80), ('death', 6, 110)]
 K = 2.0                                                   # a chibi of 15-16 units: Lio's height
-STEEL = P(0.64, 0.12, 0.66)
 WOOD = P(0.08, 0.4, 0.5)
 
 
@@ -52,97 +49,8 @@ def person(fn):
     return draw
 
 
-def head(r, o, S, skin, eyes, glow=True, deco=None, bias=0.2):
-    """The big head and its face: two tall eyes (a lit pixel over a dark one, like the cast's), set low on the face."""
-    hx, hy, hz = o['head']
-    hr = S['hr']
-    hc = (hx, hy, hz)
-    r.ball(hc, hr, hr * 0.95, skin, bias=bias, deco=deco)
-    if eyes:
-        for s in (-1, 1):
-            e = (hx + s * hr * 0.38, hy + hr * 0.9, hz - hr * 0.12)
-            r.px(e, eyes, hc, bias=bias + 0.6)
-            r.px((e[0], e[1], e[2] - 0.6), eyes if glow else (30, 22, 36), hc, bias=bias + 0.6)
-    return hc
-
-
 def blade(r, a, b, pal, w=0.5, bias=0.4):
     r.limb([a, b], w, w * 0.6, pal, bias=bias)
-
-
-# ---- the mine shade: an orc miner
-OVERALL = P(0.07, 0.4, 0.5)
-ORCSK = P(0.3, 0.28, 0.52)
-
-
-def mine_shade(r, anim, t, i, n, p):
-    u = swing(i) if anim == 'attack' else 0.0
-    up = max(0.0, u)
-    p['arms'] = {s: (0.8 + (3.0 if u < 0 else 0), up * 8 + 0.4, 0.2) for s in (-1, 1)}
-    p['lean'] += 1.2 if u < 0 else 0
-    p['crouch'] += 0.8 if u < -0.6 else 0
-    S = chibi(body=OVERALL, dark=OVERALL.darker(0.2), skin=ORCSK, armpal=ORCSK, hipw=1.8, lr=1.3, belly=(3.2, 2.2),
-              chest=(3.6, 3.0, 3.0, 5.4), sw=3.6, ar=1.2, hand=1.1)
-    o = BR.biped(r, S, p)
-    hc = head(r, o, S, ORCSK, EMBER[1])
-    hx, hy, hz = hc
-    for s in (-1, 1):
-        r.limb([(hx + s * 1.2, hy + 3.4, hz - 2.0), (hx + s * 1.3, hy + 3.6, hz - 0.8)], 0.35, 0.15, P(0.1, 0.1, 0.92), bias=0.9)
-        r.poly([(hx + s * 3.2, hy, hz + 0.4), (hx + s * 3.4, hy, hz - 0.6), (hx + s * 5.0, hy - 0.8, hz + 0.6)], ORCSK, bias=0.12)   # ears
-    r.ball((hx, hy, hz + 2.6), 4.2, 0.6, P(0.12, 0.3, 0.5), side=4.2, bias=0.3)            # kettle helmet brim
-    r.ball((hx, hy, hz + 3.0), 3.0, 1.6, P(0.12, 0.3, 0.5), bias=0.31)
-    r.ball((hx, hy + 2.8, hz + 3.0), 0.8, 0.8, P(0.13, 0.7, 1.0), side=0.3, bias=0.9)      # the lamp, still lit
-    hr_, hl = o['hand1'], o['hand-1']
-    mid = ((hr_[0] + hl[0]) / 2, (hr_[1] + hl[1]) / 2, (hr_[2] + hl[2]) / 2)
-    if u < 0:
-        ph = (mid[0], mid[1] + 5.0, max(0.6, mid[2] - 2.4))
-    elif up > 0.3:
-        ph = (mid[0], mid[1] - 0.8, mid[2] + 5.0)
-    else:
-        ph = (mid[0] + 0.8, mid[1] + 1.6, max(0.6, mid[2] - 4.0))
-    wb = 1.8 if u else (0.4 if r.near(1) else -0.4)
-    r.limb([mid, ph], 0.4, 0.4, WOOD, bias=wb)
-    d = [ph[k] - mid[k] for k in range(3)]
-    L = math.sqrt(sum(v * v for v in d)) or 1
-    pp = (-d[1] / L, d[0] / L)
-    r.limb([(ph[0] + pp[0] * 2.0, ph[1] + pp[1] * 2.0, ph[2] - 0.5), ph, (ph[0] - pp[0] * 2.0, ph[1] - pp[1] * 2.0, ph[2] - 0.5)], 0.4, 0.2, STEEL, bias=wb + 0.02)
-    if anim == 'attack' and i in (5, 6):
-        for k in range(6):
-            a = k / 6 * 2 * math.pi
-            r.px((ph[0] + math.cos(a) * 2.0, ph[1] + math.sin(a) * 2.0, 0.4), (170, 150, 130), bias=4)
-
-
-# ---- the slag imp
-IMP = P(0.03, 0.6, 0.6)
-IMP_D = P(0.02, 0.62, 0.4)
-SLAGG = [(255, 220, 120), (255, 150, 60)]
-
-
-def slag_imp(r, anim, t, i, n, p):
-    u = [0, -0.5, -1.0, -0.4, 0.8, 1.0, 0.4, 0][i] if anim == 'attack' else 0.0
-    p['arms'] = {1: (0.8 + max(0.0, u) * 4.0, max(0.0, u) * 5 + 0.4 - max(0.0, -u) * 1.6, 0.3), -1: (0.6, 0.4, 0.3)}
-    p['bob'] += 1.0 + math.sin(2 * math.pi * t * 2) * 0.4           # it hovers a little on its wings
-    S = chibi(body=IMP, dark=IMP_D, skin=IMP_D, leg=2.6, headz=10.0, hr=3.4,
-              chest_deco=lambda c, x, y, w, ry: [r.pic.px.__setitem__(q, (None, SLAGG[(q[0] + q[1]) % 2])) for q in c
-                                                if c[q] == 2 and (q[0] * 2 + q[1] * 3) % 7 == 0])
-    flap = math.sin(2 * math.pi * t * 2)
-    for s in (-1, 1):                                               # bat wings
-        r.poly([(s * 1.0, -1.0, 8.0), (s * (4.6 + flap), -2.0, 11.0 + flap), (s * (5.6 + flap), -2.4, 7.0), (s * 3.6, -2.0, 6.0), (s * 2.0, -1.6, 5.6)],
-               IMP_D, bias=-0.8)
-    r.limb([(0, -1.4, 4.0), (0.8, -3.6, 2.4), (-0.4, -5.2, 1.6), (0.6, -6.0, 2.8)], 0.7, 0.3, IMP, bias=-0.6)   # tail
-    o = BR.biped(r, S, p)
-    hc = head(r, o, S, IMP, SLAGG[0])
-    hx, hy, hz = hc
-    for s in (-1, 1):
-        r.limb([(hx + s * 2.2, hy - 0.2, hz + 2.2), (hx + s * 3.6, hy - 0.6, hz + 3.4), (hx + s * 3.0, hy + 0.4, hz + 4.6)], 0.6, 0.25, P(0.1, 0.2, 0.3), bias=0.25)
-        r.poly([(hx + s * 3.0, hy, hz), (hx + s * 5.0, hy - 0.4, hz + 0.8), (hx + s * 3.2, hy, hz + 1.2)], IMP, bias=0.15)
-    r.px((hx, hy + 3.5, hz - 1.6), (60, 20, 20), hc, bias=0.85)                              # a grin
-    r.px((hx + 0.7, hy + 3.4, hz - 1.4), (60, 20, 20), hc, bias=0.85)
-    hr_ = o['hand1']
-    if u < 0 or (0 < u < 0.9):
-        r.ball((hr_[0], hr_[1] + 0.6, hr_[2] + 0.8), 1.0, 1.0, P(0.07, 0.9, 1.0), bias=1.0)
-    elif u >= 0.9:
-        r.ball((hr_[0], hr_[1] + 3.0 + (i - 4) * 2.4, hr_[2] + 1.4), 1.0, 1.0, P(0.07, 0.9, 1.0), bias=3)
 
 
 # ---- the silent ghost: a yurei
@@ -213,7 +121,7 @@ def page_wraith(r, anim, t, i, n, p):
         r.poly([(q[0] - 0.7, q[1], q[2]), (q[0] + 0.7, q[1], q[2] + 0.2), (q[0] + 0.7, q[1], q[2] + 1.4), (q[0] - 0.7, q[1], q[2] + 1.2)], PAGEP, bias=0.1)
 
 
-for _kind, _fn in (('mine-shade', mine_shade), ('slag-imp', slag_imp), ('silent-ghost', silent_ghost), ('page-wraith', page_wraith)):
+for _kind, _fn in (('silent-ghost', silent_ghost), ('page-wraith', page_wraith)):
     MD.MOBS[_kind] = (person(_fn), ANIMS)
 
 
