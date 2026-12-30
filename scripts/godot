@@ -4,7 +4,7 @@
 #   scripts/godot import        sync art into the project and (re)import it
 #   scripts/godot run [secs]    run the main scene headless for a few seconds; fails on script errors
 #   scripts/godot test [PART…]  play the game headless (game/tests/slice_test.gd): all of its parts side by side, or only these
-#   scripts/godot shots         render the slice for real (Xvfb + Mesa) and save screenshots to .shots/
+#   scripts/godot shots [region] render the slice for real (Xvfb + Mesa) and save screenshots to .shots/
 #   scripts/godot web           export the web build to play/ (served by gh-pages at /play/)
 #   scripts/godot serve         serve play/ on http://localhost:8060
 #   scripts/godot -- ARGS...    any other Godot arguments
@@ -69,7 +69,7 @@ case "$cmd" in
     ensure_image
     # the parts don't depend on each other, so they run side by side; and the game's clock counts ticks (Game.counted),
     # so they play as fast as the machine can, and always alike
-    groups=("road places" "folk" "folk_more" "bosses look" "hound thornmother sentinel" "bramblebeast mirror" "pip caravan" "siren" "wyrm" "troll" "warden" "knight" "scorpion" "golem" "drake" "echo" "vanguard" "despair" "thornwall" "codex" "gate" "doubt" "colossus" "herald" "council" "bargain" "throne")
+    groups=("road places" "region" "folk" "folk_more" "bosses look" "hound thornmother sentinel" "bramblebeast mirror" "pip caravan" "siren" "wyrm" "troll" "warden" "knight" "scorpion" "golem" "drake" "echo" "vanguard" "despair" "thornwall" "codex" "gate" "doubt" "colossus" "herald" "council" "bargain" "throne")
     [ $# -eq 0 ] || groups=("$@")
     rm -f /tmp/kotl-godot-test-*.log
     for i in "${!groups[@]}"; do
@@ -87,7 +87,7 @@ case "$cmd" in
     rm -rf "$ROOT/.shots" && mkdir -p "$ROOT/.shots"
     # Xvfb started by hand: xvfb-run waits forever after Godot quits in this image.
     docker run --rm -v "$ROOT":/work -w /work/game --entrypoint sh "$IMAGE" -c \
-      "Xvfb :99 -screen 0 1280x720x24 >/dev/null 2>&1 & sleep 1; DISPLAY=:99 timeout 120 godot --rendering-driver opengl3 --resolution 1280x720 -- --shots 2>&1" \
+      "Xvfb :99 -screen 0 1280x720x24 >/dev/null 2>&1 & sleep 1; DISPLAY=:99 timeout 120 godot --rendering-driver opengl3 --resolution 1280x720 -- --shots $* 2>&1" \
       | grep -E 'SHOT|SCRIPT ERROR|Parse Error' || true
     ls "$ROOT/.shots" ;;
   web)

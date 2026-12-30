@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "folk", "folk_more", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "colossus", "look", "herald", "council", "bargain", "throne"]
+const PARTS := ["road", "places", "region", "folk", "folk_more", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "colossus", "look", "herald", "council", "bargain", "throne"]
 
 var fails := 0
 var l: Node
@@ -416,6 +416,129 @@ func places() -> void:
 	await frames(120)
 	hero.touch_move = Vector2.ZERO
 	check(hero.position.y > 280 and hero.position.y < 345, "the sea stops him at the shore (y %.0f)" % hero.position.y)
+
+
+func region() -> void:
+	## The huge map: only what is near is there, the days and the weather go by, and its shadows leave something behind.
+	Region.went = 0.0
+	Game.purse = Purse.new()
+	Game.hero_hp = 100
+	Game.go("region", "start", "wickhaven")
+	check(await wait_for("region.gd", 900), "Wickhaven opens as a huge map")
+	await until(func(): return not Game._busy)
+	var g: Region = level()
+	hero = get_tree().get_first_node_in_group("hero")
+	var d: Dictionary = g.d
+	check(d["size"][0] >= 5120 and d["size"][1] >= 2880 and g.grounds.size() == 19, "5120 x 2880 px, with %d hunting grounds" % g.grounds.size())
+	var covered := func() -> bool:
+		var v := g.sees()
+		return [v.position, v.end - Vector2.ONE, Vector2(v.position.x, v.end.y - 1), Vector2(v.end.x - 1, v.position.y)].all(func(p):
+			var under: Vector2i = Vector2i(int(p.x) / 1024, int(p.y) / 960)
+			return g.pieces.has(under) and g.pieces[under].layers.get("ground") != null)
+	check(covered.call() and g.pieces.size() <= 9, "only the ground near the view is there (%d of 15 pieces)" % g.pieces.size())
+	var most := 0
+	for at in [Vector2(300, 300), Vector2(4800, 300), Vector2(4800, 2700), Vector2(300, 2700), Vector2(2470, 1960)]:
+		hero.position = at
+		await frames(90)
+		most = maxi(most, g.world.get_child_count())
+		check(covered.call() and g.pieces.size() <= 9 and hero.global_position.distance_to(at) < 40.0, "at %s the view is full (%d pieces, %d things)" % [at, g.pieces.size(), g.world.get_child_count()])
+	check(most < 2500, "and never more than 2500 things at once (%d of %d)" % [most, d["things"].size()])
+	# a walk of six seconds along the road: no hole in the ground on the way
+	hero.position = Vector2(2470, 2030)
+	hero.touch_move = Vector2(-1, 0)
+	var whole_ := true
+	for i in 360:
+		await frames(1)
+		whole_ = whole_ and covered.call()
+	hero.touch_move = Vector2.ZERO
+	check(whole_ and hero.position.x < 2100.0, "he walks west, and the ground is always there (%d px)" % (2470 - hero.position.x))
+	# the houses, the water and the rocks stop him
+	var spot := PhysicsPointQueryParameters2D.new()
+	spot.collision_mask = Actor.WALLS
+	spot.position = Vector2(2470, 1960)
+	check(g.get_world_2d().direct_space_state.intersect_point(spot).is_empty() and d["blocks"].size() > 3000, "the way is free, and %d blocks stop him elsewhere" % d["blocks"].size())
+	# by day the gate is open, at night it is shut
+	check(not g.gates[0][0].visible and g.gates[0][1].disabled, "by day the gate stands open")
+	var shows := func(layer: String) -> int: return g.pieces.values().filter(func(p): return p.layers.get(layer) != null).size()
+	for q in [["afternoon", 241.0], ["night", 421.0]]:
+		Region.went = q[1]
+		await frames(1)
+		check(g.time == q[0], "then it is %s" % q[0])
+		await frames(320)
+		check(g.was["mul"].distance_to(g._light()["mul"]) < 0.01, "and the light has come round to it")
+	check(g.gates[0][0].visible and not g.gates[0][1].disabled, "at night the gate is shut")
+	check(g.weather == "snow" and g.snowed and shows.call("snow") > 0, "and it has snowed, on the ground and on the trees")
+	hero.position = Vector2(2470, 1500)
+	await frames(60)
+	check(shows.call("lit") > 0, "the windows of the village are lit")
+	for w in ["rain", "fog", "storm", "clear"]:
+		Region.asked = w
+		await frames(420)
+		check(g.weather == w and g.falls.shown == w and (g.was["wet"] == 1.0) == (w in ["rain", "storm"]) and (g.was["fog"] == 1.0) == (w == "fog"), "the weather turns to %s" % w)
+	check(not g.snowed and shows.call("snow") == 0 and shows.call("wet") == 0, "and the snow and the puddles are gone again")
+	Region.asked = ""
+	Region.went = 0.0
+	# the hunting ground at the gate: they are there, they fall, they leave something, and they come back
+	var meadow: Dictionary = g.grounds.filter(func(x): return x["level"] == 1)[0]
+	hero.position = meadow["at"]
+	hero.safe_until = never
+	check(await until(func(): return meadow["foes"].all(func(f): return f != null)), "the Goose Meadow has its %d shadows" % meadow["foes"].size())
+	check(g.grounds.filter(func(x): return x["at"].distance_to(hero.position) > 2000.0).all(func(x): return x["foes"].all(func(f): return f == null)), "and the far ones sleep")
+	var f0: Foe = meadow["foes"][0]
+	f0.take_hit(9999, hero.position, blow)
+	await frames(2)
+	var fell := get_tree().get_nodes_in_group("drop")
+	check(fell.any(func(o): return o.kind == Region.Drop.COIN) and fell.any(func(o): return o.kind == Region.Drop.MOTE), "one falls, and gold and light leap out of it (%d)" % fell.size())
+	hero.position = f0.position
+	check(await until(func(): return Game.purse.gold > 0 and Game.purse.xp > 0, 400), "he has them: %d gold, %d XP" % [Game.purse.gold, Game.purse.xp])
+	hero.position = meadow["at"] + Vector2(330, 0)
+	check(await until(func(): return is_instance_valid(meadow["foes"][0]) and not meadow["foes"][0].dead, 1700), "and after 25 seconds it is there again")
+	# a level: stronger, and well again
+	var before := hero.max_hp
+	hero.hp = 10
+	Game.purse.learn(Purse.need(1))
+	check(Game.purse.level == 2 and hero.max_hp > before and hero.hp == hero.max_hp and hero.mighty > 1.1, "level 2 makes him stronger and well again (%d HP)" % hero.max_hp)
+	check(Purse.need(5) == 1390 and Purse.need(10) == 4910, "XP to the next level as in docs/systems/progression.md")
+	check(Purse.xp_of(1, 1) > Purse.xp_of(1, 9) and Purse.xp_of(14, 9) > Purse.xp_of(9, 9), "a shadow far below him teaches him less")
+	# the far ones are stronger
+	var last: Dictionary = g.grounds.filter(func(x): return x["level"] == 14)[0]
+	hero.position = last["at"]
+	await until(func(): return last["foes"][0] != null)
+	await frames(2)
+	check(last["foes"][0].max_hp > 200 and hero.harder > 2.5, "at level 14 they have %d HP and strike %.1f times as hard" % [last["foes"][0].max_hp, hero.harder])
+	# a chest, once a day
+	var ch: Scenery.Chest = get_tree().get_nodes_in_group("chest")[0]
+	var gold: int = Game.purse.gold
+	hero.position = ch.rest + Vector2(0, 14)
+	check(await until(func(): return Game.purse.gold > gold + 30 and not Game.purse.things.is_empty(), 500), "a chest holds gold and a thing (%d)" % (Game.purse.gold - gold))
+	check(Game.opened.size() == 1, "and it is empty until tomorrow")
+	# the map
+	g.hud.open_map(true)
+	await frames(3)
+	var m: RegionMap = get_tree().root.get_children().filter(func(n): return n is RegionMap)[0]
+	check(get_tree().paused and m.buttons.size() == d["posts"].size() + 3 and m.picture.get_size() <= Vector2(Game.LEAST), "the map shows %d lantern posts, and fits the smallest screen" % d["posts"].size())
+	var post := Vector2(d["posts"][0][0], d["posts"][0][1])
+	m.do(post)
+	await frames(2)
+	check(not get_tree().paused and hero.position.distance_to(post) < 40.0 and covered.call(), "and takes him to one of them")
+	g.hud.open_map(true)
+	await frames(2)
+	get_tree().root.get_children().filter(func(n): return n is RegionMap)[0].do("rest")
+	await frames(2)
+	check(g.time == "afternoon", "there he rests until the afternoon")
+	# down into a lair, and back up beside it
+	var lair := Vector2(d["lairs"][0]["at"][0], d["lairs"][0]["at"][1])
+	hero.position = lair + Vector2(0, 30)
+	await frames(20)
+	hero.position = lair
+	check(await wait_for("arena.gd", 900) and get_tree().get_first_node_in_group("boss").id == "gloomhound", "a lair leads down to its boss")
+	hero = get_tree().get_first_node_in_group("hero")
+	check(hero.max_hp == 100 and hero.mighty == 1.0, "whom he fights as he always has")
+	await until(func(): return not Game._busy)
+	get_tree().get_first_node_in_group("boss").take_hit(99999, hero.position, blow)
+	check(await wait_for("region.gd", 1800) and get_tree().get_first_node_in_group("hero").position.distance_to(lair) < 60.0, "and back beside it")
+	await until(func(): return not Game._busy)
+	Game.return_at = Vector2.ZERO
 
 
 func folk() -> void:

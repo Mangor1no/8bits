@@ -1,0 +1,812 @@
+class_name Region
+extends Level
+## A huge map (art/src/maps, sprites/overworld/<id>.json with a "piece"): 5120 x 2880 px, of which only what lies round the view is
+## there: the ground in pieces, what stands on it in cells, the shadows of the hunting grounds near by. Day, afternoon and night go by,
+## each with its weather. A hunting ground fills up again; its shadows leave gold, XP and things (Purse).
+
+const Folks := preload("res://scripts/levels/overworld.gd")
+const SEE_THROUGH := preload("res://shaders/seethrough.gdshader")
+const CELL := Vector2i(320, 240)
+const TIMES := ["day", "afternoon", "night"]
+const LASTS := [240, 180, 240]                         # s: so long each of them is
+const FADE := 5.0                                      # s: from one light or weather to the next
+const BACK := 25000                                    # ms: until a fallen shadow of a hunting ground is there again
+const NEAR := 460.0                                    # px round a hunting ground: from here its shadows are there,
+const FAR := 900.0                                     # and from here they are not
+const NIGHTLY := 1.5                                   # so much more a shadow leaves at night
+
+static var went := 0.0                                 # s of the days gone by, over all huge maps
+static var asked := ""                                 # a weather asked for (tests, pictures)
+
+var area_id := "wickhaven"
+var d: Dictionary
+var pieces := {}                                       # Vector2i -> Piece
+var cells := {}                                        # Vector2i -> [indices of things, of blocks]
+var waiting := []                                      # [Piece, layer, z, material, name]: pictures of the ground still to be laid, one a tick
+var up := {}                                           # Vector2i -> [nodes]: the cells that are there
+var grounds := []                                      # {"at", "r", "level", "kinds", "spots", "foes": [Foe or null], "back": [ms]}
+var known: Array[Foe] = []                             # one of each kind that lives here, never seen: so its pictures are there before it is met
+var tall := {}                                         # Sprite2D -> its box in the picture
+var covering: ShaderMaterial
+var sheet: Texture2D
+var drops: Texture2D                                   # held here, and the small map: the HUD draws them
+var small: Texture2D
+var white: Texture2D
+var snowed := false
+var time := ""
+var weather := ""
+var was := {}                                          # the light as it is now: mul, add, grey, cloudy, night, snow, wet, fog
+var shaded := ""
+var shade_k := 0.0
+var mats := {}
+var hour: ShaderMaterial
+var fog: ShaderMaterial
+var falls: Falls
+var lit: CanvasLayer
+var lamps := []
+var folk := []                                         # [Townsfolk, its block, when]
+var gates := []                                        # [Sprite2D, shape, when]
+var first := true
+var here := ""
+
+
+func _ready() -> void:
+	d = Game.data("overworld/%s.json" % area_id)
+	Game.tod = 0
+	setup_world()
+	sheet = Game.tex(d["props_sheet"])
+	white = Game.tex(d["props_snow"])
+	drops = Game.tex("overworld/drops.png")
+	small = Game.tex(d["small"])
+	covering = ShaderMaterial.new()
+	covering.shader = SEE_THROUGH
+	for n in ["water", "shade", "snow", "wet"]:
+		mats[n] = ShaderMaterial.new()
+		mats[n].shader = load("res://shaders/%s.gdshader" % {"water": "regionwater", "shade": "shade", "snow": "settles", "wet": "settles"}[n])
+	mats["wet"].set_shader_parameter("puddle", true)
+	var names := ["deep", "mid", "shallow", "shoal", "wave", "foam"]
+	for i in 6:
+		mats["water"].set_shader_parameter(names[i], Color(d["water_colours"][i]))
+	_sort()
+	for r in [[-20, 0, 20, d["size"][1]], [d["size"][0], 0, 20, d["size"][1]], [0, -20, d["size"][0], 20], [0, d["size"][1], d["size"][0], 20]]:
+		block(r)
+	for g in d["grounds"]:
+		grounds.append({"name": g["name"], "at": Vector2(g["at"][0], g["at"][1]), "r": float(g["r"]), "level": int(g["level"]), "kinds": g["kinds"], "spots": g["spots"],
+			"foes": g["spots"].map(func(_s): return null), "back": g["spots"].map(func(_s): return 0)})
+	_people()
+	_places()
+	for l in d["lamps"]:
+		lamps.append([Vector2(l[0], l[1]), float(l[2]), Color(l[3])])
+	for p in d["posts"]:
+		lamps.append([Vector2(p[0], p[1] - 4), 74.0, Color8(0xFF, 0xD8, 0x84)])
+	var at: Array = d["spawns"].get(spawn_name, d["spawns"]["start"])
+	add_hero(Vector2(at[0], at[1]) if spawn_name != "back" or Game.return_at == Vector2.ZERO else Game.return_at, 2)
+	hero.strengthen()
+	_sky()
+	add_camera(Rect2(Vector2.ZERO, Vector2(d["size"][0], d["size"][1])), d["name"])
+	hud.region = self
+	Game.purse.gained.connect(_grown)
+	_day(true)
+	_stream()
+	first = false
+	_know()
+
+
+func _exit_tree() -> void:
+	Game.purse.keep()
+	for f in known:
+		f.free()
+
+
+func _know() -> void:
+	for g in grounds:
+		for k in g["kinds"]:
+			if known.all(func(f): return f.kind != k):
+				var f := Foe.of(k)
+				world.add_child(f)                      # (it loads them as it comes in)
+				world.remove_child(f)
+				known.append(f)
+
+
+## ---- what is there
+
+func _sort() -> void:
+	## Every thing and every block into the cells that it lies in.
+	var K: Array = d["kinds"]
+	var things: Array = d["things"]
+	for i in things.size():
+		var q: Array = things[i]
+		_cell(Vector2i(int(q[1] + K[q[0]][2] / 2.0) / CELL.x, int(q[3]) / CELL.y))[0].append(i)
+	var stones: Array = d["blocks"]
+	for i in stones.size():
+		var b: Array = stones[i]
+		for y in range(int(b[1]) / CELL.y, int(b[1] + b[3] - 1) / CELL.y + 1):
+			for x in range(int(b[0]) / CELL.x, int(b[0] + b[2] - 1) / CELL.x + 1):
+				_cell(Vector2i(x, y))[1].append(i)
+
+
+func _cell(c: Vector2i) -> Array:
+	if not cells.has(c):
+		cells[c] = [[], []]
+	return cells[c]
+
+
+func sees() -> Rect2:
+	var v := Game.view()
+	return Rect2(camera.global_position - v / 2.0, v)
+
+
+func _stream() -> void:
+	## A piece and two cells a tick at most, or all at once behind the closed screen.
+	var v := sees()
+	var size := Vector2(d["piece"][0], d["piece"][1])
+	var near := v.grow(240)
+	var left := 99 if first else 1
+	for y in range(maxi(0, int(near.position.y / size.y)), ceili(minf(near.end.y, d["size"][1]) / size.y)):
+		for x in range(maxi(0, int(near.position.x / size.x)), ceili(minf(near.end.x, d["size"][0]) / size.x)):
+			if left > 0 and not pieces.has(Vector2i(x, y)):
+				var p := Piece.new()
+				p.of = self
+				p.key = Vector2i(x, y)
+				p.position = Vector2(x, y) * size
+				add_child(p)
+				pieces[p.key] = p
+				left -= 1
+	for k: Vector2i in pieces.keys():
+		if not v.grow(620).intersects(Rect2(Vector2(k) * size, size)):
+			pieces[k].queue_free()
+			pieces.erase(k)
+	while not waiting.is_empty():
+		var w: Array = waiting.pop_front()
+		if is_instance_valid(w[0]) and w[0].put(w[1], w[2], w[3], w[4]) and not first:
+			break
+	var c := Vector2(CELL)
+	near = v.grow_individual(150, 60, 150, 200)          # (what is tall stands below the picture, and still looks into it)
+	left = 999 if first else 2
+	for y in range(maxi(0, int(near.position.y / c.y)), int(near.end.y / c.y) + 1):
+		for x in range(maxi(0, int(near.position.x / c.x)), int(near.end.x / c.x) + 1):
+			var k := Vector2i(x, y)
+			if left > 0 and cells.has(k) and not up.has(k):
+				_raise(k)
+				left -= 1
+	for k: Vector2i in up.keys():
+		if not v.grow_individual(420, 330, 420, 470).intersects(Rect2(Vector2(k) * c, c)):
+			for n: Node in up[k]:
+				tall.erase(n)
+				n.queue_free()
+			up.erase(k)
+
+
+func _raise(k: Vector2i) -> void:
+	var nodes := []
+	for i in cells[k][0]:
+		nodes.append(_thing(d["things"][i]))
+	var stones := StaticBody2D.new()
+	for i in cells[k][1]:
+		var b: Array = d["blocks"][i]
+		var s := CollisionShape2D.new()
+		s.shape = RectangleShape2D.new()
+		s.shape.size = Vector2(b[2], b[3])
+		s.position = Vector2(b[0] + b[2] / 2.0, b[1] + b[3] / 2.0)
+		stones.add_child(s)
+	add_child(stones)
+	nodes.append(stones)
+	up[k] = nodes
+
+
+func _thing(q: Array) -> Sprite2D:
+	var r: Array = d["kinds"][q[0]]
+	var s := prop(white if snowed else sheet, Rect2(r[0], r[1], r[2], r[3]), Vector2(q[1], q[2]), q[3])
+	if r[3] >= 40:
+		tall[s] = Rect2(q[1], q[2], r[2], r[3])
+	return s
+
+
+func _people() -> void:
+	for p in d["people"]:
+		var n: Sprite2D = Folks.Townsfolk.new()
+		n.entry = _entry(p)
+		n.position = Vector2(p["pos"][0], p["pos"][1])
+		world.add_child(n)
+		block([p["pos"][0] - 5, p["pos"][1] - 5, 10, 5])
+		folk.append([n, blocks.get_child(-1), p.get("when", TIMES)])
+	for g in d["doors"]:
+		var b: Array = g["block"]
+		block(b)
+		gates.append([_thing(g["thing"]), blocks.get_child(-1), g["when"]])
+
+
+static func _entry(p: Dictionary) -> Dictionary:
+	## A person on a map gives only a sheet, a place and a facing: the rest comes from the cast.
+	var cast: Dictionary = Game.data("npc/cast.json")
+	for c: Dictionary in cast["people"] + cast["companions"]:
+		if c["sheet"] == p["sheet"]:
+			var e := c.duplicate()
+			e.merge(p, true)
+			return e
+	return p
+
+
+func _places() -> void:
+	var react: Dictionary = Game.data("overworld/react.json")
+	for p in d["posts"]:
+		var at := Vector2(p[0], p[1])
+		var lan := Scenery.Lantern.new()
+		lan.setup(at, react["post"])
+		world.add_child(lan)
+		block([at.x - 3, at.y - 4, 6, 4])
+		_step_in(at + Vector2(0, 6), 11, func(): hud.open_map(true))
+	for l in d["lairs"]:
+		var at := Vector2(l["at"][0], l["at"][1])
+		var ex: Dictionary = Game.data("extras/extras.json")["rune"]
+		var r := Sprite2D.new()                         # a circle of light in the ground: here one goes down to it
+		r.texture = Game.tex(ex["index"])
+		r.position = at
+		r.z_index = -6
+		var m := ShaderMaterial.new()
+		m.shader = Folks.LAVA
+		m.set_shader_parameter("ramp", Game.tex(ex["ramp"]))
+		m.set_shader_parameter("steps_per_s", float(ex["steps_per_s"]))
+		r.material = m
+		add_child(r)
+		_step_in(at, 12, func(): _down(l["boss"], at))
+	for e in d["exits"]:
+		var r: Array = e["rect"]
+		var a := Area2D.new()
+		var s := CollisionShape2D.new()
+		s.shape = RectangleShape2D.new()
+		s.shape.size = Vector2(r[2], r[3])
+		s.position = Vector2(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0)
+		a.add_child(s)
+		a.collision_mask = Actor.LIO
+		add_child(a)
+		a.body_entered.connect(func(body): if body is Hero: Game.visit(e["to"], "start"))
+	for c in d["chests"]:
+		var ch := Scenery.Chest.new()
+		ch.texture = Game.tex(react["chest"]["sheet"])
+		ch.hframes = int(react["chest"]["frames"])
+		ch.offset = Vector2(0, -12)
+		ch.rest = Vector2(c["pos"][0], c["pos"][1])
+		ch.position = ch.rest
+		ch.box = Rect2(ch.rest + Vector2(-22, -14), Vector2(34, 16))
+		var key := "%s %s" % [area_id, ch.rest]
+		ch.loot = Game.opened.get(key, -1) != day()
+		ch.looted.connect(func():
+			Game.opened[key] = day()
+			_chest(ch.rest))
+		world.add_child(ch)
+		ch.set_meta("key", key)
+		ch.add_to_group("chest")
+		block([ch.rest.x - 9, ch.rest.y - 6, 18, 6])
+
+
+func _step_in(at: Vector2, r: float, then: Callable) -> void:
+	var a := Area2D.new()
+	var s := CollisionShape2D.new()
+	s.shape = CircleShape2D.new()
+	s.shape.radius = r
+	s.position = at
+	a.add_child(s)
+	a.collision_mask = Actor.LIO
+	add_child(a)
+	a.body_entered.connect(func(body): if body is Hero and not body.dead: then.call())
+
+
+func _down(boss: String, at: Vector2) -> void:
+	Game.return_area = area_id
+	Game.return_at = at + Vector2(0, 46)
+	Game.go("arena", "start", boss)
+
+
+## ---- the days
+
+func day() -> int:
+	return int(went) / (LASTS[0] + LASTS[1] + LASTS[2])
+
+
+static func hour_of(s: float) -> int:
+	var t := fmod(s, LASTS[0] + LASTS[1] + LASTS[2])
+	return 0 if t < LASTS[0] else 1 if t < LASTS[0] + LASTS[1] else 2
+
+
+func sky_at(s: float) -> String:
+	## The first day is as the map's forecast has it, and every other one as it comes.
+	var i := hour_of(s)
+	var n := int(s) / (LASTS[0] + LASTS[1] + LASTS[2])
+	if n == 0:
+		return d["sky"]["forecast"][TIMES[i]]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([area_id, n, i])
+	return ["clear", "clear", "rain", "snow", "fog", "storm"][rng.randi() % 6]
+
+
+func rest() -> void:
+	## By a lantern post: until the next time of the day, and well again.
+	var i := hour_of(went)
+	var start: int = [0, LASTS[0], LASTS[0] + LASTS[1]][i]
+	went += start + LASTS[i] - fmod(went, LASTS[0] + LASTS[1] + LASTS[2]) + 0.01
+	hero.hp = hero.max_hp
+	Game.hero_hp = hero.hp
+
+
+func _light() -> Dictionary:
+	## What it should be like at this hour, in this weather.
+	var a: Dictionary = d["sky"]["times"][time]
+	var b: Dictionary = d["sky"]["weathers"][weather]
+	var v := func(x: Array) -> Vector3: return Vector3(x[0], x[1], x[2])
+	return {"mul": v.call(a["mul"]) * v.call(b["mul"]), "add": (v.call(a["add"]) + v.call(b["add"])) / 255.0, "grey": float(b["grey"]),
+		"cloudy": 1.0 if weather == "clear" and time != "night" else 0.0, "night": 1.0 if time == "night" else 0.0,
+		"snow": 1.0 if weather == "snow" else 0.0, "wet": 1.0 if weather in ["rain", "storm"] else 0.0, "fog": 1.0 if weather == "fog" else 0.0}
+
+
+func _sky() -> void:
+	var over := func(n: int, m: ShaderMaterial) -> void:
+		var l := CanvasLayer.new()
+		l.layer = n
+		var r := ColorRect.new()
+		r.set_anchors_preset(Control.PRESET_FULL_RECT)
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.material = m
+		l.add_child(r)
+		add_child(l)
+	hour = ShaderMaterial.new()
+	hour.shader = load("res://shaders/hour.gdshader")
+	hour.set_shader_parameter("clouds", Game.tex("overworld/sky/clouds.png"))
+	over.call(2, hour)
+	lit = CanvasLayer.new()                            # the lit windows, over the dark
+	lit.layer = 3
+	lit.follow_viewport_enabled = true
+	add_child(lit)
+	fog = ShaderMaterial.new()
+	fog.shader = load("res://shaders/fogbank.gdshader")
+	fog.set_shader_parameter("banks", Game.tex("overworld/sky/fog.png"))
+	over.call(4, fog)
+	var l := CanvasLayer.new()
+	l.layer = 5
+	falls = Falls.new()
+	l.add_child(falls)
+	add_child(l)
+
+
+func _day(at_once := false, dt := 0.0) -> void:
+	var t: String = TIMES[hour_of(went)]
+	var w := sky_at(went) if asked == "" else asked
+	if t != time or w != weather:
+		if t == "day" and time != "" and t != time:
+			get_tree().call_group("chest", "set", "looted_once", false)
+			for ch in get_tree().get_nodes_in_group("chest"):
+				ch.loot = Game.opened.get(ch.get_meta("key"), -1) != day()
+		time = t
+		weather = w
+		falls.kind = w
+		falls.dim = t == "night"
+		for f in folk:
+			var there: bool = time in f[2]
+			f[0].visible = there
+			f[1].set_deferred("disabled", not there)
+		for g in gates:
+			var shut: bool = time in g[2]
+			g[0].visible = shut
+			g[1].set_deferred("disabled", not shut)
+		if not at_once:
+			hud.show_title({"day": "Morning", "afternoon": "Afternoon", "night": "Night"}[time])
+	var goal := _light()
+	for k in goal:
+		if at_once or not was.has(k):
+			was[k] = goal[k]
+		elif goal[k] is Vector3:
+			was[k] = was[k].move_toward(goal[k], dt / FADE)
+		else:
+			was[k] = move_toward(was[k], goal[k], dt / FADE)
+	for k in ["mul", "add", "grey", "cloudy", "night"]:
+		hour.set_shader_parameter(k, was[k])
+	mats["snow"].set_shader_parameter("amount", was["snow"])
+	mats["wet"].set_shader_parameter("amount", was["wet"])
+	fog.set_shader_parameter("amount", was["fog"])
+	fog.set_shader_parameter("colour", Color8(0xD2, 0xDA, 0xEE).lerp(Color8(0x5E, 0x68, 0xA4), was["night"]))
+	falls.much = 1.0 if at_once else move_toward(falls.much, 1.0, dt / FADE) if falls.shown == falls.kind else move_toward(falls.much, 0.0, dt / 1.5)
+	if falls.much <= 0.0 or at_once:
+		falls.shown = falls.kind
+	# the shadows go out before they lie another way
+	var way := "shade-afternoon" if time == "afternoon" else "shade-day"
+	var strong := 1.0 if weather == "clear" and time != "night" else 0.7 if weather == "snow" else 0.5
+	if way != shaded:
+		shade_k = 0.0 if at_once else move_toward(shade_k, 0.0, dt / FADE * 2.0)
+		if shade_k <= 0.0:
+			shaded = way
+			for p: Piece in pieces.values():
+				p.shade()
+	if way == shaded:
+		shade_k = strong if at_once else move_toward(shade_k, strong, dt / FADE * 2.0)
+	mats["shade"].set_shader_parameter("strength", shade_k)
+	if snowed != (was["snow"] > 0.5):
+		snowed = not snowed
+		for k in up:
+			for n in up[k]:
+				if n is Sprite2D:
+					n.texture = white if snowed else sheet
+		for g in gates:
+			g[0].texture = white if snowed else sheet
+	for p: Piece in pieces.values():
+		p.dress()
+
+
+func _lamps(corner: Vector2) -> void:
+	## The two dozen nearest pools of light; the first is Lio's own.
+	var at := [Vector3(hero.global_position.x, hero.global_position.y - 8, 66)]
+	var col := [Vector3(1.0, 0.86, 0.56)]
+	if was["night"] > 0.0:
+		var v := sees()
+		for l in lamps:
+			if at.size() < 24 and v.grow(l[1] * 1.5).has_point(l[0]):
+				at.append(Vector3(l[0].x, l[0].y, l[1]))
+				col.append(Vector3(l[2].r, l[2].g, l[2].b))
+	hour.set_shader_parameter("lamps", at.size() if was["night"] > 0.0 else 0)
+	while at.size() < 24:
+		at.append(Vector3.ZERO)
+		col.append(Vector3.ZERO)
+	hour.set_shader_parameter("lamp_at", PackedVector3Array(at))
+	hour.set_shader_parameter("lamp_col", PackedVector3Array(col))
+	hour.set_shader_parameter("corner", corner)
+	hour.set_shader_parameter("view", Game.view())
+	fog.set_shader_parameter("corner", corner)
+	fog.set_shader_parameter("view", Game.view())
+	falls.corner = corner
+
+
+## ---- the hunting grounds
+
+func _hunt() -> void:
+	var t := Game.now()
+	var p := hero.global_position
+	var one := true                                    # one a tick
+	var hard := 1
+	var nearest := INF
+	for g in grounds:
+		var far: float = p.distance_to(g["at"])
+		if far - g["r"] < nearest:
+			nearest = far - g["r"]
+			hard = g["level"]
+			here = g["name"] if nearest < 60.0 else ""
+		for i in g["foes"].size():
+			var f: Variant = g["foes"][i]
+			if f != null and not is_instance_valid(f):
+				g["foes"][i] = null
+				f = null
+			if f == null:
+				var spot := Vector2(g["spots"][i][0], g["spots"][i][1])
+				if one and far < g["r"] + NEAR and t >= g["back"][i] and (g["back"][i] == 0 or spot.distance_to(p) > 130.0):
+					one = false
+					g["foes"][i] = _wake(g, i, spot, g["back"][i] > 0)
+			elif f.dead:
+				if not f.has_meta("paid"):
+					f.set_meta("paid", true)
+					g["back"][i] = t + BACK
+					_pay(g["level"], f.global_position)
+			elif far > g["r"] + FAR:
+				f.queue_free()
+				g["foes"][i] = null
+			else:
+				f.aggro = 60.0 if weather == "fog" else 96.0
+	hero.harder = pow(Purse.HARDER, hard - 1)
+
+
+func _wake(g: Dictionary, i: int, at: Vector2, again: bool) -> Foe:
+	var f := Foe.of(g["kinds"][i % g["kinds"].size()])
+	f.position = at
+	f.aggro = 96.0
+	f.leash = maxf(170.0, g["r"] * 1.4)
+	world.add_child(f)
+	f.max_hp = roundi(f.max_hp * pow(Purse.STRONGER, g["level"] - 1))
+	f.hp = f.max_hp
+	if again:
+		FX.impact(world, "step-dust", at, 0)
+	return f
+
+
+func _pay(level: int, at: Vector2) -> void:
+	var more := NIGHTLY if time == "night" else 1.0
+	var xp := roundi(Purse.xp_of(level, Game.purse.level) * more)
+	for i in 3:
+		_drop(Drop.MOTE, xp / 3 + (1 if i < xp % 3 else 0), at)
+	var gold := maxi(1, roundi(5.0 * Purse.worth(level) * more * randf_range(0.8, 1.2)))
+	var coins := clampi(gold / 3, 1, 4)
+	for i in coins:
+		_drop(Drop.COIN, gold / coins + (1 if i < gold % coins else 0), at)
+	if randf() < 0.12:
+		_drop(Drop.POUCH, _any(), at)
+
+
+func _chest(at: Vector2) -> void:
+	var l := 1
+	var best := INF
+	for g in grounds:
+		if g["at"].distance_to(at) < best:
+			best = g["at"].distance_to(at)
+			l = g["level"]
+	for i in 4:
+		_drop(Drop.HEAP, roundi(randf_range(12.0, 30.0) * Purse.worth(l)), at + Vector2(0, 6))
+	_drop(Drop.POUCH, _any(), at + Vector2(0, 6))
+
+
+static func _any() -> int:
+	## One of the things there are, the rare ones rarely.
+	var items: Array = Game.data("extras/extras.json")["ui"]["items"]
+	var often := {"common": 50.0, "uncommon": 14.0, "rare": 7.0, "epic": 3.0, "legendary": 1.0}
+	var all := 0.0
+	for i in items:
+		all += often[i["rarity"]]
+	var x := randf() * all
+	for i in items.size():
+		x -= often[items[i]["rarity"]]
+		if x <= 0.0:
+			return i
+	return 0
+
+
+func _drop(kind: int, n: int, at: Vector2) -> void:
+	if n <= 0 and kind != Drop.POUCH:
+		return
+	var o := Drop.new()
+	o.kind = kind
+	o.n = n
+	o.hud = hud
+	o.position = at
+	world.add_child(o)
+
+
+func _grown(l: int) -> void:
+	hero.strengthen(true)
+	hud.show_title("Level %d" % l)
+	FX.vfx(hero, "mob-burn", Vector2(0, -8))
+	Game.purse.keep()
+
+
+func _physics_process(dt: float) -> void:
+	if not is_instance_valid(hero) or camera == null:
+		return
+	went += dt
+	_stream()
+	_day(false, dt)
+	_hunt()
+	if hero.hp < hero.max_hp and not hero.dead and Game.now() > hero.safe_until + 4000 and Engine.get_physics_frames() % 15 == 0:
+		hero.hp = mini(hero.max_hp, hero.hp + maxi(1, hero.max_hp / 80))          # he gets his breath back
+		Game.hero_hp = hero.hp
+	if Engine.get_physics_frames() % 600 == 0:
+		Game.purse.keep()
+
+
+func _process(dt: float) -> void:
+	if not is_instance_valid(hero) or camera == null:
+		return
+	_lamps((camera.global_position - Game.view() / 2.0).round())
+	var feet := hero.global_position
+	var hidden := false
+	for s: Sprite2D in tall:
+		var r: Rect2 = tall[s]
+		var behind := feet.y < s.position.y - 2 and feet.y > r.position.y + 8 and feet.x > r.position.x + 3 and feet.x < r.end.x - 3
+		hidden = hidden or behind
+		if behind:
+			s.material = covering
+	var k: float = move_toward(covering.get_shader_parameter("amount") if covering.get_shader_parameter("amount") != null else 0.0, 1.0 if hidden else 0.0, dt / 0.2)
+	covering.set_shader_parameter("amount", k)
+	covering.set_shader_parameter("hole", feet + Vector2(0, -16))
+	if k <= 0.0:
+		for s: Sprite2D in tall:
+			if s.material == covering:
+				s.material = null
+
+
+class Piece extends Node2D:
+	## A part of the ground, 1024 x 960 px, and what lies on it: water, snow, puddles, shadows; the lit windows over the dark.
+	var of: Region
+	var key: Vector2i
+	var layers := {}
+
+	func _ready() -> void:
+		_lay("ground", -10, null)
+		_lay("water", -8, of.mats["water"])
+		shade()
+		dress()
+
+	func _lay(layer: String, z: int, m: Material, as_ := "") -> void:
+		## It takes its turn: many pictures in one tick would be felt.
+		if "%d-%d" % [key.x, key.y] in of.d["layers"][layer]:
+			var n := as_ if as_ != "" else layer
+			layers[n] = null
+			of.waiting.append([self, layer, z, m, n])
+
+	func put(layer: String, z: int, m: Material, n: String) -> bool:
+		if not layers.has(n) or layers[n] != null or is_queued_for_deletion():
+			return false                                # (it isn't wanted any more)
+		var s := Sprite2D.new()
+		s.texture = Game.tex("overworld/%s/%s-%d-%d.png" % [of.area_id, layer, key.x, key.y])
+		s.centered = false
+		s.z_index = z
+		s.material = m
+		layers[n] = s
+		if layer == "lit":
+			s.position = position
+			of.lit.add_child(s)
+		else:
+			add_child(s)
+		return true
+
+	func _off(what: String) -> void:
+		if layers.has(what):
+			if is_instance_valid(layers[what]):
+				layers[what].queue_free()
+			layers.erase(what)
+			of.waiting = of.waiting.filter(func(w): return not (is_same(w[0], self) and w[4] == what))
+
+	func shade() -> void:
+		_off("shade")
+		if of.shaded != "":
+			_lay(of.shaded, -5, of.mats["shade"], "shade")
+
+	func dress() -> void:
+		## The snow, the puddles and the lit windows are only there when they can be seen.
+		for w in [["snow", -9], ["wet", -7]]:
+			if of.was.get(w[0], 0.0) <= 0.0:
+				_off(w[0])
+			elif not layers.has(w[0]):
+				_lay(w[0], w[1], of.mats[w[0]])
+		if of.was.get("night", 0.0) <= 0.4:
+			_off("lit")
+		elif not layers.has("lit"):
+			_lay("lit", 0, null)
+
+	func _exit_tree() -> void:
+		_off("lit")
+
+
+class Drop extends Node2D:
+	## Gold, light and things: they leap out of a fallen shadow, lie there for a moment, and fly to Lio when he is near. Light comes to
+	## him from anywhere. What nobody fetches is gone after a minute.
+	enum { COIN, HEAP, MOTE, POUCH }
+	const PULL := 52.0
+	var kind := COIN
+	var n := 1
+	var hud: Hud
+	var born := 0
+	var from := Vector2.ZERO
+	var to := Vector2.ZERO
+	var high := 0.0
+	var fast := 0.0
+	var drawn := false
+	var s: Sprite2D
+
+	func _ready() -> void:
+		born = Game.now()
+		from = position
+		to = from + Vector2.from_angle(randf() * TAU) * randf_range(9, 24) * Vector2(1, 0.6)
+		high = randf_range(14, 24)
+		if kind != MOTE:
+			add_child(Actor.make_shadow(Vector2i(9, 3)))
+		s = Sprite2D.new()
+		s.texture = Game.tex("overworld/drops.png")
+		s.hframes = 12
+		s.offset = Vector2(0, -6)
+		s.frame = {COIN: 0, HEAP: 4, MOTE: 5, POUCH: 7}[kind]
+		if kind == POUCH:
+			s.frame += ["common", "uncommon", "rare", "epic", "legendary"].find(Game.data("extras/extras.json")["ui"]["items"][n]["rarity"])
+		add_child(s)
+		add_to_group("drop")
+
+	func _physics_process(dt: float) -> void:
+		var t := Game.now() - born
+		if kind == COIN:
+			s.frame = (t / 90) % 4
+		elif kind == MOTE:
+			s.frame = 5 + (t / 120) % 2
+		if t < 420:
+			var k := t / 420.0
+			position = from.lerp(to, k)
+			s.position.y = -roundf(4.0 * high * k * (1.0 - k)) - (6.0 if kind == MOTE else 0.0)
+			return
+		s.position.y = -6.0 if kind == MOTE else 0.0
+		var hero := get_tree().get_first_node_in_group("hero") as Hero
+		if hero == null or hero.dead:
+			return
+		var way := hero.global_position - global_position
+		drawn = drawn or kind == MOTE or (t > 500 and way.length() < PULL)
+		if drawn:
+			fast = minf(420.0, fast + 900.0 * dt)
+			position += way.limit_length(fast * dt)
+			if way.length() < 7.0:
+				_come(hero)
+		elif t > 60000 or (t > 55000 and (t / 100) % 2 == 0):
+			visible = t < 60000
+			if t > 60000:
+				queue_free()
+		else:
+			visible = true
+
+	func _come(hero: Hero) -> void:
+		match kind:
+			MOTE:
+				Game.purse.learn(n)
+			POUCH:
+				Game.purse.take(n)
+				var it: Dictionary = Game.data("extras/extras.json")["ui"]["items"][n]
+				hud.tell(it["name"], Color(Game.data("extras/extras.json")["ui"]["rarity"][it["rarity"]][1]))
+			_:
+				Game.purse.earn(n)
+				hud.rang = Game.now()
+		if kind != MOTE:
+			FX.impact(hero.get_parent(), "step-dust", hero.global_position, 0)
+		queue_free()
+
+
+class Falls extends Node2D:
+	## The weather in the air. It hangs over the land and not on the glass: it stays behind when the view moves.
+	var kind := "clear"
+	var shown := ""
+	var much := 1.0
+	var dim := false
+	var corner := Vector2.ZERO
+	var luck := PackedFloat32Array()
+
+	func _ready() -> void:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 11
+		for i in 1024:
+			luck.append(rng.randf())
+
+	func _process(_dt: float) -> void:
+		queue_redraw()
+
+	func _h(i: int) -> float:
+		return luck[i & 1023]
+
+	func _spot(x: float, y: float) -> Vector2:
+		return Vector2(fposmod(x - corner.x, 700.0) - 20.0, fposmod(y - corner.y, 400.0) - 20.0).round()
+
+	func _draw() -> void:
+		var T := Game.now() / 1000.0
+		match shown:
+			"rain", "storm":
+				var storm := shown == "storm"
+				var slant := 0.62 if storm else 0.28
+				var sorts := [[180, 420.0, 9, Color8(0x7F, 0x9C, 0xC8), Color8(0x52, 0x66, 0x92)], [130, 560.0, 15, Color8(0xA9, 0xC4, 0xEA), Color8(0x72, 0x88, 0xB8)]] if storm \
+					else [[150, 320.0, 7, Color8(0x7F, 0x9C, 0xC8), Color8(0x52, 0x66, 0x92)], [90, 430.0, 13, Color8(0xA9, 0xC4, 0xEA), Color8(0x72, 0x88, 0xB8)]]
+				for q in sorts:
+					for i in int(q[0] * much):
+						var p := _spot(_h(i * 3 + q[2]) * 700.0 - T * q[1] * slant, _h(i + q[2] * 40) * 400.0 + T * q[1])
+						for k in range(0, q[2], 3):
+							draw_rect(Rect2(p.x + roundf(k * slant), p.y - k, 1, 3), q[4] if dim else q[3])
+				for i in int((110 if storm else 70) * much):     # where a drop lands
+					var beat := T * 3.4 + _h(i) * 9.0
+					var k := int(beat)
+					var f := int((beat - k) * 4.0)
+					var p := _spot(_h(i + k * 13) * 700.0, _h(i * 5 + k * 7) * 400.0)
+					var c := Color8(0x8E, 0xA4, 0xD0) if dim else Color8(0xD4, 0xE4, 0xFA)
+					if f == 0:
+						draw_rect(Rect2(p, Vector2.ONE), c)
+					elif f < 3:
+						draw_rect(Rect2(p + Vector2(-2, -2 if f == 1 else 0), Vector2.ONE), c)
+						draw_rect(Rect2(p + Vector2(2, -2 if f == 1 else 0), Vector2.ONE), c)
+						draw_rect(Rect2(p + (Vector2.ZERO if f == 1 else Vector2(-1, 1)), Vector2(1 if f == 1 else 3, 1)), c)
+				if storm:
+					for i in 26:                             # leaves torn off
+						var p := _spot(_h(i) * 700.0 - T * (190.0 + _h(i + 4) * 90.0), _h(i + 9) * 400.0 + T * 46.0 + sin(T * 4.0 + i) * 14.0)
+						var flat := (int(T * 11.0) + i) % 2 == 0
+						draw_rect(Rect2(p, Vector2(3, 1) if flat else Vector2(2, 2)), [Color8(0x4F, 0x8A, 0x3C), Color8(0x7A, 0xAE, 0x3E), Color8(0xC0, 0x8A, 0x3C)][i % 3])
+			"snow":
+				for q in [[170, 26.0, 1, Color8(0xC6, 0xD4, 0xF0)], [130, 40.0, 1, Color.WHITE], [60, 58.0, 2, Color.WHITE]]:
+					for i in int(q[0] * much):
+						draw_rect(Rect2(_spot(_h(i + int(q[1]) * 9) * 700.0 - T * q[1] * 0.35 + sin(T * 1.2 + i) * 7.0, _h(i * 3 + int(q[1])) * 400.0 + T * q[1]), Vector2(q[2], q[2])),
+							Color8(0xAE, 0xBC, 0xE4) if dim and q[2] == 1 else q[3])
+			"clear":
+				if dim:                                      # fireflies
+					for i in int(46 * much):
+						var on := sin(T * 2.4 + i * 1.7)
+						if on < -0.2:
+							continue
+						var p := _spot(_h(i) * 700.0 + sin(T * 0.8 + i * 2) * 16.0, _h(i + 50) * 400.0 + cos(T * 0.6 + i) * 12.0)
+						if on > 0.5:
+							draw_rect(Rect2(p + Vector2(-1, -2), Vector2(3, 5)), Color(0.84, 0.94, 0.47, 0.3))
+						draw_rect(Rect2(p, Vector2.ONE), Color8(0xFF, 0xF2, 0xA4) if on > 0.2 else Color8(0xB8, 0xC8, 0x60))
+				else:                                        # seeds in the air
+					for i in int(34 * much):
+						draw_rect(Rect2(_spot(_h(i) * 700.0 + T * 13.0 + sin(T + i) * 10.0, _h(i + 30) * 400.0 - T * 5.0 + sin(T * 0.7 + i * 2) * 8.0), Vector2.ONE), Color8(0xFF, 0xF6, 0xCC) if i % 3 else Color.WHITE)

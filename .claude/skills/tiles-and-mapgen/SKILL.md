@@ -23,6 +23,14 @@ override the prompts.
 - **Wang tiles** in Mossback Hills' open grass (`regions.py` `wang_tiles`: 16 edge-matched tiles, a clover patch centred on each colour-1 edge so neighbours draw its halves; seeded coin flips per edge, 30%).
 - **WFC** lays out Concord's details (`regions.py` `WFC`, `wfc_details`): 8 px spots, fence pieces chained by sockets a1/a2, b1/b2, c1/c2 (runs of four or more, never stacked, only near the ruins), flowers beside the ruins, pebbles on the path; lowest entropy in the frontier, a restart on contradiction.
 
+## Huge maps (2026-12-30, `art/src/maps/`, `game/scripts/levels/region.gd`)
+- **Measure before showing**: the first draft was 81 % green and "pretty bad". Stardew's forest and town have 39 to 45 % green, 24 to 29 %
+  earth, 12 to 24 % water. Textured grass in 2 to 3 drawn tones, boulder cliffs, trees with trunks, and every place is about something.
+- The plan (paths, water, places) is drawn by hand, point by point; only the woods between are filled by rules.
+- One plan, all skies: summer and winter ground, the times and weathers are numbers in the JSON that page and game share.
+- **Stream it**: ground in pieces of 1024 x 960, one picture a tick; things and blocks in cells of 320 x 240, two a tick, from 150 px outside
+  the view. A test walks and jumps about and asks at every step whether the view is covered.
+
 ## Our choices
 - The arena floor now comes from CraftPix *Ruined Temple* (the style bar). Our own tiles must match
   it.

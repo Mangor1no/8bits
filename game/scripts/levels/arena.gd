@@ -118,7 +118,7 @@ func _on_boss_died(stays: float, word: String) -> void:
 	cleared = true
 	hud.show_title(word)
 	await get_tree().create_timer(stays).timeout
-	Game.go("overworld", "post", Game.return_area)
+	Game.visit(Game.return_area, "back" if Game.return_at != Vector2.ZERO else "post")
 
 
 func _on_foe_died() -> void:
@@ -127,4 +127,4 @@ func _on_foe_died() -> void:
 		cleared = true
 		hud.show_title("Cleared!")
 		await get_tree().create_timer(1.2).timeout
-		Game.go("overworld", "from_arena")
+		Game.visit("mae-house", "from_arena")

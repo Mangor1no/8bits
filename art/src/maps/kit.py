@@ -546,6 +546,34 @@ def sky_tiles(size=512):
     Image.fromarray(np.dstack([np.full((size, size, 3), 255, np.uint8), np.array([0, 46, 86, 122], np.uint8)[steps]]), 'RGBA').save(out('sprites', 'overworld', 'sky', 'fog.png'), optimize=True)
 
 
+# what falls out of a shadow: a coin that turns, a heap of coins, a mote of light, and a pouch (its cloth in five colours, by rarity)
+DROPS = [
+    ['..oooo..', '.oyyyyo.', 'oylwyyao', 'oywyyyao', 'oyyyyaao', 'oyyyaaao', '.oaaaao.', '..oooo..'],
+    ['...ooo..', '..oyyyo.', '..olwyao', '..owyyao', '..oyyyao', '..oyyaao', '..oaaao.', '...ooo..'],
+    ['...oo...', '..oyyo..', '..owyo..', '..owyo..', '..oyao..', '..oyao..', '..oaao..', '...oo...'],
+    ['..ooo...', '.oyyyo..', 'oyywlo..', 'oyyywo..', 'oayyyo..', 'oaayyo..', '.oaaao..', '..ooo...'],
+    ['....oooo....', '...oywyao...', '...oyyaao...', '.ooooooooo..', 'oywyaoywyao.', 'oyyaaoyyaao.', '.oooooooooo.', '............'],
+    ['...w....', '..wyw...', '.wyyyw..', '..wyw...', '...w....'],
+    ['....w...', '...w....', '..wyw...', '...w....', '..w.....'],
+    ['...o...o....', '..oDo.oDo...', '...oDoDo....', '..oorrroo...', '..oMMLMMo...', '.oMMLLMMMo..', 'oMMLLMMMMDo.', 'oMMMMMMMDDo.', 'oDMMMMMDDDo.', '.oDDDDDDDo..', '..ooooooo...'],
+]
+CLOTH = {'common': ('#5e6878', '#8b96a6', '#c2ccd8'), 'uncommon': ('#3a7d3a', '#6cbf4a', '#b4e67c'), 'rare': ('#2f6fc4', '#64b3f0', '#b8e2ff'), 'epic': ('#6d3aa8', '#a974e0', '#dcb8ff'), 'legendary': ('#b8742c', '#f2b84b', '#ffe9a4')}
+
+
+def drops_sheet():
+    """overworld/drops.png: cells of 12 px in a row: 0 to 3 the coin, 4 the heap, 5 and 6 the mote, 7 to 11 the pouches."""
+    base = {'o': '#4a2a30', 'y': '#f2b84b', 'l': '#ffe9a4', 'w': '#fffbe0', 'a': '#c07a2c', 'r': '#f2d16b'}
+    im = Image.new('RGBA', (12 * 12, 12))
+    rows = [(g, base) for g in DROPS[:7]] + [(DROPS[7], {**base, 'D': c[0], 'M': c[1], 'L': c[2]}) for c in CLOTH.values()]
+    for i, (grid, cols) in enumerate(rows):
+        x0, y0 = i * 12 + (12 - len(grid[0])) // 2, 12 - len(grid)
+        for y, line in enumerate(grid):
+            for x, ch in enumerate(line):
+                if ch != '.':
+                    im.putpixel((x0 + x, y0 + y), rgb(cols[ch]) + (255,))
+    im.save(out('sprites', 'overworld', 'drops.png'))
+
+
 def small(land, ground, mid):
     """The whole map as one small picture, a pixel for every sixteen: what the page and the game show to find one's way."""
     g = ground.copy()
@@ -556,7 +584,9 @@ def small(land, ground, mid):
     a = np.array(g.convert('RGB'))
     deep = ndimage.binary_erosion(land.water & ~land.face, iterations=5)
     a[land.water & ~land.face], a[deep] = rgb(land.WATER[3]), rgb(land.WATER[1])
-    Image.fromarray(a).resize((land.w // 16, land.h // 16), Image.BOX).save(out('sprites', 'overworld', mid, 'small.png'), optimize=True)
+    a = Image.fromarray(a)
+    a.resize((land.w // 16, land.h // 16), Image.BOX).save(out('sprites', 'overworld', mid, 'small.png'), optimize=True)
+    a.resize((land.w // 10, land.h // 10), Image.BOX).quantize(200, dither=Image.Dither.NONE).save(out('sprites', 'overworld', mid, 'map.png'), optimize=True)      # the game's map screen
 
 
 def settle(land, blocks, extra):
@@ -652,8 +682,8 @@ def bake(mid, name, land, sky, extra):
     d = {'id': mid, 'name': name, 'size': [land.w, land.h], 'piece': list(PIECE), 'layers': layers, 'props_sheet': f'overworld/{mid}/props.png',
          'props_snow': f'overworld/{mid}/props-snow.png', 'water_colours': land.WATER,
          'kinds': [at[i] for i in range(len(ims))],         # each picture's place on the sheet
-         'things': [[q['i'], q['pos'][0], q['pos'][1], q['base'], (int(q['im'].width * (0.5 if q['im'].height > 40 else 0.8)) if q['shadow'] else 0)] for q in sorted(land.props, key=lambda q: q['base']) if 'when' not in q],
-         'doors': [{'thing': [q['i'], q['pos'][0], q['pos'][1], q['base'], 0], 'when': q['when'], 'block': b} for q, b in land.doors],
+         'things': [[q['i'], q['pos'][0], q['pos'][1], q['base']] for q in sorted(land.props, key=lambda q: q['base']) if 'when' not in q],
+         'doors': [{'thing': [q['i'], q['pos'][0], q['pos'][1], q['base']], 'when': q['when'], 'block': b} for q, b in land.doors],
          'blocks': blocks, 'lamps': land.lamps, 'small': f'overworld/{mid}/small.png',
          'sky': {**sky, 'times': TIMES, 'weathers': WEATHERS},
          'source': 'CraftPix packs, laid out for this map; licence: use in the game, no raw files'}

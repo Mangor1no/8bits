@@ -12,9 +12,43 @@ func shot(name: String) -> void:
 	print("SHOT " + name)
 
 
+func region() -> void:
+	## The huge map, at every time of the day and in every weather.
+	await get_tree().create_timer(1.6).timeout
+	Game.go("region", "start", "wickhaven")
+	await get_tree().create_timer(3.0).timeout
+	var g: Region = get_tree().current_scene.get_child(0)
+	var n := 0
+	for q in [[Vector2(2470, 1960), 1.0, "clear"], [Vector2(2470, 1500), 1.0, "rain"], [Vector2(2760, 1100), 1.0, "clear"], [Vector2(1960, 2230), 300.0, "clear"], [Vector2(780, 570), 300.0, "storm"],
+			[Vector2(2470, 1440), 500.0, "clear"], [Vector2(1500, 1700), 500.0, "snow"], [Vector2(3440, 700), 1.0, "fog"], [Vector2(3500, 2440), 1.0, "snow"]]:
+		Region.went = q[1]
+		Region.asked = q[2]
+		g.hero.position = q[0]
+		g.hero.safe_until = Game.now() + 100000
+		g.camera.pos = q[0]
+		g.camera.goal = q[0]
+		g.camera.last = q[0]
+		g._day(true)
+		await get_tree().create_timer(1.3).timeout
+		if n == 3:
+			for f in g.grounds[0]["foes"]:
+				if f:
+					f.take_hit(999, g.hero.position, {})
+			await get_tree().create_timer(0.5).timeout
+		await shot("region-%d-%s" % [n, q[2]])
+		n += 1
+	g.hud.open_map(true)
+	await get_tree().create_timer(0.3).timeout
+	await shot("region-map")
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().create_timer(240.0, true).timeout.connect(func(): get_tree().quit(1))
+	if "region" in OS.get_cmdline_user_args():
+		await region()
+		get_tree().quit()
+		return
 	await get_tree().create_timer(1.4).timeout
 	await shot("1-cottage")
 	var lv0: Level = get_tree().current_scene.get_child(0)

@@ -55,6 +55,10 @@ copies it into the git-ignored `assets/fonts/`). Without the packs, numbers fall
 | The bag | B | "Bag", top right |
 | CRT look (2x window and up) | V | |
 
+**The huge map.** The game opens in Wickhaven (`scripts/levels/region.gd`), 5120 x 2880 px: only the ground, things, blocks and shadows near
+the view are there. Three times of day with five weathers, hunting grounds that fill up again, and gold, XP and things to bring home
+(`scripts/purse.gd`, kept in `user://keeper.json`). Keys: M the map, T travel, B the bag. The tests still begin at Mae's cottage.
+
 **The areas.** Mae's cottage, and a first area for every region, each built from the CraftPix packs by
 `scripts/art regions` (`art/src/builders/regions.py`) and alive with the technique skills:
 
@@ -100,7 +104,7 @@ hero's ranks (R), step to the next (←/→). Its data comes from the art build:
 |---|---|
 | `scripts/game.gd` | The `Game` autoload: input, JSON data, level changes behind the iris, screen shake |
 | `scripts/actors/` | `actor.gd` (hit stop, flash, knockback, multiply shadow), `hero.gd`, `foe.gd`, `boss.gd`, `hound.gd` (a boss with moves of its own) |
-| `scripts/levels/` | `level.gd` (y-sorted world, blocks, camera, HUD), `overworld.gd` (any area), `arena.gd` (waves or a boss), `scenery.gd` (tall grass, wind and trees, bushes, weather, ripples, footprints, the shadowcast light map, animated props) |
+| `scripts/levels/` | `level.gd` (y-sorted world, blocks, camera, HUD), `region.gd` (a huge map), `overworld.gd` (any area that is still small), `arena.gd` (waves or a boss), `scenery.gd` (tall grass, wind and trees, bushes, weather, ripples, footprints, the shadowcast light map, animated props) |
 | `scripts/ui/` | `hud.gd` (HP bar with a damage trail, touch controls), `showcase.gd`, `travel.gd` |
 | `scripts/fx.gd`, `follow_camera.gd`, `shaders/` | Damage numbers and impacts, the dead-zone camera; shaders: flash (+ time of day), iris, water (+ reflections), lava, see-through, snow stages, silhouette, a strike's marker |
 | `assets.txt` | Which built sprites the game loads. `assets/sprites/` is a git-ignored copy |

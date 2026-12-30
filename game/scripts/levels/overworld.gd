@@ -279,7 +279,11 @@ func _exit(e: Dictionary) -> void:
 	a.add_child(s)
 	a.collision_mask = Actor.LIO
 	add_child(a)
-	a.body_entered.connect(func(body): if body is Hero: Game.go(e["to"], e["spawn"]))
+	a.body_entered.connect(func(body):
+		if body is Hero and e["to"] in ["arena", "overworld"]:
+			Game.go(e["to"], e["spawn"])
+		elif body is Hero:
+			Game.visit(e["to"], e["spawn"]))
 
 
 func _post(at: Vector2) -> void:

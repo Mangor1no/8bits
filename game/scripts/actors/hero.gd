@@ -37,6 +37,8 @@ var step_charges := 2
 var step_recharge_at := 0
 var safe_until := 0
 var hurt_until := 0
+var mighty := 1.0                                      # his level, on a huge map: how hard he strikes,
+var harder := 1.0                                      # and how hard those of the hunting ground he is in do
 var netted_until := 0                                  # caught in a net: he can hardly walk (a Step frees him)
 var toss_from := -TOSS_MS
 var toss_way := Vector2.ZERO
@@ -53,7 +55,9 @@ func _ready() -> void:
 	flow = all["flow"]
 	tiers = all["hit_tiers"]
 	max_hp = 100
-	hp = Game.hero_hp
+	hp = Game.hero_hp if Game.hero_most == 100 else clampi(roundi(100.0 * Game.hero_hp / Game.hero_most), 1, 100)
+	Game.hero_most = 100
+	Game.hero_hp = hp
 	make_sprite(Game.tex("hero/full/male-wick.png"), CELL, ANCHOR, Vector2i(19, 5))
 	add_box(Vector2(10, 6), LIO)
 	dir = 2
@@ -61,6 +65,16 @@ func _ready() -> void:
 	for m: Dictionary in moves["combo"]:
 		_keeps(m["swing"][0])
 	_keeps(moves["step"]["trail"])
+
+
+func strengthen(whole := false) -> void:
+	## As strong as his level makes him (Purse); a new one makes him well again.
+	mighty = Game.purse.might()
+	var most := Game.purse.health()
+	hp = most if whole else clampi(roundi(float(hp) / max_hp * most), 1, most)
+	max_hp = most
+	Game.hero_most = most
+	Game.hero_hp = hp
 
 
 func _keeps(light: String) -> void:
@@ -84,7 +98,10 @@ func _physics_process(_dt: float) -> void:
 		_animate()
 		if anim_time() > 7 * 140 + 600 and not is_queued_for_deletion():
 			Game.hero_hp = max_hp
-			Game.go("overworld", "start")
+			if get_tree().current_scene.get_child(0) is Region:
+				Game.visit(get_tree().current_scene.get_child(0).area_id, "start")
+			else:
+				Game.visit("mae-house", "start")
 		return
 	var input := Input.get_vector("left", "right", "up", "down") + touch_move
 	input = input.limit_length(1.0)
@@ -255,7 +272,7 @@ func cuts(m: Dictionary, at: Vector2, facing: int) -> bool:
 		var to := _toward(f, at)
 		if f.dead or not sweeps(m, facing, to):
 			continue
-		f.take_hit(roundi(BASE_DAMAGE * float(m["damage"])), at, t2, int(m.get("stun_ms", 250)))
+		f.take_hit(roundi(BASE_DAMAGE * mighty * float(m["damage"])), at, t2, int(m.get("stun_ms", 250)))
 		FX.impact(get_parent(), m.get("impact_on_target", "slash-hit"), at + to + Vector2(0, -f.high))
 		hit = true
 	return hit
@@ -268,7 +285,7 @@ func turned(to: int) -> int:
 func take_hit(damage: int, from: Vector2, tier: Dictionary, stun_ms := 0) -> void:
 	if dead or Game.now() < safe_until:
 		return                                         # i-frames: ignored, and the timer is not restarted
-	super(damage, from, tier, stun_ms)
+	super(roundi(damage * harder), from, tier, stun_ms)
 	Game.hero_hp = hp
 	safe_until = Game.now() + IFRAMES_MS
 	hurt_until = Game.now() + 300

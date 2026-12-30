@@ -58,4 +58,4 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if (event is InputEventKey and event.pressed and event.physical_keycode != KEY_V) or (event is InputEventScreenTouch and event.pressed):
 		started = true
-		Game.go("overworld", "start")
+		Game.visit("mae-house", "start")

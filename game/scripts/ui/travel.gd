@@ -18,7 +18,11 @@ var buttons := []
 func _ready() -> void:
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	areas = Game.data("overworld/areas.json")
+	areas = Game.data("overworld/areas.json").duplicate(true)
+	for a in areas:                                     # the huge map stands where the cottage stood
+		if a["id"] == "mae-house" and not Game.counted:
+			a["id"] = "wickhaven"
+			a["name"] = "Wickhaven"
 	var bg := ColorRect.new()
 	bg.color = Color8(0x12, 0x10, 0x17, 235)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -74,9 +78,10 @@ func go(id: String) -> void:
 	queue_free()
 	if id.begins_with("boss:"):
 		Game.return_area = here if here != "" else "mae-house"
+		Game.return_at = Vector2.ZERO
 		Game.go("arena", "start", id.substr(5))
 	elif id != "" and id != here:
-		Game.go("overworld", "post", id, "dither")
+		Game.visit(id, "post", "dither")
 
 
 func _input(event: InputEvent) -> void:

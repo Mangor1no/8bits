@@ -156,6 +156,9 @@ func _draw_bag() -> void:
 			potions[n].draw_at(view, at + Vector2(6, 2))
 		else:
 			view.draw_texture_rect_region(icons, Rect2(at, Vector2(32, 32)), Rect2(32 * items[n], 0, 32, 32), Color.WHITE)
+		var many := int(Game.purse.things.get(items[n], 0))
+		if many > 1:
+			FX.draw_text(view, str(many), sp + Vector2(31 - FX.text_width(str(many)), 19), INK)
 		if white:
 			view.draw_rect(Rect2(at, Vector2(32, 32)), Color.WHITE)
 		if la >= 0 and t - la < 450:

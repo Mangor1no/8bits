@@ -27,6 +27,9 @@ var stick_origin := Vector2.ZERO
 var stick_at := Vector2.ZERO
 var title := ""
 var title_at := 0
+var region: Region                                     # on a huge map: gold, level, the small map
+var rang := -10000                                     # a coin has just come in
+var told := []                                         # [text, colour, ms]: what he has just found
 var boss: Boss
 var boss_trail := 1.0
 var boss_from := 1.0
@@ -119,6 +122,8 @@ func _draw_hud() -> void:
 	# step charges
 	for i in 2:
 		view.draw_rect(Rect2(at + Vector2(i * 5, 9), Vector2(3, 3)), Color8(120, 200, 255) if i < hero.step_charges else EMPTY)
+	if is_instance_valid(region):
+		_farm(at, all)
 	FX.draw_text(view, "Cast", Vector2(cast_button().get_center().x, 4), Color8(0xFF, 0xD2, 0x7A), true)
 	FX.draw_text(view, "Bag", Vector2(bag_button().get_center().x, 4), Color8(0xFF, 0xD2, 0x7A), true)
 	# touch controls
@@ -127,6 +132,60 @@ func _draw_hud() -> void:
 	if stick_id >= 0:
 		view.draw_circle(stick_origin, STICK_R, Color(1, 1, 1, 0.12))
 		view.draw_circle(stick_at, 10, Color(1, 1, 1, 0.35))
+
+
+func map_button() -> Rect2:
+	return Rect2(room().end.x - 94, 24, 88, 50)
+
+
+func tell(text: String, colour: Color) -> void:
+	told.append([text, colour, Game.now()])
+
+
+func _farm(at: Vector2, all: Rect2) -> void:
+	## Level and XP under his health, his gold, what he has found, and the land round him: 1408 x 800 px of it, a pixel for sixteen.
+	var p := Game.purse
+	var r := Rect2(at + Vector2(0, 15), Vector2(82, 4))
+	view.draw_rect(r, OUTLINE)
+	view.draw_rect(Rect2(r.position + Vector2.ONE, Vector2(80, 2)), Color8(0x3A, 0x2D, 0x54))
+	view.draw_rect(Rect2(r.position + Vector2.ONE, Vector2(floori(80.0 * p.xp / Purse.need(p.level)), 2)), Color8(0xFF, 0xD8, 0x6A))
+	FX.draw_text(view, "Lv %d" % p.level, at + Vector2(87, 9), Color8(0xFF, 0xF6, 0xDC))
+	view.draw_texture_rect_region(region.drops, Rect2(at + Vector2(-2, 20), Vector2(12, 12)), Rect2(0, 0, 12, 12))
+	FX.draw_text(view, str(p.gold), at + Vector2(13, 20), Color.WHITE if Game.now() - rang < 90 else Color8(0xFF, 0xD2, 0x7A))
+	told = told.filter(func(x): return Game.now() - x[2] < 2600)
+	for i in mini(4, told.size()):
+		FX.draw_text(view, "+ " + told[told.size() - 1 - i][0], at + Vector2(0, 36 + i * 15), told[told.size() - 1 - i][1])
+	var m := map_button()
+	var pic := region.small
+	var me := (region.hero.global_position / 16.0).round()
+	var from := (me - m.size / 2.0).round().clamp(Vector2.ZERO, pic.get_size() - m.size)
+	view.draw_rect(m.grow(1), OUTLINE)
+	view.draw_texture_rect_region(pic, m, Rect2(from, m.size))
+	var dot := func(w: Vector2, c: Color, big: int) -> void:
+		var q := m.position + (w / 16.0).round() - from
+		if m.grow(-2).has_point(q):
+			view.draw_rect(Rect2(q - Vector2(big, big), Vector2.ONE * (big * 2 + 1)), OUTLINE)
+			view.draw_rect(Rect2(q - Vector2(big - 1, big - 1), Vector2.ONE * (big * 2 - 1)), c)
+	for g in region.grounds:
+		for f in g["foes"]:
+			if is_instance_valid(f) and not f.dead:
+				view.draw_rect(Rect2(m.position + (f.global_position / 16.0).round() - from, Vector2.ONE).intersection(m), Color8(0xE0, 0xA0, 0xFF))
+	for q in region.d["posts"]:
+		dot.call(Vector2(q[0], q[1]), Color8(0xFF, 0xD2, 0x7A), 2)
+	for q in region.d["lairs"]:
+		dot.call(Vector2(q["at"][0], q["at"][1]), Color8(0xE8, 0x4A, 0x4A), 2)
+	dot.call(region.hero.global_position, Color.WHITE, 2)
+
+
+func open_map(at_post := false) -> void:
+	if get_tree().paused or not is_instance_valid(region):
+		return
+	var x := RegionMap.new()
+	x.region = region
+	x.at_post = at_post
+	get_tree().paused = true
+	x.closed.connect(func(): get_tree().paused = false)
+	get_tree().root.add_child(x)
 
 
 func _boss_bar(foot: Vector2) -> void:
@@ -207,6 +266,10 @@ func _input(event: InputEvent) -> void:
 		open_bag()
 		get_viewport().set_input_as_handled()
 		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M and is_instance_valid(region):
+		open_map()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T:
 		var here = get_parent().get("area_id")
 		open_travel(here if here != null else "")
@@ -216,6 +279,10 @@ func _input(event: InputEvent) -> void:
 		var p: Vector2 = event.position
 		if event.pressed and bag_button().has_point(p):
 			open_bag()
+			get_viewport().set_input_as_handled()
+			return
+		if event.pressed and is_instance_valid(region) and map_button().has_point(p):
+			open_map()
 			get_viewport().set_input_as_handled()
 			return
 		if event.pressed and cast_button().has_point(p):

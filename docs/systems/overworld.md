@@ -94,7 +94,11 @@ A region is one map of **5120 x 2880 px**, 64 screens, made for exploring and fo
 - **Five weathers**: clear (cloud shadows and seeds by day, fireflies by night), rain (puddles), snow (ground, trees and roofs white), fog
   and storm. Every weather goes with every time. Each map has its own forecast; Wickhaven's is clear, rain, snow.
 - **Hunting grounds**: Wickhaven has 19, level 1 near the gate to level 14 in the far corners, each a named place with its own shadows.
-  Unlike a nest, a hunting ground fills up again (planned for the game; the preview page shows who lives there).
+  Unlike a nest, a hunting ground fills up again: a fallen shadow is back after 25 seconds, once Lio is 130 px away from its place.
+  It leaves 5 x g(level) gold, XP (8 x level^0.6 x g(level), less for one more than two levels below him) and, 12 % of the time, a
+  thing for the bag; at night half as much again. Each level is worth 12 % in strength on both sides.
+- **The days go by** while he is out: 4 minutes of day, 3 of afternoon, 4 of night. At a lantern post he can rest until the next one.
+- **Chests** fill up again every morning.
 - **The gate of Wickhaven** stands open by day and in the afternoon and is shut at night, when Sal talks through her window.
 
 ### Map list

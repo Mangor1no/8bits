@@ -8,6 +8,10 @@ const MOST := Vector2i(640, 360)                     # px: never more than this,
 const LEAST := Vector2i(540, 304)                    # and others at the least this: an arena from wall to foot
 
 var hero_hp := 100
+var hero_most := 100                                  # what hero_hp is out of (on a huge map he grows with his level)
+var purse: Purse
+var opened := {}                                      # a huge map's chests: the day on which each was emptied
+var return_at := Vector2.ZERO                         # where a lair's fight sends him back to, on a huge map
 var tod := 0                                          # time of day: 0 day, 1 dusk, 2 blue hour, 3 night, 4 dawn
 var bag: Array = []                                   # item indices into extras.json ui.items
 var crt: CanvasLayer
@@ -34,6 +38,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().root.size_changed.connect(_fit)
 	_fit()
+	purse = Purse.new()
+	purse.recall()
 	if ResourceLoader.exists(FONT_PATH):
 		font = (load(FONT_PATH) as FontFile).duplicate()
 		font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
@@ -153,6 +159,13 @@ func data(path: String) -> Variant:
 
 func tex(path: String) -> Texture2D:
 	return load(SPRITES + path)
+
+
+func visit(area: String, spawn: String, style := "iris") -> void:
+	## To an area, huge or still small; Mae's cottage lies in Wickhaven now.
+	if area == "mae-house" and not counted:
+		area = "wickhaven"
+	go("region" if data("overworld/%s.json" % area).has("piece") else "overworld", spawn, area, style)
 
 
 func go(level: String, spawn: String, area := "", style := "iris") -> void:
