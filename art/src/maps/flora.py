@@ -28,6 +28,8 @@ def crown(w, h, balls, ramp, seed, gap=3.4, bright=0.0):
         if 0 <= x < w and 0 <= y < h:
             a[y, x] = (*R[c], 255)
 
+    x0, x1 = min(b[0] - b[2] for b in balls), max(b[0] + b[2] for b in balls)                      # the whole crown is one round body, too: its far side lies in shade
+    y0, y1 = min(b[1] - b[3] for b in balls), max(b[1] + b[3] for b in balls)
     for bx, by, rx, ry in balls:
         ys, xs = np.mgrid[0:h, 0:w]
         a[np.hypot((xs + 0.5 - bx) / rx, (ys + 0.5 - by) / ry) < 1] = (*R[1], 255)                # the shade between the leaves
@@ -38,8 +40,9 @@ def crown(w, h, balls, ramp, seed, gap=3.4, bright=0.0):
             x = bx - half + rng.uniform(0, 2)
             while x < bx + half:
                 u = (x - bx) / rx
-                l = -0.70 * u - 0.85 * v + 0.16 + bright + rng.normal(0, 0.18)                      # lit from the top left
-                k = 2 if l < -0.45 else 3 if l < 0.15 else 4 if l < 0.62 else 5
+                far = 0.62 * ((2 * y - y0 - y1) / (y1 - y0))
+                l = -0.16 * u - 0.86 * v + 0.16 + bright - far + rng.normal(0, 0.16)                 # lit from above
+                k = 1 if l < -1.0 else 2 if l < -0.45 else 3 if l < 0.15 else 4 if l < 0.62 else 5
                 s = LEAVES[int(rng.integers(len(LEAVES)))]
                 ox, oy = int(round(x)) - 2, int(round(y + rng.uniform(-0.8, 0.8))) - 2
                 for j, row in enumerate(s):                                                        # its own shade first, one pixel round its lower side
@@ -87,6 +90,16 @@ def trunk(w, h, cx, y0, y1, wide, seed, ramp=BARK):
 
 
 def over(*layers):
+    """One before the other; a crown throws its shadow on the trunk under it."""
+    if len(layers) == 2:
+        wood, on = layers[0], layers[1][..., 3] > 0
+        for far, k in ((10, 1), (5, 1)):
+            m = np.zeros_like(on)
+            for i in range(1, far + 1):
+                m |= np.roll(on, i, 0)
+            old = wood.copy()
+            for n in range(2, len(BARK)):
+                wood[m & (old[..., :3] == rgb(BARK[n])).all(-1) & (old[..., 3] > 0), :3] = rgb(BARK[n - k])
     o = Image.fromarray(layers[0], 'RGBA').copy()
     for l in layers[1:]:
         o.alpha_composite(Image.fromarray(l, 'RGBA'))
@@ -126,7 +139,7 @@ def fir(seed, ramp=DEEP, tall=1.0):
             x1 = cx + u * half
             y1 = y0 + deep * (0.98 - 0.42 * abs(u) ** 1.6) + rng.uniform(-2, 2.4)
             x0, yb = cx + u * half * 0.28, y0
-            l = -0.5 * u + 0.25 + rng.normal(0, 0.16)
+            l = -0.30 * abs(u) + 0.34 + rng.normal(0, 0.16)
             steps = int(max(abs(x1 - x0), y1 - yb)) + 1
             for i in range(steps + 1):
                 f = i / steps
@@ -243,7 +256,7 @@ def boulder(seed, w=34, h=28, ramp=None):
     pts = np.stack([rng.uniform(-0.9, 0.9, 9), rng.uniform(-0.9, 0.9, 9)], 1)
     d = np.hypot(u[..., None] - pts[:, 0], v[..., None] - pts[:, 1])
     near = np.argsort(d, -1)
-    l = -0.55 * pts[near[..., 0], 0] - 0.9 * pts[near[..., 0], 1]
+    l = -0.16 * pts[near[..., 0], 0] - 1.05 * pts[near[..., 0], 1]
     k = np.clip(2.6 + l * 1.7, 1, 5).astype(int)
     two = np.sort(d, -1)
     k = np.where(two[..., 1] - two[..., 0] < 0.07, np.maximum(1, k - 1), k)

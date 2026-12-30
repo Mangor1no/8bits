@@ -27,6 +27,18 @@ override the prompts.
 - **Measure before showing**: the first draft was 81 % green and "pretty bad". Stardew's forest and town have 39 to 45 % green, 24 to 29 %
   earth, 12 to 24 % water. Textured grass in 2 to 3 drawn tones, boulder cliffs, trees with trunks, and every place is about something.
 - The plan (paths, water, places) is drawn by hand, point by point; only the woods between are filled by rules.
+- **A town is not a grid** ("It's too squared and everything is in the same size, same order. This is a town, not a HOA"): streets wind, the wall
+  bends, squares are polygons, no two houses alike (`maps/houses.py`: huts to a hall, wings, rows, barns, towers), stalls and lamps stand
+  as they came.
+- **A town lives** ("lifeless"): people on rounds by the hours, animals, smoke, washing, bunting. All of it is data in the region's JSON
+  (`people`, `beasts`, `moving`), played alike by `page/js/region.js` and `game/scripts/levels/life.gd`. Rounds are found by A* on a 4 px grid
+  (`kit.Paths`), over the largest connected ground only.
+- **Shadows make the volume** ("The houses are still flat"): on the house (under eaves, wings, dormers and chimneys,
+  darker towards the eaves) *and* on the ground, from a body and not from the picture laid down (`kit._shadow`, `_box_shadow`),
+  light, crisp and straight towards the viewer (see `sprite-shadows`). Left and right of a house are lit alike. Recolour first, shade second, and keep the shade off window
+  panes (the lit layer finds them by colour).
+- **What hangs needs something to hang from** ("The hanging flags are connecting to nowhere"): poles or a rod drawn with it, and nothing in
+  front of it. `hang()` looks for open ground, and trees keep clear of `L.hung`.
 - One plan, all skies: summer and winter ground, the times and weathers are numbers in the JSON that page and game share.
 - **Stream it**: ground in pieces of 1024 x 960, one picture a tick; things and blocks in cells of 320 x 240, two a tick, from 150 px outside
   the view. A test walks and jumps about and asks at every step whether the view is covered.

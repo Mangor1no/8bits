@@ -20,6 +20,19 @@ Follow `pixel-perfect`. These notes override the prompt.
   a shadow width in `sprites/enemies/bosses.json`.
 - A boss on four legs also has `shadowL`: its shadow is an ellipse along its body, turned with it and as flat as its paws
   are drawn (`Actor.footprint` in the game, `beastShadow()` in `page/js/core.js`). A round blob made it look pinned.
+- **Huge maps** (2026-12-30, "The houses are still flat", "trees and other stuff too"): the sun's shadows are baked as a layer of their own
+  (`Land.shade` in `art/src/maps/kit.py`). **They fall straight towards the viewer, never to a side** ("too harsh and too right" sided, then "I want the shadow to
+  face forward the pov"): 0.20 px per px of height by day, 0.38 in the afternoon, and all of it slid back under the thing by 0.09 of its height (`BACK`; "Maybe
+  push the shadow to behind a little bit more"), so that a tree's pool lies mostly behind the trunk and a house has only a slim band in front. The look is the user's reference: a light, flat tone (it measured 0.78 of
+  the ground, 0.73 right at the foot), a crisp edge, and under a tree a flat leafy pool, nine tenths as wide as its crown, with the trunk in its front half.
+  Ours: one multiply, `#8c86ae`, at 47 %, 60 % at the foot, 34 % for what is thin (posts, flowers).
+  - A picture laid down flat gives a paper cut-out, so each thing has a body: `form='round'` (an ellipse for each of its rows; a crown on a trunk gets the
+    pool), `'flat'` (fences, boards, washing), a number (so many px deep: stalls, crates), `box` (houses, walls: every column of the picture throws its
+    own, so a gable's shadow ends in a point). A round body begins behind its lowest pixel (`lift`), or the shadow hangs loose under it.
+  - The things are lit the same way: left and right alike, bright on top (`houses.py`, `flora.py`). On a house a shade keeps 60 % of what it was drawn with (`SOFT`).
+  - **Every dark spot on the ground must belong to something that stands there** ("Why are there some darker parts on the ground? I don't think it's the
+    shadow"). Drifting cloud shadows were stains, islands of dark grass beside a tree looked like its shadow, dark waves in the earth like dirt: all gone.
+    The ground varies by lighter patches only. Only a real wood has a floor of its own, a little darker (`ground.edges`, `L.wooded`).
 
 ## Our choices
 - Shade: the article's cool (0.40, 0.44, 0.60) ≈ `#66708F`, tuned toward violet.

@@ -6,9 +6,10 @@ PLANS = ['wickhaven']
 
 
 def build():
-    from maps import kit
+    from maps import kit, life
     kit.sky_tiles()
     kit.drops_sheet()
+    life.build()
     for name in os.environ.get('MAPS', ','.join(PLANS)).split(','):
         print(name, flush=True)
         importlib.import_module('maps.' + name).build()

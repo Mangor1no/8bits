@@ -106,7 +106,7 @@ func road() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 57, 35, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 76, 35, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -418,6 +418,54 @@ func places() -> void:
 	check(hero.position.y > 280 and hero.position.y < 345, "the sea stops him at the shore (y %.0f)" % hero.position.y)
 
 
+func town_life(g: Region) -> void:
+	## Those who live there: they walk their rounds and through nothing, stop and speak when Lio comes, and nobody is there or gone all at once in his sight.
+	var life: Life = g.life
+	check(life.people.size() == g.d["people"].size() and life.beasts.size() >= 60 and life.moving.size() >= 60, "%d people, %d animals and %d things that move" % [life.people.size(), life.beasts.size(), life.moving.size()])
+	var about: Array = life.people.filter(func(p): return p.there)
+	var walkers: Array = about.filter(func(p): return p.way.size() > 1)
+	var from: Array = walkers.map(func(p): return p.place)
+	var stones: Array = g.d["blocks"].map(func(b): return Rect2(b[0], b[1], b[2], b[3]))
+	var through := {}
+	for i in 12:
+		await frames(30)
+		for p in walkers:
+			if stones.any(func(b): return b.has_point(p.place)):
+				through["%s %s" % [p.entry["name"], p.place.round()]] = true
+	var went_ := range(walkers.size()).filter(func(i): return walkers[i].place.distance_to(from[i]) > 20.0).size()
+	check(about.size() >= 20 and went_ >= 8, "%d of them are about by day, and %d of the %d who walk have gone somewhere in six seconds" % [about.size(), went_, walkers.size()])
+	check(through.is_empty(), "nobody walks through anything %s" % [through.keys()])
+	var one: Life.Neighbour = about.filter(func(p): return p.way.is_empty() and p.lines.size() > 1)[0]
+	hero.position = one.position + Vector2(-20, 4)
+	await frames(90)
+	check(life.speaker == one and life.says.visible and one.visible and one.looks != "" and life.says.rows.size() > 0, "%s speaks to him: %s" % [one.entry["name"], " / ".join(life.says.rows)])
+	check(life.says.rows.all(func(r): return FX.text_width(r) <= Life.Says.WIDE), "in rows that fit")
+	var first_: int = one.line
+	await frames(330)
+	check(one.line != first_, "and has more to say")
+	hero.position = one.position + Vector2(-90, 20)
+	await frames(4)
+	check(not life.says.visible or life.speaker != one, "and is quiet when he goes on")
+	# hours: whoever has to go home does it out of his sight
+	var day_only: Life.Neighbour = about.filter(func(p): return not "night" in p.when)[0]
+	hero.position = day_only.position + Vector2(-60, 24)
+	await frames(60)
+	Region.went = 421.0
+	await frames(90)
+	check(g.time == "night" and day_only.there and day_only.visible, "at nightfall nobody vanishes before his eyes")
+	hero.position = Vector2(300, 300)
+	await frames(60)
+	check(not day_only.there and life.people.any(func(p): return p.there), "but when he looks away they have gone home, and others are out")
+	Region.went = 0.0
+	await frames(60)
+	var dove: Life.Beast = life.beasts.filter(func(b): return b.name_ == "dove" and b.there)[0]
+	hero.position = dove.position + Vector2(-70, 6)
+	await frames(80)
+	hero.position = dove.position + Vector2(-20, 6)
+	await frames(70)
+	check(dove.up > 12.0 and dove.kind == "dove-fly", "a dove flies up when he comes near (%d px)" % dove.up)
+
+
 func region() -> void:
 	## The huge map: only what is near is there, the days and the weather go by, and its shadows leave something behind.
 	Region.went = 0.0
@@ -429,34 +477,35 @@ func region() -> void:
 	var g: Region = level()
 	hero = get_tree().get_first_node_in_group("hero")
 	var d: Dictionary = g.d
-	check(d["size"][0] >= 5120 and d["size"][1] >= 2880 and g.grounds.size() == 19, "5120 x 2880 px, with %d hunting grounds" % g.grounds.size())
+	check(d["size"][0] >= 6144 and d["size"][1] >= 2880 and g.grounds.size() == 21, "6144 x 2880 px, with %d hunting grounds" % g.grounds.size())
 	var covered := func() -> bool:
 		var v := g.sees()
 		return [v.position, v.end - Vector2.ONE, Vector2(v.position.x, v.end.y - 1), Vector2(v.end.x - 1, v.position.y)].all(func(p):
 			var under: Vector2i = Vector2i(int(p.x) / 1024, int(p.y) / 960)
 			return g.pieces.has(under) and g.pieces[under].layers.get("ground") != null)
-	check(covered.call() and g.pieces.size() <= 9, "only the ground near the view is there (%d of 15 pieces)" % g.pieces.size())
+	check(covered.call() and g.pieces.size() <= 9, "only the ground near the view is there (%d of 18 pieces)" % g.pieces.size())
 	var most := 0
-	for at in [Vector2(300, 300), Vector2(4800, 300), Vector2(4800, 2700), Vector2(300, 2700), Vector2(2470, 1960)]:
+	for at in [Vector2(300, 300), Vector2(5824, 300), Vector2(5824, 2700), Vector2(300, 2700), Vector2(3010, 1740)]:
 		hero.position = at
 		await frames(90)
 		most = maxi(most, g.world.get_child_count())
 		check(covered.call() and g.pieces.size() <= 9 and hero.global_position.distance_to(at) < 40.0, "at %s the view is full (%d pieces, %d things)" % [at, g.pieces.size(), g.world.get_child_count()])
 	check(most < 2500, "and never more than 2500 things at once (%d of %d)" % [most, d["things"].size()])
 	# a walk of six seconds along the road: no hole in the ground on the way
-	hero.position = Vector2(2470, 2030)
+	hero.position = Vector2(2150, 2062)
 	hero.touch_move = Vector2(-1, 0)
 	var whole_ := true
 	for i in 360:
 		await frames(1)
 		whole_ = whole_ and covered.call()
 	hero.touch_move = Vector2.ZERO
-	check(whole_ and hero.position.x < 2100.0, "he walks west, and the ground is always there (%d px)" % (2470 - hero.position.x))
+	check(whole_ and hero.position.x < 1780.0, "he walks west, and the ground is always there (%d px)" % (2150 - hero.position.x))
 	# the houses, the water and the rocks stop him
 	var spot := PhysicsPointQueryParameters2D.new()
 	spot.collision_mask = Actor.WALLS
-	spot.position = Vector2(2470, 1960)
+	spot.position = Vector2(3010, 1740)
 	check(g.get_world_2d().direct_space_state.intersect_point(spot).is_empty() and d["blocks"].size() > 3000, "the way is free, and %d blocks stop him elsewhere" % d["blocks"].size())
+	await town_life(g)
 	# by day the gate is open, at night it is shut
 	check(not g.gates[0][0].visible and g.gates[0][1].disabled, "by day the gate stands open")
 	var shows := func(layer: String) -> int: return g.pieces.values().filter(func(p): return p.layers.get(layer) != null).size()
@@ -468,7 +517,7 @@ func region() -> void:
 		check(g.was["mul"].distance_to(g._light()["mul"]) < 0.01, "and the light has come round to it")
 	check(g.gates[0][0].visible and not g.gates[0][1].disabled, "at night the gate is shut")
 	check(g.weather == "snow" and g.snowed and shows.call("snow") > 0, "and it has snowed, on the ground and on the trees")
-	hero.position = Vector2(2470, 1500)
+	hero.position = Vector2(3010, 1520)
 	await frames(60)
 	check(shows.call("lit") > 0, "the windows of the village are lit")
 	for w in ["rain", "fog", "storm", "clear"]:

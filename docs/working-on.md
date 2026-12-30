@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2026-12-30, written with page 64.
+Note of 2026-12-30, written with page 65.
 
 ## The task
 
@@ -13,24 +13,41 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 
 | Page | What | Your verdict |
 |---|---|---|
-| **63** | **Wickhaven, the first huge map**, on the preview page | open |
-| **64** | **Wickhaven in the game**, to walk and farm in (this commit and the web build after it) | open |
+| **63** | Wickhaven, the first huge map, on the preview page | "The town is not big enough, and it looks lifeless" |
+| **64** | Wickhaven in the game, to walk and farm in | "It's too squared and everything is in the same size, same order. This is a town, not a HOA" |
+| **65** | **The town made anew**, on the page and in the game (this commit and the web build after it) | open |
 
-## What page 63 brings
+## What page 65 brings
 
-- **Wickhaven, 5120 x 2880 px** (64 screens): the village under the cliff, Mae's cottage and orchard, farms, quarry, stone circle, ruined
-  chapel, mere, falls, 19 hunting grounds of level 1 to 14 and three boss lairs.
+- **A bigger town**: 2260 x 1390 px on a map of 6144 x 2880. Streets that wind, a curved wall with three gates, a market place, a mill on the
+  river, a chapel on its hill, a green with a pond, gardens. **57 houses, no two alike**: huts, cottages, tall narrow ones, long ones, wings,
+  rows, barns, round towers, an inn, a smithy, shops, the town hall. Code puts them together from drawn textures and the packs' windows and doors.
+- **It lives**: 19 new townsfolk and those Lio knows, on their rounds by the hours. They stop and speak when he comes near. Children on the
+  green, sheep, hens, cats, ducks, doves that fly up, smoke, washing (in dry weather), the mill's wheel, the fountain, bunting. At night
+  they sit in front of the inn.
+- While it was being made you said: "The houses are still flat. I think we might need to implement shadows for them", "Don't forget the trees and
+  other stuff too, they need shadows as well", "The hanging flags are connecting to nowhere, need fix too", and on the first shadows "The shadow is
+  a little bit too harsh and too right" sided, a reference picture for the light, "I want the shadow to face forward the pov" and "Maybe push the shadow to behind a little bit more". So: **shadows** on the
+  houses themselves (under eaves, wings, dormers and chimneys) and on the ground for everything that stands there, falling straight towards the viewer,
+  light and crisp as in your picture, with a leafy pool under each tree; and nothing
+  else on the ground is dark any more ("Why are there some darker parts on the ground? I don't think it's the shadow": the shadows of clouds in clear weather,
+  and patches of dark grass and earth); and **every flag hangs from a rod or between two poles**, nothing in front of it.
+
+## What page 63 brought
+
+- **Wickhaven**: the village under the cliff, Mae's cottage and orchard, farms, quarry, stone circle, ruined
+  chapel, mere, falls, now 21 hunting grounds of level 1 to 14 and three boss lairs.
 - **Day, afternoon and night**, each with clear sky, rain, snow, fog or storm. Forecast: clear, then rain, then snow.
 - To see it: **Maps** tab. Drag the map, use the arrow keys, or click the small map; Time and Sky are under it.
 - Measured against Stardew Valley's forest and town: green covers 51 % (the draft 81 %, theirs 39 to 45 %), earth 21 % (6 %; 24 to 29 %),
   water 16 % (5 %; 12 to 24 %).
 
-## What page 64 brings, in the game (`/play/`)
+## What page 64 brought, in the game (`/play/`)
 
 - The game starts in Wickhaven, at the gate. Day (4 minutes), afternoon (3) and night (4) go by, each with its weather: the first day has
   the forecast, every later one is drawn by lot.
-- **Farming**: 19 hunting grounds, level 1 to 14. A fallen shadow leaves gold and light (XP), 12 % of them a thing for the bag, half as
-  much again at night, and is back after 25 seconds. Six chests, full again each morning.
+- **Farming**: 21 hunting grounds, level 1 to 14. A fallen shadow leaves gold and light (XP), 12 % of them a thing for the bag, half as
+  much again at night, and is back after 25 seconds. Sixteen chests, full again each morning.
 - **Levels**: each makes Lio stronger and healthier and heals him. In the arenas he fights with his old strength, so the bosses are as they were.
 - **Map** (key M, or tap the small map): levels, lairs, lantern posts. At a post: go to another one, rest until the next time of the day,
   or travel to the other lands.
@@ -43,10 +60,11 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 
 2. Then something to spend the gold on, and gear that drops (`docs/systems/drops.md`).
 
-How: `art/src/maps/` (see `art/README.md`), `page/js/region.js`, `game/scripts/levels/region.gd`, `game/scripts/purse.gd`,
+How: `art/src/maps/` (see `art/README.md`), `page/js/region.js`, `game/scripts/levels/region.gd`, `game/scripts/levels/life.gd`, `game/scripts/purse.gd`,
 `scripts/godot test region`, `scripts/godot shots region`.
 
 ## Waiting for you
 
-- A verdict on Wickhaven.
+- A verdict on the new town. When it is right, the other regions get the same: towns that wind, life, shadows. First the game file has to be split
+  by region (GitHub takes no file over 100 MB; it has 53 MB with one map, and each map is about 9 MB).
 - Verdicts on the shadow folk, pages 58 to 62, and on the fights of chapters 15 to 26.

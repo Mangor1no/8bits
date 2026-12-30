@@ -38,9 +38,9 @@ def page_data():
         data['cast'] = load('npc', 'cast.json')
     if os.path.exists(out('sprites', 'overworld', 'areas.json')):       # every area's map (build.py regions)
         areas = load('overworld', 'areas.json')
-        regions = [d for f in sorted(os.listdir(out('sprites', 'overworld'))) if f.endswith('.json') and f not in ('areas.json', 'react.json')
+        regions = [d for f in sorted(os.listdir(out('sprites', 'overworld'))) if f.endswith('.json') and f not in ('areas.json', 'react.json', 'life.json')
                    for d in [load('overworld', f)] if 'piece' in d]                 # the huge ones (build.py maps)
-        data['maps'] = {'regions': {d['id']: d for d in regions}, 'areas': areas, 'react': load('overworld', 'react.json'),
+        data['maps'] = {'regions': {d['id']: d for d in regions}, 'areas': areas, 'react': load('overworld', 'react.json'), 'life': load('overworld', 'life.json'),
                         'data': {a['id']: load('overworld', a['id'] + '.json') for a in areas
                                  if os.path.exists(out('sprites', 'overworld', a['id'] + '.json'))}}
     shots = []                                                          # every preview picture, for the Gallery

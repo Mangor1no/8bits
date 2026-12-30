@@ -1,6 +1,6 @@
 class_name Region
 extends Level
-## A huge map (art/src/maps, sprites/overworld/<id>.json with a "piece"): 5120 x 2880 px, of which only what lies round the view is
+## A huge map (art/src/maps, sprites/overworld/<id>.json with a "piece"): 6144 x 2880 px, of which only what lies round the view is
 ## there: the ground in pieces, what stands on it in cells, the shadows of the hunting grounds near by. Day, afternoon and night go by,
 ## each with its weather. A hunting ground fills up again; its shadows leave gold, XP and things (Purse).
 
@@ -35,7 +35,7 @@ var white: Texture2D
 var snowed := false
 var time := ""
 var weather := ""
-var was := {}                                          # the light as it is now: mul, add, grey, cloudy, night, snow, wet, fog
+var was := {}                                          # the light as it is now: mul, add, grey, night, snow, wet, fog
 var shaded := ""
 var shade_k := 0.0
 var mats := {}
@@ -44,7 +44,7 @@ var fog: ShaderMaterial
 var falls: Falls
 var lit: CanvasLayer
 var lamps := []
-var folk := []                                         # [Townsfolk, its block, when]
+var life: Life
 var gates := []                                        # [Sprite2D, shape, when]
 var first := true
 var here := ""
@@ -73,7 +73,7 @@ func _ready() -> void:
 	for g in d["grounds"]:
 		grounds.append({"name": g["name"], "at": Vector2(g["at"][0], g["at"][1]), "r": float(g["r"]), "level": int(g["level"]), "kinds": g["kinds"], "spots": g["spots"],
 			"foes": g["spots"].map(func(_s): return null), "back": g["spots"].map(func(_s): return 0)})
-	_people()
+	_doors()
 	_places()
 	for l in d["lamps"]:
 		lamps.append([Vector2(l[0], l[1]), float(l[2]), Color(l[3])])
@@ -83,6 +83,9 @@ func _ready() -> void:
 	add_hero(Vector2(at[0], at[1]) if spawn_name != "back" or Game.return_at == Vector2.ZERO else Game.return_at, 2)
 	hero.strengthen()
 	_sky()
+	life = Life.new()
+	life.setup(self)
+	add_child(life)
 	add_camera(Rect2(Vector2.ZERO, Vector2(d["size"][0], d["size"][1])), d["name"])
 	hud.region = self
 	Game.purse.gained.connect(_grown)
@@ -202,14 +205,7 @@ func _thing(q: Array) -> Sprite2D:
 	return s
 
 
-func _people() -> void:
-	for p in d["people"]:
-		var n: Sprite2D = Folks.Townsfolk.new()
-		n.entry = _entry(p)
-		n.position = Vector2(p["pos"][0], p["pos"][1])
-		world.add_child(n)
-		block([p["pos"][0] - 5, p["pos"][1] - 5, 10, 5])
-		folk.append([n, blocks.get_child(-1), p.get("when", TIMES)])
+func _doors() -> void:
 	for g in d["doors"]:
 		var b: Array = g["block"]
 		block(b)
@@ -335,7 +331,7 @@ func _light() -> Dictionary:
 	var b: Dictionary = d["sky"]["weathers"][weather]
 	var v := func(x: Array) -> Vector3: return Vector3(x[0], x[1], x[2])
 	return {"mul": v.call(a["mul"]) * v.call(b["mul"]), "add": (v.call(a["add"]) + v.call(b["add"])) / 255.0, "grey": float(b["grey"]),
-		"cloudy": 1.0 if weather == "clear" and time != "night" else 0.0, "night": 1.0 if time == "night" else 0.0,
+		"night": 1.0 if time == "night" else 0.0,
 		"snow": 1.0 if weather == "snow" else 0.0, "wet": 1.0 if weather in ["rain", "storm"] else 0.0, "fog": 1.0 if weather == "fog" else 0.0}
 
 
@@ -351,7 +347,6 @@ func _sky() -> void:
 		add_child(l)
 	hour = ShaderMaterial.new()
 	hour.shader = load("res://shaders/hour.gdshader")
-	hour.set_shader_parameter("clouds", Game.tex("overworld/sky/clouds.png"))
 	over.call(2, hour)
 	lit = CanvasLayer.new()                            # the lit windows, over the dark
 	lit.layer = 3
@@ -380,10 +375,8 @@ func _day(at_once := false, dt := 0.0) -> void:
 		weather = w
 		falls.kind = w
 		falls.dim = t == "night"
-		for f in folk:
-			var there: bool = time in f[2]
-			f[0].visible = there
-			f[1].set_deferred("disabled", not there)
+		if at_once:
+			life.turn(true)
 		for g in gates:
 			var shut: bool = time in g[2]
 			g[0].visible = shut
@@ -398,7 +391,7 @@ func _day(at_once := false, dt := 0.0) -> void:
 			was[k] = was[k].move_toward(goal[k], dt / FADE)
 		else:
 			was[k] = move_toward(was[k], goal[k], dt / FADE)
-	for k in ["mul", "add", "grey", "cloudy", "night"]:
+	for k in ["mul", "add", "grey", "night"]:
 		hour.set_shader_parameter(k, was[k])
 	mats["snow"].set_shader_parameter("amount", was["snow"])
 	mats["wet"].set_shader_parameter("amount", was["wet"])
@@ -409,7 +402,7 @@ func _day(at_once := false, dt := 0.0) -> void:
 		falls.shown = falls.kind
 	# the shadows go out before they lie another way
 	var way := "shade-afternoon" if time == "afternoon" else "shade-day"
-	var strong := 1.0 if weather == "clear" and time != "night" else 0.7 if weather == "snow" else 0.5
+	var strong := 1.0 if weather == "clear" and time != "night" else 0.75 if weather == "snow" else 0.6
 	if way != shaded:
 		shade_k = 0.0 if at_once else move_toward(shade_k, 0.0, dt / FADE * 2.0)
 		if shade_k <= 0.0:

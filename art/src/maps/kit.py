@@ -10,7 +10,7 @@ that wear out towards the edge of a road, kerbs round a lawn, banks along the wa
   <id>/<layer>-<column>-<row>.png the ground in pieces, because a region is far too big for one picture:
       ground, snow                the ground, bare and white
       water                       the distance from land (the water shader)
-      shade-day, shade-afternoon  the shadows that the sun casts: short at noon, long and to the east in the afternoon
+      shade-day, shade-afternoon  the shadows that the sun casts: straight towards the viewer, short by day, longer in the afternoon
       lit                         window panes and lamp glass alight, where nothing stands in front of them
       wet                         puddles
   <id>.json                       what stands where, what stops one, lamps, hunting grounds, people, ways out
@@ -140,8 +140,10 @@ class Land:
         self.ripple = (noise((h, w), 7, seed + 2) - 0.5) * 2
         self.free_way = z()                             # where one walks over water: bridges
         self.face = z()                                 # the rock faces of the high ground
-        self.doors = []
+        self.doors, self.moving = [], []
         self.stamps, self.props, self.blocks, self.lamps, self.glass = [], [], [], [], []
+        self.casts = []                                 # what only throws a shadow: the things that move are no props
+        self.hung = []                                  # [x0, y0, x1, y1] of each line between two poles
 
     # ---- the plan
     def _far(self, points, most):
@@ -275,12 +277,12 @@ class Land:
         """Something flat, painted on the ground at its top left corner."""
         self.stamps.append((im, int(x), int(y)))
 
-    def put(self, im, x, base, block=None, shadow=True, lit=None, sun=True, high=None):
+    def put(self, im, x, base, block=None, lit=None, sun=True, high=None, form='round'):
         """Something that stands: its middle at x, its foot on the line `base`. `block`: how wide and how deep its foot is, or None. `lit`: which of
-        its pixels are glass. `high`: it hangs, or stands on something, so far over the ground."""
+        its pixels are glass. `high`: it hangs, or stands on something, so far over the ground. `form`: what body it has for its shadow (see _shadow)."""
         im = trim(im)
         px, py = int(round(x - im.width / 2)), int(round(base - im.height - (high or 0)))
-        self.props.append({'im': im, 'pos': [px, py], 'base': int(base), 'shadow': shadow, 'lit': lit, 'sun': sun})
+        self.props.append({'im': im, 'pos': [px, py], 'base': int(base), 'lit': lit, 'sun': sun, 'form': form})
         if block:
             bw, bh = block
             self.blocks.append([int(round(x - bw / 2)), int(base - bh), int(bw), int(bh)])
@@ -288,16 +290,39 @@ class Land:
 
     def door(self, im, x, base, when, block=None):
         """Something that is there at some times of the day only (the gate's leaves at night)."""
-        self.put(im, x, base, None, shadow=False, sun=False)
+        self.put(im, x, base, None, sun=False)
         self.props[-1]['when'] = when
         self.doors.append((self.props[-1], block))
 
     def lamp(self, x, y, r, colour='#ffd884'):
         self.lamps.append([int(x), int(y), int(r), colour])
 
+    def move(self, kind, x, base, foot=None, block=None, when=None, dry=False, phase=None):
+        """Something that moves where it stands (maps/life.py), its foot at x, base. `foot`: the line that it is drawn on, if that is another one."""
+        q = {'kind': kind, 'at': [int(x), int(base)], 'base': int(foot or base), 'phase': int(x * 37 + base * 11) % 1000 if phase is None else phase}
+        self.moving.append({**q, **({'when': when} if when else {}), **({'dry': True} if dry else {})})
+        if block:
+            self.blocks.append([int(x - block[0] / 2), int(base - block[1]), int(block[0]), int(block[1])])
+        from maps import life
+        if kind in life.CASTS:
+            im, (fx, fy), form = life.still(kind)
+            self.casts.append({'im': im, 'pos': [int(x) - fx, int(base) - fy], 'base': int(foot or base), 'sun': True, 'form': form})
+
     # ---- the ground
     def pave(self, x0, y0, x1, y1):
         self.cobble[y0:y1, x0:x1] = True
+
+    def pave_way(self, points, wide, rough=2.2):
+        """A paved street that winds through these points."""
+        d, _ = self._far(points, wide)
+        self.cobble |= d < wide / 2 + self.wobble * rough
+
+    def pave_in(self, points):
+        """A paved place: round corners through these points."""
+        from PIL import ImageDraw
+        im = Image.new('1', (self.w, self.h))
+        ImageDraw.Draw(im).polygon(self._curve(list(points) + [points[0]]), fill=1)
+        self.cobble |= np.array(im)
 
     def island(self, x, y, rx, ry):
         self.water &= ~(np.hypot((self.X - x) / rx, (self.Y - y) / ry) < 1 + self.wobble * 0.14)
@@ -377,28 +402,39 @@ class Land:
         return Image.fromarray(b, 'RGBA')
 
     # ---- the sun, the lamps, the rain
-    def shade(self, kx, ky, short=1.0):
-        """Everything's shadow on the ground, as one: the thing itself, laid down from its foot. `kx`, `ky`: how far a pixel's height carries it."""
-        m = np.zeros((self.h, self.w), bool)
+    def shade(self, k):
+        """The shadows of all that stands there, on the ground. The sun stands high behind it all, so they fall straight towards whoever looks at the map, never to
+        a side: `k` px for each px of height. Nothing is a board that is laid down: each thing has a body (`form`), and every slice of it lies where its height
+        puts it. 1: in the shade; 2: right at its foot, a little darker; 3: what is thin (a post, a flower), a little paler."""
+        m = np.zeros((self.h, self.w), np.uint8)
         laid = {}
-        for p in self.props:
-            if not p['sun']:
+        for p in self.props + self.casts:
+            if 'box' not in p and not p['sun']:
                 continue
-            key = id(p['im'])
+            base = p.get('foot', p['base'])
+            up = base - p['pos'][1] - p['im'].height
+            key = p['im'].size, hash(p['im'].tobytes()), up, p.get('box', p.get('form'))
             if key not in laid:
-                ys, xs = np.nonzero(np.array(p['im'])[..., 3] > 120)
-                up = (p['im'].height - ys) * short
-                laid[key] = np.unique(np.concatenate([np.stack([xs + (up + o) * kx, (up + o) * ky], 1).astype(int) for o in (0, 0.5)]), axis=0)
-            x, y = laid[key][:, 0] + p['pos'][0], laid[key][:, 1] + p['base'] - 2
-            ok = (x >= 0) & (x < self.w) & (y >= 0) & (y < self.h)
-            m[y[ok], x[ok]] = True
+                laid[key] = _box_shadow(p['im'], *p['box'], k) if 'box' in p else _shadow(p['im'], up, p['form'], k)
+            s, ox, oy = laid[key]
+            x, y = p['pos'][0] + ox, base + oy
+            x0, y0, x1, y1 = max(0, x), max(0, y), min(self.w, x + s.shape[1]), min(self.h, y + s.shape[0])
+            if x0 < x1 and y0 < y1:
+                here = m[y0:y1, x0:x1]
+                np.maximum(here, s[y0 - y:y1 - y, x0 - x:x1 - x], out=here)
         if self.face.any():                                                      # the hills cast one, too
             f = self.face & ~self.road
-            for i in range(1, int(26 * short)):
-                m[int(i * ky):, int(i * kx):] |= np.roll(f, 0, 0)[:self.h - int(i * ky), :self.w - int(i * kx)]
-            m &= ~f
-        m = ndimage.binary_closing(m, iterations=1) & ~self.solid
-        return one_bit(m)
+            for y in range(1, int(45 * (k - BACK)) + 1):
+                here = m[y:]
+                np.maximum(here, f[:-y] * np.uint8(2 if y < 3 else 1), out=here)
+            m[f] = 0
+        m[ndimage.binary_closing(m > 0, iterations=1) & (m == 0)] = 1
+        m[(m == 1) & ~ndimage.binary_opening(m > 0, iterations=2)] = 3
+        m[self.solid] = 0
+        im = Image.fromarray(m, 'P')
+        im.putpalette([0, 0, 0] + [255] * 9)
+        im.info['transparency'] = bytes([0, 120, 153, 87])
+        return im
 
     def lit(self):
         """The panes that are alight at night, in lamplight, and only where nothing stands before them."""
@@ -485,12 +521,84 @@ def pack(ims, wide=1024):
 PIECE = 1024, 960                                        # px: the ground is cut into pieces of this size; the game holds only the ones in view
 
 
-def one_bit(m):
-    """A mask as a picture: white and nothing."""
-    im = Image.fromarray(m.astype(np.uint8), 'P')
-    im.putpalette([0, 0, 0, 255, 255, 255])
-    im.info['transparency'] = 0
-    return im
+def _runs(row, gap):
+    """[from, to) of each stretch of a row, small gaps closed."""
+    xs = np.nonzero(row)[0]
+    if not len(xs):
+        return []
+    cut_ = np.nonzero(np.diff(xs) > gap)[0]
+    return list(zip([xs[0], *xs[cut_ + 1]], [*(xs[cut_] + 1), xs[-1] + 1]))
+
+
+BACK = 0.09                                                                      # of its height: so far each shadow lies back under what throws it
+
+
+def _shadow(im, up, form, k):
+    """The shadow of one thing: a mask, and where its corner lies from the left edge of the picture and from the foot. `form`: 'round' (a tree, a barrel), 'flat'
+    (a fence, washing), or how many px deep it is (a crate, a stall)."""
+    a = np.array(im)[..., 3] > 120
+    h, w = a.shape
+    small = h + up <= 17                                                         # grass and flowers: their blades, not a blot
+    rows = [(up + h - 1 - r, _runs(a[r], 1 if small else 4)) for r in range(h - 1, -1, -1)]              # how high, and what is there: the lowest first
+    wide = [max((e - l for l, e in q), default=0) for _, q in rows]
+    lean = (h + up) * BACK
+    back = int(lean) + (int(w * 0.35) + 8 if form == 'round' else 6 if form == 'flat' else form + 3)
+    m = np.zeros((back + int((h + up) * k + w * 0.35) + 8, w + 10), np.uint8)
+    Y, X = np.mgrid[0:m.shape[0], 0:m.shape[1]]
+    Y, X = Y + 0.5 - back, X + 0.5 - 4                                           # from the foot, from the left edge
+
+    def pool(x, y, rx, ry, tone=1):
+        m[np.hypot((X - x) / rx, (Y - y) / ry) < 1] = tone
+    if form == 'round' and h + up > 40 and max(wide) >= 24 and max(wide) > max(wide[:8]) * 2:            # a crown on its trunk: a flat pool of leaves
+        high, x = np.mean([(u, (q[0][0] + q[-1][1]) / 2) for (u, q), n in zip(rows, wide) if n > max(wide) / 2], 0)
+        rx, ry, y = max(wide) * 0.46, max(wide) * (0.12 + 0.4 * k), high * (k * 0.55 - 0.19)             # (the trunk stands in its front half)
+        pool(x, y, rx * 0.94, ry * 0.90)
+        rng = np.random.default_rng(w * 31 + h)
+        n = int(math.pi * math.sqrt(2 * (rx * rx + ry * ry)) / 6)
+        for i in range(n):
+            t, s = (i + rng.uniform(-0.25, 0.25)) / n * 2 * math.pi, rng.uniform(2.6, 4.4)
+            pool(x + rx * 0.92 * math.cos(t), y + ry * 0.86 * math.sin(t), s, s * 0.62)
+        l, e = rows[0][1][0]
+        pool((l + e) / 2, 0, (e - l) / 2 + 3, 3, 2)
+        return m, -4, -back
+    low = [n for n in wide[:min(14, int(h * 0.3) + 1)] if n]
+    lift = 1.0 if form != 'round' or small or not low else min(9.0, max(low) * 0.19)          # a round foot: its middle lies behind its lowest pixel
+    for u, q in rows:
+        for l, e in q:
+            near = u < 5 and not small
+            sy = back + u * k - (0 if near else lean)
+            if form == 'round':
+                rx, cy = (e - l) / 2, sy - lift
+                ry = max(0.7, rx * (0.2 if small else 0.38))
+                for y in range(math.ceil(cy - ry), math.floor(cy + ry) + 1):
+                    half = rx * math.sqrt(max(0.0, 1 - ((y - cy) / ry) ** 2))
+                    m[y, int(4 + l + rx - half + 0.5):int(4 + l + rx + half + 0.5)] |= 1
+                    if near:
+                        m[y:y + 2, int(4 + l + rx - half) - 1:int(4 + l + rx + half) + 2] = 2
+            else:
+                deep = 2 if form == 'flat' else form
+                m[int(sy) - deep:int(sy) + 1, 4 + l:4 + e] |= 1
+                if near:
+                    m[int(sy) - deep:int(sy) + 2, 3 + l:5 + e] = 2
+    m[m == 3] = 2
+    return m, -4, -back
+
+
+def _box_shadow(im, deep, high, k):
+    """The shadow of a house or a wall, `deep` on the ground: every column of its picture throws its own, so that a gable's ends in a point. `high`: one height
+    for all of them (a wall, of which we see the walk as well), or 0."""
+    a = np.array(im)[..., 3] > 120
+    h, w = a.shape
+    top = np.where(a.any(0), np.argmax(a, 0), h)
+    foot = ndimage.maximum_filter1d(np.where(a.any(0), h - np.argmax(a[::-1], 0), 0), 17)       # (under the eaves: where the wall beside them stands)
+    far = foot - h + np.round((k - BACK) * np.full(w, high) if high else (k * 0.85 - BACK) * (foot - top)).astype(int)
+    m = np.zeros((deep + max(0, int(far.max())) + 4, w + 8), np.uint8)
+    y = np.arange(m.shape[0])[:, None] - deep
+    m[:, 4:4 + w][y < far] = 1
+    m[:, 4:4 + w][(abs(y - foot + h) <= 1) & (y < far)] = 2
+    if high:                                                                     # a wall that runs away from us: a hand's breadth on both its sides
+        m[:deep, 1:7 + w] = np.maximum(m[:deep, 1:7 + w], 1)
+    return m, -4, -deep
 
 
 def few(im):
@@ -512,7 +620,7 @@ def cut(im, mid, layer):
                     os.remove(path)
                 continue
             if 'transparency' in im.info:
-                p.save(path, transparency=0, optimize=True)
+                p.save(path, transparency=im.info['transparency'], optimize=True)
             else:
                 p.save(path, optimize=True)
             got.append(f'{i}-{j}')
@@ -527,7 +635,7 @@ WEATHERS = {'clear': {'mul': [1, 1, 1], 'add': [0, 0, 0], 'grey': 0}, 'rain': {'
 
 
 def sky_tiles(size=512):
-    """What drifts over every map: the shadows of clouds and the banks of fog, both without a seam (one is laid beside the other)."""
+    """What drifts over every map: banks of fog, without a seam (one is laid beside the other)."""
     os.makedirs(out('sprites', 'overworld', 'sky'), exist_ok=True)
 
     def soft(seed, *waves):
@@ -537,8 +645,6 @@ def sky_tiles(size=512):
             g = ndimage.gaussian_filter(n, (sy, sx), mode='wrap')
             total = total + g / g.std() * much
         return total
-    c = soft(3, ((34, 46), 1), ((10, 14), 0.24))
-    one_bit(c > np.percentile(c, 74)).save(out('sprites', 'overworld', 'sky', 'clouds.png'), transparency=0, optimize=True)
     f = soft(8, ((20, 70), 1), ((6, 20), 0.30))
     steps = np.zeros((size, size), np.uint8)
     for least in (45, 65, 82):
@@ -586,7 +692,77 @@ def small(land, ground, mid):
     a[land.water & ~land.face], a[deep] = rgb(land.WATER[3]), rgb(land.WATER[1])
     a = Image.fromarray(a)
     a.resize((land.w // 16, land.h // 16), Image.BOX).save(out('sprites', 'overworld', mid, 'small.png'), optimize=True)
-    a.resize((land.w // 10, land.h // 10), Image.BOX).quantize(200, dither=Image.Dither.NONE).save(out('sprites', 'overworld', mid, 'map.png'), optimize=True)      # the game's map screen
+    a.resize((512, land.h * 512 // land.w), Image.BOX).quantize(200, dither=Image.Dither.NONE).save(out('sprites', 'overworld', mid, 'map.png'), optimize=True)      # the game's map screen
+
+
+class Paths:
+    """The way from one place to another for somebody who lives there: round everything, and by the streets rather than over the grass."""
+    CELL = 4
+
+    def __init__(self, land, free):
+        c = self.CELL
+        self.free, self.none = free, []
+        h, w = land.h // c, land.w // c
+        cut = lambda m: m[:h * c, :w * c].reshape(h, c, w, c)
+        street = cut(land.road | land.cobble).mean((1, 3)) > 0.5
+        is_open = cut(free).all((1, 3))
+        parts, _ = ndimage.label(is_open)                # only what hangs together with the rest of the land
+        self.open = parts == np.bincount(parts[is_open]).argmax()
+        self.near = ndimage.distance_transform_edt(~self.open, return_distances=False, return_indices=True)
+        self.cost = np.where(street, 1.0, 2.6)
+        self.shape = h, w
+
+    def cell(self, p):
+        y, x = min(self.shape[0] - 1, max(0, int(p[1]) // self.CELL)), min(self.shape[1] - 1, max(0, int(p[0]) // self.CELL))
+        return int(self.near[0][y, x]), int(self.near[1][y, x])
+
+    def at(self, p):
+        """The spot nearest to p that one can walk to."""
+        y, x = self.cell(p)
+        return list(p[:2]) if (y, x) == (int(p[1]) // self.CELL, int(p[0]) // self.CELL) else [x * self.CELL + self.CELL // 2, y * self.CELL + self.CELL // 2]
+
+    def find(self, a, b):
+        import heapq
+        c, (h, w) = self.CELL, self.shape
+        s, e = self.cell(a), self.cell(b)
+        far = lambda q: math.hypot(q[0] - e[0], q[1] - e[1])
+        heap, cost, came = [(far(s), s)], {s: 0.0}, {}
+        while heap:
+            _, q = heapq.heappop(heap)
+            if q == e:
+                break
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    n = q[0] + dy, q[1] + dx
+                    if (dy or dx) and 0 <= n[0] < h and 0 <= n[1] < w and self.open[n] and self.open[q[0], n[1]] and self.open[n[0], q[1]]:
+                        k = cost[q] + self.cost[n] * math.hypot(dy, dx)
+                        if k < cost.get(n, 1e9):
+                            cost[n], came[n] = k, q
+                            heapq.heappush(heap, (k + far(n), n))
+        if e not in cost:
+            self.none.append(f'no way from {a} to {b}')
+            return [list(a), list(b)]
+        q, line = e, [e]
+        while q != s:
+            q = came[q]
+            line.append(q)
+        line = line[::-1]
+        got, i = [line[0]], 0                            # corners only: as far ahead as one sees over ground that is no worse
+        while i < len(line) - 1:
+            j = min(len(line) - 1, i + 60)
+            while j > i + 1 and not self._clear(line[i], line[j], max(self.cost[q] for q in line[i:j + 1])):
+                j -= 1
+            got.append(line[j])
+            i = j
+        return [list(a)] + [[x * c + c // 2, y * c + c // 2] for y, x in got[1:-1]] + [list(b)]
+
+    def _clear(self, a, b, worst):
+        n = int(max(abs(a[0] - b[0]), abs(a[1] - b[1])) * 2)
+        for i in range(n + 1):
+            q = round(a[0] + (b[0] - a[0]) * i / n), round(a[1] + (b[1] - a[1]) * i / n)
+            if not self.open[q] or self.cost[q] > worst:
+                return False
+        return True
 
 
 def settle(land, blocks, extra):
@@ -599,8 +775,9 @@ def settle(land, blocks, extra):
     free = ndimage.binary_erosion(free, iterations=9)
     near = ndimage.distance_transform_edt(~free, return_distances=False, return_indices=True)
     moved = []
+    paths = Paths(land, free)
 
-    def at(p, what=None):
+    def at(p, what=None):                                # (`near` is what it says when it is asked)
         x, y = min(land.w - 1, max(0, int(p[0]))), min(land.h - 1, max(0, int(p[1])))
         q = [int(near[1][y, x]), int(near[0][y, x])]
         if what and math.dist(q, (x, y)) > 1:
@@ -614,10 +791,30 @@ def settle(land, blocks, extra):
     for c in extra['chests']:
         c['pos'] = at(c['pos'], 'a chest')
     for c in extra['people']:
-        c['pos'] = at(c['pos'], c['sheet'].split('/')[-1][:-4])
+        if 'pos' in c:
+            c['pos'] = at(c['pos'], c['sheet'].split('/')[-1])
+        if 'stops' in c:                                 # his round: from stop to stop and back to the first, by the streets
+            planned = c.pop('stops')
+            stops = [(*paths.at(s), *s[2:]) for s in planned]
+            for s, q in zip(planned, stops):
+                if math.dist(s[:2], q[:2]) > 14:
+                    moved.append(f"{c['sheet'].split('/')[-1][:-4]} {s[:2]} {math.dist(s[:2], q[:2]):.0f} px")
+            c['way'] = []
+            for a, b in zip(stops, stops[1:] + stops[:1]):
+                c['way'] += [[a[0], a[1], a[2] if len(a) > 2 else 2500, a[3] if len(a) > 3 else 'down'], *[[x, y, 0] for x, y in paths.find(a[:2], b[:2])[1:-1]]]
+            c['pos'] = list(stops[0][:2])
+    if paths.none:
+        raise SystemExit('\n'.join(paths.none))
+    for c in extra.get('beasts', []):
+        if not c.get('swims'):
+            c['at'] = at(c['at'])
     for c in extra['lairs']:
         c['at'] = at(c['at'], c['boss'])
+    both = free.copy()                                   # by a post there is room for whoever travels to it (RegionMap sets him down 26 px below)
+    both[:-26] &= free[26:]
+    near = ndimage.distance_transform_edt(~both, return_distances=False, return_indices=True)
     extra['posts'] = [at(p, 'a post') for p in extra['posts']]
+    near = ndimage.distance_transform_edt(~free, return_distances=False, return_indices=True)
     extra['spawns'] = {k: at(p, k) for k, p in extra['spawns'].items()}
     return moved
 
@@ -630,13 +827,16 @@ def bake(mid, name, land, sky, extra):
     from maps import ground as painter
     painter.edges(land)
     say('the edges')
+    blocks = land.blocks + land.ground_blocks()              # first, for a plan that nobody can walk in need not be painted
+    moved = settle(land, blocks, extra)
+    say('who lives there, and the ways they take')
     # the layers don't depend on each other: each is drawn and cut by a process of its own, which has all of the land as it is now
     def in_summer():
         g = land.paint()
         small(land, g, mid)
         return few(g)
 
-    jobs = {'ground': in_summer, 'snow': lambda: few(land.paint(True)), 'shade-day': lambda: land.shade(0.30, 0.10, 0.75), 'shade-afternoon': lambda: land.shade(0.95, 0.14, 1.0),
+    jobs = {'ground': in_summer, 'snow': lambda: few(land.paint(True)), 'shade-day': lambda: land.shade(0.20), 'shade-afternoon': lambda: land.shade(0.38),
             'lit': land.lit, 'wet': land.wet, 'water': land.water_map}
     mp = multiprocessing.get_context('fork')
     done = mp.Queue()
@@ -677,14 +877,12 @@ def bake(mid, name, land, sky, extra):
     for p in hands:
         p.join()
     say('snow, shadows, lamps and water')
-    blocks = land.blocks + land.ground_blocks()
-    moved = settle(land, blocks, extra)
     d = {'id': mid, 'name': name, 'size': [land.w, land.h], 'piece': list(PIECE), 'layers': layers, 'props_sheet': f'overworld/{mid}/props.png',
          'props_snow': f'overworld/{mid}/props-snow.png', 'water_colours': land.WATER,
          'kinds': [at[i] for i in range(len(ims))],         # each picture's place on the sheet
          'things': [[q['i'], q['pos'][0], q['pos'][1], q['base']] for q in sorted(land.props, key=lambda q: q['base']) if 'when' not in q],
          'doors': [{'thing': [q['i'], q['pos'][0], q['pos'][1], q['base']], 'when': q['when'], 'block': b} for q, b in land.doors],
-         'blocks': blocks, 'lamps': land.lamps, 'small': f'overworld/{mid}/small.png',
+         'moving': sorted(land.moving, key=lambda q: q['base']), 'blocks': blocks, 'lamps': land.lamps, 'small': f'overworld/{mid}/small.png',
          'sky': {**sky, 'times': TIMES, 'weathers': WEATHERS},
          'source': 'CraftPix packs, laid out for this map; licence: use in the game, no raw files'}
     d.update(extra)

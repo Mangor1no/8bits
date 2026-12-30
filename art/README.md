@@ -37,12 +37,15 @@ props as palette rows (dusk, blue hour, night, dawn) in OKLab with lamplit windo
 **Extras** (`build.py extras`, `src/builders/extras.py`): the rune circle, the title's parallax layers, the bag's
 frame and icons, the potion bottle, the sprite-stacked boat, laundry, the spider, birds and fish.
 
-**The huge maps** (`scripts/art maps`, `src/builders/map_assets.py`, `src/maps/`; about 40 s a map): `wickhaven.py` is the plan of one region:
-terraces, water, ways, houses, fields and landmarks are placed by hand; the woods between them are filled by rules. `ground.py` paints
+**The huge maps** (`scripts/art maps`, `src/builders/map_assets.py`, `src/maps/`; about 60 s a map): `wickhaven.py` is the plan of one region:
+terraces, water, ways, houses, fields, landmarks and everybody's round are placed by hand; the woods between them and the green in town are
+filled by rules. `houses.py` puts houses of any size together (walls, frames, roofs, gables, wings, chimneys, their own shadows) from drawn textures and
+the packs' windows and doors; `life.py` draws what moves (smoke, washing, bunting, flags, the wheel, animals, bubbles: `sprites/overworld/life.png`). `ground.py` paints
 grass, earth, cobbles, cliffs, stairs and banks, once in summer's colours and once in winter's; `flora.py` draws trees, bushes and stones;
 `pieces.py` cuts and recolours what comes from the packs; `kit.py` holds the land and bakes it into `sprites/overworld/<id>.json` and
 `sprites/overworld/<id>/`: ground, snow, shadows, lit windows, puddles and the water's depth in pieces of 1024 x 960, all things on one sheet.
-The light of each time and weather is a row of numbers in the json (`sky`).
+The light of each time and weather is a row of numbers in the json (`sky`). Shadows: `Land.shade` in `kit.py`. Each thing has a body (`form`: round, flat, or so
+many px deep; `box` for a house or a wall), and its shadow falls straight towards the viewer.
 
 **The region areas**, still small (`build.py regions`, `src/builders/regions.py`): a first area for each region (and the three
 special ones: Concord in sepia, Wickhaven at Night, the Heart of Night), built from
@@ -227,6 +230,7 @@ Nothing new is made there any more. Ten small sheets from there are still played
 | `props/` | `dummy.py` | The training dummy |
 | `cast/` | `companions.py` | The companions, on the hero's skeleton and actions |
 | | `npc.py` | Townsfolk on the same skeleton (idle, walk, talk); Wickhaven's people |
+| | `wickfolk.py` | The nineteen who fill Wickhaven's streets, from the parts of `npc.py` and three heads of their own |
 | | `beasts.py` | Animals and riders: Flick, Biscuit, Truffle, Sal, Old Mother Oak |
 | | `cleansed.py` | The cleansed creatures: those drawn by hand: Old Grumbles, the Marshmother, the Forge Warden, Ember |
 | `cast/regions/` | `mossback.py`, `saltmere.py`, `frostpeak.py`, `embermines.py`, `sylvanreach.py`, `aldric.py` | Each region's people and rides |

@@ -46,10 +46,19 @@ def leaves():
     return got
 
 
+def _walls(*box):
+    """The chapel yard's stones, without the weeds in their joints: some single green pixels that would be a dotted line on a high wall."""
+    g = np.array(tiled('chapel', ['Floor', 'Grass_Walls']).crop(box))
+    weeds = (g[..., 1] > g[..., 2]) & (g[..., 1] > g[..., 0].astype(int) + 12) & (g[..., 3] > 0)
+    for y, x in zip(*np.nonzero(weeds)):
+        g[y, x] = g[y, x - 1] if x else g[y - 1, x]
+    return Image.fromarray(g, 'RGBA')
+
+
 def wall(wide, face=52):
     """A piece of the town's wall, seen from the town: the battlement and so much of its face. (The pack's own is 30 high: rows of its stones are laid
     again.)"""
-    src = tiled('chapel', ['Floor', 'Grass_Walls']).crop((134, 26, 326, 58))        # 192 wide: battlement 0..5, stones below
+    src = _walls(134, 26, 326, 58)                                               # 192 wide: battlement 0..5, stones below
     top, body = src.crop((0, 0, 192, 7)), src.crop((0, 7, 192, 31))
     one = Image.new('RGBA', (192, face))
     for y in range(7, face, 24):
@@ -65,14 +74,14 @@ def wall(wide, face=52):
     return im
 
 
-def _round(tex, wide, high, light=(1.16, 1.06, 0.94, 0.80, 0.66, 0.56)):
-    """A texture wrapped round a pillar: narrower towards its edges, lit from the left in hard steps."""
+def _round(tex, wide, high, light=(1.10, 1.06, 0.98, 0.88, 0.76, 0.64)):
+    """A texture wrapped round a pillar: narrower towards its edges, and darker there in hard steps."""
     t = np.array(tex.convert('RGBA'))
     a = np.zeros((high, wide, 4), np.uint8)
     for x in range(wide):
         u = (x + 0.5) / wide * 2 - 1
         col = int((math.asin(u) / math.pi + 0.5) * wide * 1.45) % t.shape[1]
-        k = light[min(5, int(abs((u + 0.45) / 1.45) * 5.99 if u > -0.45 else (-0.45 - u) * 4))]
+        k = light[int(abs(u) * 5.99)]
         c = t[np.arange(high) % t.shape[0], col].astype(float)
         c[:, 0] *= k
         c[:, 1] *= k
@@ -83,7 +92,7 @@ def _round(tex, wide, high, light=(1.16, 1.06, 0.94, 0.80, 0.66, 0.56)):
 
 
 def _stones():
-    return tiled('chapel', ['Floor', 'Grass_Walls']).crop((150, 34, 246, 58))
+    return _walls(150, 34, 246, 58)
 
 
 def keepers_tower():
@@ -150,6 +159,18 @@ def keepers_tower():
         box(wx, wy, wx + 2, wy + 10, glass[2])
         box(wx, wy + 4, wx + 5, wy + 5, dark)
         box(wx - 2, wy + 11, wx + 7, wy + 12, pale)
+    return im
+
+
+def tower(high=94):
+    """A tower of the wall, higher than the wall is (the pack's own is lower: rows of its stones are laid again)."""
+    t = trim(STREET(176, 6, 208, 80))
+    im = Image.new('RGBA', (t.width, high))
+    im.paste(t.crop((0, 0, t.width, 46)), (0, 0))
+    foot = t.height - 46
+    for y in range(46, high - foot, 22):
+        im.paste(t.crop((0, 40, t.width, 40 + min(22, high - foot - y))), (0, y))
+    im.paste(t.crop((0, 46, t.width, t.height)), (0, high - foot))
     return im
 
 
@@ -300,6 +321,11 @@ def bridge(deck):
         n.paste(im.crop((128, 0, 144, im.height)), (deck - 16, 0))
         return n
     return fit(whole), fit(rail)
+
+
+def guild():
+    """The guild hall of the pack without its sign: an inn, a school."""
+    return trim(tiled('guild-hall', ['House', 'Roof']))
 
 
 def town_hall():

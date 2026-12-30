@@ -1,6 +1,6 @@
 class_name RegionMap
 extends CanvasLayer
-## A huge map as a whole (its map.png, a pixel for ten): the hunting grounds with their level, the lairs, the lantern posts and Lio. Opened
+## A huge map as a whole (its map.png, 512 px wide): the hunting grounds with their level, the lairs, the lantern posts and Lio. Opened
 ## at a lantern post it also takes him to another one, lets him rest until the next time of the day, and leads to the other lands.
 ## The game waits behind it.
 
@@ -16,12 +16,14 @@ var picture: Texture2D
 var view: Control
 var buttons := []
 var told := ""
+var per := 10.0                                        # px of the land to one of the picture
 
 
 func _ready() -> void:
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	picture = Game.tex("overworld/%s/map.png" % region.area_id)
+	per = region.d["size"][0] / float(picture.get_width())
 	told = "Tap a lantern post to go there" if at_post else "The numbers are the levels of the hunting grounds"
 	var bg := ColorRect.new()
 	bg.color = Color8(0x12, 0x10, 0x17, 235)
@@ -53,16 +55,16 @@ func _draw_map() -> void:
 	var o := corner()
 	view.draw_texture(picture, o)
 	for g in region.grounds:
-		FX.draw_text(view, str(g["level"]), o + (g["at"] / 10.0).round() + Vector2(0, -8), INK if g["level"] <= Game.purse.level + 2 else Color8(0xFF, 0x8A, 0x7A), true)
+		FX.draw_text(view, str(g["level"]), o + (g["at"] / per).round() + Vector2(0, -8), INK if g["level"] <= Game.purse.level + 2 else Color8(0xFF, 0x8A, 0x7A), true)
 	for l in region.d["lairs"]:
-		_dot(o + (Vector2(l["at"][0], l["at"][1]) / 10.0).round(), 3, Color8(0xE8, 0x4A, 0x4A))
+		_dot(o + (Vector2(l["at"][0], l["at"][1]) / per).round(), 3, Color8(0xE8, 0x4A, 0x4A))
 	for p in region.d["posts"]:
-		var at := o + (Vector2(p[0], p[1]) / 10.0).round()
+		var at := o + (Vector2(p[0], p[1]) / per).round()
 		_dot(at, 3 if at_post else 2, GOLD)
 		if at_post:
 			buttons.append([Rect2(at - Vector2(11, 11), Vector2(22, 22)), Vector2(p[0], p[1])])
 	if (Game.now() / 300) % 3 != 0:
-		_dot(o + (region.hero.global_position / 10.0).round(), 2, Color.WHITE)
+		_dot(o + (region.hero.global_position / per).round(), 2, Color.WHITE)
 	var mid := roundf(Game.view().x / 2.0)
 	FX.draw_text(view, told, Vector2(mid, maxf(4.0, o.y - 18)), GOLD, true)
 	var foot := minf(o.y + picture.get_height() + 7, Game.view().y - 26)

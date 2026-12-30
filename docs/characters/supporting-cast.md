@@ -112,6 +112,27 @@
 **Palette.** Coat `#5A6E8C` / `#C46A3A` / `#6FAF5A` patches · Hat `#E0C27A` · Pins `#7FE0F0` · Skin `#D49070`
 **Rule.** Marlo never appears in story scenes and is never part of a quest. His cart is always in the same spot. When the gate reopens he stays anyway: *"Best customers in the valley. Well. Customer."*
 
+### The townsfolk
+Nineteen who have no part in the story; they fill Wickhaven's streets, each with a round of their own by the hours and two lines for Lio
+(`art/src/cast/wickfolk.py`, their rounds in `folk()` of `art/src/maps/wickhaven.py`).
+
+| Who | What they do | Says |
+|---|---|---|
+| **Nell** | washes; out only in dry weather | "Sheets by morning, socks by noon." |
+| **Dora** | sells flowers | "Red ones for luck. You look like you need two." |
+| **Bess** | keeps the Lantern Inn, day and night | "The Lantern Inn never puts its lantern out." |
+| **Lina** | tailor | "That cloak has more holes than cloak." |
+| **Greta**, **Abel** | two old ones by the fountain | "She tells it differently every time." |
+| **Ada** | keeps the chapel | "I ring for whoever is still on the road." |
+| **Wat** | carpenter; at the inn by night | "Nine wolves, I tell you!" |
+| **Corin** | miller | "Hear that wheel? That is supper." |
+| **Fenn** | fishes in the river, always | "Caught a boot yesterday. Left foot. You?" |
+| **Jory** | porter | "Uphill both ways, I tell you." |
+| **Odo** | farmer with too many cabbages | "Cabbages! I have so many cabbages." |
+| **Perrin** | brings the letters, round the whole town | "Every door in town, twice a day." |
+| **Ansel**, **Britt** | guards of the west and the east gate | "All quiet. I hate quiet." |
+| **Tansy**, **Robin**, **Milo**, **Poppy** | children | "Why am I always the Night?" |
+
 ### Elise *(memory)*
 | | |
 |---|---|

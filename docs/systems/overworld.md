@@ -86,20 +86,28 @@ In a fight the menu buttons make way for the combat buttons (joystick, attack, L
 - **Beacon sites:** the climax location of each race's arc.
 
 ### Huge maps (since 2026-12-30)
-A region is one map of **5120 x 2880 px**, 64 screens, made for exploring and for farming gold, XP and items. Wickhaven is the first
+A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring and for farming gold, XP and items. Wickhaven is the first
 (chapters 1 to 3); the other areas are still small (960 x 480) until their turn comes.
 
 - **Three times of day**: day, afternoon, night. In the afternoon the light is golden and the shadows are long; at night the lamps and
   windows are lit and each lamp clears a pool in the dark.
-- **Five weathers**: clear (cloud shadows and seeds by day, fireflies by night), rain (puddles), snow (ground, trees and roofs white), fog
+- **Five weathers**: clear (seeds by day, fireflies by night), rain (puddles), snow (ground, trees and roofs white), fog
   and storm. Every weather goes with every time. Each map has its own forecast; Wickhaven's is clear, rain, snow.
-- **Hunting grounds**: Wickhaven has 19, level 1 near the gate to level 14 in the far corners, each a named place with its own shadows.
+- **Hunting grounds**: Wickhaven has 21, level 1 near the gate to level 14 in the far corners, each a named place with its own shadows.
   Unlike a nest, a hunting ground fills up again: a fallen shadow is back after 25 seconds, once Lio is 130 px away from its place.
   It leaves 5 x g(level) gold, XP (8 x level^0.6 x g(level), less for one more than two levels below him) and, 12 % of the time, a
   thing for the bag; at night half as much again. Each level is worth 12 % in strength on both sides.
 - **The days go by** while he is out: 4 minutes of day, 3 of afternoon, 4 of night. At a lantern post he can rest until the next one.
 - **Chests** fill up again every morning.
-- **The gate of Wickhaven** stands open by day and in the afternoon and is shut at night, when Sal talks through her window.
+- **The great gate of Wickhaven**, in the south, stands open by day and in the afternoon and is shut at night, when Sal talks through her
+  window. The two gates on the road, west and east, are only watched, so the way out to the hunting grounds is open at every hour.
+- **The town lives.** Wickhaven itself is 2260 x 1390 px: streets that wind, a curved wall, 57 houses of which no two are alike, a market
+  place, a mill, a chapel on its hill, a green with a pond, gardens. Some thirty people are about by the hours: they walk their rounds, stand
+  and talk, sit in front of the inn at night, stay in when it rains, and speak to Lio when he comes near (two lines each). Children run
+  about the green; hens, sheep, cats, ducks and doves have places of their own, and the doves fly up. Chimneys smoke, washing hangs out in dry
+  weather, the mill's wheel turns. Nobody appears or vanishes while he can see it.
+- **Everything throws a light shadow, straight towards the viewer**, never to a side: a house its own outline, a tree a leafy pool that lies
+  mostly behind its trunk; short by day, longer in the afternoon. A thing that hangs shows what it hangs from: flags on a rod or between two poles, washing between two posts.
 
 ### Map list
 

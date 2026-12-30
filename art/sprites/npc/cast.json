@@ -669,6 +669,690 @@
    }
   },
   {
+   "name": "Nell",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/nell.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Dora",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/dora.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Bess",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/bess.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Lina",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/lina.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Greta",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/greta.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Ada",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/ada.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Wat",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/wat.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Corin",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/corin.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Fenn",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/fenn.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Jory",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/jory.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Odo",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/odo.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Perrin",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/perrin.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Abel",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/abel.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Ansel",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/ansel.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Britt",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/britt.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Tansy",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/tansy.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Robin",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/robin.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Milo",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/milo.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Poppy",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/poppy.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
    "name": "Pip",
    "region": "wickhaven",
    "sheet": "npc/wickhaven/pip.png",

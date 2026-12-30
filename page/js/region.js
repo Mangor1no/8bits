@@ -74,10 +74,59 @@ function buildRegion(d) {
     live.push({ kind: 'foe', S, id: kind, x, y, way: Math.atan2(q.at[1] - y, q.at[0] - x) + (hash01(i + x) - 0.5) * 1.6, far: 16 + hash01(i + y) * 14, phase: hash01(q.at[1] * 3 + i) * 7000,
       name: `${titled(kind)}, level ${q.level}`, go: FOES.some(f => f.id === kind) ? mapGo('foes', () => selectFoe(kind)) : mapGo('chars', () => selectChar('shadow-' + kind)) });
   }
-  for (const p of (d.people || []).map(mapPerson)) live.push({ kind: 'person', p, x: p.pos[0], y: p.pos[1], phase: hash01(p.pos[0]) * 2000, name: p.name, when: p.when, go: mapGo('chars', () => selectChar('npc-' + slug(p.name))) });
+  for (const p of (d.people || []).map(mapPerson)) live.push({ kind: 'person', p, x: p.pos[0], y: p.pos[1], round: p.way && roundOf(p), phase: hash01(p.pos[0]) * 2000, name: p.name, when: p.when, dry: p.dry, go: mapGo('chars', () => selectChar('npc-' + slug(p.name))) });
   for (const c of d.chests || []) live.push({ kind: 'chest', x: c.pos[0], y: c.pos[1], name: 'A chest' });
   for (const c of d.posts || []) live.push({ kind: 'post', x: c[0], y: c[1], name: 'Lantern post: travel from here' });
+  if (MAPS.life) {
+    for (const q of d.beasts || []) live.push({ kind: 'beast', q, x: q.at[0], y: q.at[1], phase: hash01(q.at[0] * 7 + q.at[1]) * 9000, when: q.when, dry: q.dry });
+    for (const q of d.moving || []) live.push({ kind: 'moving', q, x: q.at[0], y: q.at[1], foot: q.base, when: q.when, dry: q.dry });
+  }
   mapView.things = live;
+}
+// somebody's round: each corner of his way with the time at which he is there; back at the first one it begins again
+function roundOf(p) {
+  const at = []; let ms = 0;
+  p.way.forEach(([x, y, stay, dir], i) => {
+    at.push({ x, y, from: ms, to: ms + stay, dir }); ms += stay;
+    const n = p.way[(i + 1) % p.way.length]; ms += Math.hypot(n[0] - x, n[1] - y) / p.speed * 1000;
+  });
+  return { at, all: ms };
+}
+const way4 = (dx, dy) => Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
+function onRound(o, t) {
+  const { at, all } = o.round, q = (t + o.phase * 40) % all; let i = at.length - 1;
+  while (i > 0 && at[i].from > q) i--;
+  const a = at[i], b = at[(i + 1) % at.length];
+  if (q <= a.to) return { x: a.x, y: a.y, anim: 'idle', dir: a.dir || 'down' };
+  const f = (q - a.to) / ((i + 1 < at.length ? b.from : all) - a.to);
+  return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, anim: 'walk', dir: way4(b.x - a.x, b.y - a.y) };
+}
+// the animals: from one spot to the next and a look round there; butterflies never sit down; now and then the doves fly up, all of a flock at once
+const PACE = { hen: 17, rooster: 17, chick: 15, sheep: 10, duck: 9, dove: 11 };
+function strays(o, t) {
+  const { kind, r, at: [hx, hy] } = o.q, T = t + o.phase;
+  if (kind.startsWith('butterfly')) return { k: kind, x: hx + Math.sin(T / 1700) * r + Math.sin(T / 410) * 7, y: hy + Math.cos(T / 2300) * r * 0.6, up: 13 + Math.sin(T / 300) * 5, left: Math.cos(T / 1700) < 0 };
+  if (!r) return { k: kind, x: hx, y: hy, up: 0 };
+  if (kind === 'dove') {
+    const f = ((t + hash01(Math.round(hx / 90)) * 26000) % 26000) - 22000 - hash01(hx) * 260;
+    if (f > 0 && f < 3600) { const u = f / 3600, h = Math.sin(u * Math.PI); return { k: 'dove-fly', x: hx + Math.sin(u * Math.PI * 2) * 90, y: hy, up: h * 74, left: u > 0.25 && u < 0.75 }; }
+  }
+  const P = 5200 + hash01(hx) * 2600, n = Math.floor(T / P), spot = i => { const a = hash01(i * 3 + hx) * 6.283, d = Math.sqrt(hash01(i * 5 + hy)) * r; return [hx + Math.cos(a) * d, hy + Math.sin(a) * d * (kind === 'duck' ? 1 : 0.5)]; };
+  const [ax, ay] = spot(n - 1), [bx, by] = spot(n), need = Math.hypot(bx - ax, by - ay) / PACE[kind] * 1000, f = Math.min(1, (T % P) / Math.max(1, need));
+  return { k: f < 1 && MAPS.life[kind + '-walk'] ? kind + '-walk' : kind, x: ax + (bx - ax) * f, y: ay + (by - ay) * f, up: 0, left: bx < ax };
+}
+function drawPiece(g, k, x, y, t, left) {                              // a picture of life.png, its foot at x, y
+  const L = MAPS.life[k], im = img('overworld/life.png'); if (!ready(im)) return;
+  const [w, h] = L.size, sx = L.at[0] + Math.floor(t / L.ms) % L.frames * w; x = Math.round(x); y = Math.round(y);
+  if (!left) { g.drawImage(im, sx, L.at[1], w, h, x - L.foot[0], y - L.foot[1], w, h); return; }
+  g.save(); g.translate(x, 0); g.scale(-1, 1); g.drawImage(im, sx, L.at[1], w, h, -L.foot[0], y - L.foot[1], w, h); g.restore();
+}
+// what somebody has in mind, over the head for two seconds and a half; those in company oftener
+const MIND = ['note', 'heart', 'dots', 'laugh', 'bread', 'sun'];
+function mind(g, o, t) {
+  const q = o.now, every = o.p.chats ? 7000 : 19000, T = t + o.phase * 9, n = Math.floor(T / every);
+  if (!MAPS.life || q.anim === 'walk' || T % every > 2500 || !o.p.says) return;
+  drawPiece(g, 'says-' + MIND[Math.floor(hash01(n * 7 + o.x) * MIND.length)], q.x + 6, q.y - 31 - (T % every < 120 ? -2 : 0), 0);
 }
 const STROLL = [2600, 1300];                                          // ms: stands, walks
 function strolls(o, t) {
@@ -85,14 +134,20 @@ function strolls(o, t) {
   const step = o.S.anims.walk ? 'walk' : o.S.anims.run ? 'run' : 'idle', turn = back ? o.way + Math.PI : o.way;
   return { x: o.x + Math.cos(o.way) * o.far * k, y: o.y + Math.sin(o.way) * o.far * k * 0.6, anim: w < 0 ? 'idle' : step, dir: dir8((w < 0 && !back ? turn + Math.PI : turn) * 180 / Math.PI) };
 }
-function boxOf(o) { return o.kind === 'chest' ? [o.x - 12, o.y - 22, 24, 22] : o.kind === 'post' ? [o.x - 10, o.y - 35, 20, 35] : o.kind === 'person' ? [o.x - 9, o.y - 30, 18, 32] : [o.now.x - 12, o.now.y - 24, 24, 26]; }
+function boxOf(o) { return o.kind === 'chest' ? [o.x - 12, o.y - 22, 24, 22] : o.kind === 'post' ? [o.x - 10, o.y - 35, 20, 35] : o.kind === 'person' ? [o.now.x - 9, o.now.y - 30, 18, 32] : [o.now.x - 12, o.now.y - 24, 24, 26]; }
 function drawLive(g, o, t) {
   const R = MAPS.react || {};
   if (o.kind === 'post') drawPost(g, R.post, o.x, o.y, t);
   else if (o.kind === 'chest') { groundShadow(g, o.x, o.y, 9, 2.5); blit(g, R.chest.sheet, 0, 0, R.chest.cell, R.chest.cell, o.x - 16, o.y - 28); }
   else if (o.kind === 'person') {
-    const p = o.p;
-    groundShadow(g, o.x, o.y); drawChar(g, { fw: p.frame[0], fh: p.frame[1], ax: p.anchor[0], ay: p.anchor[1], dirs: p.dirs, anims: p.anims, sheet: p.sheet }, 'idle', p.dir || 'down', t + o.phase, o.x, o.y);
+    const p = o.p, q = o.now, talks = p.chats && q.anim === 'idle' && Math.floor((t + o.phase) / 3500) % 2 === 0;
+    groundShadow(g, q.x, q.y); drawChar(g, { fw: p.frame[0], fh: p.frame[1], ax: p.anchor[0], ay: p.anchor[1], dirs: p.dirs, anims: p.anims, sheet: p.sheet }, talks && p.anims.talk ? 'talk' : q.anim, q.dir, t + o.phase, q.x, q.y);
+    mind(g, o, t);
+  } else if (o.kind === 'moving') drawPiece(g, o.q.kind, o.x, o.y, t + o.q.phase);
+  else if (o.kind === 'beast') {
+    const q = o.now, small = !o.q.kind.startsWith('sheep');
+    if (o.q.kind !== 'duck') groundShadow(g, q.x, q.y, q.up ? 2.5 : small ? 4.5 : 9, q.up ? 1 : small ? 1.5 : 2.5);
+    drawPiece(g, q.k, q.x, q.y - q.up, t + o.phase, q.left);
   } else {
     const S = o.S;
     groundShadow(g, o.now.x, o.now.y); drawChar(g, { fw: S.cell, fh: S.cell, ax: S.anchor[0], ay: S.anchor[1], dirs: S.dirs, anims: S.anims, sheet: S.sheet }, o.now.anim, o.now.dir, t + o.phase, o.now.x, o.now.y);
@@ -117,6 +172,7 @@ function pieces(d, layer, fn) {
   return all;
 }
 // a layer's shape, in one colour, laid over the view
+const FOOT_SHADE = '#8c86ae';                                          // the shade right at the foot of things; further out, and more so under thin things, the pictures let light through
 function stencil(g, draw, col, mode, alpha) {
   const { c, g: s } = RV.a;
   s.globalCompositeOperation = 'source-over'; s.clearRect(0, 0, VW, VH); draw(s);
@@ -251,12 +307,15 @@ function regionFrame(t) {
     stencil(g, s => pieces(d, 'wet', (im, x, y) => s.drawImage(im, x, y)), '#3c4a78', 'source-over', 0.55);
     stencil(g, s => pieces(d, 'wet', (im, x, y) => { s.drawImage(im, x, y); s.globalCompositeOperation = 'destination-in'; s.drawImage(im, x, y + 1); s.globalCompositeOperation = 'source-over'; }), '#7f9ccc', 'source-over', 0.6);
   }
-  stencil(g, s => pieces(d, time === 'afternoon' ? 'shade-afternoon' : 'shade-day', (im, x, y) => s.drawImage(im, x, y)), SHADOW_SHADE, 'multiply', sky === 'clear' && time !== 'night' ? 1 : snow ? 0.7 : 0.5);
+  stencil(g, s => pieces(d, time === 'afternoon' ? 'shade-afternoon' : 'shade-day', (im, x, y) => s.drawImage(im, x, y)), FOOT_SHADE, 'multiply', sky === 'clear' && time !== 'night' ? 1 : snow ? 0.75 : 0.6);
   // all that stands there, on its base line
   const K = d.kinds, T = d.things, sheet = img(snow ? d.props_snow : d.props_sheet), live = mapView.things, now = [];
   for (const o of live) {
-    if ((o.kind === 'person' && !$('mapPeople').checked) || (o.kind === 'foe' && !$('mapFoes').checked) || (o.when && !o.when.includes(time))) { o.box = null; continue; }
+    if ((o.kind === 'person' && !$('mapPeople').checked) || (o.kind === 'foe' && !$('mapFoes').checked) || (o.when && !o.when.includes(time)) || (o.dry && (sky === 'rain' || sky === 'storm' || sky === 'snow'))) { o.box = null; continue; }
+    if (o.round) { o.now = onRound(o, t); o.x = o.now.x; o.y = o.now.y; } else if (o.kind === 'person') o.now = { x: o.x, y: o.y, anim: 'idle', dir: o.p.dir || 'down' };
     if (Math.abs(o.x - cx - VW / 2) > VW / 2 + 90 || Math.abs(o.y - cy - VH / 2) > VH / 2 + 90) { o.box = null; continue; }
+    if (o.kind === 'moving') { now.push([o.foot, o]); continue; }
+    if (o.kind === 'beast') { o.now = strays(o, t); now.push([o.now.y, o]); continue; }
     if (o.kind === 'foe') o.now = strolls(o, t);
     o.box = boxOf(o); now.push([o.now ? o.now.y : o.y, o]);
   }
@@ -269,7 +328,6 @@ function regionFrame(t) {
   for (let i = lo; i < T.length && T[i][3] < cy + VH + 220; i++) { while (k < now.length && now[k][0] <= T[i][3]) put(now[k++][1]); thing(T[i]); }
   while (k < now.length) put(now[k++][1]);
   // the light
-  if (sky === 'clear' && time !== 'night') stencil(g, s => tiles(s, 'overworld/sky/clouds.png', cx + t * 0.012, cy + t * 0.004), '#a8a4cc', 'multiply', 0.65);
   const L = lightOf(d, time, sky);
   if (L.grey) { g.save(); g.globalCompositeOperation = 'saturation'; g.globalAlpha = L.grey; g.fillStyle = '#808080'; g.fillRect(0, 0, VW, VH); g.restore(); }
   g.save(); g.globalCompositeOperation = 'multiply'; g.drawImage(RV.light.c, 0, 0); g.globalCompositeOperation = 'lighter'; g.fillStyle = rgb(L.add); g.fillRect(0, 0, VW, VH); g.restore();
