@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-page="62">
+<html lang="en" data-page="63">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -213,11 +213,12 @@
     <div class="pick" id="maplist"></div>
     <div class="live">
       <div class="stage">
-        <canvas id="mapCanvas" role="img" aria-label="The map"></canvas>
+        <canvas id="mapCanvas" width="640" height="360" tabindex="0" role="img" aria-label="The map: drag it or use the arrow keys"></canvas>
         <p class="status" id="mapInfo"></p>
       </div>
       <div class="card">
         <div id="mapHead"></div>
+        <canvas id="mapSmall" width="320" height="180" role="img" aria-label="The whole map: click to go there"></canvas>
         <div class="checks">
           <label class="check"><input type="checkbox" id="mapPeople" checked> People</label>
           <label class="check"><input type="checkbox" id="mapFoes" checked> Shadows</label>
@@ -226,6 +227,7 @@
           <label class="check"><input type="checkbox" id="mapWeather" checked> Weather</label>
           <label class="check"><input type="checkbox" id="mapBlocks"> Walls and exits</label>
           <label id="mapTimeL">Time <select id="mapTime"></select></label>
+          <label id="mapSkyL">Sky <select id="mapSky"></select></label>
         </div>
         <div id="mapcard"></div>
       </div>
@@ -255,7 +257,7 @@ fetch('art/previews/page-data.js?' + Date.now(), { method: 'HEAD', cache: 'no-st
       old.after(css);
     }
     const page = ['core', 'hero', 'combat-engine', 'combat-fox', 'combat-stars', 'combat-volt', 'combat-forge', 'combat-titan', 'combat-arts', 'combat-loop', 'combat-shadows', 'combat-mobs', 'combat-bosses', 'combat-mirrors',
-      'pip-shadows', 'combat-bedtime', 'combat-caravan', 'combat-siren', 'combat-wyrm', 'combat-troll', 'combat-warden', 'combat-knight', 'combat-scorpion', 'combat-golem', 'combat-drake', 'combat-echo', 'combat-vanguard', 'combat-despair', 'combat-thornwall', 'combat-codex', 'combat-gate', 'combat-doubt', 'combat-colossus', 'combat-herald', 'combat-council', 'combat-bargain', 'combat-throne', 'boss-data', 'combat-draw', 'ui', 'arts-tab', 'foes-tab', 'characters', 'maps', 'gallery', 'main'];
+      'pip-shadows', 'combat-bedtime', 'combat-caravan', 'combat-siren', 'combat-wyrm', 'combat-troll', 'combat-warden', 'combat-knight', 'combat-scorpion', 'combat-golem', 'combat-drake', 'combat-echo', 'combat-vanguard', 'combat-despair', 'combat-thornwall', 'combat-codex', 'combat-gate', 'combat-doubt', 'combat-colossus', 'combat-herald', 'combat-council', 'combat-bargain', 'combat-throne', 'boss-data', 'combat-draw', 'ui', 'arts-tab', 'foes-tab', 'characters', 'region', 'maps', 'gallery', 'main'];
     for (const src of ['art/previews/page-data.js', ...page.map(n => `page/js/${n}.js`)]) {
       const s = document.createElement('script');
       s.src = src + RELEASE;

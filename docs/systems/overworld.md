@@ -85,6 +85,18 @@ In a fight the menu buttons make way for the combat buttons (joystick, attack, L
 - **Routes and dungeons:** the chapter areas from the story. Each chapter area has **9 shadow nests + 1 boss lair** (the old "10 stages per chapter", now placed on the map). 27 chapters × 10 = the same ~270 battles.
 - **Beacon sites:** the climax location of each race's arc.
 
+### Huge maps (since 2026-12-30)
+A region is one map of **5120 x 2880 px**, 64 screens, made for exploring and for farming gold, XP and items. Wickhaven is the first
+(chapters 1 to 3); the other areas are still small (960 x 480) until their turn comes.
+
+- **Three times of day**: day, afternoon, night. In the afternoon the light is golden and the shadows are long; at night the lamps and
+  windows are lit and each lamp clears a pool in the dark.
+- **Five weathers**: clear (cloud shadows and seeds by day, fireflies by night), rain (puddles), snow (ground, trees and roofs white), fog
+  and storm. Every weather goes with every time. Each map has its own forecast; Wickhaven's is clear, rain, snow.
+- **Hunting grounds**: Wickhaven has 19, level 1 near the gate to level 14 in the far corners, each a named place with its own shadows.
+  Unlike a nest, a hunting ground fills up again (planned for the game; the preview page shows who lives there).
+- **The gate of Wickhaven** stands open by day and in the afternoon and is shut at night, when Sal talks through her window.
+
 ### Map list
 
 | Ch | Area | Type | Hub | Field ability used for secrets |

@@ -37,7 +37,14 @@ props as palette rows (dusk, blue hour, night, dawn) in OKLab with lamplit windo
 **Extras** (`build.py extras`, `src/builders/extras.py`): the rune circle, the title's parallax layers, the bag's
 frame and icons, the potion bottle, the sprite-stacked boat, laundry, the spider, birds and fish.
 
-**The region areas** (`build.py regions`, `src/builders/regions.py`): a first area for each region (and the three
+**The huge maps** (`scripts/art maps`, `src/builders/map_assets.py`, `src/maps/`; about 40 s a map): `wickhaven.py` is the plan of one region:
+terraces, water, ways, houses, fields and landmarks are placed by hand; the woods between them are filled by rules. `ground.py` paints
+grass, earth, cobbles, cliffs, stairs and banks, once in summer's colours and once in winter's; `flora.py` draws trees, bushes and stones;
+`pieces.py` cuts and recolours what comes from the packs; `kit.py` holds the land and bakes it into `sprites/overworld/<id>.json` and
+`sprites/overworld/<id>/`: ground, snow, shadows, lit windows, puddles and the water's depth in pieces of 1024 x 960, all things on one sheet.
+The light of each time and weather is a row of numbers in the json (`sky`).
+
+**The region areas**, still small (`build.py regions`, `src/builders/regions.py`): a first area for each region (and the three
 special ones: Concord in sepia, Wickhaven at Night, the Heart of Night), built from
 the CraftPix packs: the cottage pack's grass/dirt pieces as a dual-grid autotile recoloured to the region,
 a winding path, water and lava with distance fields, the packs' shadow-less props, townsfolk, roaming shadows

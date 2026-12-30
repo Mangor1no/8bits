@@ -1,0 +1,296 @@
+// Keeper of the Light preview page: the Maps tab's huge regions (art/src/maps, build.py maps), seen through a camera of 640 x 360,
+// the size of the game's screen: the ground in pieces, water, puddles and falls, three times of the day, five weathers, the small map.
+// Plain scripts sharing one global scope, loaded in order by index.html (no server or bundler needed).
+'use strict';
+
+let VW = 640, VH = 360;                                                // px: the view (narrower on an upright phone: setView)
+const PAN = 420;                                                       // px a second: how fast the arrow keys carry it
+const REGION_CLICK = 'Drag the map, use the arrow keys, or click the small map.';
+const WEATHER_NAME = { clear: 'Clear', rain: 'Rain', snow: 'Snow', fog: 'Fog', storm: 'Storm' };
+const cam = { x: 0, y: 0, last: 0, keys: new Set(), drag: null, moved: 0 };
+const isRegion = id => !!(MAPS && MAPS.regions && MAPS.regions[id]);
+const mapData = id => MAPS && (isRegion(id) ? MAPS.regions[id] : MAPS.data[id]);
+function layerCv(w = VW, h = VH) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: false }); g.imageSmoothingEnabled = false; return { c, g }; }
+const RV = { depth: {}, at: '' };
+function setView(w, h) {
+  if (RV.px && w === VW && h === VH) return;
+  const x = cam.x + VW / 2, y = cam.y + VH / 2;
+  VW = w; VH = h;
+  Object.assign(RV, { a: layerCv(), light: layerCv(), water: layerCv(), at: '' }); RV.px = RV.water.g.createImageData(VW, VH);
+  const c = $('mapCanvas'); c.width = VW; c.height = VH;
+  if (mapView.id) lookAt(x, y);
+}
+
+function lookAt(x, y) {                                                // the middle of the view, never past the map's edge
+  const [w, h] = mapData(mapView.id).size;
+  cam.x = Math.max(0, Math.min(w - VW, x - VW / 2)); cam.y = Math.max(0, Math.min(h - VH, y - VH / 2));
+}
+const camAt = () => [Math.round(cam.x), Math.round(cam.y)];
+
+function setupCamera() {
+  const c = $('mapCanvas'), m = $('mapSmall'), k = () => c.width / c.getBoundingClientRect().width;
+  c.onpointerdown = ev => { if (ev.button) return; cam.drag = [ev.clientX, ev.clientY, cam.x, cam.y]; cam.moved = 0; c.setPointerCapture(ev.pointerId); };
+  c.addEventListener('pointermove', ev => {
+    if (!cam.drag) return;
+    const [x, y, cx, cy] = cam.drag, dx = (ev.clientX - x) * k(), dy = (ev.clientY - y) * k();
+    cam.moved = Math.max(cam.moved, Math.abs(ev.clientX - x) + Math.abs(ev.clientY - y));
+    if (cam.moved > 4) lookAt(cx - dx + VW / 2, cy - dy + VH / 2);
+  });
+  c.onpointerup = c.onpointercancel = () => { cam.drag = null; };
+  const KEY = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', a: 'l', d: 'r', w: 'u', s: 'd' };
+  c.onkeydown = ev => { const q = KEY[ev.key]; if (!q || ev.metaKey || ev.ctrlKey || ev.altKey) return; cam.keys.add(q); ev.preventDefault(); };
+  c.onkeyup = ev => { cam.keys.delete(KEY[ev.key]); };
+  c.onblur = () => cam.keys.clear();
+  const jump = ev => { const r = m.getBoundingClientRect(), [w, h] = mapData(mapView.id).size; lookAt((ev.clientX - r.left) / r.width * w, (ev.clientY - r.top) / r.height * h); };
+  m.onpointerdown = ev => { m.setPointerCapture(ev.pointerId); jump(ev); };
+  m.onpointermove = ev => { if (ev.buttons) jump(ev); };
+}
+function moveCamera(t) {
+  const dt = Math.min(50, t - cam.last) / 1000; cam.last = t;
+  if (!cam.keys.size) return;
+  const q = cam.keys, dx = q.has('r') - q.has('l'), dy = q.has('d') - q.has('u'), f = PAN * dt / (dx && dy ? Math.SQRT2 : 1);
+  lookAt(cam.x + dx * f + VW / 2, cam.y + dy * f + VH / 2);
+}
+// the small map: all of it, and where the view is
+function smallMap(d, im) {
+  const c = $('mapSmall'), g = c.getContext('2d'), s = c.width / d.size[0], [x, y] = camAt();
+  g.imageSmoothingEnabled = false; g.fillStyle = '#1c1722'; g.fillRect(0, 0, c.width, c.height);
+  if (ready(im)) g.drawImage(im, 0, 0, c.width, Math.round(d.size[1] * s));
+  const dot = (p, col, r) => { g.fillStyle = '#1c1722'; g.fillRect(Math.round(p[0] * s) - r - 1, Math.round(p[1] * s) - r - 1, r * 2 + 3, r * 2 + 3); g.fillStyle = col; g.fillRect(Math.round(p[0] * s) - r, Math.round(p[1] * s) - r, r * 2 + 1, r * 2 + 1); };
+  for (const q of d.grounds || []) dot(q.at, '#b08af0', 1);
+  for (const q of d.lairs || []) dot(q.at, '#f06a6a', 2);
+  for (const q of d.posts || []) dot(q, '#ffd46a', 1);
+  g.strokeStyle = '#1c1722'; g.strokeRect(Math.round(x * s) - 0.5, Math.round(y * s) - 0.5, Math.round(VW * s) + 1, Math.round(VH * s) + 1);
+  g.strokeStyle = '#fff'; g.strokeRect(Math.round(x * s) + 0.5, Math.round(y * s) + 0.5, Math.round(VW * s) - 1, Math.round(VH * s) - 1);
+}
+
+// ---------------------------------------------------------------- what lives there
+// the shadows of a hunting ground: each at its spot, from where it walks towards the middle and back
+function buildRegion(d) {
+  const live = [];
+  for (const q of d.grounds || []) for (let i = 0; i < q.many; i++) {
+    const kind = q.kinds[i % q.kinds.length], S = SHADOWS[kind], [x, y] = q.spots[i];
+    if (!S) continue;
+    live.push({ kind: 'foe', S, id: kind, x, y, way: Math.atan2(q.at[1] - y, q.at[0] - x) + (hash01(i + x) - 0.5) * 1.6, far: 16 + hash01(i + y) * 14, phase: hash01(q.at[1] * 3 + i) * 7000,
+      name: `${titled(kind)}, level ${q.level}`, go: FOES.some(f => f.id === kind) ? mapGo('foes', () => selectFoe(kind)) : mapGo('chars', () => selectChar('shadow-' + kind)) });
+  }
+  for (const p of (d.people || []).map(mapPerson)) live.push({ kind: 'person', p, x: p.pos[0], y: p.pos[1], phase: hash01(p.pos[0]) * 2000, name: p.name, when: p.when, go: mapGo('chars', () => selectChar('npc-' + slug(p.name))) });
+  for (const c of d.chests || []) live.push({ kind: 'chest', x: c.pos[0], y: c.pos[1], name: 'A chest' });
+  for (const c of d.posts || []) live.push({ kind: 'post', x: c[0], y: c[1], name: 'Lantern post: travel from here' });
+  mapView.things = live;
+}
+const STROLL = [2600, 1300];                                          // ms: stands, walks
+function strolls(o, t) {
+  const [stand, walk] = STROLL, all = (stand + walk) * 2, q = (t + o.phase) % all, back = q >= all / 2, w = q % (all / 2) - stand, f = w < 0 ? 0 : w / walk, k = back ? 1 - f : f;
+  const step = o.S.anims.walk ? 'walk' : o.S.anims.run ? 'run' : 'idle', turn = back ? o.way + Math.PI : o.way;
+  return { x: o.x + Math.cos(o.way) * o.far * k, y: o.y + Math.sin(o.way) * o.far * k * 0.6, anim: w < 0 ? 'idle' : step, dir: dir8((w < 0 && !back ? turn + Math.PI : turn) * 180 / Math.PI) };
+}
+function boxOf(o) { return o.kind === 'chest' ? [o.x - 12, o.y - 22, 24, 22] : o.kind === 'post' ? [o.x - 10, o.y - 35, 20, 35] : o.kind === 'person' ? [o.x - 9, o.y - 30, 18, 32] : [o.now.x - 12, o.now.y - 24, 24, 26]; }
+function drawLive(g, o, t) {
+  const R = MAPS.react || {};
+  if (o.kind === 'post') drawPost(g, R.post, o.x, o.y, t);
+  else if (o.kind === 'chest') { groundShadow(g, o.x, o.y, 9, 2.5); blit(g, R.chest.sheet, 0, 0, R.chest.cell, R.chest.cell, o.x - 16, o.y - 28); }
+  else if (o.kind === 'person') {
+    const p = o.p;
+    groundShadow(g, o.x, o.y); drawChar(g, { fw: p.frame[0], fh: p.frame[1], ax: p.anchor[0], ay: p.anchor[1], dirs: p.dirs, anims: p.anims, sheet: p.sheet }, 'idle', p.dir || 'down', t + o.phase, o.x, o.y);
+  } else {
+    const S = o.S;
+    groundShadow(g, o.now.x, o.now.y); drawChar(g, { fw: S.cell, fh: S.cell, ax: S.anchor[0], ay: S.anchor[1], dirs: S.dirs, anims: S.anims, sheet: S.sheet }, o.now.anim, o.now.dir, t + o.phase, o.now.x, o.now.y);
+  }
+}
+
+// ---------------------------------------------------------------- the layers
+// every piece of a layer that lies in the view: fn(picture, where its corner is in the view, its key). False when one is still on its way
+function pieces(d, layer, fn) {
+  const [x, y] = camAt(), [pw, ph] = d.piece, have = d.layers[layer]; let all = true;
+  for (let j = Math.floor(y / ph); j * ph < y + VH; j++) for (let i = Math.floor(x / pw); i * pw < x + VW; i++) {
+    const key = i + '-' + j;
+    if (!have.includes(key)) continue;
+    const im = img(`overworld/${d.id}/${layer}-${key}.png`);
+    if (ready(im)) fn(im, i * pw - x, j * ph - y, key); else all = false;
+  }
+  // the ones just outside are asked for in time
+  for (const [px, py] of [[x - 320, y + 180], [x + VW + 320, y + 180], [x + VW / 2, y - 260], [x + VW / 2, y + VH + 260]]) {
+    const key = Math.floor(px / pw) + '-' + Math.floor(py / ph);
+    if (have.includes(key)) img(`overworld/${d.id}/${layer}-${key}.png`);
+  }
+  return all;
+}
+// a layer's shape, in one colour, laid over the view
+function stencil(g, draw, col, mode, alpha) {
+  const { c, g: s } = RV.a;
+  s.globalCompositeOperation = 'source-over'; s.clearRect(0, 0, VW, VH); draw(s);
+  s.globalCompositeOperation = 'source-in'; s.fillStyle = col; s.fillRect(0, 0, VW, VH);
+  g.save(); g.globalCompositeOperation = mode; g.globalAlpha = alpha; g.drawImage(c, 0, 0); g.restore();
+}
+function tiles(g, path, ox, oy) {                                      // a picture without a seam, over all of the view
+  const im = img(path); if (!ready(im)) return;
+  const w = im.naturalWidth, h = im.naturalHeight, x0 = -(((Math.round(ox) % w) + w) % w), y0 = -(((Math.round(oy) % h) + h) % h);
+  for (let y = y0; y < VH; y += h) for (let x = x0; x < VW; x += w) g.drawImage(im, x, y);
+}
+// the water, ten times a second: shallow at the shore and deep in the middle, waves that run in, glints far out, and the falls
+function regionWater(g, d, t) {
+  const [cx, cy] = camAt(), step = Math.floor(t / 100), at = [d.id, cx, cy, step].join();
+  let flat = false, some = false;
+  if (RV.at === at) { g.drawImage(RV.water.c, 0, 0); return; }
+  const o = RV.px.data, cols = d.water_colours.map(hexRGB), [deep, mid, shallow, shoal, wave, foam] = cols, T = step / 10;
+  o.fill(0);
+  const whole = pieces(d, 'water', (im, px, py, key) => {
+    const id = d.id + key; let s = RV.depth[id];
+    if (!s) {
+      const q = layerCv(im.naturalWidth, im.naturalHeight); q.g.drawImage(im, 0, 0);
+      const src = pixels(q.g, q.c.width, q.c.height);
+      if (!src) { flat = true; return; }
+      s = RV.depth[id] = { w: q.c.width, h: q.c.height, r: new Uint8Array(src.length / 4) };           // 0 land, 1 to 254 how far from it, 255 a fall
+      for (let i = 0; i < s.r.length; i++) s.r[i] = src[i * 4 + 3] < 128 ? 0 : src[i * 4 + 1] > 127 ? 255 : Math.max(1, Math.min(254, src[i * 4]));
+    }
+    some = true;
+    const x0 = Math.max(0, px), x1 = Math.min(VW, px + s.w), y0 = Math.max(0, py), y1 = Math.min(VH, py + s.h);
+    for (let y = y0; y < y1; y++) {
+      const wy = y + cy, row = (y - py) * s.w - px, sway = Math.sin(0.55 * wy - T * 2.5);
+      for (let x = x0; x < x1; x++) {
+        const v = s.r[row + x]; if (!v) continue;
+        const wx = x + cx; let c;
+        if (v === 255) {                                                 // falls: strands that run down, each at a pace of its own
+          const n = hash01(wx >> 1), run = (wy * (0.8 + n * 0.5) - T * (70 + n * 40) + n * 97) % 46, q = run < 0 ? run + 46 : run;
+          c = q < 7 ? foam : q < 18 ? wave : q < 32 ? shoal : shallow;
+        } else {
+          const near = v / 8, e = near + (near > 3 ? sway * 1.4 : 0);
+          c = e < 5 ? shoal : e < 13 ? shallow : e < 26 ? mid : deep;
+          if (near < 2.2 + 1.1 * Math.sin(2.5 * T)) c = foam;
+          else if (near > 4 && near < 20 && ((near + T * 4.4 + sway) % 11) < 1.4) c = wave;
+          else if (near > 24) {                                          // a glint: a short stroke that comes and goes
+            const gx = Math.floor(wx / 26), gy = Math.floor(wy / 11), h = hash01(gx * 57 + gy * 131), on = (T * 0.5 + h * 9) % 4;
+            if (h < 0.42 && on < 1) { const u = wx - gx * 26 - h * 30 - 3, w = 3 + (on < 0.25 || on > 0.75 ? 0 : 4); if (wy % 11 === 5 && u >= 0 && u < w) c = shoal; }
+          }
+        }
+        const i = (y * VW + x) * 4; o[i] = c[0]; o[i + 1] = c[1]; o[i + 2] = c[2]; o[i + 3] = 255;
+      }
+    }
+  });
+  if (flat) { stencil(g, s => pieces(d, 'water', (im, x, y) => s.drawImage(im, x, y)), d.water_colours[1], 'source-over', 1); return; }        // opened from the disk: no pixels to be had
+  if (!some && whole) return;
+  RV.water.g.putImageData(RV.px, 0, 0); RV.at = whole ? at : '';
+  g.drawImage(RV.water.c, 0, 0);
+}
+// the light of the hour and the weather in one: what the picture is multiplied by, with a pool in three hard steps round each lamp at night
+function lightOf(d, time, sky) {
+  const A = d.sky.times[time], B = d.sky.weathers[sky], base = A.mul.map((v, i) => v * B.mul[i] * 255), g = RV.light.g, [cx, cy] = camAt();
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = rgb(base.map(Math.round)); g.fillRect(0, 0, VW, VH);
+  if (time === 'night' && $('mapDark').checked) {
+    g.globalCompositeOperation = 'lighten';                              // where two pools meet, the brighter one
+    for (const [k, f] of [[1.45, 0.30], [1.05, 0.58], [0.62, 0.90]]) for (const [x, y, r, col] of [...d.lamps, ...(d.posts || []).map(q => [q[0], q[1] - 4, 74, '#ffd884'])]) {
+      const R = r * k, X = Math.round(x - cx), Y = Math.round(y - cy);
+      if (X < -R || X > VW + R || Y < -R || Y > VH + R) continue;
+      const L = hexRGB(col); g.fillStyle = rgb(base.map((v, i) => Math.round(v * (1 - f) + L[i] * f)));
+      for (let j = -Math.floor(R * 0.8); j <= R * 0.8; j++) { const w = Math.floor(Math.sqrt(Math.max(0, 1 - (j / (R * 0.8)) ** 2)) * R); g.fillRect(X - w, Y + j, w * 2 + 1, 1); }
+    }
+  }
+  return { add: A.add.map((v, i) => Math.min(255, v + B.add[i])), grey: B.grey };
+}
+// ---------------------------------------------------------------- the weather: it hangs over the land, not on the glass, so it stays behind when the view moves
+const wrap = (v, n) => ((v % n) + n) % n;
+function falls(g, sky, time, t) {
+  const [cx, cy] = camAt(), T = t / 1000, dim = time === 'night';
+  if (sky === 'rain' || sky === 'storm') {
+    const storm = sky === 'storm', slant = storm ? 0.62 : 0.28;
+    for (const [n, fall, long, col] of storm ? [[180, 420, 9, '#7f9cc8'], [130, 560, 15, '#a9c4ea']] : [[150, 320, 7, '#7f9cc8'], [90, 430, 13, '#a9c4ea']]) {
+      g.fillStyle = dim ? (long > 9 ? '#7288b8' : '#526692') : col;
+      for (let i = 0; i < n; i++) {
+        const y = wrap(hash01(i + long) * 400 + T * fall - cy, 400) - 20, x = wrap(hash01(i * 3 + long) * 700 - T * fall * slant - cx, 700) - 20;
+        for (let k = 0; k < long; k += 3) g.fillRect(Math.round(x + k * slant), Math.round(y - k), 1, 3);
+      }
+    }
+    for (let i = 0; i < (storm ? 110 : 70); i++) {                       // where a drop lands: a dot, two that leap off, a ring
+      const beat = T * 3.4 + hash01(i) * 9, k = Math.floor(beat), f = Math.floor((beat - k) * 4), x = Math.round(wrap(hash01(i + k * 13) * VW - cx, VW)), y = Math.round(wrap(hash01(i * 5 + k * 7) * VH - cy, VH));
+      if (f === 3) continue;
+      g.fillStyle = dim ? '#8ea4d0' : '#d4e4fa';
+      if (f === 0) g.fillRect(x, y, 1, 1); else if (f === 1) { g.fillRect(x - 2, y - 2, 1, 1); g.fillRect(x + 2, y - 2, 1, 1); g.fillRect(x, y, 1, 1); } else { g.fillRect(x - 2, y, 1, 1); g.fillRect(x + 2, y, 1, 1); g.fillRect(x - 1, y + 1, 3, 1); }
+    }
+    if (storm) for (let i = 0; i < 26; i++) {                            // leaves torn off
+      const x = wrap(hash01(i) * 700 - T * (190 + hash01(i + 4) * 90) - cx, 700) - 20, y = wrap(hash01(i + 9) * 400 + T * 46 + Math.sin(T * 4 + i) * 14 - cy, 400) - 20, f = Math.floor(T * 11 + i) % 4;
+      g.fillStyle = ['#4f8a3c', '#7aae3e', '#c08a3c'][i % 3]; g.fillRect(Math.round(x), Math.round(y), f % 2 ? 2 : 3, f % 2 ? 2 : 1);
+    }
+  } else if (sky === 'snow') {
+    for (const [n, fall, big, col] of [[170, 26, 1, '#c6d4f0'], [130, 40, 1, '#ffffff'], [60, 58, 2, '#ffffff']]) {
+      g.fillStyle = dim && big === 1 ? '#aebce4' : col;
+      for (let i = 0; i < n; i++) g.fillRect(Math.round(wrap(hash01(i + fall) * 700 - T * fall * 0.35 + Math.sin(T * 1.2 + i) * 7 - cx, 700) - 20), Math.round(wrap(hash01(i * 3 + fall) * 400 + T * fall - cy, 400) - 20), big, big);
+    }
+  } else if (sky === 'fog') {
+    stencil(g, s => tiles(s, 'overworld/sky/fog.png', cx * 0.9 + T * 11, cy * 0.9), dim ? '#56609a' : '#c9d2ea', 'source-over', 0.8);
+    stencil(g, s => tiles(s, 'overworld/sky/fog.png', cx * 1.15 - T * 7 + 200, cy * 1.15 + 130), dim ? '#6a74b0' : '#dfe6f6', 'source-over', 0.7);
+  } else if (dim) {                                                      // a clear night: fireflies
+    for (let i = 0; i < 46; i++) {
+      const on = Math.sin(T * 2.4 + i * 1.7), x = Math.round(wrap(hash01(i) * 700 + Math.sin(T * 0.8 + i * 2) * 16 - cx, 700) - 20), y = Math.round(wrap(hash01(i + 50) * 400 + Math.cos(T * 0.6 + i) * 12 - cy, 400) - 20);
+      if (on < -0.2) continue;
+      if (on > 0.5) { g.fillStyle = 'rgba(214,240,120,0.30)'; g.fillRect(x - 1, y - 2, 3, 5); g.fillRect(x - 2, y - 1, 5, 3); }
+      g.fillStyle = on > 0.2 ? '#fff2a4' : '#b8c860'; g.fillRect(x, y, 1, 1);
+    }
+  } else for (let i = 0; i < 34; i++) {                                  // a clear day: seeds in the air
+    g.fillStyle = i % 3 ? '#fff6cc' : '#ffffff';
+    g.fillRect(Math.round(wrap(hash01(i) * 700 + T * 13 + Math.sin(T + i) * 10 - cx, 700) - 20), Math.round(wrap(hash01(i + 30) * 400 - T * 5 + Math.sin(T * 0.7 + i * 2) * 8 - cy, 400) - 20), 1, 1);
+  }
+}
+
+// ---------------------------------------------------------------- the picture
+const regionTime = () => $('mapTime').value, regionSky = (d, time) => !$('mapWeather').checked ? 'clear' : $('mapSky').value || d.sky.forecast[time];
+function skyMenu(d) {                                                    // "as forecast" says what that is at this hour
+  const was = $('mapSky').value;
+  $('mapSky').innerHTML = `<option value="">Forecast: ${WEATHER_NAME[d.sky.forecast[regionTime()]].toLowerCase()}</option>` + Object.keys(d.sky.weathers).map(w => `<option value="${w}">${WEATHER_NAME[w]}</option>`).join('');
+  $('mapSky').value = was;
+}
+function regionFrame(t) {
+  const g = mapView.ctx, d = MAPS.regions[mapView.id], time = regionTime(), sky = regionSky(d, time), snow = sky === 'snow', say = $('mapInfo');
+  moveCamera(t);
+  const [cx, cy] = camAt(), small = img(d.small);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
+  if (ready(small)) g.drawImage(small, cx / 16, cy / 16, VW / 16, VH / 16, 0, 0, VW, VH);                      // until the real one is there
+  pieces(d, snow ? 'snow' : 'ground', (im, x, y) => g.drawImage(im, x, y));
+  regionWater(g, d, t);
+  if (sky === 'rain' || sky === 'storm') {                               // puddles: a dark rim above, the sky in them
+    stencil(g, s => pieces(d, 'wet', (im, x, y) => s.drawImage(im, x, y)), '#3c4a78', 'source-over', 0.55);
+    stencil(g, s => pieces(d, 'wet', (im, x, y) => { s.drawImage(im, x, y); s.globalCompositeOperation = 'destination-in'; s.drawImage(im, x, y + 1); s.globalCompositeOperation = 'source-over'; }), '#7f9ccc', 'source-over', 0.6);
+  }
+  stencil(g, s => pieces(d, time === 'afternoon' ? 'shade-afternoon' : 'shade-day', (im, x, y) => s.drawImage(im, x, y)), SHADOW_SHADE, 'multiply', sky === 'clear' && time !== 'night' ? 1 : snow ? 0.7 : 0.5);
+  // all that stands there, on its base line
+  const K = d.kinds, T = d.things, sheet = img(snow ? d.props_snow : d.props_sheet), live = mapView.things, now = [];
+  for (const o of live) {
+    if ((o.kind === 'person' && !$('mapPeople').checked) || (o.kind === 'foe' && !$('mapFoes').checked) || (o.when && !o.when.includes(time))) { o.box = null; continue; }
+    if (Math.abs(o.x - cx - VW / 2) > VW / 2 + 90 || Math.abs(o.y - cy - VH / 2) > VH / 2 + 90) { o.box = null; continue; }
+    if (o.kind === 'foe') o.now = strolls(o, t);
+    o.box = boxOf(o); now.push([o.now ? o.now.y : o.y, o]);
+  }
+  for (const q of d.doors || []) if (q.when.includes(time)) now.push([q.thing[3], q.thing]);
+  now.sort((p, q) => p[0] - q[0]);
+  const thing = q => { const r = K[q[0]], x = q[1] - cx, y = q[2] - cy; if (x < VW && x + r[2] > 0 && y < VH && y + r[3] > 0 && ready(sheet)) g.drawImage(sheet, r[0], r[1], r[2], r[3], x, y, r[2], r[3]); };
+  const put = o => { if (Array.isArray(o)) thing(o); else { g.save(); g.translate(-cx, -cy); drawLive(g, o, t); g.restore(); } };
+  let lo = 0, hi = T.length, k = 0;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (T[m][3] < cy) lo = m + 1; else hi = m; }
+  for (let i = lo; i < T.length && T[i][3] < cy + VH + 220; i++) { while (k < now.length && now[k][0] <= T[i][3]) put(now[k++][1]); thing(T[i]); }
+  while (k < now.length) put(now[k++][1]);
+  // the light
+  if (sky === 'clear' && time !== 'night') stencil(g, s => tiles(s, 'overworld/sky/clouds.png', cx + t * 0.012, cy + t * 0.004), '#a8a4cc', 'multiply', 0.65);
+  const L = lightOf(d, time, sky);
+  if (L.grey) { g.save(); g.globalCompositeOperation = 'saturation'; g.globalAlpha = L.grey; g.fillStyle = '#808080'; g.fillRect(0, 0, VW, VH); g.restore(); }
+  g.save(); g.globalCompositeOperation = 'multiply'; g.drawImage(RV.light.c, 0, 0); g.globalCompositeOperation = 'lighter'; g.fillStyle = rgb(L.add); g.fillRect(0, 0, VW, VH); g.restore();
+  if (time === 'night') pieces(d, 'lit', (im, x, y) => g.drawImage(im, x, y));
+  falls(g, sky, time, t);
+  g.save(); g.translate(-cx, -cy);
+  if ($('mapBlocks').checked) {
+    g.fillStyle = 'rgba(230,70,70,0.45)';
+    for (const [x, y, w, h] of d.blocks) if (x < cx + VW && x + w > cx && y < cy + VH && y + h > cy) g.fillRect(x, y, w, h);
+    g.fillStyle = 'rgba(232,176,75,0.5)'; for (const ex of d.exits || []) g.fillRect(...ex.rect);
+  }
+  const names = $('mapNames').checked, colour = o => o.kind === 'foe' ? '#d6a4ff' : '#f3ede0';
+  if (names) {
+    for (const o of live) if (o.box) label(g, o.name, o.box[0] + o.box[2] / 2, o.box[1] - 2, colour(o));
+    for (const ex of d.exits || []) label(g, `to ${REGION_NAME[ex.to] || titled(ex.to)}`, Math.max(60, Math.min(d.size[0] - 60, ex.rect[0] + ex.rect[2] / 2)), Math.min(d.size[1] - 14, ex.rect[1] + ex.rect[3] / 2), '#e8b04b');
+  }
+  const h = mapView.hover;
+  if (h && h.box) { g.strokeStyle = '#e8b04b'; g.lineWidth = 1; g.strokeRect(Math.round(h.box[0]) + 0.5, Math.round(h.box[1]) + 0.5, h.box[2] - 1, h.box[3] - 1); if (!names) label(g, h.name, h.box[0] + h.box[2] / 2, h.box[1] - 2, colour(h)); }
+  g.restore();
+  smallMap(d, small);
+  // which place this is
+  const mx = cx + VW / 2, my = cy + VH / 2, here = (d.grounds || []).find(q => Math.hypot(q.at[0] - mx, (q.at[1] - my) * 1.4) < q.r + 90), text = here ? `${here.name}: hunting ground, level ${here.level}` : REGION_CLICK;
+  if (say.textContent !== text) say.textContent = text;
+}

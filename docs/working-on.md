@@ -1,43 +1,38 @@
 # What is being worked on
 
-Note of 2026-12-30, written with page 62.
+Note of 2026-12-30, written with page 63.
 
 ## The task
 
-Your words of 2026-12-29: "Very cool. Let's work on the shadow mobs next. Focus on the humanoid mobs, and the mobs must be
-smaller in size comparing to the hero. Maybe add a few more mobs type". **With page 62 all of the shadow folk are done**: sixteen
-kinds drawn by hand, from all eight sides, 18 to 28 px high (Lio is 33 to 35), each with moves of its own. Six of them are new.
+Your words of 2026-12-30: "Let's create maps next. I want 3 time in a day for each map: Day, afternoon, night, each time will have
+different weather effects: normal, rain, snow, etc.", "I want our maps are huge, so the players can explore and focus on farming
+gold/xp/items", and on the first draft: "The map seems pretty bad. Take a look from references online like we did with the bosses".
 
-And: "When the weekly limit reach 90%, temporary pause your work and update @docs/working-on.md". A session can't read that
-percentage, so this note is brought up to date with every page: tell me when it is reached, and I stop right there.
+"When the weekly limit reach 90%, temporary pause your work and update @docs/working-on.md": a session can't read that
+percentage, so this note is brought up to date with every page. Tell me when it is reached, and I stop right there.
 
 | Page | What | Your verdict |
 |---|---|---|
-| **58** | The Long Night shade, the first of them | open |
-| **59** | Hollow knight, ink shade, and a new kind: gloomlings | open |
-| **60** | Shadow scarecrow, net wraith, snow shade, and a new kind: the snuffer | open |
-| **61** | Slag imp, mine shade, and two new kinds: powder imps and dune shades | open |
-| **62** | **Silent ghost, page wraith, and two new kinds: the Long Night drummer and the thorn archer** (this commit) | open |
+| **63** | **Wickhaven, the first huge map**, on the preview page (this commit) | open |
 
-## What page 62 brings
+## What page 63 brings
 
-- **Silent ghost**, 21 to 25 px: the citizens of Concord, six different figures, one for each people. It shouts without a sound, and
-  two rings of silence roll out over the ground; at its feet one is safe. It goes right through Lio and comes back.
-- **Long Night drummer** (new), 25 px: a boy under a grown man's helmet. Three beats throw Lio back, and every shadow that hears them
-  is faster by a third for 3.4 seconds. Strike him first.
-- **Page wraith**, 26 px: a reader with polished spectacles. It strikes Lio out with a cross of ink, twice, and throws five pages
-  like knives, which stop in the air and come back.
-- **Thorn archer** (new), 25 px: the watch on the wall of Sylvanreach. Three arrows at once, and seven out of the sky, with thorns where
-  they stick.
-
-To see them: preview page, **Foes** tab, by their names; in the Combat tab "Concord" and "Sylvanreach". In the playable game the
-arena's shadows are now these four, and the maps of Concord, Sylvanreach, the Ember Mines, Mossback and the Heart of Night have the new folk on them.
+- **Wickhaven, 5120 x 2880 px** (64 screens): the village under the cliff, Mae's cottage and orchard, farms, quarry, stone circle, ruined
+  chapel, mere, falls, 19 hunting grounds of level 1 to 14 and three boss lairs.
+- **Day, afternoon and night**, each with clear sky, rain, snow, fog or storm. Forecast: clear, then rain, then snow.
+- To see it: **Maps** tab. Drag the map, use the arrow keys, or click the small map; Time and Sky are under it.
+- Measured against Stardew Valley's forest and town: green covers 51 % (the draft 81 %, theirs 39 to 45 %), earth 21 % (6 %; 24 to 29 %),
+  water 16 % (5 %; 12 to 24 %).
 
 ## Next
 
-Nothing is begun. The beasts, slimes and flyers (17 kinds) stay as they are until you ask for them.
+1. The game: walking through the huge map, hunting grounds that fill up again, gold, XP and items that drop. **None of that is in the game yet.**
+2. The other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
+   at Night, Heart of Night (without the skulls that stand there now).
+
+How: `art/src/maps/` (see `art/README.md`), `page/js/region.js`.
 
 ## Waiting for you
 
-- Verdicts on pages 58 to 62.
-- Verdicts on the fights of chapters 15 to 26, with your 23 notes worked in and Shadow Lio reworked.
+- A verdict on Wickhaven.
+- Verdicts on the shadow folk, pages 58 to 62, and on the fights of chapters 15 to 26.

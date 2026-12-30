@@ -30,7 +30,7 @@ function tabFrame(t, run, step) {
 const SAVE_KEY = 'kotl-preview';
 const SAVED_IDS = ['face', 'hair', 'rank', 'zoom', 'speed', 'ground', 'weapon', 'aura', 'power', 'shots', 'dummyOn',
                    'artWeapon', 'artFoe', 'artSurge', 'foeLio', 'foeClass', 'cbClass', 'cbWeapon', 'cbFeel', 'cbFoe', 'cbSwings', 'cbFast',
-                   'mapTime', 'mapPeople', 'mapFoes', 'mapNames', 'mapDark', 'mapWeather', 'mapBlocks'];
+                   'mapTime', 'mapSky', 'mapPeople', 'mapFoes', 'mapNames', 'mapDark', 'mapWeather', 'mapBlocks'];
 const TABS = ['chars', 'hero', 'arts', 'combat', 'foes', 'maps', 'gallery'];
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { saved = {}; }

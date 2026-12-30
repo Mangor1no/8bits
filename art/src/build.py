@@ -14,6 +14,8 @@ Parts (each writes game-ready sheets to art/sprites/ and review sheets to art/pr
   shades    the shadow folk, drawn by hand in all eight views (src/handdrawn/shades), with the way each kind fights (a few seconds a kind)
   bosses    every boss in 8 directions, drawn by hand (src/handdrawn, handdrawn_assets) (bosses.json)
   regions   a first area for every region from the CraftPix packs (needs numpy, scipy: scripts/art regions)
+  maps      the regions themselves, huge, one plan a region (src/maps): ground in pieces, things, shadows of the sun, snow, lamps, hunting grounds (needs numpy,
+            scipy: scripts/art maps)
   extras    art for the remaining technique skills: rune circle, title parallax, UI frame and icons, potion
             bottle, stacked boat, laundry, spider, birds and fish (needs numpy: scripts/art extras)
   reprocess the skills' passes over the built character sheets: palette-only smoke, no baked shadows, dissolve
@@ -31,7 +33,7 @@ import importlib
 PARTS = {'hero': 'hero_assets', 'props': 'prop_assets',
          'cast': 'cast_assets', 'page': 'page_data', 'vfx': 'vfx_assets', 'craftpix': 'craftpix_assets',
          'mobs': 'creatures:build_all', 'shades': 'shade_assets', 'bosses': 'boss_assets', 'lpc': 'lpc_assets', 'creatures': 'creatures',
-         'overworld': 'overworld_assets', 'regions': 'regions', 'extras': 'extras', 'reprocess': 'reprocess',
+         'overworld': 'overworld_assets', 'regions': 'regions', 'maps': 'map_assets', 'extras': 'extras', 'reprocess': 'reprocess',
          'handdrawn': 'handdrawn_assets'}    # each builder is imported only when its part runs (some need numpy)
 
 

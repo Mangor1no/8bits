@@ -1,4 +1,4 @@
-// Keeper of the Light preview page: the Maps tab: every area drawn live the way the game builds it (overworld.gd):
+// Keeper of the Light preview page: the Maps tab: the areas that are still small, drawn live the way the game builds them (overworld.gd; the huge ones: region.js):
 // the ground, water from its distance map and lava by colour cycling (the game's shaders, done per pixel here), props
 // sorted on their base lines, tufts, the lantern post, chests, critters, the townsfolk and the shadows, darkness lit
 // in hard bands, snow and fireflies. Hover to name things; click a person or a shadow to open them.
@@ -23,56 +23,63 @@ function setupMaps() {
   if (!MAPS) { $('maplist').innerHTML = '<p>No maps in page-data.js: rebuild the art (build.py regions, then arts).</p>'; return; }
   const c = $('mapCanvas');
   mapView.ctx = c.getContext('2d');
-  c.onmousemove = ev => { mapView.hover = mapHit(ev); c.style.cursor = mapView.hover && mapView.hover.go ? 'pointer' : 'default'; };
+  c.onmousemove = ev => { mapView.hover = mapHit(ev); c.style.cursor = mapView.hover && mapView.hover.go ? 'pointer' : ''; };
   c.onmouseleave = () => { mapView.hover = null; };
-  c.onclick = ev => { const h = mapHit(ev); if (h && h.go) h.go(); };
-  const areas = MAPS.areas.filter(a => MAPS.data[a.id]);
-  mapPick = makePick('maplist', 'Area', [['Areas', areas.map(a => [a.id, a.name])]], selectMap);
+  c.onclick = ev => { const h = cam.moved > 4 ? null : mapHit(ev); if (h && h.go) h.go(); };
+  setupCamera();
+  const areas = MAPS.areas.filter(a => MAPS.data[a.id]), huge = Object.values(MAPS.regions || {});
+  mapPick = makePick('maplist', 'Area', [['Huge maps', huge.map(d => [d.id, d.name])], ['Still small', areas.map(a => [a.id, a.name])]].filter(([, items]) => items.length), selectMap);
   for (const id of ['mapPeople', 'mapFoes', 'mapNames', 'mapDark', 'mapWeather', 'mapBlocks']) restore(id);
-  $('mapTime').onchange = $('mapDark').onchange = () => { mapView.dark = null; };
+  $('mapTime').onchange = $('mapDark').onchange = () => { mapView.dark = null; if (isRegion(mapView.id)) skyMenu(mapData(mapView.id)); };
   $('mapcard').onclick = ev => {
-    const b = ev.target.closest('[data-go]');
+    const b = ev.target.closest('[data-go], [data-at]');
     if (!b) return;
+    if (b.dataset.at) { lookAt(...b.dataset.at.split(',').map(Number)); return; }
     const [, kind, k] = b.dataset.go.match(/^(foe|char):(.*)$/);
     mapGo(kind === 'foe' ? 'foes' : 'chars', () => (kind === 'foe' ? selectFoe : selectChar)(k))();
   };
-  selectMap(MAPS.data[state.map] ? state.map : areas[0].id);
+  selectMap(mapData(state.map) ? state.map : (huge[0] || areas[0]).id);
 }
 function mapGo(tab, fn) { return () => { showTab(tab); fn(); }; }
 function selectMap(id) {
   state.map = id;
-  const d = MAPS.data[id], a = MAPS.areas.find(q => q.id === id);
+  const d = mapData(id), huge = isRegion(id), a = huge ? { ...d, bosses: (d.lairs || []).map(q => q.boss) } : MAPS.areas.find(q => q.id === id);
   mapPick.set(id);
-  const T = d.times;
-  $('mapTimeL').style.visibility = T ? '' : 'hidden';      // kept in place, so the checkboxes beside it don't slide
+  const T = huge ? null : d.times;
+  $('mapTimeL').style.visibility = T || huge ? '' : 'hidden';      // kept in place, so the checkboxes beside it don't slide
+  $('mapSkyL').style.visibility = huge ? '' : 'hidden';
+  if (huge) { $('mapTime').innerHTML = Object.keys(d.sky.times).map(q => `<option value="${q}">${titled(q)}</option>`).join(''); restore('mapTime'); skyMenu(d); restore('mapSky'); }
   if (T) { $('mapTime').innerHTML = T.rows.map((r, i) => `<option value="${i}">${titled(r)}</option>`).join(''); restore('mapTime'); }
   const c = $('mapCanvas');
-  c.width = d.size[0]; c.height = d.size[1];
-  mapView.ctx.imageSmoothingEnabled = false;
-  mapView.id = id; mapView.water = mapView.lava = mapView.dark = null;
+  mapView.id = id; mapView.hover = null; mapView.water = mapView.lava = mapView.dark = null;
   // the people and shadows, by name, for the card
-  const people = (d.people || []).map(mapPerson), kinds = {};
+  const people = (d.people || []).map(mapPerson).filter((p, i, all) => all.findIndex(q => q.name === p.name) === i), kinds = {};
+  for (const q of huge ? d.grounds : []) q.kinds.forEach((k, i) => { kinds[k] = (kinds[k] || 0) + Math.ceil((q.many - i) / q.kinds.length); });
   for (const f of d.foes || []) kinds[f.kind] = (kinds[f.kind] || 0) + 1;
   const bosses = (a.bosses || []).filter(k => window.PAGE_DATA.bosses && window.PAGE_DATA.bosses[k]);
   const part = (title, chips) => chips.length ? `<h3>${title}</h3><div class="chips">${chips.join('')}</div>` : '';
   $('mapHead').innerHTML = mapHead(a);
-  $('mapcard').innerHTML = part('People', people.map(p => chip(['go', 'char:npc-' + slug(p.name)], p.name))) +
+  $('mapcard').innerHTML = part('Hunting grounds', huge ? d.grounds.map(q => chip(['at', q.at.join()], `${q.name} <small>level ${q.level}</small>`)) : []) + part('People', people.map(p => chip(['go', 'char:npc-' + slug(p.name)], p.name))) +
     part('Shadows', Object.entries(kinds).map(([k, n]) => chip(['go', FOES.some(f => f.id === k) ? 'foe:' + k : 'char:shadow-' + k], titled(k) + (n > 1 ? ` x${n}` : '')))) +
     part('Bosses', bosses.map(k => chip(['go', BOSSES[k] ? 'foe:' + k : 'char:boss-' + k], `${window.PAGE_DATA.bosses[k].name} (Ch ${window.PAGE_DATA.bosses[k].chapter})`))) +
     (d.source ? `<p>Art: ${d.source.split(';')[0]}.</p>` : '');
-  $('mapInfo').textContent = MAP_CLICK;
+  setView(VW, VH);
+  $('mapInfo').textContent = huge ? REGION_CLICK : MAP_CLICK;
   fitMap();
-  buildThings(d);
+  if (huge) buildRegion(d); else buildThings(d);
+  lookAt(...(huge ? (d.spawns.village || d.spawns.start) : [d.size[0] / 2, d.size[1] / 2]));
   save();
 }
 const mapHead = a => {
-  const d = MAPS.data[a.id];
-  return `<h2>${a.name}</h2><div class="from">${[REGION_NAME[a.region] || titled(a.region), `${d.size[0]} x ${d.size[1]} px`, d.fixed_time && `always ${d.fixed_time}`, d.dark && 'dark', d.weather].filter(Boolean).join(', ')}</div>`;
+  const d = mapData(a.id);
+  return `<h2>${a.name}</h2><div class="from">${[REGION_NAME[a.region] || titled(a.region), `${d.size[0]} x ${d.size[1]} px`, d.fixed_time && `always ${d.fixed_time}`, d.dark && 'dark', !d.piece && d.weather, d.piece && `${d.grounds.length} hunting grounds`].filter(Boolean).join(', ')}</div>`;
 };
 function fitMap() {
   if (state.tab !== 'maps' || !mapView.id) return;
+  const room = Math.floor($('mapCanvas').closest('.live').clientWidth);
+  setView(room && room < 640 ? room : 640, 360);
   fitStage($('mapCanvas'));
-  roomFor($('mapHead'), MAPS.areas.filter(a => MAPS.data[a.id]).map(mapHead));    // the switches under it stay where they are
+  roomFor($('mapHead'), [...Object.values(MAPS.regions || {}), ...MAPS.areas.filter(a => MAPS.data[a.id])].map(mapHead));    // the switches under it stay where they are
 }
 // everything that stands on the ground, sorted on the line it stands on
 function buildThings(d) {
@@ -102,7 +109,7 @@ function buildThings(d) {
 }
 function mapHit(ev) {
   const c = $('mapCanvas'), r = c.getBoundingClientRect();
-  const x = (ev.clientX - r.left) * c.width / r.width, y = (ev.clientY - r.top) * c.height / r.height;
+  const [cx, cy] = camAt(), x = cx + (ev.clientX - r.left) * c.width / r.width, y = cy + (ev.clientY - r.top) * c.height / r.height;
   let best = null;
   for (const t of mapView.things) {
     if (!t.box || (t.kind === 'person' && !$('mapPeople').checked) || (t.kind === 'foe' && !$('mapFoes').checked)) continue;
@@ -289,13 +296,18 @@ function label(ctx, text, x, y, col = '#f3ede0') {
   ctx.fillStyle = col; ctx.fillText(text, Math.round(x), Math.round(y));
 }
 function mapsFrame(t) {
+  if (mapView.id && isRegion(mapView.id)) { regionFrame(t); return; }
   const ctx = mapView.ctx, d = mapView.id && MAPS && MAPS.data[mapView.id];
   if (!d) return;
+  moveCamera(t);
+  const [cx, cy] = camAt();
+  ctx.setTransform(1, 0, 0, 1, -cx, -cy);
   const S = mapSheets(d), gim = img(S.ground), say = $('mapInfo');
   ctx.clearRect(0, 0, d.size[0], d.size[1]);
   if (!ready(gim)) { say.textContent = gim.bad ? 'This map could not be loaded.' : MAP_WAIT; return; }      // nobody stands on nothing
   if (say.textContent === MAP_WAIT) say.textContent = MAP_CLICK;
   ctx.drawImage(gim, 0, 0);
+  smallMap(d, gim);
   if (d.water) { const w = waterLayer(d.water, t); if (w) ctx.drawImage(w, 0, 0); }
   if (d.lava) { const l = lavaLayer(d.lava, t); if (l) ctx.drawImage(l, 0, 0); }
   for (const th of mapView.things) drawThing(ctx, th, t, S.props, d.dark ? null : TIME_TINT[S.time]);
