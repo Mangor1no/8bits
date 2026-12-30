@@ -26,12 +26,13 @@ percentage, so this note is brought up to date with every page. Tell me when it 
   green, sheep, hens, cats, ducks, doves that fly up, smoke, washing (in dry weather), the mill's wheel, the fountain, bunting. At night
   they sit in front of the inn.
 - While it was being made you said: "The houses are still flat. I think we might need to implement shadows for them", "Don't forget the trees and
-  other stuff too, they need shadows as well", "The hanging flags are connecting to nowhere, need fix too", and on the first shadows "The shadow is
-  a little bit too harsh and too right" sided, a reference picture for the light, "I want the shadow to face forward the pov" and "Maybe push the shadow to behind a little bit more". So: **shadows** on the
-  houses themselves (under eaves, wings, dormers and chimneys) and on the ground for everything that stands there, falling straight towards the viewer,
-  light and crisp as in your picture, with a leafy pool under each tree; and nothing
-  else on the ground is dark any more ("Why are there some darker parts on the ground? I don't think it's the shadow": the shadows of clouds in clear weather,
-  and patches of dark grass and earth); and **every flag hangs from a rod or between two poles**, nothing in front of it.
+  other stuff too, they need shadows as well", "The hanging flags are connecting to nowhere, need fix too". On the first shadows: "The shadow is
+  a little bit too harsh and too right" sided, a reference picture for the light, "I want the shadow to face forward the pov", "Maybe push the
+  shadow to behind a little bit more". And on the ground: "Why are there some darker parts on the ground? I don't think it's the shadow".
+- So: **shadows** on the houses themselves (under eaves, wings, dormers and chimneys) and on the ground for everything that stands there, falling
+  straight towards the viewer, light and crisp as in your picture, with a leafy pool under each tree. **Nothing else on the ground is dark**: the
+  darker parts were the shadows of clouds in clear weather, and patches of dark grass and earth; both are gone. **Every flag hangs from a rod or
+  between two poles**, with nothing in front of it.
 
 ## What page 63 brought
 
@@ -66,5 +67,5 @@ How: `art/src/maps/` (see `art/README.md`), `page/js/region.js`, `game/scripts/l
 ## Waiting for you
 
 - A verdict on the new town. When it is right, the other regions get the same: towns that wind, life, shadows. First the game file has to be split
-  by region (GitHub takes no file over 100 MB; it has 53 MB with one map, and each map is about 9 MB).
+  by region (GitHub takes no file over 100 MB; it has 56 MB with one map, and each map is about 9 MB).
 - Verdicts on the shadow folk, pages 58 to 62, and on the fights of chapters 15 to 26.
