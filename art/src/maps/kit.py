@@ -139,11 +139,14 @@ class Land:
         self.wobble = (noise((h, w), 22, seed + 1) - 0.5) * 2
         self.ripple = (noise((h, w), 7, seed + 2) - 0.5) * 2
         self.free_way = z()                             # where one walks over water: bridges
-        self.face = z()                                 # the rock faces of the high ground
+        self.face = z()                                 # the rock faces of the high ground,
+        self.depth, self.foot, self.down = (np.zeros((self.h, self.w), np.float32) for _ in range(3))     # and where on them a pixel is
         self.doors, self.moving = [], []
         self.stamps, self.props, self.blocks, self.lamps, self.glass = [], [], [], [], []
         self.casts = []                                 # what only throws a shadow: the things that move are no props
         self.hung = []                                  # [x0, y0, x1, y1] of each line between two poles
+        self.starts = []
+        self.falls = []                                 # where the water comes down a cliff: {pictures, pos, base} (maps/cascade.py)
 
     # ---- the plan
     def _far(self, points, most):
@@ -194,20 +197,65 @@ class Land:
     def pool(self, x, y, rx, ry):
         self.water |= np.hypot((self.X - x) / rx, (self.Y - y) / ry) < 1 + self.wobble * 0.10
 
-    def hill(self, points, face=64, under=None):
-        """High ground: inside this outline of straight edges. Its southern edges are a wall of rock, so high. `under`: points of a lower terrace may lie inside
-        a higher one; its wall stays."""
+    def hill(self, points, face=64):
+        """High ground: inside this outline of straight edges. Its southern edges are a wall of rock, so high; its sides wind, and along them one sees a flank of the rock that
+        swells and narrows, with an outer edge of round stones: nowhere is a hill cut off along a straight line. Where it begins, at the back, the flank is still thin.
+        A lower terrace may reach into a higher one: that one's wall stays."""
         from PIL import ImageDraw
-        im = Image.new('1', (self.w, self.h))
-        ImageDraw.Draw(im).polygon([tuple(map(int, p)) for p in points], fill=1)
+        from maps.ground import scallop
+        xs, ys = [p[0] for p in points], [p[1] for p in points]
+        x0, x1, y0, y1 = max(0, min(xs) - 90), min(self.w, max(xs) + 90), max(0, min(ys) - 40), min(self.h, max(ys) + face + 40)
+        box, h, w = np.s_[y0:y1, x0:x1], y1 - y0, x1 - x0
+        im = Image.new('1', (w, h))
+        ImageDraw.Draw(im).polygon([(int(x - x0), int(y - y0)) for x, y in points], fill=1)
         m = np.array(im)
-        dy, dx = (self.wobble * 5 + self.ripple * 1.5).astype(int), (np.roll(self.wobble, 40, 1) * 5).astype(int)
-        m = m[np.clip(self.Y + dy, 0, self.h - 1), np.clip(self.X + dx, 0, self.w - 1)]
-        wall = np.zeros_like(m)
-        for i in range(1, face + 1):
-            wall[i:] |= m[:-i]
-        self.face |= wall & ~m & ~self.high
-        self.high |= m & ~self.face
+        wob, rip = self.wobble[box], self.ripple[box]
+        wide, sway = (noise((h, w), 64, self.seed + 60 + x0) - 0.5) * 2, (noise((h, w), 38, self.seed + 61 + y0) - 0.5) * 2
+        Y, X = np.mgrid[0:h, 0:w]
+        dy, dx = (wob * 5 + rip * 1.5).astype(int), (wide * 26 + sway * 12 + rip * 1.5).astype(int)
+        run = np.zeros((h, w), np.float32)                                        # how much of the plan lies above each pixel: at the hill's back the flank begins at nothing
+        for y in range(h):
+            run[y] = np.where(m[y], (run[y - 1] if y else (999 if y0 == 0 else 0)) + 1, 0)
+        far, at = ndimage.distance_transform_edt(~m, (4000, 1), return_indices=True)
+        run = run[at[0], at[1]] * (far < 3999)
+        m = m[np.clip(Y + dy, 0, h - 1), np.clip(X + dx, 0, w - 1)]
+        side = ndimage.distance_transform_edt(~m, (4000, 1))
+        broad = np.minimum(17 + sway * 7 + rip * 4, run / 4)                       # so wide is the flank here; it never begins as a thin line
+        broad = np.where(broad < 8, 0, broad)
+        down = lambda a, n: np.pad(np.cumsum(a, 0, dtype=np.int32), ((n, 0), (0, 0)))[:h] < np.cumsum(a, 0, dtype=np.int32)
+        body = m | (side <= broad)
+        full = body | down(body, face + 1)
+        rock = scallop(full[np.clip(Y + (rip * 2).astype(int), 0, h - 1), np.clip(X + (np.roll(wob, 60, 0) * 6 + rip * 3).astype(int), 0, w - 1)], 7, 6, self.seed + 62 + x0)
+        near = m | (side <= np.minimum(broad + 14, run / 2 - 3)) & (broad > 0)
+        rock = (rock & (near | down(near, face + 5)) | (side <= np.minimum(broad, 9))) & ~m
+        lab, _ = ndimage.label(rock)
+        rock &= np.bincount(lab.ravel())[lab] > 2000                               # no crumbs beside it
+        new = rock & ~self.high[box] & ~self.face[box]
+        plain, foot = ndimage.distance_transform_edt(~m), ndimage.distance_transform_edt(m | rock)
+        self.depth[box][new] = ndimage.distance_transform_edt(~m, (1, 2.4))[new]  # how far under the edge each bit of the rock is, how far from its foot, and both in one
+        self.foot[box][new] = foot[new]
+        self.down[box][new] = (plain / np.maximum(1, plain + foot))[new]
+        ry, rx = np.nonzero(new)
+        for half in (rx < w / 2, rx >= w / 2):                                    # where its flanks begin: something should stand there
+            if half.any() and ry[half].min() > 60:
+                i = np.argmin(np.where(half, ry, 9999))
+                self.starts.append((int(rx[i]) + x0, int(ry[i]) + y0, 1 if half[0] == (rx[0] < w / 2) and rx[i] < w / 2 else -1))
+        self.face[box] |= rock & ~self.high[box]
+        self.high[box] |= m & ~self.face[box]
+
+    def straight(self):
+        """The longest upright run of a hill's edge without a bend, and where: (px, x, y). The user's rule: never a flat hill edge."""
+        f = self.face & ~self.water & ~self.stairs
+        near = ndimage.binary_dilation(self.water | self.stairs, iterations=3)
+        best = (0, 0, 0)
+        for a in (f[:, :-1] & ~f[:, 1:] & ~near[:, 1:], f[:, 1:] & ~f[:, :-1] & ~near[:, :-1]):
+            run = np.zeros(a.shape[1], np.int32)
+            for y in range(1, a.shape[0] - 1):
+                run = np.where(a[y], run + 1, 0)
+                x = int(run.argmax())
+                if run[x] > best[0]:
+                    best = (int(run[x]), x, y)
+        return best
 
     def stair(self, x, y0, y1, wide=44):
         """Wooden stairs up a wall of rock, between these heights."""
@@ -294,8 +342,26 @@ class Land:
         self.props[-1]['when'] = when
         self.doors.append((self.props[-1], block))
 
-    def lamp(self, x, y, r, colour='#ffd884'):
-        self.lamps.append([int(x), int(y), int(r), colour])
+    def lamp(self, x, y, r, colour='#ffdc9a', up=0, strong=0.8):
+        """Light at night: a soft pool on the ground round (x, y) that is gone `r` px away. `up`: so high over it something burns, and has a glow of its own."""
+        self.lamps.append([int(x), int(y), int(r), colour, int(up), strong])
+
+    def fall(self, x, rocks=(), reach=104, run=(-0.35, 1.0), side=36, seed=1):
+        """The water that comes down the cliff at column x, as a loop of pictures cut to its outline there. `rocks`: [(x, half its width)] standing in the lip.
+        Gives its lip, its foot, and where it begins and ends from west to east."""
+        from maps import cascade
+        m = self.water & self.face
+        ys = np.nonzero(m[:, x])[0]
+        top, foot = int(ys[0]), int(ys[-1]) + 1
+        rows = np.array([(x - np.argmin(self.water[y, x::-1]) + 1, x + np.argmin(self.water[y, x:])) for y in range(top - 16, foot + 2)])
+        left = int(rows.min()) - side
+        edge = lambda v: rows[int(min(max(v + 16, 0), len(rows) - 1))] - left
+        ims, _ = cascade.cascade(edge, foot - top, int(rows.max()) + side - left, reach, [(a - left, r) for a, r in rocks], run, seed)
+        w, h = ims[0].size
+        wet = ndimage.binary_erosion(self.water, iterations=2)[top - 16:top - 16 + h, left:left + w] | (np.arange(h) < foot - top + 20)[:, None]          # no foam lies on the land
+        ims = [Image.fromarray(np.dstack([a[..., :3], np.where(wet, a[..., 3], 0)]).astype(np.uint8), 'RGBA') for a in map(np.array, ims)]
+        self.falls.append({'ims': ims, 'pos': [left, top - 16], 'base': top - 4})
+        return top, foot, int(rows[:, 0].min()), int(rows[:, 1].max())
 
     def move(self, kind, x, base, foot=None, block=None, when=None, dry=False, phase=None):
         """Something that moves where it stands (maps/life.py), its foot at x, base. `foot`: the line that it is drawn on, if that is another one."""
@@ -423,7 +489,7 @@ class Land:
                 here = m[y0:y1, x0:x1]
                 np.maximum(here, s[y0 - y:y1 - y, x0 - x:x1 - x], out=here)
         if self.face.any():                                                      # the hills cast one, too
-            f = self.face & ~self.road
+            f = self.face & ~self.road & ~self.water
             for y in range(1, int(45 * (k - BACK)) + 1):
                 here = m[y:]
                 np.maximum(here, f[:-y] * np.uint8(2 if y < 3 else 1), out=here)
@@ -821,6 +887,10 @@ def settle(land, blocks, extra):
 
 def bake(mid, name, land, sky, extra):
     """All of a map's files. `sky`: what the weather is like at each time of the day; `extra`: people, spawns, exits, what else its json holds."""
+    longest = land.straight()
+    print('  the longest straight edge of a hill: %d px, at %d, %d' % longest)
+    if longest[0] > 26:
+        raise SystemExit('a hill is cut off along a straight line')
     import time
     t0 = time.time()
     say = lambda what: print(f'  {time.time() - t0:5.1f} s  {what}', flush=True)
@@ -874,6 +944,11 @@ def bake(mid, name, land, sky, extra):
             if any(p.exitcode for p in hands):
                 raise SystemExit('a layer failed: see above')
     layers = {n: got[n] for n in jobs}
+    from maps import cascade
+    falls = []
+    for i, q in enumerate(land.falls):
+        cascade.sheet(q['ims']).save(out('sprites', 'overworld', mid, f'fall-{i}.png'), optimize=True)
+        falls.append({'sheet': f'overworld/{mid}/fall-{i}.png', 'pos': q['pos'], 'base': q['base'], 'size': list(q['ims'][0].size), 'frames': len(q['ims']), 'cols': cascade.COLS, 'ms': cascade.MS})
     for p in hands:
         p.join()
     say('snow, shadows, lamps and water')
@@ -882,7 +957,7 @@ def bake(mid, name, land, sky, extra):
          'kinds': [at[i] for i in range(len(ims))],         # each picture's place on the sheet
          'things': [[q['i'], q['pos'][0], q['pos'][1], q['base']] for q in sorted(land.props, key=lambda q: q['base']) if 'when' not in q],
          'doors': [{'thing': [q['i'], q['pos'][0], q['pos'][1], q['base']], 'when': q['when'], 'block': b} for q, b in land.doors],
-         'moving': sorted(land.moving, key=lambda q: q['base']), 'blocks': blocks, 'lamps': land.lamps, 'small': f'overworld/{mid}/small.png',
+         'moving': sorted(land.moving, key=lambda q: q['base']), 'blocks': blocks, 'falls': falls, 'lamps': land.lamps, 'small': f'overworld/{mid}/small.png',
          'sky': {**sky, 'times': TIMES, 'weathers': WEATHERS},
          'source': 'CraftPix packs, laid out for this map; licence: use in the game, no raw files'}
     d.update(extra)

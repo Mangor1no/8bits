@@ -13,6 +13,7 @@ const FADE := 5.0                                      # s: from one light or we
 const BACK := 25000                                    # ms: until a fallen shadow of a hunting ground is there again
 const NEAR := 460.0                                    # px round a hunting ground: from here its shadows are there,
 const FAR := 900.0                                     # and from here they are not
+const LAMPS := 48                                      # as many as shaders/hour.gdshader has room for
 const NIGHTLY := 1.5                                   # so much more a shadow leaves at night
 
 static var went := 0.0                                 # s of the days gone by, over all huge maps
@@ -43,7 +44,7 @@ var hour: ShaderMaterial
 var fog: ShaderMaterial
 var falls: Falls
 var lit: CanvasLayer
-var lamps := []
+var lamps := []                                        # [its pool: x, y, how far it reaches, how high the flame is; its colour, and how strong it is]
 var life: Life
 var gates := []                                        # [Sprite2D, shape, when]
 var first := true
@@ -75,10 +76,20 @@ func _ready() -> void:
 			"foes": g["spots"].map(func(_s): return null), "back": g["spots"].map(func(_s): return 0)})
 	_doors()
 	_places()
+	for f in d["falls"]:
+		var s := Fall.new()
+		s.f = f
+		s.texture = Game.tex(f["sheet"])
+		s.centered = false
+		s.region_enabled = true
+		s.region_rect.size = Vector2(f["size"][0], f["size"][1])
+		s.position = Vector2(f["pos"][0], f["base"])
+		s.offset = Vector2(0, f["pos"][1] - f["base"])
+		world.add_child(s)
 	for l in d["lamps"]:
-		lamps.append([Vector2(l[0], l[1]), float(l[2]), Color(l[3])])
+		lamps.append([Vector4(l[0], l[1], l[2], l[4]), Color(Color(l[3]), l[5])])
 	for p in d["posts"]:
-		lamps.append([Vector2(p[0], p[1] - 4), 74.0, Color8(0xFF, 0xD8, 0x84)])
+		lamps.append([Vector4(p[0] + 6, p[1] - 4, 92, 17), Color(Color8(0xFF, 0xD8, 0x8C), 0.86)])
 	var at: Array = d["spawns"].get(spawn_name, d["spawns"]["start"])
 	add_hero(Vector2(at[0], at[1]) if spawn_name != "back" or Game.return_at == Vector2.ZERO else Game.return_at, 2)
 	hero.strengthen()
@@ -425,21 +436,21 @@ func _day(at_once := false, dt := 0.0) -> void:
 
 
 func _lamps(corner: Vector2) -> void:
-	## The two dozen nearest pools of light; the first is Lio's own.
-	var at := [Vector3(hero.global_position.x, hero.global_position.y - 8, 66)]
-	var col := [Vector3(1.0, 0.86, 0.56)]
+	## Every pool of light in the view (the busiest one has 26); the first is Lio's own.
+	var at := [Vector4(hero.global_position.x, hero.global_position.y - 6, 84, 0)]
+	var col := [Vector4(1.0, 0.88, 0.64, 0.62)]
 	if was["night"] > 0.0:
 		var v := sees()
 		for l in lamps:
-			if at.size() < 24 and v.grow(l[1] * 1.5).has_point(l[0]):
-				at.append(Vector3(l[0].x, l[0].y, l[1]))
-				col.append(Vector3(l[2].r, l[2].g, l[2].b))
+			if at.size() < LAMPS and v.grow_individual(l[0].z, l[0].z, l[0].z, l[0].z + l[0].w).has_point(Vector2(l[0].x, l[0].y)):
+				at.append(l[0])
+				col.append(Vector4(l[1].r, l[1].g, l[1].b, l[1].a))
 	hour.set_shader_parameter("lamps", at.size() if was["night"] > 0.0 else 0)
-	while at.size() < 24:
-		at.append(Vector3.ZERO)
-		col.append(Vector3.ZERO)
-	hour.set_shader_parameter("lamp_at", PackedVector3Array(at))
-	hour.set_shader_parameter("lamp_col", PackedVector3Array(col))
+	while at.size() < LAMPS:
+		at.append(Vector4.ZERO)
+		col.append(Vector4.ZERO)
+	hour.set_shader_parameter("lamp_at", PackedVector4Array(at))
+	hour.set_shader_parameter("lamp_col", PackedVector4Array(col))
 	hour.set_shader_parameter("corner", corner)
 	hour.set_shader_parameter("view", Game.view())
 	fog.set_shader_parameter("corner", corner)
@@ -651,6 +662,15 @@ class Piece extends Node2D:
 
 	func _exit_tree() -> void:
 		_off("lit")
+
+
+class Fall extends Sprite2D:
+	## Where the river comes down a cliff: a loop of pictures (art/src/maps/cascade.py).
+	var f: Dictionary
+
+	func _process(_dt: float) -> void:
+		var i := Game.now() / int(f["ms"]) % int(f["frames"])
+		region_rect.position = Vector2(i % int(f["cols"]), i / int(f["cols"])) * region_rect.size
 
 
 class Drop extends Node2D:

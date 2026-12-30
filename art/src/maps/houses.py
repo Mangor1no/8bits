@@ -32,25 +32,26 @@ def soft(k):
 
 
 def chimney_stack(ramp):
-    """A chimney seen from a little above: a cap of stone with the dark flue in it, and the courses of its front. 20 x 23."""
+    """A chimney seen from a little above: a cap of stone with the flue in it, and the courses of its front. As everywhere on a house there is no black line round it:
+    it ends in its own darker tone. 18 x 22."""
     R = [rgb(c) for c in ramp]
-    a = np.zeros((23, 20, 4), np.uint8)
+    a = np.zeros((22, 18, 4), np.uint8)
 
     def box(x0, y0, x1, y1, c):
         a[y0:y1, x0:x1] = (*c, 255)
-    box(0, 0, 20, 9, R[0])
-    box(1, 1, 19, 6, R[4])
-    box(4, 2, 16, 5, rgb('#1c1524'))
-    box(4, 4, 16, 5, rgb('#33263a'))
-    box(1, 6, 19, 8, R[3])
-    box(2, 8, 18, 23, R[0])
-    for y in range(9, 23):
-        row, v = (y - 9) // 4, (y - 9) % 4
-        for x in range(3, 17):
+    box(0, 0, 18, 7, R[3])                                                       # the cap: its top, with the light along both rims,
+    box(1, 0, 17, 1, R[4])
+    box(1, 4, 17, 5, R[4])
+    box(4, 1, 14, 4, R[0])                                                       # the flue,
+    box(5, 1, 13, 2, tuple(int(v * 0.62) for v in R[0]))
+    box(0, 5, 18, 7, R[2])                                                       # and its front
+    box(0, 1, 1, 7, R[1])
+    box(17, 1, 18, 7, R[1])
+    for y in range(7, 22):
+        row, v = (y - 8) // 4, (y - 8) % 4
+        for x in range(2, 16):
             u = (x + row % 2 * 3) % 6
-            k = 1 if v == 3 or u == 0 else 3 if v == 0 and u < 4 else 2
-            if y == 9:                                                           # under the cap
-                k = max(0, k - 2)
+            k = 0 if y == 7 else 1 if x in (2, 15) or v == 3 or u == 0 else 3 if v == 0 and u < 4 else 2
             a[y, x] = (*R[k], 255)
     return Image.fromarray(a, 'RGBA')
 
@@ -62,7 +63,7 @@ def parts():
     t = tiled('glassblowers-workshop', ['Walls', 'Windows_top', 'Roof', 'stovepipe', 'Roof_detail'])
     g = P.guild()
     return {'win': c.crop((13, 98, 26, 114)), 'win2': t.crop((33, 118, 46, 133)), 'arch': g.crop((56, 54, 69, 71)), 'door': c.crop((87, 95, 107, 122)), 'gate': t.crop((54, 124, 72, 146)), 'hall': g.crop((59, 97, 87, 131)),
-            'pot': chimney_stack(['#2b2740', '#465070', '#64738f', '#8a9ab2', '#bcc9d6']), 'brick': chimney_stack(['#38202c', '#6c3638', '#965240', '#bc7650', '#e2a878']), 'stack': t.crop((36, 0, 56, 22)), 'dormer': t.crop((54, 50, 75, 61))}
+            'pot': chimney_stack(['#454f6c', '#5a6884', '#73839d', '#93a4ba', '#c0ccd9']), 'brick': chimney_stack(['#62333a', '#82463e', '#a45e46', '#c58058', '#e6b284']), 'stack': chimney_stack(['#4c3c44', '#645052', '#816a64', '#a08877', '#c8b096']), 'dormer': t.crop((54, 50, 75, 61))}
 
 
 # ---- what things are made of: a colour for each pixel of (h, w)

@@ -90,7 +90,7 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
 (chapters 1 to 3); the other areas are still small (960 x 480) until their turn comes.
 
 - **Three times of day**: day, afternoon, night. In the afternoon the light is golden and the shadows are long; at night the lamps and
-  windows are lit and each lamp clears a pool in the dark.
+  windows are lit. Each street lamp burns and clears a soft pool on the ground right under it, which fades out without an edge.
 - **Five weathers**: clear (seeds by day, fireflies by night), rain (puddles), snow (ground, trees and roofs white), fog
   and storm. Every weather goes with every time. Each map has its own forecast; Wickhaven's is clear, rain, snow.
 - **Hunting grounds**: Wickhaven has 21, level 1 near the gate to level 14 in the far corners, each a named place with its own shadows.
@@ -106,6 +106,8 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
   and talk, sit in front of the inn at night, stay in when it rains, and speak to Lio when he comes near (two lines each). Children run
   about the green; hens, sheep, cats, ducks and doves have places of their own, and the doves fly up. Chimneys smoke, washing hangs out in dry
   weather, the mill's wheel turns. Nobody appears or vanishes while he can see it.
+- **A hill is rock from every side**: its flanks wind and end in round stones, never in a straight upright cut; at its back it runs out into the meadow. Loose rocks are of the same stone.
+- **Woods are open**: trees stand in groups, close together, with meadows between them where one sees far. No carpet of trees, no dark ground under them.
 - **Everything throws a light shadow, straight towards the viewer**, never to a side: a house its own outline, a tree a leafy pool that lies
   mostly behind its trunk; short by day, longer in the afternoon. A thing that hangs shows what it hangs from: flags on a rod or between two poles, washing between two posts.
 

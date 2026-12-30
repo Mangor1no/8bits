@@ -8,7 +8,7 @@ from hero import figure
 from hero.figure import _grid
 from cast.companions import _edit
 from cast import npc
-from cast.npc import _char, _with_mouth, skirt, _out, _upright, EYES
+from cast.npc import _char, _with_mouth, skirt, _out, _upright, pole, EYES
 
 SILVER = ['#F4F8FC', '#C9D3DC', '#8C95A3', '#5E6673']
 
@@ -91,6 +91,7 @@ ELF_SKIN = {'s': '#ECE4DE', 'k': '#CDBFB8', 'x': '#E8BCB4', 'l': '#2B2230', 'W':
 # ---------------------------------------------------------------------------
 # Props
 # ---------------------------------------------------------------------------
+@pole(17)
 def white_staff(ch, c, hand, d, n):
     """A thin staff of living white wood, a silver bud at the tip (it blooms only when the Star
     Beacon is lit), two tiny leaves."""

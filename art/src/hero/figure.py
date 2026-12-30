@@ -139,9 +139,13 @@ def _female_head(rows, extra):
 
 
 def _eyes(rows, kind, side):
-    """Blink / squeeze for the side head (the front uses outfits.py's own rows)."""
+    """The eye of a side head, facing right (the front uses outfits.py's own rows). Open it is Lio's (handdrawn/lio/heads.py, TURNED): a lash right across, the white behind,
+    the iris looking where they go. With the white in front they looked back out of the corner of the eye. It lies over beard, brow and freckles; whoever has a lash
+    of another kind (glasses, a tortoise's lid) keeps the eye of their own head."""
     r = [list(x) for x in rows]
     if side:
+        if kind not in ('blink', 'squeeze') and (rows[9][11:14] == 'lll' or rows[10][11:14] == 'ddw'):
+            r[10][11:14] = 'wdd'; r[11][11:14] = 'WeE'
         if kind == 'blink':
             r[9][11:14] = 'sss'; r[10][11:14] = 'sss'; r[11][11:14] = 'lll'
         elif kind == 'squeeze':
@@ -951,6 +955,30 @@ def _wpn(look, c, hand, d, n, guard_w=1, fist=None, layer='front', view='right',
             c.raw({q: v for q, v in blade.items() if q not in f})
 
 
+def _lean(c, weapon, look, hand, d, n):
+    """A pole held upright, drawn leaning forward: only its shaft is put aslant, row by row; the head on it, and what hangs from it (a pennant, a lantern), move as one."""
+    t = Canvas()
+    weapon(look, t, hand, d, n)
+    (hx, hy), top = hand, hand[1] - weapon.pole
+    by = lambda y: round((hy - max(y, top)) * 0.34)
+    wood = [t.px.get((hx + i, hy + 2)) for i in (0, 1)]
+    hangs = {q for q, v in t.px.items() if q[0] > hx and q[1] > top and v != OUT and v not in wood}
+    hangs = hangs if len(hangs) > 4 else set()          # (a leaf or a ring sits on the shaft)
+    rim = {(x + i, y + j) for x, y in hangs for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))}
+    out, over = {}, {}
+    for (x, y), v in t.px.items():
+        if (x, y) in hangs:
+            if x <= hx + 2:                             # (the shaft behind it)
+                out[(x + by(y), y)] = OUT if x > hx + 1 else wood[1]
+        elif v == OUT and (x, y) in rim and x > hx + 2:
+            out[(x + by(top), y)] = OUT
+        else:
+            (out if v == OUT else over)[(x + by(y), y)] = v
+    over.update({(x + by(top), y): t.px[(x, y)] for x, y in hangs})
+    c.raw(out)
+    c.raw(over)
+
+
 def _side(look, rank, p):
     """Facing right."""
     pal, s = _kit(look, rank)
@@ -976,6 +1004,8 @@ def _side(look, rank, p):
         d = _tilted(d, -_blade_tilt(p))     # the sword turns with the arm swing
         if not _is_char(look) and (p.kit is None or p.kit.stance.hold_out):
             hdx += 2                        # the hand held out in front of him, clear of the body
+        if _is_char(look) and getattr(look.weapon, 'pole', False):
+            hdx, hdy = 4, 4                 # a hand on a pole (below)
     hand = (sh[0] + hdx, sh[1] + hdy)
     sh_far = (ox + 10 + lean, oy + 19 + bob)
     far_hand = p.kit.stance.off_hand('right', p, sh_far, hand, d) if p.kit is not None else None
@@ -1034,6 +1064,9 @@ def _side(look, rank, p):
                 head[9][13] = head[11][13] = 'l'
             head = [''.join(r) for r in head]
     hb = bob if p.eyes != 'squeeze' else bob
+    pole = _is_char(look) and getattr(look.weapon, 'pole', False)
+    if pole:                                        # it leans forward out of the hand and passes behind the head: the face is free, the arm no longer than any other
+        _lean(c, look.weapon, look, hand, d, n)
     if not _is_char(look):
         c.part(_shape(HOOD_SIDE, _capelet_cols(rank), ox + 4 + lean, oy + 14 + bob))
     if _is_char(look):
@@ -1058,7 +1091,9 @@ def _side(look, rank, p):
                 c.part(below)
         else:
             c.part(arm)         # swinging: the whole arm comes out over the capelet
-    if not behind:
+    if pole:                                        # the hand closes round it
+        c.part({(hand[0] + i, hand[1] + j): s['g'] if j < 1 else _darken(s['g'], 0.2) for i in range(0, 3) for j in (0, 1)})
+    elif not behind:
         _wpn(look, c, hand, d, n, fist=s['g'], p=p)
     _kit_extra(c, 'right', p)
     return c

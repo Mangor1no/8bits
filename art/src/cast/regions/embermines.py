@@ -9,7 +9,7 @@ from hero.figure import _grid, _limb, Canvas
 from cast.companions import _sym, _edit
 from cast import npc
 from cast import beasts
-from cast.npc import _char, _with_mouth, side_head, back_head, empty_hand, _out, _upright, BALD, EYES
+from cast.npc import _char, _with_mouth, side_head, back_head, empty_hand, _out, _upright, pole, BALD, EYES
 from cast.beasts import Beast, Rider, AX, AY
 
 BRASS = ['#FFD66B', '#E8B04B', '#A8742A', '#6E4C30']
@@ -40,12 +40,14 @@ def quill(ch, c, view, hand, p):
             (hx - 2, hy - 4): '#F4F6FA', (hx, hy): '#2B2230'})
 
 
+@pole(12)
 def pickaxe(ch, c, hand, d, n):
     """The miner's pick, held upright: an ash haft and an iron head."""
     hand = (hand[0] + _out(ch), hand[1])
+    side = getattr(ch, 'view', '') not in ('down', 'up')                            # (there its long arm points away from the face)
     cells = _upright(hand, 3, 12, '#A07850', '#6E4C30')
     hx, ty = hand[0], hand[1] - 12
-    for dx in range(-5, 4):
+    for dx in range(-3, 6) if side else range(-5, 4):
         y = ty - 1 + (abs(dx) >= 3) + (abs(dx) >= 5)
         cells[(hx + dx, y)] = '#C8D0DA'
         if abs(dx) <= 2:

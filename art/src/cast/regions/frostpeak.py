@@ -9,7 +9,7 @@ from hero.figure import _grid, _limb, Canvas
 from cast.companions import _sym, _edit
 from cast import npc
 from cast import beasts
-from cast.npc import _char, _with_mouth, side_head, back_head, skirt, empty_hand, _out, _upright, BALD, EYES
+from cast.npc import _char, _with_mouth, side_head, back_head, skirt, empty_hand, _out, _upright, pole, BALD, EYES
 from cast.beasts import Beast, Rider, AX, AY
 
 FROST = ['#E8FAFF', '#A8E0F4', '#7FC8E8', '#4B8AB8']          # ice and the blue flame
@@ -35,6 +35,7 @@ def _check(rows, w=12):
 # ---------------------------------------------------------------------------
 # Props
 # ---------------------------------------------------------------------------
+@pole(14)
 def brazier_staff(ch, c, hand, d, n):
     """Varka's staff: pale driftwood, bone rings, an iron bowl with a little blue flame."""
     hand = (hand[0] + _out(ch), hand[1])
@@ -52,6 +53,7 @@ def brazier_staff(ch, c, hand, d, n):
     c.raw(_grid(flame, {'a': FROST[1], 'b': FROST[2], 'c': FROST[0]}, hx - 1, ty - 3))
 
 
+@pole(14)
 def frost_spear(ch, c, hand, d, n):
     """The young runner's spear: ash shaft, a frost-iron leaf blade, a white fur tuft."""
     hand = (hand[0] + _out(ch), hand[1])
@@ -67,6 +69,7 @@ def frost_spear(ch, c, hand, d, n):
     c.part({(hx - 1, ty + 1): '#F4F6FA', (hx - 1, ty + 2): '#C8CED8', (hx - 1 - sway, ty + 3): '#F4F6FA'})
 
 
+@pole(12)
 def fishing_rod(ch, c, hand, d, n):
     """An ice-fishing rod, a line and a silver fish that swings."""
     hand = (hand[0] + _out(ch), hand[1])

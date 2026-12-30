@@ -23,6 +23,7 @@ BRONZE = ['#1f2b33', '#2c4448', '#41625e', '#5d8478', '#80a792', '#adcbae', '#dc
 
 # what is glass: the packs paint their panes in cold blue
 PANES = lambda a: (a[..., 2].astype(int) > a[..., 0].astype(int) + 71) & (a[..., 2] > 120)
+LAMP_GLASS = lambda a: np.isin(a[..., 0], (143, 115, 159)) & np.isin(a[..., 2], (208, 184, 220))                 # and of a street lamp
 LAMP_ROOM = lambda a: np.isin(a[..., 0], (90, 115, 143)) & np.isin(a[..., 2], (156, 184, 208)) | (a[..., 0] > 240) & (a[..., 1] > 200)      # the glass of the Keeper's Tower
 
 

@@ -5,10 +5,8 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
-LIGHT = ['#3c8f34', '#4fa636', '#62b83c', '#86d048']                    # open grass
-DARK = ['#2a7b3a', '#388d3b', '#469f3f', '#64b749']                     # the floor of a wood
+LIGHT = ['#3c8f34', '#4fa636', '#62b83c', '#86d048']                    # grass, the same everywhere: a darker floor reads as a shadow that nothing throws
 SHADE = ['#2f6f2c', '#3e812e', '#4d8f33', '#6aa23d']                    # at the foot of a cliff: as dark as every other shadow
-EDGE = '#236f3a'
 EARTH = ['#7a4426', '#a8642c', '#cc8a38', '#dea448', '#e9b659', '#f5d07c']
 COBBLE = ['#4a3c44', '#6e5c5c', '#8a766c', '#a18c7c', '#b8a48e', '#cdbba2']
 ROCK = ['#241a26', '#42301f', '#664828', '#8c6632', '#b18640', '#d2a850', '#eecb6c']
@@ -17,9 +15,9 @@ WOOD = ['#3c2430', '#6a4028', '#94602f', '#bc843e', '#dfae5c']
 
 
 GREEN, LIME, GLINT = LIGHT, '#d6ea5a', '#fff0c0'                          # what grows on the rocks; the bright rim of a cliff; the light on a pebble
-SUMMER = dict(LIGHT=LIGHT, DARK=DARK, SHADE=SHADE, EDGE=EDGE, EARTH=EARTH, COBBLE=COBBLE, ROCK=ROCK, SOIL=SOIL, WOOD=WOOD, GREEN=GREEN, LIME=LIME, GLINT=GLINT)
+SUMMER = dict(LIGHT=LIGHT, SHADE=SHADE, EARTH=EARTH, COBBLE=COBBLE, ROCK=ROCK, SOIL=SOIL, WOOD=WOOD, GREEN=GREEN, LIME=LIME, GLINT=GLINT)
 # under snow: the same land in another set of colours. The snow is blue in its hollows, trodden on the ways, and lies on every ledge
-WINTER = dict(LIGHT=['#c4d4f0', '#dbe6f8', '#ecf3fd', '#ffffff'], DARK=['#aabde3', '#c1d1ee', '#d4e1f6', '#ecf2fc'], SHADE=['#9daad3', '#afb8da', '#bdc2df', '#cccce0'], EDGE='#9fb2dc',
+WINTER = dict(LIGHT=['#c4d4f0', '#dbe6f8', '#ecf3fd', '#ffffff'], SHADE=['#9daad3', '#afb8da', '#bdc2df', '#cccce0'],
               EARTH=['#5c5474', '#857c98', '#a9a2b8', '#c4c0d0', '#d6d6e4', '#f2f4fc'], COBBLE=['#4a4660', '#6c6a86', '#8d8da6', '#a9abc2', '#c6cadc', '#eef2fb'],
               ROCK=['#221c30', '#3c3444', '#5c5058', '#80727a', '#a89ca2', '#dce6f6', '#ffffff'], SOIL=['#5e5068', '#8c7e92', '#c0bccf', '#e4eaf6'],
               WOOD=['#3a2a3c', '#5e4642', '#8a6c5c', '#dfe8f6', '#ffffff'], GREEN=['#5a8a78', '#7eb0a0', '#c4d8ee', '#ffffff'], LIME='#ffffff', GLINT='#ffffff')
@@ -80,11 +78,6 @@ def edges(L):
     L.cobble &= ~L.water & ~solid
     L.road |= L.cobble
     L.grove = scallop(L.grove, 13, 10, L.seed + 41) & ~L.water
-    deep = ndimage.distance_transform_edt(L.grove)                                                # only a real wood has a dark floor, without lobes: a dark patch in a
-    parts, n = ndimage.label(deep > 36)                                                           # meadow or between houses looks like a shadow that nothing throws
-    big = ndimage.maximum(deep, parts, np.arange(n + 1)) > 72
-    big[0] = False
-    L.wooded = scallop(ndimage.distance_transform_edt(~big[parts]) < 36, 13, 10, L.seed + 49) & L.grove
 
 
 def paint(L, colours=SUMMER):
@@ -96,14 +89,6 @@ def paint(L, colours=SUMMER):
     big = L.wobble + 0.35 * L.ripple
     t = np.minimum(t + (big > 0.75), 3)                                                           # lighter in places, never darker: that reads as a stain
     g = ramp(LIGHT)[t]
-    dark = L.wooded
-    g[dark] = ramp(DARK)[t[dark]]
-    # the edge between the two: the dark lies on the light, with a line under it
-    low = dark & ~np.roll(dark, -1, 0)
-    g[low] = rgb(EDGE)
-    g[np.roll(low, -1, 0)] = ramp(DARK)[0]
-    side = dark & (~np.roll(dark, 1, 1) | ~np.roll(dark, -1, 1)) & ~low
-    g[side & (L.ripple > -0.2)] = ramp(DARK)[0]
     _shade(L, g, t)
     grass = ~L.road & ~L.water & ~solid & ~L.face
     _earth(L, g)
@@ -201,10 +186,10 @@ def _fringe(L, g, grass):
     E, road = ramp(EARTH), L.road & ~L.cobble
     h, w = road.shape
     hang, up = rng.integers(1, 5, w), rng.integers(1, 6, w)
-    lt, dk = ramp(LIGHT), ramp(DARK)
+    G = ramp(LIGHT)
     ys, xs = np.nonzero(grass[:-10] & road[1:-9])
     for y, x in zip(ys, xs):
-        G, n = dk if L.wooded[y, x] else lt, int(hang[(x + y * 7) % w])
+        n = int(hang[(x + y * 7) % w])
         g[y:y + 1 + n, x] = G[0]
         g[max(0, y - 1), x] = G[1]
         g[y + 1 + n, x] = E[0]
@@ -212,13 +197,13 @@ def _fringe(L, g, grass):
         g[y + 4 + n, x] = E[2]
     ys, xs = np.nonzero(road[:-1] & grass[1:])
     for y, x in zip(ys, xs):
-        G, n = dk if L.wooded[y + 1, x] else lt, int(up[(x + y * 5) % w])
+        n = int(up[(x + y * 5) % w])
         g[max(0, y + 1 - n):y + 2, x] = G[2]
         g[max(0, y + 1 - n), x] = G[3]
         g[min(h - 1, y + 2), x] = G[0]
     for s in (1, -1):
         e = grass & np.roll(road, s, 1)
-        g[e] = np.where(L.wooded[e][:, None], dk[0], lt[0])
+        g[e] = G[0]
         g[np.roll(e, -s, 1) & road] = E[1]
 
 
@@ -257,18 +242,13 @@ def _cliffs(L, g):
     R = ramp(ROCK)
     F = L.face & ~L.stairs & ~L.water
     h, w = F.shape
-    depth, foot = np.zeros((h, w), np.int16), np.zeros((h, w), np.int16)
-    for y in range(1, h):
-        depth[y] = np.where(F[y], depth[y - 1] + 1, 0)
-    for y in range(h - 2, -1, -1):
-        foot[y] = np.where(F[y], foot[y + 1] + 1, 0)
+    depth, foot = L.depth, L.foot
     rng = np.random.default_rng(L.seed + 50)
     ys, xs = np.nonzero(F)
     n, far, u, v = stones(ys, xs, 13, 0.80, L.seed + 51, 0.42)
     own = rng.normal(0, 0.45, n.max() + 1)[n]
     d, f = depth[ys, xs], foot[ys, xs]
-    tall = d + f
-    l = 2.7 + own - 0.85 * u - 1.0 * v - 1.15 * (d / np.maximum(1, tall)) + rng.normal(0, 0.16, len(ys)) + 0.4 * L.wobble[ys, xs]
+    l = 2.7 + own - 0.85 * u - 1.0 * v - 1.15 * L.down[ys, xs] + rng.normal(0, 0.16, len(ys)) + 0.4 * L.wobble[ys, xs]
     k = np.clip(np.round(l), 1, 5).astype(int)
     k = np.where((far > 2.2) & (-u - v > 0.55) & (own > -0.3), k + 1, k)                          # a glint on its shoulder
     k = np.where(far < 1.5, np.maximum(1, k - 1), k)
@@ -284,7 +264,7 @@ def _cliffs(L, g):
     # bright grass that hangs over the edge
     hang = rng.integers(1, 5, w)
     lime, green = rgb(LIME), ramp(GREEN)
-    for y, x in zip(*np.nonzero(F & (depth == 1))):
+    for y, x in zip(*np.nonzero(F & (depth > 0) & (depth <= 1))):
         q = int(hang[(x + y) % w])
         g[y:y + q, x] = green[2]
         g[y + q, x] = green[0]
@@ -292,11 +272,12 @@ def _cliffs(L, g):
         g[max(0, y - 2), x] = green[3]
     # its other edges: a line of light grass, so that one sees where the high ground ends
     m = L.high & ~L.road & ~L.water
-    e = m & (~np.roll(L.high, 1, 1) | ~np.roll(L.high, -1, 1))
-    e2 = m & (~np.roll(L.high, 2, 1) | ~np.roll(L.high, -2, 1)) & ~e
+    out = L.face & (L.depth < 4)                                                                  # (only where rock begins: at its back a hill runs out into the meadow)
+    e = m & (np.roll(out, 1, 1) | np.roll(out, -1, 1))
+    e2 = m & (np.roll(out, 2, 1) | np.roll(out, -2, 1)) & ~e
     g[e] = ramp(EARTH)[2]
     g[e2] = lime
-    top = m & ~np.roll(L.high, 1, 0)
+    top = m & np.roll(out, 1, 0)
     g[top] = green[3]
     # tufts and rubble
     pick = np.nonzero(F & (depth > 16) & (foot > 8) & (rng.random((h, w)) < 0.0011))

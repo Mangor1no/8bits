@@ -10,6 +10,13 @@ description: Water that is painted into the ground rather than pasted on. Covers
 rivers). Wading and rings: https://www.spritecook.ai/blog/2d-trail-render-texture-snow-grass-water
 (see `snow-ice-trails`). Follow `pixel-perfect`. These notes override the prompts.
 
+
+## A waterfall seen from the front (`art/src/maps/cascade.py`, after the user's reference, 2026-12-31)
+- An even ribbon with a white line at the lip and a dark crack at the foot was "not good". Now: the water **darkens** as it bends over the lip; strands one pixel wide,
+  dark at the top, close up to white further down; puffs pop up along the foot; a wide field of pale foam breaks into lace with holes and drifts off.
+- The lip and the foot are uneven, the foam is wider than the fall, boulders stand in the lip, on both sides and in the pool (each with the shoreline's white round it).
+- The river is wider at the lip than above it, and falls into a pool. Nothing casts a shadow on the falling water.
+
 ## In the game now (2026-12-10)
 - `game/shaders/water.gdshader` draws bands, waves and foam from the distance maps `art/src/builders/regions.py` bakes (`overworld/<area>-water.png`): the pond in Mossback Hills, the sea on the Fogbound Road. The pond's far-bank trees are baked into the map's green channel (flipped, squashed to 55%, three dark tones; the shader wobbles their rows by whole pixels, darker wins). `Scenery.Ripples` plays ripple rings and glints on a 5 s loop at new spots each loop.
 

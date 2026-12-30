@@ -44,7 +44,9 @@ the packs' windows and doors; `life.py` draws what moves (smoke, washing, buntin
 grass, earth, cobbles, cliffs, stairs and banks, once in summer's colours and once in winter's; `flora.py` draws trees, bushes and stones;
 `pieces.py` cuts and recolours what comes from the packs; `kit.py` holds the land and bakes it into `sprites/overworld/<id>.json` and
 `sprites/overworld/<id>/`: ground, snow, shadows, lit windows, puddles and the water's depth in pieces of 1024 x 960, all things on one sheet.
-The light of each time and weather is a row of numbers in the json (`sky`). Shadows: `Land.shade` in `kit.py`. Each thing has a body (`form`: round, flat, or so
+`cascade.py` draws a waterfall as a loop of 24 pictures (strands, foam that drifts, puffs, drops), cut to the shape that the river has on
+the cliff (`Land.fall`; it is y-sorted like any thing, so boulders stand before and behind it). The light of each time and weather is a row of numbers in
+the json (`sky`); each lamp has its place, reach, colour, how high its flame is and how strong it is (`Land.lamp`). Shadows: `Land.shade` in `kit.py`. Each thing has a body (`form`: round, flat, or so
 many px deep; `box` for a house or a wall), and its shadow falls straight towards the viewer.
 
 **The region areas**, still small (`build.py regions`, `src/builders/regions.py`): a first area for each region (and the three

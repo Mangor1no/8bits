@@ -143,10 +143,19 @@ def _out(ch):
     return {'down': 2, 'up': -2}.get(getattr(ch, 'view', None), 0)
 
 
+def pole(above):
+    """Something long that is held upright, its shaft so many px above the hand: from the side it leans forward and passes behind the head (figure._side)."""
+    def mark(f):
+        f.pole = above
+        return f
+    return mark
+
+
 def _upright(hand, below, above, light, dark):
     return _limb((hand[0], hand[1] + below), (hand[0], hand[1] - above), light, dark)
 
 
+@pole(11)
 def pitchfork(ch, c, hand, d, n):
     """Henderson's pitchfork, stood upright beside him."""
     hand = (hand[0] + _out(ch), hand[1])
@@ -161,6 +170,7 @@ def pitchfork(ch, c, hand, d, n):
     c.part(cells)
 
 
+@pole(14)
 def spear(ch, c, hand, d, n):
     """Captain Rusk's long guard spear, upright, a leaf blade and a blue pennant."""
     hand = (hand[0] + _out(ch), hand[1])
@@ -258,8 +268,8 @@ def _mae():
                 # lavender dress, cream knitted shawl, flour-dusted apron
                 'T': '#8A78A4', 't': '#6A5A84', 'u': '#54466C', 'K': '#F0E6CC', 'q': '#D2C6A6',
                 'A': '#D8DEE6', 'a': '#B4BCC8', 'f': '#FFFFFF'})
-    side = side_head([(5, 0, "HH"), (4, 1, "HHhH"), (5, 2, "PPP"), (10, 9, "YYYY"), (10, 10, "Y"),
-                      (13, 10, "Y"), (10, 11, "YYYY"), (14, 12, "m")])
+    side = side_head([(5, 0, "HH"), (4, 1, "HHhH"), (5, 2, "PPP"), (10, 9, "YYYY"), (10, 10, "YwdY"),
+                      (10, 11, "YYYY"), (14, 12, "m")])
     back = back_head([(6, 0, "HHHH"), (5, 1, "HhhhhH"), (4, 2, "PPhHhPP")])
     slots = dict(A='#8A78A4', a='#6A5A84', g='#F0C8A4', P='#54466C', p='#3E3450', B='#C8A0B4', N='#9A7A8C')
     torso_front = [

@@ -7,6 +7,7 @@ import math
 import numpy as np
 from PIL import Image
 
+from maps.ground import ROCK as CLIFF
 from maps.kit import rgb, trim
 
 LEAF = ['#0c3a3c', '#12524a', '#1a6e4c', '#2a8c48', '#4bab44', '#83cc4c', '#c0ea70']          # the broad trees and the bushes
@@ -244,26 +245,110 @@ def stump(seed):
     return trim(Image.fromarray(a, 'RGBA').copy())
 
 
-def boulder(seed, w=34, h=28, ramp=None):
-    """A stone with facets: the side that faces the sky is light, the foot dark."""
+def boulder(seed, w=34, h=28, ramp=None, grass=True, wet=False):
+    """A rock of the same stone as the cliffs, painted by the same rule (ground._cliffs): rounded lumps, the big ones behind and small ones at their feet, each lit from the top
+    left, with dark joints and grass in them. `ramp`: seven tones, dark to light. `wet`: it stands in water, its foot is dark and nothing grows on it."""
     rng = np.random.default_rng(seed)
-    R = np.array([rgb(c) for c in (ramp or ['#2c2028', '#5a4030', '#866038', '#b08644', '#d4ac5c', '#f2d284'])])
-    ys, xs = np.mgrid[0:h, 0:w]
-    u, v = (xs + 0.5 - w / 2) / (w / 2), (ys + 0.5 - h * 0.52) / (h * 0.48)
-    ang = np.arctan2(v, u)
-    edge = 0.94 + 0.07 * np.sin(ang * 3 + seed) + 0.05 * np.sin(ang * 5 + seed * 2)
-    inside = (np.abs(u) ** 2.4 + np.abs(v) ** 2.4) ** (1 / 2.4) < edge
-    pts = np.stack([rng.uniform(-0.9, 0.9, 9), rng.uniform(-0.9, 0.9, 9)], 1)
-    d = np.hypot(u[..., None] - pts[:, 0], v[..., None] - pts[:, 1])
-    near = np.argsort(d, -1)
-    l = -0.16 * pts[near[..., 0], 0] - 1.05 * pts[near[..., 0], 1]
-    k = np.clip(2.6 + l * 1.7, 1, 5).astype(int)
-    two = np.sort(d, -1)
-    k = np.where(two[..., 1] - two[..., 0] < 0.07, np.maximum(1, k - 1), k)
+    R = np.array([rgb(c) for c in (ramp or CLIFF)])
+    n = 2 if w < 24 else 4 if w < 34 else 6 if w < 46 else 8
+    plan = [(0.47, 0.44, 0.45), (0.80, 0.70, 0.22), (0.17, 0.72, 0.19), (0.55, 0.84, 0.17), (0.80, 0.40, 0.24), (0.15, 0.48, 0.20), (0.34, 0.86, 0.14), (0.90, 0.84, 0.11)][:n]
+    if n >= 6:
+        plan[0] = (0.46, 0.38, 0.37)
+    flip = rng.random() < 0.5
+    ys, xs = np.mgrid[0:h, 0:w] + 0.5
+    k, own = np.full((h, w), -1), np.full((h, w), -1)
+    size = (w + h) / 2
+    for i in sorted(range(len(plan)), key=lambda i: plan[i][1] + plan[i][2]):                 # what stands further down is in front
+        x, y, r = plan[i]
+        x, y = (1 - x if flip else x) * w + rng.uniform(-0.03, 0.03) * w, y * h + rng.uniform(-0.03, 0.03) * h
+        rx, ry = r * size * rng.uniform(1.02, 1.16), r * size * rng.uniform(0.88, 0.98)
+        x, y = min(max(x, rx + 0.5), w - rx - 0.5), min(max(y, ry + 0.5), h - ry - 0.5)
+        u, v = (xs - x) / rx, (ys - y) / ry
+        a = np.arctan2(v, u)
+        p = rng.uniform(0, 6.28, 3)
+        q = (np.abs(u) ** 2.15 + np.abs(v) ** 2.15) ** (1 / 2.15) / (1 + 0.06 * np.sin(3 * a + p[0]) + 0.05 * np.sin(5 * a + p[1]) + 0.03 * np.sin(9 * a + p[2]))
+        on = q < 1
+        m = max(3, int(rx * ry / 26))                                                         # its faces: the stone is hewn, and still round
+        f = np.stack([rng.uniform(-1, 1, m), rng.uniform(-1, 1, m), rng.normal(0, 0.42, m)], 1)
+        d = np.hypot(u[..., None] - f[:, 0], v[..., None] - f[:, 1])
+        face, two = np.argmin(d, -1), np.sort(d, -1)
+        l = 3.15 - 0.95 * u - 1.2 * v + f[face, 2] - 0.8 * (ys / h - 0.45) + rng.normal(0, 0.17, (h, w))
+        t = np.clip(np.round(l), 1, 5).astype(int)
+        t = np.where((two[..., 1] - two[..., 0] < 1.5 / rx) & (u + v > -0.7), np.maximum(1, t - 1), t)
+        t = np.where((-u - v > 0.62) & (q < 0.86) & (f[face, 2] > -0.3), np.minimum(6, t + 1), t)
+        t = np.where(q > 1 - 1.3 / min(rx, ry), np.where(u + v > -0.2, 1, np.maximum(1, t - 1)), t)
+        k[on], own[on] = t[on], i
+    if wet:
+        k = np.where((ys > h * 0.70 + 1.5 * np.sin(xs * 0.7)) & (k > 0), np.maximum(1, k - 1), k)
+    a = np.zeros((h, w, 4), np.uint8)
+    a[..., :3] = R[np.maximum(k, 0)]
+    a[..., 3] = np.where(k >= 0, 255, 0)
+    a = rim(a, tuple(R[0]))
+    if grass and not wet:
+        G = [rgb(c) for c in ('#2f7d34', '#4fa636', '#86d048')]
+        joint = (own[1:-1, 1:-1] >= 0) & (own[1:-1, 1:-1] != own[2:, 1:-1]) & (own[2:, 1:-1] >= 0)
+        jy, jx = np.nonzero(joint)
+        for i in rng.permutation(len(jy))[:w // 20]:
+            tuft_on(a, jx[i] + 1, jy[i] + 2, G, rng)
+        for x in ((0.12, 0.9) if w > 20 else (0.2,)):
+            x = int(x * (w - 1))
+            foot = np.nonzero(a[:, x, 3])[0]
+            if len(foot):
+                tuft_on(a, x, foot[-1], G, rng)
+    return trim(Image.fromarray(a, 'RGBA').copy())
+
+
+def tuft_on(a, x, y, G, rng):
+    """Blades of grass out of a joint."""
+    h, w = a.shape[:2]
+    for i in range(-2, 3):
+        n = 5 - abs(i) + int(rng.integers(0, 2))
+        for q in range(n):
+            X, Y = x + i + (i // 2 if q > n - 3 else 0), y - q
+            if 0 <= X < w and 0 <= Y < h:
+                a[Y, X] = (*G[2 if q == n - 1 else 1 if (i + q) % 2 else 0], 255)
+
+
+def menhir(seed, w=30, h=58, ramp=None, rune=None):
+    """A stone that somebody set up: tall, narrower at the top, worn round, with cracks, moss at its foot, and perhaps a sign cut into it."""
+    rng = np.random.default_rng(seed)
+    R = np.array([rgb(c) for c in (ramp or ['#241f36', '#3a3a5a', '#545a7c', '#737e9c', '#949fb6', '#b6c2ce', '#dce6e6'])])
+    ys, xs = np.mgrid[0:h, 0:w] + 0.5
+    lean = rng.uniform(-0.09, 0.09)
+    v = (ys - h / 2) / (h / 2 - 1)
+    half = (w / 2 - 1) * (0.72 + 0.24 * (v + 1) / 2) * (1 + 0.05 * np.sin(v * 5 + seed) + 0.03 * np.sin(v * 11 + seed * 2))
+    u = (xs - w / 2 + lean * (ys - h) * 0.5) / half
+    on = (np.abs(u) ** 3.2 + np.abs(v) ** 5) < 1
+    m = 11
+    f = np.stack([rng.uniform(-1, 1, m), np.linspace(-1, 1, m) + rng.uniform(-0.1, 0.1, m), rng.normal(0, 0.4, m)], 1)
+    d = np.hypot((u[..., None] - f[:, 0]) * 0.8, (v[..., None] - f[:, 1]) * 1.9)
+    face, two = np.argmin(d, -1), np.sort(d, -1)
+    l = 3.1 - 1.35 * u - 0.55 * v + f[face, 2] + rng.normal(0, 0.17, (h, w)) + 1.2 * (v < -0.86)
+    k = np.clip(np.round(l), 1, 5).astype(int)
+    k = np.where((two[..., 1] - two[..., 0] < 0.10) & (u > -0.75), np.maximum(1, k - 1), k)
+    k = np.where((u < -0.62) & (f[face, 2] > -0.2), np.minimum(6, k + 1), k)
     a = np.zeros((h, w, 4), np.uint8)
     a[..., :3] = R[k]
-    a[..., 3] = np.where(inside, 255, 0)
-    return trim(Image.fromarray(rim(a, tuple(R[0])), 'RGBA').copy())
+    a[..., 3] = np.where(on, 255, 0)
+    a = rim(a, tuple(R[0]))
+    if rune:
+        for x, y in RUNES[seed % len(RUNES)]:
+            X, Y = w // 2 - 3 + x, int(h * 0.36) + y
+            a[Y, X] = (*rgb(rune), 255)
+            if a[Y + 1, X, 3] and tuple(a[Y + 1, X, :3]) != rgb(rune):
+                a[Y + 1, X] = (*R[1], 255)
+    G = [rgb(c) for c in ('#2f7d34', '#4fa636', '#86d048')]
+    for x in range(1, w - 1):                                                                 # moss that climbs up its foot
+        foot = np.nonzero(a[:, x, 3])[0]
+        if len(foot):
+            n = 3 + int(2.5 * abs(math.sin(x * 0.9 + seed)))
+            for q in range(n):
+                a[foot[-1] - q, x] = (*G[2 if q == n - 1 else (x + q) % 2], 255)
+    return trim(Image.fromarray(a, 'RGBA').copy())
+
+
+RUNES = [[(3, 0), (3, 1), (3, 2), (3, 3), (3, 4), (3, 5), (3, 6), (4, 1), (5, 2), (4, 3)], [(1, 0), (5, 0), (1, 1), (5, 1), (2, 2), (4, 2), (3, 3), (2, 4), (4, 4), (1, 5), (5, 5), (1, 6), (5, 6)],
+         [(3, 0), (3, 1), (3, 2), (3, 3), (3, 4), (3, 5), (3, 6), (2, 1), (1, 2), (4, 1), (5, 2)], [(1, 0), (2, 0), (3, 0), (4, 0), (4, 1), (3, 2), (2, 3), (3, 4), (4, 5), (4, 6), (3, 6), (2, 6), (1, 6)]]
 
 
 def lily(seed):

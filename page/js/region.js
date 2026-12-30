@@ -77,6 +77,7 @@ function buildRegion(d) {
   for (const p of (d.people || []).map(mapPerson)) live.push({ kind: 'person', p, x: p.pos[0], y: p.pos[1], round: p.way && roundOf(p), phase: hash01(p.pos[0]) * 2000, name: p.name, when: p.when, dry: p.dry, go: mapGo('chars', () => selectChar('npc-' + slug(p.name))) });
   for (const c of d.chests || []) live.push({ kind: 'chest', x: c.pos[0], y: c.pos[1], name: 'A chest' });
   for (const c of d.posts || []) live.push({ kind: 'post', x: c[0], y: c[1], name: 'Lantern post: travel from here' });
+  for (const q of d.falls || []) live.push({ kind: 'fall', q, x: q.pos[0] + q.size[0] / 2, y: q.pos[1] + q.size[1] / 2, foot: q.base });
   if (MAPS.life) {
     for (const q of d.beasts || []) live.push({ kind: 'beast', q, x: q.at[0], y: q.at[1], phase: hash01(q.at[0] * 7 + q.at[1]) * 9000, when: q.when, dry: q.dry });
     for (const q of d.moving || []) live.push({ kind: 'moving', q, x: q.at[0], y: q.at[1], foot: q.base, when: q.when, dry: q.dry });
@@ -143,6 +144,9 @@ function drawLive(g, o, t) {
     const p = o.p, q = o.now, talks = p.chats && q.anim === 'idle' && Math.floor((t + o.phase) / 3500) % 2 === 0;
     groundShadow(g, q.x, q.y); drawChar(g, { fw: p.frame[0], fh: p.frame[1], ax: p.anchor[0], ay: p.anchor[1], dirs: p.dirs, anims: p.anims, sheet: p.sheet }, talks && p.anims.talk ? 'talk' : q.anim, q.dir, t + o.phase, q.x, q.y);
     mind(g, o, t);
+  } else if (o.kind === 'fall') {                                       // where the river comes down a cliff: a loop of pictures
+    const q = o.q, im = img(q.sheet), i = Math.floor(t / q.ms) % q.frames, [w, h] = q.size;
+    if (ready(im)) g.drawImage(im, i % q.cols * w, Math.floor(i / q.cols) * h, w, h, q.pos[0], q.pos[1], w, h);
   } else if (o.kind === 'moving') drawPiece(g, o.q.kind, o.x, o.y, t + o.q.phase);
   else if (o.kind === 'beast') {
     const q = o.now, small = !o.q.kind.startsWith('sheep');
@@ -229,18 +233,27 @@ function regionWater(g, d, t) {
   RV.water.g.putImageData(RV.px, 0, 0); RV.at = whole ? at : '';
   g.drawImage(RV.water.c, 0, 0);
 }
-// the light of the hour and the weather in one: what the picture is multiplied by, with a pool in three hard steps round each lamp at night
+// a round light that fades out to nothing: `f` says how strong it is so far out (0 the middle, 1 the rim)
+function pool(g, x, y, r, flat, col, strong, f) {
+  const L = hexRGB(col), G = g.createRadialGradient(0, 0, 0, 0, 0, r);
+  for (let i = 0; i <= 8; i++) G.addColorStop(i / 8, `rgba(${L},${(strong * f(i / 8)).toFixed(3)})`);
+  g.save(); g.translate(x, y); g.scale(1, flat); g.fillStyle = G; g.fillRect(-r, -r, r * 2, r * 2); g.restore();
+}
+const lampsOf = d => [...d.lamps, ...(d.posts || []).map(q => [q[0] + 6, q[1] - 4, 92, '#ffd88c', 17, 0.86])];      // [x, y, reach, colour, how high the flame is, how strong]
+// what burns high up has a glow of its own there (the game: shaders/hour.gdshader)
+function glows(g, d) {
+  const [cx, cy] = camAt();
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (const [x, y, , col, up] of lampsOf(d)) if (up && Math.abs(x - cx - VW / 2) < VW / 2 + 30 && Math.abs(y - up - cy - VH / 2) < VH / 2 + 30) pool(g, x - cx, y - up - cy, 30, 1, col, 0.62, q => (1 - q) ** 2);
+  g.restore();
+}
+// the light of the hour and the weather in one: what the picture is multiplied by, with the pools of the lamps at night
 function lightOf(d, time, sky) {
   const A = d.sky.times[time], B = d.sky.weathers[sky], base = A.mul.map((v, i) => v * B.mul[i] * 255), g = RV.light.g, [cx, cy] = camAt();
   g.globalCompositeOperation = 'source-over'; g.fillStyle = rgb(base.map(Math.round)); g.fillRect(0, 0, VW, VH);
-  if (time === 'night' && $('mapDark').checked) {
-    g.globalCompositeOperation = 'lighten';                              // where two pools meet, the brighter one
-    for (const [k, f] of [[1.45, 0.30], [1.05, 0.58], [0.62, 0.90]]) for (const [x, y, r, col] of [...d.lamps, ...(d.posts || []).map(q => [q[0], q[1] - 4, 74, '#ffd884'])]) {
-      const R = r * k, X = Math.round(x - cx), Y = Math.round(y - cy);
-      if (X < -R || X > VW + R || Y < -R || Y > VH + R) continue;
-      const L = hexRGB(col); g.fillStyle = rgb(base.map((v, i) => Math.round(v * (1 - f) + L[i] * f)));
-      for (let j = -Math.floor(R * 0.8); j <= R * 0.8; j++) { const w = Math.floor(Math.sqrt(Math.max(0, 1 - (j / (R * 0.8)) ** 2)) * R); g.fillRect(X - w, Y + j, w * 2 + 1, 1); }
-    }
+  if (time === 'night' && $('mapDark').checked) for (const [x, y, r, col, , strong] of lampsOf(d)) {        // soft pools, as flat as the ground they lie on
+    const X = x - cx, Y = y - cy; if (X < -r || X > VW + r || Y < -r || Y > VH + r) continue;
+    pool(g, X, Y, r, 1 / 1.55, col, strong, q => (1 - q * q) ** 2);
   }
   return { add: A.add.map((v, i) => Math.min(255, v + B.add[i])), grey: B.grey };
 }
@@ -313,8 +326,8 @@ function regionFrame(t) {
   for (const o of live) {
     if ((o.kind === 'person' && !$('mapPeople').checked) || (o.kind === 'foe' && !$('mapFoes').checked) || (o.when && !o.when.includes(time)) || (o.dry && (sky === 'rain' || sky === 'storm' || sky === 'snow'))) { o.box = null; continue; }
     if (o.round) { o.now = onRound(o, t); o.x = o.now.x; o.y = o.now.y; } else if (o.kind === 'person') o.now = { x: o.x, y: o.y, anim: 'idle', dir: o.p.dir || 'down' };
-    if (Math.abs(o.x - cx - VW / 2) > VW / 2 + 90 || Math.abs(o.y - cy - VH / 2) > VH / 2 + 90) { o.box = null; continue; }
-    if (o.kind === 'moving') { now.push([o.foot, o]); continue; }
+    if (Math.abs(o.x - cx - VW / 2) > VW / 2 + 120 || Math.abs(o.y - cy - VH / 2) > VH / 2 + 120) { o.box = null; continue; }
+    if (o.kind === 'moving' || o.kind === 'fall') { now.push([o.foot, o]); continue; }
     if (o.kind === 'beast') { o.now = strays(o, t); now.push([o.now.y, o]); continue; }
     if (o.kind === 'foe') o.now = strolls(o, t);
     o.box = boxOf(o); now.push([o.now ? o.now.y : o.y, o]);
@@ -331,7 +344,7 @@ function regionFrame(t) {
   const L = lightOf(d, time, sky);
   if (L.grey) { g.save(); g.globalCompositeOperation = 'saturation'; g.globalAlpha = L.grey; g.fillStyle = '#808080'; g.fillRect(0, 0, VW, VH); g.restore(); }
   g.save(); g.globalCompositeOperation = 'multiply'; g.drawImage(RV.light.c, 0, 0); g.globalCompositeOperation = 'lighter'; g.fillStyle = rgb(L.add); g.fillRect(0, 0, VW, VH); g.restore();
-  if (time === 'night') pieces(d, 'lit', (im, x, y) => g.drawImage(im, x, y));
+  if (time === 'night') { pieces(d, 'lit', (im, x, y) => g.drawImage(im, x, y)); if ($('mapDark').checked) glows(g, d); }
   falls(g, sky, time, t);
   g.save(); g.translate(-cx, -cy);
   if ($('mapBlocks').checked) {

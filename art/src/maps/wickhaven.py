@@ -65,8 +65,10 @@ def build():
     # ---- water: the tarn, the river, its fall into the village, the mere; Heron Pond; the brook from the Lantern Pool
     L.stream([(3924, -40), (3844, 160), (3744, 330)], (70, 100))
     L.pool(3744, 470, 210, 120)
-    L.stream([(3744, 540), (3724, 700), (3814, 880), (3820, 1010)], (96, 74))
-    L.stream([(3820, 960), (3818, 1060), (3750, 1180), (3664, 1300), (3640, 1460), (3640, 1700), (3698, 1840), (3704, 1950), (3650, 2060), (3640, 2180), (3650, 2300), (3650, 2440)], (74, 62))
+    L.stream([(3744, 540), (3724, 700), (3800, 880), (3812, 1010)], (92, 148))
+    L.stream([(3812, 960), (3812, 1090)], (146, 136))
+    L.pool(3802, 1118, 122, 56)
+    L.stream([(3806, 1100), (3768, 1160), (3730, 1210), (3664, 1300), (3640, 1460), (3640, 1700), (3698, 1840), (3704, 1950), (3650, 2060), (3640, 2180), (3650, 2300), (3650, 2440)], (74, 62))
     L.stream([(3650, 2400), (3710, 2490), (3900, 2510), (4180, 2450), (4460, 2450), (4724, 2500)], (62, 130))
     L.pool(2620, 300, 150, 70)
     L.pool(4944, 2530, 500, 220)
@@ -123,6 +125,8 @@ def build():
                          (250, 240, 150, 90), (5764, 1290, 130, 56), (5884, 210, 160, 90), (4824, 1780, 140, 80), (5444, 780, 170, 90), (1400, 240, 160, 90), (3984, 450, 90, 70)):
         L.spread(x, y, rx, ry)
     L.shore(10, 34)
+    the_fall(L)
+    hill_starts(L)
     for n, x, y, r, lv, who, many in GROUNDS:
         L.clear(x, y, r, r * 0.68)
     for n, x, y in LAIRS:
@@ -171,8 +175,44 @@ def houses():
 def house(L, im, x, base, lamp=True):
     L.put(im, x, base, (int(im.width * 0.78), 34), lit=P.PANES).update(roof=True, box=(40, 0))
     if lamp:
-        L.lamp(x, base - 6, 64, '#ffc878')
+        L.lamp(x, base - 2, 70, '#ffcc8c', strong=0.6)
     L.free[base - im.height + 10:base + 14, max(0, x - im.width // 2 - 10):x + im.width // 2 + 10] = True
+
+
+WET = ['#1c1a2c', '#33293a', '#524242', '#735743', '#94724a', '#b89458', '#dcc084']                              # the cliff's stone, wet
+
+
+def the_fall(L):
+    """The river comes down into the town: boulders stand in its lip, hold it on both sides and lie in the pool below."""
+    top, foot, left, right = L.fall(3812, rocks=((3786, 15), (3851, 10)))
+    for i, (x, y, w, h, wet) in enumerate(((3786, top + 9, 34, 28, True), (3851, top + 7, 22, 18, True),
+                                           (left - 4, top + 16, 44, 40, False), (left - 34, top + 4, 34, 28, False), (left - 58, top - 4, 22, 18, False), (right + 6, top + 18, 48, 42, False), (right + 40, top + 6, 34, 30, False),
+                                           (left - 2, top + 54, 32, 30, True), (right + 6, top + 58, 30, 28, True),
+                                           (left - 12, foot + 12, 54, 46, False), (left - 50, foot + 24, 40, 32, False), (left - 78, foot + 38, 26, 20, False), (right + 14, foot + 14, 56, 48, False), (right + 52, foot + 26, 38, 30, False), (right + 80, foot + 42, 24, 20, False),
+                                           (3748, foot + 48, 28, 21, True), (3872, foot + 42, 23, 17, True), (3728, foot + 66, 17, 13, True))):
+        if i > 14:                                                                 # it stands in the pool: a little island, and so the water has a white line round it
+            L.island(x, y - h * 0.24, w * 0.46, h * 0.30)
+        L.put(F.boulder(70 + i, w, h, WET if wet else None, wet=wet), x, y, (int(w * 0.8), 10))
+    for i, (x, y) in enumerate(((left - 66, top - 8), (right + 62, top - 6), (left - 92, foot + 30), (right + 96, foot + 34), (left - 22, top - 14))):
+        L.put((BUSH + DARK_BUSH)[i], x, y, (20, 8))
+    L.clear(3806, foot + 40, 186, 92)
+    L.clear(3812, top - 70, 170, 60)
+    L.clear(3654, foot + 100, 62, 44)                                              # one can sit there for a while
+    L.put(life.bench(), 3650, foot + 116, (32, 8), form=7)
+
+
+def hill_starts(L):
+    """Where the rock of a hill's side begins, a boulder and a bush stand: it doesn't rise out of the grass as a line."""
+    for i, (x, y, side) in enumerate(L.starts):
+        L.put(F.boulder(90 + i, 38, 32), x, y + 14, (30, 10))
+        L.put(F.boulder(96 + i, 22, 18), x + side * 22, y + 24, (16, 8))
+        L.put(DARK_BUSH[i % 3], x - side * 24, y + 6, (20, 8))
+
+
+def street_lamp(L, x, y):
+    """It burns at night: its glass is alight, a glow is round its head, and its pool lies on the ground right under it."""
+    L.put(P.lamp_post(), x, y, (6, 4), lit=P.LAMP_GLASS)
+    L.lamp(x, y - 2, 88, up=35)
 
 
 def grate(L, x, base):
@@ -456,7 +496,7 @@ def village(L, rng):
             L.move('smoke', x + dx, base - up, foot=base + 1)
         for dx in h['doors'][:1]:                                                  # a path from its door to the nearest street
             d = int(x + dx)
-            L.lamp(d, base - 8, 62, '#ffc878')
+            L.lamp(d, base - 2, 66, '#ffcc8c', strong=0.6)
             y0, x0 = base + 2, d - 110
             ys, xs = np.nonzero((L.road | L.cobble)[y0:y0 + 130, x0:x0 + 220])
             if len(ys):
@@ -468,8 +508,7 @@ def village(L, rng):
     L.homes = [(x + int((h['doors'] or [0])[0]), base) for h, x, base, _ in homes()]
     L.road[(L.water | L.face)] = False
     L.put(P.keepers_tower(), 3950, 1288, (74, 30), lit=P.LAMP_ROOM)
-    L.lamp(3950, 1280, 80, '#ffd884')
-    L.lamp(3950, 1158, 130, '#ffe29a')
+    L.lamp(3950, 1284, 120, '#ffdc9a', 126)
     L.move('wheel', 3634, 1578, foot=1573)
     bridge(L, 3642, 1640, 108)
     bridge(L, 3644, 2160, 108)
@@ -478,7 +517,7 @@ def village(L, rng):
     # the market: Aldric in his bed of flowers, the fountain, stalls as they came, bunting
     L.bed(2990, 1614, 112, 58)
     put(P.plinth(P.statue()), 3046, 1660, (54, 18), lit=lambda a: (a[..., 0] > 240) & (a[..., 1] > 190) & (a[..., 2] < 140))
-    L.lamp(3062, 1610, 56, '#ffd884')
+    L.lamp(3062, 1660, 76, up=50)
     for i, (x, y) in enumerate(((3004, 1636), (3004, 1650), (3004, 1664), (3088, 1636), (3088, 1650), (3088, 1664), (3022, 1667), (3070, 1667))):
         put(BLOOM[i % 6], x, y, None)
     L.move('fountain', 2876, 1690, block=(76, 28))
@@ -503,11 +542,10 @@ def village(L, rng):
     for x, y in ((2548, 1614), (2670, 1618), (2572, 1668), (2536, 1694)):          # before the inn
         put(life.table(), x, y, (32, 12))
     lamps = [(2782, 1540), (2752, 1690), (2890, 1800), (3086, 1860), (3256, 1750), (3310, 1610), (3150, 1536), (2510, 1640), (2350, 1590), (2236, 1700), (2170, 1790), (2130, 1910), (1990, 1990), (1940, 2030), (3480, 1640), (3600, 1610), (3716, 1620), (3830, 1690),
-             (3910, 1830), (3930, 1990), (4056, 2030), (3090, 2000), (2960, 2090), (2920, 2200), (3030, 2300), (2962, 2380), (3040, 2380), (2944, 2446), (3056, 2446), (2300, 2120), (2470, 2170), (2640, 2220), (3220, 2220), (3400, 2180), (3560, 2190), (3760, 2160),
+             (3910, 1830), (3930, 1990), (4056, 2030), (3090, 2000), (2960, 2090), (2920, 2200), (3030, 2300), (2944, 2446), (3056, 2446), (2300, 2120), (2470, 2170), (2640, 2220), (3220, 2220), (3400, 2180), (3560, 2190), (3760, 2160),
              (2360, 1390), (2180, 1430), (2560, 1320), (2670, 1270), (2850, 1190), (2990, 1210), (3130, 1290), (3270, 1310), (3410, 1210), (3530, 1200), (3790, 1540), (3860, 1390), (4030, 1530), (2470, 1800), (2410, 1980), (3410, 1810), (3380, 1960), (2030, 1300), (2118, 1300), (2690, 1900)]
     for x, y in lamps:
-        put(P.lamp_post(), x, y, (6, 4))
-        L.lamp(x, y - 4, 58)
+        street_lamp(L, x, y)
 
     # between the houses: beds, washing, bees, hens, sheep, a green with a pond and a great tree
     crop = [F.tuft(20, F.LEAF, 7, 12), trim(P.HOME(224, 225, 240, 239)), F.tuft(21, F.GOLD, 9, 15), F.shrub(24, F.LEAF)]
@@ -680,8 +718,7 @@ def mae(L):
         L.put(im, x, y, b)
     L.field(1346, 1606, 64, 80)
     patch(L, 1356, 1624, 4, 5, BLOOM, 14, 15)
-    L.put(P.lamp_post(), 1512, 1716, (6, 4))
-    L.lamp(1512, 1712, 60)
+    street_lamp(L, 1512, 1716)
     apple = P.HOME(135, 336, 186, 400)
     for j in range(3):                                                              # the orchard
         for i in range(5):
@@ -715,8 +752,7 @@ def farms(L, rng):
     for im, x, y in ((cart, 1160, 2340), (crates, 990, 2332), (barrel, 1146, 2320), (crates, 640, 2256), (barrel, 486, 2256), (cart, 470, 2280)):
         L.put(im, x, y, (int(trim(im).width * 0.8), 8), form='round' if im is barrel else 10)
     for x, y in ((1130, 2350), (620, 2276), (1530, 2080), (760, 2070)):
-        L.put(P.lamp_post(), x, y, (6, 4))
-        L.lamp(x, y - 4, 60)
+        street_lamp(L, x, y)
 
 
 def places(L, rng):
@@ -751,7 +787,7 @@ def places(L, rng):
     # the high stones: a ring
     for i in range(9):
         a = i / 9 * math.tau
-        put(F.boulder(50 + i, 34, 58, ['#241f36', '#454766', '#67708e', '#8e9ab2', '#b8c6d2', '#e2ece8']), 250 + 128 * math.cos(a), 240 + 78 * math.sin(a), (26, 12))
+        put(F.menhir(50 + i, 30 - i % 3 * 3, 58 - i % 4 * 5, rune='#8fe0d8' if i % 2 else None), 250 + 128 * math.cos(a), 240 + 78 * math.sin(a), (24, 12))
     # the ruined keeper's tower (the Shade Sentinel stands in it)
     for n, x, y in (('Blue-gray_ruins1', 1290, 200), ('Blue-gray_ruins2', 1510, 200), ('Blue-gray_ruins3', 1270, 320), ('Blue-gray_ruins4', 1530, 330), ('Blue-gray_ruins5', 1400, 140)):
         im = ruin(n)
@@ -772,7 +808,7 @@ def places(L, rng):
         put(tent[t], x, y, (int(tent[t].width * 0.7), 10), form=16)
     for x, y in ((780, 640), (3920, 2700), (4864, 1390), (4584, 2230)):
         put(fire, x, y, (18, 8), lit=lambda a: (a[..., 0] > 190) & (a[..., 2] < 120))
-        L.lamp(x, y - 4, 84, '#ffb060')
+        L.lamp(x, y - 4, 110, '#ffb868', 8, 0.9)
     # the woods: what is oldest stands furthest in
     fo = lambda n: vendor('forest-objects', 'PNG', 'Assets_no_shadow', n + '.png')
     for n, x, y in (('Mega_tree1', 5444, 720), ('Mega_tree2', 5984, 780), ('Tree_idol_wolf', 4824, 1730), ('Tree_idol_deer', 4464, 660), ('Tree_idol_human', 5884, 170), ('Living gazebo1', 5884, 1290), ('Curved_tree1', 5304, 760),
@@ -781,7 +817,7 @@ def places(L, rng):
         im = fo(n)
         put(im, x, y, (max(12, int(trim(im).width * 0.24)), 9))
         if n.startswith(('Lum', 'Light')):
-            L.lamp(x, y - trim(im).height * 0.4, 88, '#d8f0a0')
+            L.lamp(x, y - 4, 104, '#d8f0a8', int(trim(im).height * 0.6), 0.6)
     ring = [trim(fo(n)) for n in ('White-red_mushroom1', 'White-red_mushroom2', 'White-red_mushroom3')]
     for i in range(14):
         a = i / 14 * math.tau
@@ -793,15 +829,24 @@ def places(L, rng):
 
 
 def nature(L, rng):
-    """What fills the rest, by rules: under the dark grass trees stand close, with bushes, shrubs and ferns in every gap between them; the light grass keeps tufts,
-    flowers in patches and single trees. Firs in the hills, broad trees in the south, the dark kinds deep in the east."""
+    """What fills the rest, by rules. A wood is no carpet: its trees stand in groups, close together, with open land between them where one sees far; what grows under them
+    keeps to them. Firs in the hills, broad trees in the south, the dark kinds deep in the east; single trees and flowers in patches everywhere else."""
     near = noise((H // 8, W // 8), 9, 78)
+    group = noise((H // 8, W // 8), 21, 79)                                        # where the groups are: some 170 px from one to the next
     at = lambda n, x, y: n[min(H // 8 - 1, max(0, int(y) // 8)), min(W // 8 - 1, max(0, int(x) // 8))]
     dark = lambda x, y: L.grove[min(H - 1, max(0, int(y))), min(W - 1, max(0, int(x)))]
     deep = lambda x, y: x > 4544 and y < 1960 or x > 5324
     hills = lambda x, y: x < 4544 and y < 900
     room, taken = L.room(), {}
     count = lambda *n: sum(n)
+
+    def stand(where):                                                              # how likely a tree is: sure in the middle of a group, none far from it
+        def f(x, y):
+            if not dark(x, y) or not where(x, y):
+                return 0
+            g = at(group, x, y)
+            return 0.95 if g > 0.63 else 0.45 if g > 0.55 else 0.05
+        return f
     wood = lambda f, kinds, gap, s, **k: L.wood(f, kinds, gap, room, taken=taken, seed=s, **k)
     leafy = [(t, 3) for t in BROAD] + [(t, 2) for t in SLIM] + [(ROSE[0], 0.3), (ROSE[1], 0.3)]
     bloom = [(t, 1.6) for t in ROSE] + [(t, 2) for t in SLIM] + [(BROAD[0], 1), (BROAD[2], 1)]                    # the blossom wood, south of the gate
@@ -811,26 +856,26 @@ def nature(L, rng):
     spring = lambda x, y: 1880 < x < 4500 and y > 2100
     fields = lambda x, y: x <= 1880 and y > 2060
     stones_ = {}
-    stones = L.wood(lambda x, y: 0.34 if hills(x, y) and not dark(x, y) else 0.05 if not dark(x, y) else 0, [(F.boulder(1), 1), (F.boulder(5, 22, 18), 2), (F.boulder(2, 48, 40), 0.4)], 74, room, taken=stones_, seed=40, off=10)
+    stones = L.wood(lambda x, y: 0.20 if hills(x, y) and not dark(x, y) else 0.04, [(F.boulder(1), 1), (F.boulder(5, 22, 18), 2), (F.boulder(2, 48, 40), 0.4)], 74, room, taken=stones_, seed=40, off=10)
     taken.update({k: list(v) for k, v in stones_.items()})
-    trees = count(wood(lambda x, y: 0.92 if dark(x, y) and deep(x, y) else 0, old, 60, 1, off=20), wood(lambda x, y: 0.92 if dark(x, y) and hills(x, y) else 0, firs, 60, 2, off=20),
-                  wood(lambda x, y: 0.86 if dark(x, y) and spring(x, y) else 0, bloom, 64, 5, off=20), wood(lambda x, y: 0.86 if dark(x, y) and fields(x, y) else 0, young, 54, 6, off=20),
-                  wood(lambda x, y: 0.86 if dark(x, y) and not (deep(x, y) or hills(x, y) or spring(x, y) or fields(x, y)) else 0, leafy, 64, 3, off=20),
-                  wood(lambda x, y: 0.10 if not dark(x, y) else 0, leafy, 70, 4, off=30))
+    trees = count(wood(stand(deep), old, 58, 1, off=20), wood(stand(lambda x, y: hills(x, y) and not deep(x, y)), firs, 56, 2, off=20), wood(stand(lambda x, y: spring(x, y) and not deep(x, y)), bloom, 60, 5, off=20),
+                  wood(stand(fields), young, 54, 6, off=20), wood(stand(lambda x, y: not (deep(x, y) or hills(x, y) or spring(x, y) or fields(x, y))), leafy, 60, 3, off=20),
+                  wood(lambda x, y: 0.05 if not dark(x, y) else 0, leafy, 70, 4, off=30))
     fill = {k: list(v) for k, v in stones_.items()}
     small = lambda f, kinds, gap, s, **k: L.wood(f, kinds, gap, room, taken=fill, seed=s, **k)
     for q in L.props:                                                              # nothing small grows into a trunk
         if q.get('tree'):
             fill.setdefault((int(q['pos'][0] + q['im'].width / 2) // 32, q['base'] // 32), []).append((q['pos'][0] + q['im'].width / 2, q['base']))
-    bushes = count(small(lambda x, y: 0.62 if dark(x, y) else 0.035, [(b, 1) for b in DARK_BUSH] + [(b, 0.8) for b in BUSH], 44, 11, off=12),
-                   small(lambda x, y: 0.55 if dark(x, y) else 0, [(b, 1) for b in SHRUB], 30, 12, off=9, block=False))
-    floor = [(FERN[0], 1), (FERN[1], 1), (TUFT[2], 2), (TUFT[3], 2), (F.twig(1), 0.6), (F.twig(2), 0.6), (F.stump(1), 0.25), (trim(P.HOME(69, 595, 93, 620)), 0.25)]
-    under = small(lambda x, y: 0.60 if dark(x, y) else 0, floor, 24, 13, off=6, block=False)
+    among = lambda x, y: dark(x, y) and at(group, x, y) > 0.52
+    bushes = count(small(lambda x, y: 0.30 if among(x, y) else 0.03, [(b, 1) for b in DARK_BUSH] + [(b, 0.8) for b in BUSH], 44, 11, off=12),
+                   small(lambda x, y: 0.16 if among(x, y) else 0, [(b, 1) for b in SHRUB], 30, 12, off=9, block=False))
+    floor = [(FERN[0], 1), (FERN[1], 1), (F.twig(1), 0.6), (F.twig(2), 0.6), (F.stump(1), 0.25), (trim(P.HOME(69, 595, 93, 620)), 0.25)]
+    under = small(lambda x, y: 0.30 if among(x, y) else 0, floor, 24, 13, off=6, block=False)
     drift = lambda x, y: at(near, x, y)
-    grass = small(lambda x, y: 0.34 if not dark(x, y) else 0, [(TUFT[0], 2), (TUFT[1], 2), (FERN[2], 0.4)], 26, 14, off=5, block=False)
+    grass = small(lambda x, y: 0.30 if not among(x, y) else 0, [(TUFT[0], 2), (TUFT[1], 2), (FERN[2], 0.4)], 26, 14, off=5, block=False)
     flowers = 0
     for i, b in enumerate(BLOOM):                                                  # each kind has patches of its own
-        flowers += small(lambda x, y, i=i: 0.85 if not dark(x, y) and drift(x + i * 640, y + i * 330) > 0.72 else 0, [(b, 1)], 20, 20 + i, off=5, block=False)
+        flowers += small(lambda x, y, i=i: 0.85 if not among(x, y) and drift(x + i * 640, y + i * 330) > 0.74 else 0, [(b, 1)], 20, 20 + i, off=5, block=False)
     n = 0
     from scipy import ndimage
     deepness = ndimage.distance_transform_edt(L.water)

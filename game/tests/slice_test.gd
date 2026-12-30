@@ -520,6 +520,24 @@ func region() -> void:
 	hero.position = Vector2(3010, 1520)
 	await frames(60)
 	check(shows.call("lit") > 0, "the windows of the village are lit")
+	# every street lamp burns, and every pool of light that can be seen is there, even where most of them are
+	var glass := 0
+	var dark_ := []
+	for l in g.lamps.filter(func(x): return x[0].w == 35.0):
+		var p := Vector2i(int(l[0].x), int(l[0].y - l[0].w))
+		var lit_: Image = Game.tex("overworld/wickhaven/lit-%d-%d.png" % [p.x / 1024, p.y / 960]).get_image()
+		if lit_.get_pixel(p.x % 1024, p.y % 960).a > 0.5:
+			glass += 1
+		else:
+			dark_.append(p)
+	check(glass >= 25 and dark_.is_empty(), "the glass of all %d street lamps is alight %s" % [glass, dark_])
+	var near_ := func(at: Vector2) -> int: return g.lamps.filter(func(x): return Rect2(at - Game.view() / 2.0, Game.view()).grow_individual(x[0].z, x[0].z, x[0].z, x[0].z + x[0].w).has_point(Vector2(x[0].x, x[0].y))).size()
+	var busy: Vector2 = g.lamps.map(func(x): return Vector2(x[0].x, x[0].y)).reduce(func(a, b): return a if near_.call(a) >= near_.call(b) else b)
+	check(near_.call(busy) < Region.LAMPS, "the busiest view has %d of them, and there is room for %d" % [near_.call(busy), Region.LAMPS])
+	var river: Region.Fall = g.world.get_children().filter(func(n): return n is Region.Fall)[0]
+	var pic := river.region_rect
+	await frames(8)
+	check(river.region_rect != pic and river.region_rect.end.x <= river.texture.get_width() and river.region_rect.end.y <= river.texture.get_height(), "the river comes down into the town, picture by picture")
 	for w in ["rain", "fog", "storm", "clear"]:
 		Region.asked = w
 		await frames(420)

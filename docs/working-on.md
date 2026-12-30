@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2026-12-30, written with page 65.
+Note of 2026-12-31, written with page 66.
 
 ## The task
 
@@ -15,9 +15,34 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 |---|---|---|
 | **63** | Wickhaven, the first huge map, on the preview page | "The town is not big enough, and it looks lifeless" |
 | **64** | Wickhaven in the game, to walk and farm in | "It's too squared and everything is in the same size, same order. This is a town, not a HOA" |
-| **65** | **The town made anew**, on the page and in the game (this commit and the web build after it) | open |
+| **65** | The town made anew, on the page and in the game | "The waterfall is not good. Take a loom at this reference: https://youtube.com/shorts/3VCn9L-hv-g?si=R3cElOiT4Y_2kjud also the forest is quite lots of tree. We don't have to have paths lead to the mob camps, and the mob camps are quite simple now. Try to use grasses and guide the player in a more interesting way", "The lights at night are also too hard. The light polls did not light at all, and their lighting are off imo", "The border of the chimneys are too thick, looks completely out of sync with the other parts of the houses"; on what I was making: "The rocks you added to the waterfall are not matching with our art at all", "Never make the hill edges flat like this", "The eye of the NPCs on the side view is weird, the old main character had the same issue and we fixed it. Apply the fix to the NPCs" |
+| **66** | **Waterfall, soft lights, open woods, hills, rocks, chimneys, the townsfolk's eyes** (this commit and the web build after it) | open |
+| 67 | In the making: tall grass, no more roads to the camps, camps that are real places | |
 
-## What page 65 brings
+## What page 66 brings
+
+- **The waterfall is new**, after your reference (Medievara): the water darkens as it bends over the lip, breaks into strands that close up to
+  white, strikes a wide field of foam that tears into lace and drifts away. Boulders hold it on both sides, stand in its lip and lie in the pool
+  below; the river is twice as wide there. 24 drawings at 12 a second (`art/src/maps/cascade.py`), in the game and on the page.
+- **The light at night is soft**: each lamp's pool lies flat on the ground and fades out to nothing, without rings; where two meet they add up. **All 59
+  street lamps burn now**: the glass is alight, a small glow round it, the pool right under it. A test looks at every one of them.
+- **The woods are open**: 762 trees instead of a carpet, in groups with meadows between them, and no dark ground under them.
+- **Chimneys** without the black frame: they end in a darker tone of their own, like the rest of the house.
+- **Hills** are rock from every side: their flanks wind, swell and narrow, end in round stones and begin behind a boulder. The bake measures the longest straight upright edge and stops if
+  there is one (`Land.straight`), so no map can have a flat hill edge again.
+- **Rocks** everywhere (waterfall, hills, quarry) are painted by the same rule as the cliffs. The stone circle has standing stones with signs cut into them.
+- **The townsfolk and companions look where they go**: from the side they have Lio's eye now, the white behind and the iris in front.
+  A pole (guards, Henderson, the miner, the elders) leans forward out of the hand and passes behind the head; it ran straight across the face before. (My first
+  try held it out at arm's length: "The NPCs arm after your side view fix is too long".)
+
+## What page 67 will bring (being made)
+
+- **Tall grass** that sways in the wind and parts round Lio, high enough to hide in. **No dirt roads to the camps any more**: gusts of wind that run through the
+  grass, trodden lanes, things that somebody lost, light and smoke in the distance lead there.
+- **Each of the 21 camps and 3 lairs a place of its own**, by who lives there, with its folk standing guard, sitting at the fire, asleep.
+
+## What page 65 brought
+
 
 - **A bigger town**: 2260 x 1390 px on a map of 6144 x 2880. Streets that wind, a curved wall with three gates, a market place, a mill on the
   river, a chapel on its hill, a green with a pond, gardens. **57 houses, no two alike**: huts, cottages, tall narrow ones, long ones, wings,
@@ -56,16 +81,18 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 
 ## Next
 
-1. The other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
+1. Page 67 (above).
+2. The other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
    at Night, Heart of Night (without the skulls that stand there now).
 
-2. Then something to spend the gold on, and gear that drops (`docs/systems/drops.md`).
+3. Then something to spend the gold on, and gear that drops (`docs/systems/drops.md`).
 
 How: `art/src/maps/` (see `art/README.md`), `page/js/region.js`, `game/scripts/levels/region.gd`, `game/scripts/levels/life.gd`, `game/scripts/purse.gd`,
 `scripts/godot test region`, `scripts/godot shots region`.
 
 ## Waiting for you
 
-- A verdict on the new town. When it is right, the other regions get the same: towns that wind, life, shadows. First the game file has to be split
+- A verdict on the waterfall, the lights and the woods, then on page 67. When Wickhaven is right, the other regions get the same: towns that wind, life, shadows, soft
+  lights, open woods, grass, real camps. First the game file has to be split
   by region (GitHub takes no file over 100 MB; it has 56 MB with one map, and each map is about 9 MB).
 - Verdicts on the shadow folk, pages 58 to 62, and on the fights of chapters 15 to 26.

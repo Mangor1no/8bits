@@ -15,6 +15,12 @@ notes override the prompts.
 - **Shadowcasting** (`Scenery.LightMap`): recursive shadowcasting on 2 px cells, 6 hard bands, the feet of tall props as walls, fixed lights (fires, lava, crystals) and Lio's lantern recast as he walks; fog of war in the Heart of Night. The test checks the skill's 25 / 45 / 69 / 106 cells.
 - **Normal maps**: `regions.py` `normal_map` bakes `<area>-props-normal.png` for the dark areas (bevel from the outline, detail from brightness); `game/shaders/prop.gdshader` lights each prop in 6 bands from its nearest fires, lava and crystals and from Lio's lantern (and carries the see-through hole).
 
+- **Huge maps at night** (`game/shaders/hour.gdshader`, `lightOf` and `glows` in `page/js/region.js`, 2026-12-31): the user found hard rings "too hard", so there the pools
+  are **soft**: `mix(light, lamp colour, (1 - d^2)^2 * strength)`, one lamp after the other, on an ellipse 1.55 times as wide as high. A lamp is lit in
+  three places or it looks off: its glass (the `lit` layer, laid over the darkness), a small added glow round its head, and the pool on the
+  ground **under its foot**, not round its head. A lamp hidden behind a wall must not exist: its glow shines through the stone. The test looks at each
+  lamp's glass and counts the lamps in the busiest view (there is room for 48).
+
 ## Our choices
 - "Light is the story": stages start dark and brighten, shadows are violet-black, and the warmest
   pixels are kept for light. Night ambient should lean violet.

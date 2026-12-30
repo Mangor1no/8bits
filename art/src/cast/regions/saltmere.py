@@ -25,6 +25,7 @@ def spyglass(ch, c, hand, d, n):
             (hx + 2, hy + 3): '#B8742A', (hx + 2, hy + 4): '#8A5428', (hx + 2, hy + 5): '#3A2A20'})
 
 
+@npc.pole(11)
 def lantern_pole(ch, c, hand, d, n):
     """The caravan driver's pole with a little lantern swinging from the hook."""
     hand = (hand[0] + npc._out(ch), hand[1])

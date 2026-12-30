@@ -14,7 +14,7 @@ from hero import figure
 from hero.figure import _grid, _limb
 from cast.companions import _sym, _edit, BRAMBLE_HEADS
 from cast import npc
-from cast.npc import _char, _with_mouth, skirt, empty_hand, _out, _upright, EYES
+from cast.npc import _char, _with_mouth, skirt, empty_hand, _out, _upright, pole, EYES
 
 
 def _mirror(half):
@@ -284,6 +284,7 @@ def small_shell(ch, c, view, ox, oy, p):
 # ---------------------------------------------------------------------------
 # Props
 # ---------------------------------------------------------------------------
+@pole(15)
 def ash_spear(ch, c, hand, d, n):
     """Ashfang's long ash-wood spear: a knapped stone head, a bone collar, beads and a feather."""
     hand = (hand[0] + _out(ch), hand[1])
@@ -322,14 +323,18 @@ def twig(ch, c, hand, d, n):
             (hx + 3, hy + 5): '#6A4024', (hx + 3, hy + 3): '#86A06A'})
 
 
+@pole(17)
 def hoe(ch, c, hand, d, n):
     """The bear farmer's hoe, upright beside him."""
     hand = (hand[0] + _out(ch), hand[1])
-    cells = _upright(hand, 6, 9, '#A07850', '#6E4C30')
-    hx, ty = hand[0], hand[1] - 9
-    for dx in range(-3, 2):
-        cells[(hx + dx, ty)] = '#8C95A3'
-        cells[(hx + dx, ty + 1)] = '#6E7684' if dx > -3 else '#8C95A3'
+    side = getattr(ch, 'view', '') not in ('down', 'up')                            # (there it is held lower down: its blade stands over his snout, and points away)
+    above = 17 if side else 9
+    cells = _upright(hand, 6, above, '#A07850', '#6E4C30')
+    hx, ty = hand[0], hand[1] - above
+    out = 1 if side else -1
+    for dx in range(-1, 4):
+        cells[(hx + out * dx, ty)] = '#8C95A3'
+        cells[(hx + out * dx, ty + 1)] = '#6E7684' if dx < 3 else '#8C95A3'
     c.part(cells)
 
 
