@@ -79,10 +79,9 @@ committed sheets stay as they are.
 
 (The Mage's Arcane effects and the bomb's blast came from here, too, until 2026-12-28; now they are pixelfx's `volt-*` and `forge-*`.)
 
-## LPC (the shadow people and the orcs, in 8 directions)
+## LPC (the practice orcs, in 8 directions)
 
-The humanoid shadows that aren't drawn by hand yet (silent ghost, page wraith)
-and the practice orcs are built from the
+(The shadow folk, sixteen kinds of them, are drawn by hand: `src/handdrawn/shades`, one file a kind.) The practice orcs are built from the
 [Universal LPC Spritesheet Character Generator](https://github.com/liberatedpixelcup/Universal-LPC-Spritesheet-Character-Generator)'s
 layers. Clone it (a sparse checkout of `spritesheets/`, `sheet_definitions/` and `sources/` is enough) into the
 git-ignored `vendor/lpc/`; `python3 build.py mobs` then composes each kind from its LPC items

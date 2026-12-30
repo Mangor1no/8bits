@@ -1,0 +1,4 @@
+// An arrow out of the sky, the moment before it is there.
+import { arrow, LEAF, fit, clamp } from "./_thorn.js";
+export const meta = { name: "Arrow, falling", desc: "An arrow that comes steeply down out of the sky, light behind it.", tags: ["8bits"], size: [56, 132], origin: [16, 124], duration: 0.125, softEnd: false, loop: false, fps: 24, exportFps: 24, bg: "ground", cues: {}, options: { palette: LEAF, seed: 101 } };
+export function create(o) { const C = fit(o.palette, 7); let t = 0; return { update(dt) { t += dt; }, draw(p) { const d = 100 * (1 - t / 0.14), ux = 0.27, uy = -0.963, x = ux * d, y = uy * d; for (let i = 12; i < 34; i++) { const q = (i - 12) / 22; p.px(Math.round(x + ux * i), Math.round(y + uy * i), C[clamp(Math.round(6 - q * 4), 2, 6)]); if (q < 0.4) p.px(Math.round(x + ux * i) + 1, Math.round(y + uy * i), C[3]); } arrow(p, x, y, ux, uy); p.glow(x, y - 8, 12, C[3], 0.3); } }; }

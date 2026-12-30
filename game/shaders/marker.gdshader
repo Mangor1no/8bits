@@ -2,7 +2,7 @@ shader_type canvas_item;
 // A strike's telegraph on the ground (boss.gd, Marker), pixel by pixel: a ring that fills inward, to its hole if it has one, or, with a line, a band
 // that fills along it from its start, in a checker, its edge solid; while it only aims, a dotted line. With an angle, `wide`, a
 // ring is a fan, so far to either side of `ahead`, and fills outward. With `lids` it is an eye that fills from its pupil. A band with a
-// `head` ends in a disc so far round. All are as wide here as Marker.holds has them.
+// `head` ends in a disc so far round. `bands` are several such lines from one place. All are as wide here as Marker.holds has them.
 const float FEET = 9.0;
 const float RIM = 2.8;                                  // px: its edge, whatever its size
 const float LID = 1.75;
@@ -13,6 +13,8 @@ uniform float radius = 20.0;
 uniform float hole = 0.0;
 uniform vec2 line = vec2(0.0);
 uniform float head = 0.0;
+uniform vec2 bands[5];
+uniform int many = 0;                                   // so many of them: broad lines from one place, with one edge round them all
 uniform float fill = 0.0;
 uniform bool aims = false;
 uniform float wide = 0.0;
@@ -59,6 +61,18 @@ void fragment() {
 			full = along < (far + head) * fill;
 			if (head > 0.0) {                          // (as deep inside as in the one of the two that has it deeper)
 				edge = max(0.0, 1.0 - max((1.0 - edge) * radius, head - length(p - way)) / radius);
+			}
+		}
+		if (many > 0) {                                // (as deep inside as in the one of them that has it deepest)
+			edge = 2.0;
+			full = false;
+			for (int i = 0; i < many; i++) {
+				vec2 to = bands[i] / vec2(1.0, lean);
+				float long_ = length(to);
+				float along = dot(p, to) / long_;
+				float own = max(abs(p.x * to.y - p.y * to.x) / long_ / radius, 1.0 + max(-along, along - long_) / radius);
+				edge = min(edge, own);
+				full = full || own <= 1.0 && along < long_ * fill;
 			}
 		}
 		lit = edge <= 1.0 && edge >= in_ && (edge > rim || edge < in_ + 1.8 / radius && in_ > 0.0 || (full && mod(px.x + px.y + odd, 2.0) < 0.5));

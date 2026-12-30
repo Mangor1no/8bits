@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parents[4] / 'art/sprites'
 BOOK = ROOT / 'enemies/shadows.json'
 KINDS = {'long-night-shade': 'soldier', 'hollow-knight': 'knight', 'ink-shade': 'inkshade', 'gloomling': 'gloomling',
          'shadow-scarecrow': 'scarecrow', 'snuffer': 'snuffer', 'net-wraith': 'fisher', 'snow-shade': 'snowman',
-         'slag-imp': 'slag', 'mine-shade': 'miner', 'powder-imp': 'powder', 'dune-shade': 'dune'}
+         'slag-imp': 'slag', 'mine-shade': 'miner', 'powder-imp': 'powder', 'dune-shade': 'dune',
+         'silent-ghost': 'ghost', 'night-drummer': 'drummer', 'page-wraith': 'reader', 'thorn-archer': 'archer'}
 DIRS = ['side', 'down-side', 'down', 'down-side-left', 'side-left', 'up-side-left', 'up', 'up-side']             # right, then clockwise, as everywhere
 SIDE = 4096
 

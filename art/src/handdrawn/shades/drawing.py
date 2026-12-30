@@ -447,12 +447,12 @@ def parts(kind, name, pose, cv=None, keep=None):
     v = e.v
     far = 'left' if v.c > .3 else 'right' if v.c < -.3 else None
     on = e.parts(order, {f'{far} {n}' for n in ('leg', 'arm', 'hand', 'pad')})
-    for n, edge in (('wisp', 'a'), ('spark', 'g')):
+    for n, edge in (('wisp', 'a'), ('spark', 'g'), ('string', '')):
         if n in on:
             on[n].edge = edge
     if pose.melt:
         for n in on:
-            if n not in e.things:
+            if n not in e.things and n != 'string':
                 on[n].edge = 'h'
     return [on[n] for n in order if on[n].mask.getbbox()]
 

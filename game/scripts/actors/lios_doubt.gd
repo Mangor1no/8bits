@@ -583,7 +583,7 @@ func _tosses(hero: Hero) -> void:
 	var at := hero.global_position + hero.velocity.limit_length(Hero.SPEED) * 0.34 if first_ else had[0]
 	var best := at
 	var most := -INF
-	for i in 60:
+	for i in 240:
 		var p := at + Lesson.toward(randf() * TAU) * (randf_range(18.0, 24.0) if first_ else randf_range(Birthday.Cake.APART, 150.0))
 		var q := p.clamp(LAND.position, LAND.end)
 		var good := -p.distance_to(q) * 2.0 - maxf(0.0, 40.0 - Lesson.far(q, global_position)) * 3.0

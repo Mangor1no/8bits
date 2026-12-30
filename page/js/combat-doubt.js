@@ -264,7 +264,7 @@ const ldHalf = (e, which) => e.aim + ((ldOf().side === 0) === (which === 0) ? 90
 const ldInHalf = (e, which, x, y) => { const [ux, uy] = uv(ldHalf(e, which)); return (x - e.x) * ux + (y - e.y) / BK_FLAT * uy > 0; };
 function ldHalves(e, a, which) { ssTurned(e); a.mark = ldMark(kgFan(e.x, e.y, ldBig(LD_SWEEP), ldHalf(e, which), 90)); }
 function ldTosses(e) {                                 // the first a step from where Lio is going: he is in its ring, and it isn't in his mouth. The others round it, each beside the rings of all the others
-  const K = ldOf(), h = cb.hero, first = K.tossed === 0, at = first ? bdAhead(h, 400) : K.had[0], [a, b] = first ? [18, 24] : [LD_CAKE.apart, 150]; let best = at, most = -Infinity; for (let i = 0; i < 60; i++) {
+  const K = ldOf(), h = cb.hero, first = K.tossed === 0, at = first ? bdAhead(h, 400) : K.had[0], [a, b] = first ? [18, 24] : [LD_CAKE.apart, 150]; let best = at, most = -Infinity; for (let i = 0; i < 240; i++) {
     const [ux, uy] = bkToward(Math.random() * 360), r = a + Math.random() * (b - a), p = [at[0] + ux * r, at[1] + uy * r], q = avKept(LD_LAND, ...p), good = -2 * Math.hypot(p[0] - q[0], p[1] - q[1]) - 3 * Math.max(0, 40 - lcFar(...q, e.x, e.y)) - K.had.reduce((s, o) => s + 4 * Math.max(0, LD_CAKE.apart - lcFar(...q, ...o)), 0) - (first ? 6 * Math.max(0, 17 - lcFar(...q, h.x, h.y)) : 0.2 * lcFar(...q, h.x, h.y));
     if (good > most) { most = good; best = q; }
   }

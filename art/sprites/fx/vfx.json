@@ -4043,6 +4043,34 @@
    "place": "ground",
    "desc": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce."
   },
+  "mob-arrowfall": {
+   "name": "Arrow, falling",
+   "frame": [
+    43,
+    116
+   ],
+   "anchor": [
+    7,
+    124
+   ],
+   "frames": 4,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.125,
+   "soft_end": false,
+   "dirs": null,
+   "cols": 4,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/mob-arrowfall-front.png",
+    "light": "vfx/mob-arrowfall-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "An arrow that comes steeply down out of the sky, light behind it."
+  },
   "mob-backcut": {
    "name": "Dusk cut, back",
    "frame": [
@@ -4197,6 +4225,42 @@
    "cues": {},
    "place": "ground",
    "desc": "A hole opens with a red glow far down in it; rock breaks up round it, stones and dust fly; it closes."
+  },
+  "mob-chill": {
+   "name": "Chill",
+   "frame": [
+    126,
+    123
+   ],
+   "anchor": [
+    64,
+    69
+   ],
+   "frames": 15,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.58,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 15,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-chill-back.png",
+    "front": "vfx/mob-chill-front.png",
+    "light": "vfx/mob-chill-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Cold that streams away behind the ghost in long tongues, with a bright line along each side."
   },
   "mob-clang": {
    "name": "Clang",
@@ -4378,6 +4442,87 @@
    "place": "ground",
    "desc": "Sand that whirls round it from the ground up, and two bright edges in it; it flies apart in the end."
   },
+  "mob-drum": {
+   "name": "Drum beat",
+   "frame": [
+    91,
+    70
+   ],
+   "anchor": [
+    45,
+    39
+   ],
+   "frames": 15,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.6,
+   "dirs": null,
+   "cols": 15,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-drum-back.png",
+    "front": "vfx/mob-drum-front.png",
+    "light": "vfx/mob-drum-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A ring of the last light runs out over the ground, and all that lies there jumps."
+  },
+  "mob-drum-hard": {
+   "name": "Drum beat, both sticks",
+   "frame": [
+    119,
+    94
+   ],
+   "anchor": [
+    59,
+    51
+   ],
+   "frames": 18,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.7,
+   "dirs": null,
+   "cols": 18,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-drum-hard-back.png",
+    "front": "vfx/mob-drum-hard-front.png",
+    "light": "vfx/mob-drum-hard-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The same, wider and harder: the ground splits round him too."
+  },
+  "mob-fast": {
+   "name": "Quick step",
+   "frame": [
+    28,
+    37
+   ],
+   "anchor": [
+    14,
+    28
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-fast-back.png",
+    "front": "vfx/mob-fast-front.png",
+    "light": "vfx/mob-fast-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A small ring under its feet, and seven quick strokes of light that run up round it."
+  },
   "mob-fists": {
    "name": "Both fists",
    "frame": [
@@ -4467,6 +4612,33 @@
    "cues": {},
    "place": "ground",
    "desc": "A small crooked star, sparks."
+  },
+  "mob-hush": {
+   "name": "Hush",
+   "frame": [
+    226,
+    153
+   ],
+   "anchor": [
+    113,
+    81
+   ],
+   "frames": 21,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.84,
+   "dirs": null,
+   "cols": 18,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/mob-hush-back.png",
+    "front": "vfx/mob-hush-front.png",
+    "light": "vfx/mob-hush-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A ring of pale breath rolls out over the ground, a white edge ahead and two thin echoes after it."
   },
   "mob-inkburst": {
    "name": "Ink burst",
@@ -4713,6 +4885,34 @@
    "place": "ground",
    "desc": "Three short scratches, white and then red."
   },
+  "mob-page": {
+   "name": "Page, thrown",
+   "frame": [
+    22,
+    18
+   ],
+   "anchor": [
+    11,
+    9
+   ],
+   "frames": 8,
+   "fps": 24,
+   "loop": true,
+   "duration": 0.3333333333333333,
+   "soft_end": false,
+   "dirs": null,
+   "cols": 8,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/mob-page-front.png",
+    "light": "vfx/mob-page-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A written page that spins flat through the air with a violet edge."
+  },
   "mob-pick": {
    "name": "Pick",
    "frame": [
@@ -4948,6 +5148,33 @@
    "place": "ground",
    "desc": "Straight down from over his shoulder: a white edge, night in its middle."
   },
+  "mob-snip": {
+   "name": "Snip",
+   "frame": [
+    40,
+    24
+   ],
+   "anchor": [
+    25,
+    17
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.38,
+   "dirs": null,
+   "cols": 10,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/mob-snip-front.png",
+    "light": "vfx/mob-snip-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Two thin white cuts that cross, and scraps of paper that sail down."
+  },
   "mob-snowball": {
    "name": "Snowball",
    "frame": [
@@ -5029,6 +5256,42 @@
    "place": "ground",
    "desc": "The last of it breaks: a smaller ring, powder and a few lumps."
   },
+  "mob-sticks": {
+   "name": "Both sticks",
+   "frame": [
+    112,
+    88
+   ],
+   "anchor": [
+    56,
+    60
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.38,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 10,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-sticks-back.png",
+    "front": "vfx/mob-sticks-front.png",
+    "light": "vfx/mob-sticks-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Two short crescents that cross in front of him, one a moment after the other."
+  },
   "mob-straw": {
    "name": "Straw burst",
    "frame": [
@@ -5055,6 +5318,96 @@
    "cues": {},
    "place": "ground",
    "desc": "It lands: a ring runs out, earth jumps, and straw flies all round and lies there."
+  },
+  "mob-struck": {
+   "name": "Struck out",
+   "frame": [
+    130,
+    98
+   ],
+   "anchor": [
+    57,
+    47
+   ],
+   "frames": 17,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.68,
+   "dirs": null,
+   "cols": 17,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-struck-back.png",
+    "front": "vfx/mob-struck-front.png",
+    "light": "vfx/mob-struck-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Two broad strokes of wet ink cross on the ground, with a violet edge; they dry and flake away."
+  },
+  "mob-struck-plus": {
+   "name": "Struck out again",
+   "frame": [
+    175,
+    112
+   ],
+   "anchor": [
+    76,
+    65
+   ],
+   "frames": 17,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.68,
+   "dirs": null,
+   "cols": 17,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-struck-plus-back.png",
+    "front": "vfx/mob-struck-plus-front.png",
+    "light": "vfx/mob-struck-plus-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The same two strokes, one across and one up the ground."
+  },
+  "mob-stuck": {
+   "name": "Arrow, stuck",
+   "frame": [
+    39,
+    30
+   ],
+   "anchor": [
+    20,
+    18
+   ],
+   "frames": 15,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.6,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 15,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-stuck-back.png",
+    "front": "vfx/mob-stuck-front.png",
+    "light": "vfx/mob-stuck-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "It hits the ground at a slant and quivers; three small thorns grow at its foot; it sinks away."
   },
   "mob-sweep": {
    "name": "Hollow sweep",
@@ -5091,6 +5444,33 @@
    "cues": {},
    "place": "ground",
    "desc": "A great crescent with a white edge and night in its middle; violet runs after it."
+  },
+  "mob-thorns": {
+   "name": "Thorns",
+   "frame": [
+    51,
+    50
+   ],
+   "anchor": [
+    26,
+    29
+   ],
+   "frames": 17,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.66,
+   "dirs": null,
+   "cols": 17,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-thorns-back.png",
+    "front": "vfx/mob-thorns-front.png",
+    "light": "vfx/mob-thorns-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Eleven thorns shoot up out of the ground round an arrow, with leaves on them, stand, and sink back."
   },
   "mob-whirl": {
    "name": "Sickle whirl",

@@ -557,6 +557,7 @@ class Marker extends Node2D:
 	var hole := 0.0
 	var line := Vector2.ZERO
 	var head := 0.0
+	var bands := PackedVector2Array()                  # several broad lines from one place, five at most, with one edge round them all
 	var aims := false
 	var wide := 0.0
 	var ahead := Vector2.RIGHT
@@ -576,6 +577,7 @@ class Marker extends Node2D:
 		lean = FLAT_RING
 		hole = 0.0
 		line = along
+		bands = PackedVector2Array()
 		head = 0.0
 		aims = false
 		wide = 0.0
@@ -590,13 +592,17 @@ class Marker extends Node2D:
 		wide = half
 		ahead = (way / Vector2(1, lean)).normalized()
 
+	func several(at: Vector2, r: float, lines: PackedVector2Array) -> void:
+		mark(at, r)
+		bands = lines
+
 	func eye(at: Vector2, size: Vector2) -> void:
 		mark(at, size.x)
 		lids = size
 
 	func land() -> void:
 		landed_at = Game.now()
-		if line:
+		if line or bands:
 			slimmest = minf(slimmest, radius if lean < 0.9 else radius / FLAT_RING)                     # (measured over the ground)
 
 	func holds(p: Vector2) -> bool:
@@ -607,6 +613,13 @@ class Marker extends Node2D:
 			var u := absf(p.x - position.x) / lids.x
 			return u < 1.0 and absf(p.y - position.y) <= lids.y * (1.0 - pow(u, LID))
 		var q := (p - position) / Vector2(1, lean)
+		if bands:
+			for l in bands:
+				var way := l / Vector2(1, lean)
+				var along := q.dot(way) / way.length()
+				if along >= 0.0 and along <= way.length() and absf(q.cross(way)) / way.length() <= radius:
+					return true
+			return false
 		var way := line / Vector2(1, lean)
 		if way:
 			var along := q.dot(way) / way.length()
@@ -623,6 +636,10 @@ class Marker extends Node2D:
 		if visible:
 			for k in ["lean", "radius", "hole", "line", "head", "aims", "wide", "ahead", "lids"]:
 				material.set_shader_parameter(k, get(k))
+			var all := bands.duplicate()
+			all.resize(5)
+			material.set_shader_parameter("bands", all)
+			material.set_shader_parameter("many", bands.size())
 			material.set_shader_parameter("top", top - position.y)
 			material.set_shader_parameter("odd", float(posmod(roundi(position.x + position.y), 2)))
 			material.set_shader_parameter("fill", ceilf(progress * 4.0) / 4.0)
@@ -630,4 +647,7 @@ class Marker extends Node2D:
 			queue_redraw()
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, line.round()).abs().grow(ceilf(maxf(radius, head)) + 1.0), Color.WHITE)
+		var box := Rect2(Vector2.ZERO, line.round()).abs()
+		for l in bands:
+			box = box.expand(l.round())
+		draw_rect(box.grow(ceilf(maxf(radius, head)) + 1.0), Color.WHITE)

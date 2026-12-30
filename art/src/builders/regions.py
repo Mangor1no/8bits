@@ -56,7 +56,7 @@ REGIONS = {
         'big': [(TREES, 'Autumn_tree2'), (TREES, 'Moss_tree3'), (ROCKS, 'Rock1_1_no_shadow'), (ROCKS, 'Rock2_1_no_shadow')],
         'small': [(BUSHES, 'Autumn_bush*'), (BUSHES, 'Fern*'), (BUSHES, 'Bush_orange_flowers*'), (FOREST, 'Chanterelles*'),
                   (ROCKS, 'Rock1_[345]_no_shadow')],
-        'tufts': 115, 'wind': True, 'wang': True, 'foes': ['thorn-boar', 'dusk-hare', 'bramble-snake', 'thorn-boar'], 'people': 'mossback',
+        'tufts': 115, 'wind': True, 'wang': True, 'foes': ['thorn-boar', 'dusk-hare', 'bramble-snake', 'shadow-scarecrow'], 'people': 'mossback',
     },
     'saltmere': {
         'name': 'The Fogbound Road', 'seed': 7, 'path_y': 10,
@@ -92,7 +92,7 @@ REGIONS = {
         'big': [(CRYSTALS, 'Red_crystal1'), (CRYSTALS, 'Red_crystal2'), (ROCKS, 'Rock2_1_no_shadow')],
         'small': [(CRYSTALS, 'Red_crystal[34]'), (CRYSTALS, 'Dark_red_ crystal[34]'), (CRYSTALS, 'Yellow_crystal[34]'),
                   (ROCKS, 'Rock2_[345]_no_shadow'), (BUSHES, 'Burned_tree*')],
-        'fires': 7, 'dark': '#3a2e48', 'foes': ['slag-imp', 'cinder-slime', 'mine-shade', 'sand-scorpion'], 'people': 'embermines',
+        'fires': 7, 'dark': '#3a2e48', 'foes': ['slag-imp', 'powder-imp', 'mine-shade', 'dune-shade'], 'people': 'embermines',
     },
     'concord': {
         'name': 'Concord, Seventy Years Ago', 'seed': 16, 'path_y': 14,
@@ -102,7 +102,7 @@ REGIONS = {
         'border': [(TREES, 'Flower_tree*'), (TREES, 'Tree[123]')],
         'big': [(RUINS, 'White_ruins[12]'), (RUINS, 'Yellow_ruins[12]'), (FOREST, 'Tree_idol_human')],
         'small': [(RUINS, 'White_ruins[45]'), (RUINS, 'Yellow_ruins[45]'), (BUSHES, 'Bush_simple*'), (BUSHES, 'Bush_pink_flowers*')],
-        'wind': True, 'wfc': True, 'foes': ['page-wraith', 'silent-ghost', 'ink-shade', 'net-wraith'], 'people': 'aldric',
+        'wind': True, 'wfc': True, 'foes': ['silent-ghost', 'night-drummer', 'long-night-shade', 'page-wraith'], 'people': 'aldric',
     },
     'sylvanreach': {
         'name': 'Thornwall', 'seed': 19, 'path_y': 15,
@@ -112,7 +112,7 @@ REGIONS = {
         'big': [(FOREST, 'Luminous_tree*'), (FOREST, 'Light_balls_tree*'), (RUINS, 'Blue-gray_ruins[12]'), (FOREST, 'Tree_idol_deer')],
         'small': [(FOREST, 'Beige_green_mushroom[23]'), (FOREST, 'White-red_mushroom[23]'), (BUSHES, 'Fern*'),
                   (BUSHES, 'Bush_blue_flowers*'), (RUINS, 'Blue-gray_ruins[45]')],
-        'tufts': 145, 'wind': True, 'weather': 'fireflies', 'foes': ['rot-treant', 'rot-stag', 'shadow-crow', 'ink-moth'], 'people': 'sylvanreach',
+        'tufts': 145, 'wind': True, 'weather': 'fireflies', 'foes': ['rot-treant', 'page-wraith', 'thorn-archer', 'ink-moth'], 'people': 'sylvanreach',
     },
     'heart-of-night': {
         'name': 'The Heart of Night', 'seed': 26, 'path_y': 14,
@@ -124,7 +124,7 @@ REGIONS = {
         'small': [(CRYSTALS, 'Violet_crystal[34]'), (CRYSTALS, 'Black_crystal[34]'), (CAVE, '32/Human_skeleton_dark_shadow'),
                   (BUSHES, 'Burned_tree*')],
         'glow': '#9a6ad8', 'dark': '#1a1426', 'fog': True,
-        'foes': ['hollow-knight', 'long-night-shade', 'ink-slime', 'net-wraith'], 'people': 'none',
+        'foes': ['hollow-knight', 'long-night-shade', 'ink-slime', 'ink-shade'], 'people': 'none',
     },
 }
 ORDER = ['mae-house', 'mossback', 'saltmere', 'frostpeak', 'embermines', 'concord', 'sylvanreach', 'wickhaven-night',

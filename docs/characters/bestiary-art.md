@@ -92,15 +92,10 @@ falls to the ground and lies there for a second. Each kind's moves are written o
 | Mine shade, 23 px and broad | The shift that was below when the gallery came down, beard and boots and all; the lamp on the helmet is still burning | Cave-in: the pick goes into the floor, and the ground breaks open in a row towards Lio and past him; then the pick is stuck for a second; Pick |
 | Powder imp, 18 px (new) | The smallest of the shift carried the powder, because nobody else fitted through; one was forgotten: a leather cap, goggles, a keg as big as the rest of it | Short Fuse: runs at Lio with the fuse burning and blows itself up, with everyone who stands in the circle. Struck down first, its keg lies there and goes up a moment later: best among the others |
 | Dune shade, 24 px (new) | A guard of a caravan that never came out of the desert: only the eyes show; the scarf is still the ochre of the guild | Dust Devil: three times through Lio in a pillar of sand, both knives out, each time aimed anew; then it is dizzy for a second; Crossed Knives |
-
-## People mobs that are still the old ones (drawn in `mob_people.py`)
-
-They are drawn on the rig in the cast's chibi proportions: a big head with a readable face on a short body, at Lio's height:
-
-| Mob | Design | Attack |
-|---|---|---|
-| Silent ghost | A yurei: a white robe, long black hair down her back and over her face, floating | Hush: arms up, a pale ring |
-| Page wraith | A hooded scribe of ink, a quill-wand, pages turning round it | Written Lines |
+| Silent ghost, 21 to 25 px | The citizens of Concord, of all six peoples (six different figures), still shouting what they shouted that night; pale and without feet; the sashes have kept their Beacons' colours | Hush: two rings of silence roll out over the ground, one after the other, and at its feet one is safe; Through Him: goes right through Lio with the cold behind it, turns, and comes back |
+| Long Night drummer, 25 px (new) | A boy who beat the march because somebody had put a drum round his neck; the helmet is a grown man's, the drum is still red | March: three beats, the last the widest, and every shadow that hears them is faster by a third for 3.4 s: strike him first; Drumsticks |
+| Page wraith, 26 px | A reader who stayed in the archive after the lamps were out, only to finish the chapter: nearly pages itself; the spectacles are still polished | Struck Out: a cross of ink over Lio, and then another, straight, where he is running to; Loose Leaves: five pages like knives, which stop in the air and come back into its hand. It keeps its distance |
+| Thorn archer, 25 px (new) | One of the watch on the wall round Sylvanreach, which let nobody in for seventy years; the hood is as green as the forest behind it, the bow of the wall's own thorns | Thorn Rain: seven arrows out of the sky, the first onto Lio, and thorns shoot up where they stick; Three Arrows. It keeps its distance |
 
 No boss or mob is built from LPC layers any more (only the arena's practice orcs are).
 

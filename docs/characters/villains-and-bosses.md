@@ -23,8 +23,8 @@
 | Saltmere Coast (Arc 3) | Fog crabs, drowned lanterns, net-wraiths |
 | Frostpeak (Arc 4) | Frost wolves, snow shades, ice bats |
 | Cinder Desert / Ember Mines (Arc 5) | Sand scorpions, dune shades (the caravans' guards), slag imps, mine shades (the miners of the mine-cart roads), powder imps |
-| Concord Ruins / memory (Arc 6) | **Silent shouting ghosts** of all six races (translucent, no sound), Long Night shadows |
-| Sylvanreach (Arc 7) | Ink moths, rot-treants, page wraiths, rot stags, ink slimes |
+| Concord Ruins / memory (Arc 6) | **Silent shouting ghosts** of all six races (pale, no sound), Long Night shades and the drummers (new) that drive them on |
+| Sylvanreach (Arc 7) | Ink moths, rot-treants, page wraiths (readers of the archive), thorn archers (new; the watch on the wall), rot stags, ink slimes |
 | The siege (Arc 8) | The black army: every enemy type from Arcs 1–7 at once |
 | Heart of Night (Arc 9) | Hollow knights (smaller copies of the Hollow Keeper), ink shades |
 
@@ -40,15 +40,16 @@ every other kind also has **one ability of its own**, no two alike (checked with
 | dusk fox | Zigzag (three dashes, each re-aimed) | | slag imp | Slag Glob (one onto Lio, one to where he runs; the ground burns on) |
 | dusk hare | Hop Hop Hop (three hops at Lio) | | mine shade | Cave-in (the ground breaks open in a row through Lio) |
 | shadow scarecrow | Straw Burst (leaps onto Lio, then whirls) | | Long Night shade | Two Cuts (two cones) |
-| fog crab | Fog Surge (a ring rolling out) | | silent ghost | Hush (a closing mark on Lio) |
+| fog crab | Fog Surge (a ring rolling out) | | silent ghost | Hush (two rings of silence roll out; at its feet one is safe) |
 | drowned lantern | Lantern Glare (a sweeping beam) | | ink moth | Ink Dust (two rings rippling out) |
 | net-wraith | Fishing Net (caught, slow and hauled in; a Step frees him) | | rot-treant | Root Grab (drags Lio in, then snaps) |
 | frost wolf | Frost Howl (a ring round it) | | rot stag | Antler Charge (a line) |
-| snow shade | Snowball (bounces on over him and bursts again) | | page wraith | Written Lines (lines in sequence) |
+| snow shade | Snowball (bounces on over him and bursts again) | | page wraith | Struck Out (a cross of ink over Lio, then another where he runs) |
 | ice bat | Ice Shards (a fan of three) | | ink slime | Ink Blot (follows Lio, then stays) |
 | hollow knight | Shield Wall (hit it from behind) | | ink shade | Ink Step (a pool that comes up under Lio) |
 | gloomling (new; in every region) | Pounce (one after the other) | | snuffer (new) | Lights Out (two whirls, the second wider) |
 | powder imp (new) | Short Fuse (blows itself up, and the others with it) | | dune shade (new) | Dust Devil (three times through Lio) |
+| Long Night drummer (new) | March (three beats; every shadow that hears them is faster by a third) | | thorn archer (new) | Thorn Rain (seven arrows out of the sky, and thorns where they stick) |
 
 Art: the CraftPix hunt animals, slimes, orcs, swordsmen and vampires recoloured onto each region's shadow ramp
 (`art/src/builders/craftpix_assets.py`), and PixelLab for the snake, scarecrow, crab, lantern, bat, scorpion, moth and treant

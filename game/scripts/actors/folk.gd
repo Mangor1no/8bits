@@ -21,6 +21,7 @@ const SHIELD := 75.0                                   # degrees to either side 
 const LEADS := 60.0                                    # px: so far ahead of him they aim at the most
 const WALKS := 76.0                                    # px/s: (he does)
 const STRONGER := 31.0                                 # so many times the game's are the page's strengths: for who has no fight of its own
+const FASTER := 1.35                                   # so much, for who has heard the drum
 
 static var next_of_all := 0
 
@@ -49,6 +50,11 @@ var landed := false
 var kept: Array = []                                   # the pictures of its effects, so that none is loaded in a fight
 var row: Row                                           # the places that will go up one after the other (walks)
 var trail: FX.Vfx                                      # what goes with it (runs)
+var rolled: Array = []                                 # which of its rings have hit him (rolls)
+var fast_until := 0
+var fast_fx := ""
+var fast_shown := 0
+var gained := 0.0                                      # ms: so far its walk is ahead
 
 
 func _init() -> void:
@@ -76,7 +82,8 @@ func _ready() -> void:
 		again[m["id"]] = Game.now() + randi_range(0, int(m["every"][0]) / 2)
 		for b: Dictionary in m["beats"]:
 			shown.append_array(_effects(b) + _effects(b.get("stays", {})) + (["mob-clang"] if b["does"] == "guard" else []))
-			for k: String in ["what", "trail"]:
+			shown.append_array(_effects(b.get("fast", {})))
+			for k: String in ["what", "trail", "falls"]:
 				if b.has(k):
 					shown.append(b[k])
 			for n: Dictionary in b.get("again", []):
@@ -104,7 +111,16 @@ func _up() -> void:
 
 
 func _quick() -> float:
-	return 1.0
+	return FASTER if Game.now() < fast_until else 1.0  # (it has heard the drum)
+
+
+func anim_time() -> int:
+	return super() + (roundi(gained) if anim == "walk" else 0)
+
+
+func hears(what: Dictionary) -> void:
+	fast_until = Game.now() + int(what["ms"])
+	fast_fx = what["fx"]
 
 
 func _drops() -> void:
@@ -196,6 +212,11 @@ func _physics_process(dt: float) -> void:
 	if frozen():
 		return
 	var t := Game.now()
+	if t < fast_until and not dead:
+		gained += dt * 1000.0 * (FASTER - 1.0)          # (and its feet keep up)
+		if t >= fast_shown:
+			fast_shown = t + 460
+			FX.vfx(self, fast_fx, Vector2.ZERO)
 	if up > 0.0 and move.is_empty():
 		up = maxf(0.0, up - 200.0 * dt)
 		sink(-up)
@@ -349,7 +370,7 @@ func _tells(hero: Hero) -> void:
 		anim = ""
 		play(beat["wind"])
 	trail = null
-	if beat.get("shape", "") == "row":
+	if beat.get("shape", "") in ["row", "rain"]:
 		row = Row.new()
 		row.of(beat, hit_at - tells_from)
 		get_parent().add_child(row)
@@ -374,7 +395,7 @@ func _way(ang: float, px: float) -> Vector2:
 func _aimed(hero: Hero) -> Vector2:
 	## Where he is, or (lead) where he will be when it lands, if he runs on as he does.
 	var px := 0.0
-	if beat["at"] == "lead":
+	if beat.get("at") is String and beat["at"] == "lead":
 		px = minf(LEADS, minf(WALKS, hero.velocity.length()) * float(maxi(0, hit_at - Game.now()) + int(beat.get("air", 0))) / 1000.0)
 	return hero.global_position + hero.velocity.normalized() * px
 
@@ -402,10 +423,25 @@ func _marks(hero: Hero) -> void:
 		"row":
 			row.lay(at, ahead, _way(aim, float(beat["first"]) + float(beat["step"]) * (int(beat["n"]) - 1)).length())
 			mark.visible = false
+		"rain":                                         # the first on him, the others round him
+			row.falls(_aimed(hero) if hero else to)
+			mark.visible = false
+		"lanes":
+			mark.several(at, float(beat["w"]), PackedVector2Array(range(int(beat["n"])).map(func(i: int) -> Vector2: return _way(_lane(i), float(beat["len"])))))
+		"cross":                                        # two lines that cross each other there
+			mark.several(_aimed(hero) if hero else to, float(beat["w"]), PackedVector2Array(range(4).map(func(i: int) -> Vector2:
+				return Vector2.from_angle(deg_to_rad(float(beat["turn"])) + i * PI / 2.0) * float(beat["len"]) * Vector2(1, Boss.Marker.FLAT_RING))))
+		"ring":                                         # at its feet one is safe
+			mark.mark(at, float(beat["r"]))
+			mark.hole = float(beat["first"]) - float(beat["w"])
 		_:
 			mark.visible = false
 	mark.progress = filled
 	goes = [at, to]
+
+
+func _lane(i: int) -> float:
+	return aim + deg_to_rad((i - (int(beat["n"]) - 1) / 2.0) * float(beat["spread"]))
 
 
 func _acts(hero: Hero, dt: float) -> void:
@@ -455,11 +491,20 @@ func _does(hero: Hero) -> void:
 		"walks":
 			row.goes()
 			row = null
+		"shoots":                                      # they fly by themselves, and the red goes with them
+			var flight := Flight.new()
+			flight.of(self, beat, mark.bands, range(int(beat["n"])).map(_lane))
+			mark.visible = false
+			get_parent().add_child(flight)
+		"rolls":
+			rolled = []
+			mark.progress = 1.0
+			Game.shake(float(beat.get("shake", 0)), 130)
 		"runs":                                        # through them all
 			collision_mask = WALLS
 			mark.progress = 1.0
 			if beat.has("trail"):
-				trail = FX.vfx(get_parent(), beat["trail"], global_position)
+				trail = FX.vfx(get_parent(), beat["trail"], global_position, dir8(Vector2.from_angle(aim)))
 				trail.around(self)
 		"hunts":
 			mark.mark(global_position, float(beat["r"]))
@@ -481,6 +526,10 @@ func _strikes(hero: Hero) -> void:
 		else:
 			FX.vfx(get_parent(), n, mark.position)
 	_harms(hero, mark, goes[0])
+	if beat.has("fast"):                              # whoever of them is near enough hears it
+		for f: Folk in get_tree().get_nodes_in_group("horde"):
+			if f != self and not f.dead and far(f.global_position - global_position) <= float(beat["fast"]["r"]):
+				f.hears(beat["fast"])
 	if beat.has("stays"):
 		var pool := Pool.new()
 		pool.position = mark.position
@@ -519,6 +568,8 @@ func _goes_on(hero: Hero, dt: float) -> void:
 		"hunts":                                       # (and if this one never does, it goes up all the same)
 			if _comes(to, dt):
 				ends_at = t
+		"rolls":
+			_rolls(hero, t)
 		"runs":                                        # all of the lane, and whom it passes it hits, once
 			if not mark.visible:
 				return
@@ -529,6 +580,27 @@ func _goes_on(hero: Hero, dt: float) -> void:
 				_harms(hero, mark, global_position)
 			if k >= 1.0:
 				mark.visible = false
+
+
+func _rolls(hero: Hero, t: int) -> void:
+	## Whom does one of its rings run over?
+	if not mark.visible:
+		return
+	var n := int(beat["n"])
+	var k := 0.0
+	for i in n:
+		k = float(t - hit_at - i * int(beat["gap"])) / float(beat["roll"])
+		if k < 0.0:
+			break
+		if rolled.size() <= i:
+			rolled.append(false)
+			for name_: String in _effects(beat):
+				FX.vfx(get_parent(), name_, goes[0])
+		var at := lerpf(float(beat["first"]), float(beat["r"]), k)
+		if k <= 1.0 and not rolled[i] and hero and absf(far(hero.global_position - goes[0]) - at) <= float(beat["w"]):
+			rolled[i] = _harms(hero, mark, goes[0])
+	if k > 1.0:
+		mark.visible = false
 
 
 func _comes(to: Vector2, dt: float) -> bool:
@@ -603,10 +675,24 @@ class Row extends Node2D:
 	var born := -1
 	var i := 0
 	var struck := false
+	var after := 0                                     # (rain) ms from the shot to the first of them
+	var round_him: Array[Vector2] = []
+	var seen := 0                                      # so many of them are on their way down
+	var early := 0
 
 	func of(beat_: Dictionary, told_: int) -> void:
 		b = beat_
 		told = told_
+		after = int(b.get("after", 0))
+		if b.has("falls"):
+			var what := FX.info(b["falls"])
+			early = roundi(float(what["frames"]) * 1000.0 / float(what["fps"]))
+		if b.has("round"):
+			var turned := randf() * TAU
+			for k in int(b["n"]) - 1:
+				round_him.append(Vector2.from_angle(turned + (k + 0.25 * randf()) * TAU / (int(b["n"]) - 1)) * float(b["round"]) * randf_range(0.75, 1.0) * Vector2(1, Boss.Marker.FLAT_RING))
+			round_him.shuffle()
+			round_him.push_front(Vector2.ZERO)
 		for k in int(b["n"]):
 			var m := Boss.Marker.new()
 			m.z_index = -1
@@ -624,10 +710,14 @@ class Row extends Node2D:
 			marks[k].mark(at + way * d, float(b["r"]))
 			marks[k].visible = k == 0 or d <= most + 4.0
 
+	func falls(at: Vector2) -> void:
+		for k in marks.size():
+			marks[k].mark(at + round_him[k], float(b["r"]))
+
 	func fills(ms: int) -> void:
 		for k in marks.size():
 			if marks[k].landed_at < 0:
-				marks[k].progress = float(ms) / float(told + k * int(b["late"]))
+				marks[k].progress = float(ms) / float(told + after + k * int(b["late"]))
 
 	func goes() -> void:
 		born = Game.now()
@@ -637,7 +727,10 @@ class Row extends Node2D:
 			return
 		var ms := Game.now() - born
 		fills(told + ms)
-		while i < marks.size() and ms >= i * int(b["late"]):
+		while b.has("falls") and seen < marks.size() and ms >= after + seen * int(b["late"]) - early:
+			FX.vfx(get_parent(), b["falls"], marks[seen].position)
+			seen += 1
+		while i < marks.size() and ms >= after + i * int(b["late"]):
 			var m := marks[i]
 			i += 1
 			if not m.visible:
@@ -646,9 +739,138 @@ class Row extends Node2D:
 			for n: String in Folk._effects(b):
 				FX.vfx(get_parent(), n, m.position)
 			if not struck:
-				struck = Folk.harms(get_tree().get_first_node_in_group("hero") as Hero, m, from, b)
-		if ms > marks.size() * int(b["late"]) + 100:
+				struck = Folk.harms(get_tree().get_first_node_in_group("hero") as Hero, m, m.position if round_him else from, b)
+		if ms > after + marks.size() * int(b["late"]) + 100:
 			queue_free()
+
+
+class Flight extends Node2D:
+	## What it has shot: each flies along its own red lane, low over the ground, and hits whom it passes. At the end it sticks there, or hangs
+	## in the air for a moment (back) and comes home, and hits again.
+	const NEAR := 8.0
+	const EDGE := Color8(0x16, 0x0E, 0x22)
+	const AIR := Color8(0xD6, 0xB8, 0xFF)
+	const PALE := Color8(0xF1, 0xE8, 0xDA)
+	const SHAFT := {-6: PALE, -5: PALE, -4: Color8(0xD5, 0x52, 0x4B), 4: Color8(0xE6, 0xEE, 0xFA), 5: Color8(0xE6, 0xEE, 0xFA)}
+	const WOOD := Color8(0xC8, 0x95, 0x5E)
+
+	var b: Dictionary
+	var mark := Boss.Marker.new()
+	var from := Vector2.ZERO
+	var born := 0
+	var all: Array[Dictionary] = []                    # each: to, ang, at, leg (0 out, 1 it hangs there, 2 home), had, gone, node
+
+	func of(who: Folk, beat_: Dictionary, lanes: PackedVector2Array, angs: Array) -> void:
+		b = beat_
+		from = who.global_position
+		born = Game.now()
+		mark.z_index = -1
+		mark.several(from, float(b["w"]), lanes)
+		mark.progress = 1.0
+		add_child(mark)
+		for i in lanes.size():
+			var one := One.new()
+			one.of(b, angs[i])
+			one.visible = false
+			all.append({"to": lanes[i], "ang": angs[i], "at": from, "leg": 0, "had": false, "gone": false, "node": one})
+
+	func _ready() -> void:
+		add_to_group("thrown")
+		for p in all:                                  # (each stands among the others where it is over the ground)
+			get_parent().add_child.call_deferred(p["node"])
+
+	func _exit_tree() -> void:
+		for p in all:
+			if is_instance_valid(p["node"]):
+				p["node"].queue_free()
+
+	func _physics_process(_dt: float) -> void:
+		var ms := float(Game.now() - born)
+		var hero := get_tree().get_first_node_in_group("hero") as Hero
+		var back := float(b.get("back", 0))
+		for p in all:
+			if p["gone"]:
+				continue
+			var way: Vector2 = p["to"]
+			var out := maxf(NEAR, way.length()) / float(b["v"]) * 1000.0
+			var home := ms - out - back
+			var leg := 0 if ms < out else 1 if home < 0.0 else 2
+			if leg != p["leg"]:
+				p["leg"] = leg
+				p["had"] = false
+				if leg == 1 and back:
+					_ends(from + way, 0)
+			var k := minf(1.0, ms / out)
+			if back:
+				k = 1.0 - pow(1.0 - k, 1.6) if leg == 0 else 1.0 if leg == 1 else maxf(0.0, 1.0 - pow(home / out, 1.6))
+			var at := from + way * k
+			p["at"] = at
+			var one: Node2D = p["node"]
+			one.position = at.round()
+			one.visible = true
+			if leg != 1 and not p["had"] and hero and Folk.far(hero.global_position - at) <= float(b["w"]):
+				p["had"] = Folk.harms(hero, mark, at - way.normalized() * (-24.0 if leg == 2 else 24.0), b)
+			if leg == 2 and k <= 0.0 or not back and k >= 1.0:
+				p["gone"] = true
+				one.queue_free()
+				if not back:
+					_ends(at, Actor.dir8(Vector2.from_angle(p["ang"])))
+		if all.all(func(p: Dictionary) -> bool: return p["gone"]):
+			queue_free()
+
+	func _ends(at: Vector2, facing: int) -> void:
+		for n: String in Folk._effects(b):
+			FX.vfx(get_parent(), n, at, facing)
+
+	class One extends Node2D:
+		## One of them, so high over its shadow.
+		var b: Dictionary
+		var ang := 0.0
+		var what: Dictionary
+		var born := 0
+		var picture: Sprite2D
+
+		func of(beat: Dictionary, way: float) -> void:
+			b = beat
+			ang = way
+			born = Game.now()
+			add_child(Actor.make_shadow(Vector2i(9, 5)))
+			if b.has("bolt"):
+				return
+			what = FX.info(b["what"])
+			picture = Sprite2D.new()
+			picture.texture = Game.tex("fx/" + what["sheets"]["front"])
+			picture.hframes = int(what["cols"])
+			picture.vframes = picture.texture.get_height() / int(what["frame"][1])
+			picture.centered = false
+			picture.offset = -Vector2(what["anchor"][0], what["anchor"][1])
+			picture.position = Vector2(0, -float(b["high"]))
+			add_child(picture)
+
+		func _process(_dt: float) -> void:
+			if picture:
+				picture.frame = int((Game.now() - born) * float(what["fps"]) / 1000.0 + get_index()) % int(what["frames"])
+
+		func _draw() -> void:
+			## An arrow, whichever way it flies: pixel by pixel, a dark line round it, and the air behind it.
+			if not b.has("bolt"):
+				return
+			var way := Vector2.from_angle(ang)
+			var on := Vector2(0, -float(b["high"]))
+			for d: int in [8, 10, 12, 14, 16, 18, 22, 26]:
+				_dot((on - way * d).round(), AIR)
+			for d in range(-6, 6):
+				var p := (on + way * d).round()
+				draw_rect(Rect2(p - Vector2(1, 0), Vector2(3, 1)), EDGE)
+				draw_rect(Rect2(p - Vector2(0, 1), Vector2(1, 3)), EDGE)
+			for d in range(-6, 6):
+				_dot((on + way * d).round(), SHAFT.get(d, WOOD))
+			var side := Vector2.DOWN if absf(way.x) > absf(way.y) else Vector2.RIGHT
+			for s: int in [1, -1]:
+				_dot((on - way * 6).round() + side * s, PALE)
+
+		func _dot(p: Vector2, c: Color) -> void:
+			draw_rect(Rect2(p, Vector2.ONE), c)
 
 
 class Keg extends Node2D:

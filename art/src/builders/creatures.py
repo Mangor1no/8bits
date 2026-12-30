@@ -334,7 +334,7 @@ FINISH = {'tex': 0.07, 'grain': 1.8, 'drawn': True, 'merge': {'fur': 'body', 'ch
 
 
 def build_kind(kind):
-    from builders import craftpix_shadows as CS, mob_drawn as MD, mob_people  # noqa: F401
+    from builders import craftpix_shadows as CS, mob_drawn as MD
     if kind in MD.MOBS:                              # drawn as pixel art in all eight directions (mob_drawn)
         frames, eyes, ms, canvas = MD.frames_of(kind)
         return pack(kind, frames, eyes, ms, canvas)
@@ -361,7 +361,7 @@ def build_kind(kind):
 
 
 def kinds():
-    from builders import mob_drawn as MD, mob_people  # noqa: F401  (registers the people mobs in MD.MOBS)
+    from builders import mob_drawn as MD
     from handdrawn.shades.sheets import KINDS as FOLK
     ks = list(QUADS) + list(MODELS)
     return [k for k in ks + [k for k in MD.MOBS if k not in ks] if k not in FOLK]         # (those are drawn by hand)

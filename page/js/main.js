@@ -93,7 +93,7 @@ async function main() {
       Caster: ['Burst', 'it sinks; a red circle under you', F.burst && F.burst.dmg, 'leave the circle'],
       Swarm: ['Dive', 'none: they are weak', F.peck && F.peck.dmg, 'kill them fast; sweeping Arts take the flock'] })[F.arch];
     const cards = Object.entries(SHADOW_FIGHT).filter(([k, F]) => F.card && SHADOWS[k]).map(([k, F]) => {
-      if (F.folk) return { id: k, group: (F.card.group ?? 3) > 1 ? Array.from({ length: F.card.group ?? 3 }, () => [k]) : [[k]], where: F.card.where, look: F.card.look, moves: F.moves.map(m => [m.name, ...m.says]) };
+      if (F.folk) return { id: k, group: [...Array.from({ length: F.card.group ?? 3 }, () => [k]), ...(F.card.beside ?? []).map(o => [o])], where: F.card.where, look: F.card.look, moves: F.moves.map(m => [m.name, ...m.says]) };
       const [n, tell, dmg, beat] = base(F), A = F.ability;
       return { id: k, group: k === 'dusk-hare' || F.fly ? [[k], [k], [k], [k]] : [[k], [k]], where: F.card.where, look: F.card.look,
         moves: [[n, tell, String(dmg), beat], [A.name, A.tell, A.hits, A.beat]] };

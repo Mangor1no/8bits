@@ -1333,3 +1333,19 @@ a change of the drawing code, seconds after one of a pose), `python3 -m handdraw
   a fox of 112 drawings that runs beside him. Then the Archer (page 51): three bows, twenty-four effects of starlight and nightshade, and arrows that leave stars behind them. Then the Mage (page 52): three staves, twenty-eight effects of lightning and cloud, and bolts drawn as they fall. Then the Artificer (page 53):
   three crossbows, twenty-three effects of fire, and a turret, mines and a bomb drawn by hand. Then the Forge Titan (page 54), the Artificer's last Art: 67 drawings a view with Lio at its levers, fourteen effects. Then the plain sword (page 55), 107 drawings, seven effects, and with it
   the last of the old hero went. "Our hero is bigger in size than the companions and other NPC. I want to keep the size of the hero similar to the old size": all of them drawn once more at 33 to 35 px, with heads painted anew for that size. Last the three Story Arts (page 56, 2026-12-29), eleven effects of gold, and with them the last of his old effects went. Waiting for the verdict.
+
+## The shadow folk (2026-12-29/30): sixteen small people from one package
+`src/handdrawn/shades/`: one file a kind (who it was, its measures, its poses, `FIGHT`, `draw`), registered in `KINDS` of `sheets.py`. From `art/src`:
+`python3 -m handdrawn.shades.sheets KIND` writes the sheets and `shadows.json`, which the page (`combat-mobs.js`) and the game (`folk.gd`) both read. All
+eight views are drawn, none is mirrored. They are 18 to 28 px high, Lio 33 to 35: measure each beside him.
+- **Only the clue keeps its real colours**, the rest is smoke. It falls to the ground at the end and lies there (`THINGS`). One clue, big enough to be read at 1x.
+- **Hats hide eyes.** What is in front shows about half its radius lower in the picture: hats sit high and 1 px back, tipped back; a front hairline starts
+  high up on the skull. The eyes come last, in every view of every drawing.
+- **Ears that point up are horns**, big violet ears under a green hood a goblin. A pale face with black eyes is a skull without a glint in them.
+- **What is held is searched for, not placed**: `hold.py` tries the turns of each view and takes the one in which nothing crosses the face. A bow needs
+  its turn per view by hand; its string is one pixel without an outline (`string`).
+- **What falls ends flat**, as high over the ground at first as it is long, and lies beside the other things, not in them.
+- **A move is data**: beats of `tell`, `shape`, `does`. A new word goes into both engines and into `folk_move` in `slice_test.gd`, and what isn't red isn't hit.
+- **Lanes from one place are one mark** with one edge round them all, and between them there must be room for Lio's feet at the distance he keeps, up the
+  picture too: at 17 degrees there was none, at 22 there is.
+- An effect's single colours go through `hex` (a string is drawn as nothing, silently): look at each effect before it goes into a fight.

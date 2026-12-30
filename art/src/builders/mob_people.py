@@ -1,11 +1,5 @@
-"""The people mobs, drawn (2026-12-19) on the rig like the beasts and bosses, but in the cast's chibi proportions
-(a big head with a readable face on a short body, Lio's height), each its own figure with its own attack
-(combat-shadows.js names the abilities):
-
-  silent-ghost      a yurei: long black hair over her face, a white robe, floating; Hush
-  page-wraith       a hooded scribe of ink with a quill-wand and pages turning round it; Written Lines
-
-Registered in mob_drawn.MOBS, so creatures.build_kind packs them like every other drawn mob.
+"""Lio's two dark selves as they were drawn on the rig (2026-12-19), before they were drawn by hand: the record behind
+boss_handdrawn.py. The people among the mobs, which were in here too, are drawn by hand now (handdrawn/shades).
 """
 import math
 
@@ -15,10 +9,7 @@ from builders import boss_rig as BR
 from builders.mob_drawn import P, EMBER
 
 W, H, GX, GY = MD.W, MD.H, MD.GX, MD.GY
-COUNTS = {'idle': 4, 'walk': 8, 'attack': 8, 'death': 6}
-ANIMS = [('idle', 4, 360), ('walk', 8, 100), ('attack', 8, 80), ('death', 6, 110)]
 K = 2.0                                                   # a chibi of 15-16 units: Lio's height
-WOOD = P(0.08, 0.4, 0.5)
 
 
 def chibi(**kw):
@@ -33,96 +24,8 @@ def swing(i):
     return [0, 0.5, 1.0, 1.0, -0.6, -1.0, -0.7, -0.2][i]
 
 
-def person(fn):
-    def draw(view, anim, t, i):
-        pic = D.Pic(W, H)
-        r = BR.BigRig(pic, view, K, GX, GY)
-        n = COUNTS[anim]
-        p = BR.walk_pose('walk' if anim == 'walk' else 'idle', t, i, n, swing=0.6)
-        if anim == 'death':                                         # buckles to its knees; then the smoke takes it
-            u = i / max(1, n - 1)
-            p['crouch'] = u * 2.0
-            p['lean'] = u * 1.6
-        fn(r, anim, t, i, n, p)
-        r.draw()
-        return pic
-    return draw
-
-
 def blade(r, a, b, pal, w=0.5, bias=0.4):
     r.limb([a, b], w, w * 0.6, pal, bias=bias)
-
-
-# ---- the silent ghost: a yurei
-GHOSTW = P(0.6, 0.06, 0.92)
-GHAIR = P(0.72, 0.2, 0.18)
-
-
-def silent_ghost(r, anim, t, i, n, p):
-    lift = [0, 0.4, 0.8, 1.0, 1.0, 0.8, 0.4, 0][i] if anim == 'attack' else 0.0
-    sink = (i / max(1, n - 1)) if anim == 'death' else 0.0
-    fl = 2.4 + math.sin(2 * math.pi * t) * 0.6 - sink * 2.0
-    r.limb([(0, 0, fl + 8.0), (0, 0.2, fl + 4.0), (0, 0.3, fl)], 2.2, 3.2, GHOSTW, bias=0)
-    for k in range(5):
-        a = k / 5 * 2 * math.pi + t * 2
-        r.ball((math.cos(a) * 2.2, math.sin(a) * 1.8, fl - 0.4), 0.9, 0.6, GHOSTW.darker(0.1), bias=0.1 if math.sin(a) > 0 else -0.6)
-    for s in (-1, 1):
-        sh = (s * 2.2, 0.2, fl + 7.6)
-        hand = (s * (2.6 + lift * 1.2), 1.4 + lift * 0.8, fl + 4.4 + lift * 5.0)
-        r.limb([sh, hand], 1.0, 1.3, GHOSTW, bias=0.3 if r.near(s) else -0.4)
-        r.px((hand[0], hand[1] + 0.6, hand[2] - 1.0), (230, 236, 240), bias=0.35 if r.near(s) else -0.35)
-    hc = (0, 0.4, fl + 11.6)
-    r.ball(hc, 3.4, 3.4, GHOSTW, bias=0.2)
-    r.ball((0, 0.2, fl + 12.2), 3.7, 3.4, GHAIR, side=3.5, bias=0.25)                      # her hair, over her face
-    r.limb([(0, -0.8, fl + 11.4), (0, -1.6, fl + 3.6)], 3.0, 2.2, GHAIR, bias=-0.3)          # down her back
-    r.limb([(-0.6, 2.8, fl + 11.0), (-0.4, 3.2, fl + 6.4)], 1.4, 0.9, GHAIR, bias=0.4)       # and down her front
-    r.px((1.0, 3.6, fl + 11.4), (255, 255, 255), hc, bias=0.9)                                # one eye between the strands
-    r.px((1.0, 3.6, fl + 10.8), (60, 70, 80), hc, bias=0.9)
-    if anim == 'attack' and i >= 3:
-        rad = 3 + (i - 3) * 2.2
-        for j in range(16):
-            a = j / 16 * 2 * math.pi
-            r.px((math.cos(a) * rad, 5 + math.sin(a) * rad, 0.4), (220, 230, 240), bias=4)
-
-
-# ---- the page wraith: a hooded scribe of ink
-SCRIBE = P(0.66, 0.35, 0.36)
-SCRIBE_L = P(0.64, 0.3, 0.52)
-PAGEP = P(0.12, 0.12, 0.94)
-
-
-def page_wraith(r, anim, t, i, n, p):
-    write = [0, 0.4, 0.9, 1.0, 0.6, 1.0, 0.5, 0][i] if anim == 'attack' else 0.0
-    sink = (i / max(1, n - 1)) if anim == 'death' else 0.0
-    fl = 2.0 + math.sin(2 * math.pi * t) * 0.5 - sink * 1.8
-    r.limb([(0, 0, fl + 8.0), (0, 0.2, fl + 3.6), (0, 0.3, fl)], 2.4, 3.4, SCRIBE, bias=0,
-           deco=lambda c, pts: [r.pic.paint([q], SCRIBE_L, 2) for q in c if q[0] % 3 == 0 and c[q] == 2])
-    hc = (0, 0.4, fl + 11.4)
-    r.ball((0, -0.2, fl + 11.8), 3.7, 3.7, SCRIBE_L, bias=0.2)                             # the hood
-    r.poly([(-1.0, -2.6, fl + 14.4), (1.0, -2.6, fl + 14.4), (0, -4.6, fl + 16.0)], SCRIBE_L, bias=0.19)
-    r.ball((0, 2.4, fl + 11.2), 2.4, 2.4, P(0.68, 0.4, 0.12), side=0.6, bias=0.4)          # the dark inside it
-    for s in (-1, 1):
-        r.px((s * 1.0, 3.2, fl + 11.4), (200, 160, 255), hc, bias=0.8)
-    for s in (-1, 1):
-        sh = (s * 2.2, 0.3, fl + 7.6)
-        hand = (s * 2.8, 1.6 + (write * 3.0 if s == 1 else 0), fl + 4.8 + (write * 2.4 if s == 1 else 0))
-        r.limb([sh, hand], 0.9, 1.1, SCRIBE_L if r.near(s) else SCRIBE, bias=0.3 if r.near(s) or (s == 1 and write) else -0.4)
-        if s == 1:                                                  # the quill-wand, writing in the air
-            tip = (hand[0] - 0.3, hand[1] + 2.4, hand[2] + 1.4)
-            wb = 1.2 if write else (0.4 if r.near(1) else -0.6)
-            r.limb([hand, tip], 0.3, 0.3, WOOD, bias=wb)
-            r.px(tip, (200, 160, 255), bias=wb + 0.05)
-            if write > 0.8:
-                for k in range(6):
-                    r.px((tip[0] + (k % 2), tip[1] + 2 + k * 1.2, tip[2] - 0.4), (160, 120, 230), bias=4)
-    for k in range(4):                                              # pages turning round it
-        a = 2 * math.pi * (t + k / 4)
-        q = (math.cos(a) * 4.4, math.sin(a) * 3.4, fl + 6 + math.sin(a * 2) * 1.6)
-        r.poly([(q[0] - 0.7, q[1], q[2]), (q[0] + 0.7, q[1], q[2] + 0.2), (q[0] + 0.7, q[1], q[2] + 1.4), (q[0] - 0.7, q[1], q[2] + 1.2)], PAGEP, bias=0.1)
-
-
-for _kind, _fn in (('silent-ghost', silent_ghost), ('page-wraith', page_wraith)):
-    MD.MOBS[_kind] = (person(_fn), ANIMS)
 
 
 # ===========================================================================

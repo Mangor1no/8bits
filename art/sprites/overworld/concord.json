@@ -104,28 +104,28 @@
  ],
  "foes": [
   {
-   "kind": "page-wraith",
+   "kind": "silent-ghost",
    "pos": [
     632,
     362
    ]
   },
   {
-   "kind": "silent-ghost",
+   "kind": "night-drummer",
    "pos": [
     806,
     344
    ]
   },
   {
-   "kind": "ink-shade",
+   "kind": "long-night-shade",
    "pos": [
     522,
     120
    ]
   },
   {
-   "kind": "net-wraith",
+   "kind": "page-wraith",
    "pos": [
     694,
     138

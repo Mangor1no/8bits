@@ -68,14 +68,13 @@ function gbStart(e, A, opt = {}) {
     cbLog(`${B.name}: ${A.name} · ${A.back ? 'hit it from the front' : 'hit it from behind'}`);
     if (A.shock) cbAt(g + ms, () => { if (!e.dead) gbWave(e, { look: A.look, ...A.shock, name: A.name }); });
   }
-  else if (['beam', 'wall', 'mark', 'orbit', 'safe', 'ripple', 'dark', 'tether', 'clones', 'spokes', 'half'].includes(A.shape)) {
+  else if (['beam', 'wall', 'orbit', 'safe', 'ripple', 'dark', 'tether', 'clones', 'spokes', 'half'].includes(A.shape)) {
     const n = gbv(A.n, p) ?? 3, busy = A.shape === 'beam' ? tele + A.ms * (A.double ? 2 : 1) + 200 : A.shape === 'orbit' || A.shape === 'spokes' ? tele + A.ms
-      : A.shape === 'mark' || A.shape === 'dark' || A.shape === 'tether' ? 700 : A.shape === 'safe' || A.shape === 'half' ? tele
+      : A.shape === 'dark' || A.shape === 'tether' ? 700 : A.shape === 'safe' || A.shape === 'half' ? tele
       : A.shape === 'clones' ? tele + (A.seq || 0) * n + (A.double || 0) : Math.min(tele, 700);
     Object.assign(a, { hit: g + Math.min(tele, 400), struck: true, end: g + busy });
     if (A.shape === 'beam') { gbBeam(e, A, p, ang); if (A.double) cbAt(g + tele + A.ms, () => { if (!e.dead) gbBeam(e, { ...A, double: 0 }, p, ang, 0); }); }
     else if (A.shape === 'wall') { gbWall(e, A, p); if (A.double) cbAt(g + A.double, () => { if (!e.dead) gbWall(e, { ...A, double: 0, cross: 0 }, p); }); if (A.cross) cbAt(g + (A.lag ?? 500), () => { if (!e.dead) gbWall(e, { ...A, dir: (A.dir ?? 'y') === 'y' ? 'x' : 'y' }, p); }); }
-    else if (A.shape === 'mark') for (let i = 0; i < (A.seq ? gbv(A.n, p) ?? 2 : 1); i++) cbAt(g + i * (A.seq || 0), () => { if (!e.dead) gbMark(e, A, p); });
     else if (A.shape === 'orbit') { gbOrbit(e, A, p); if (A.double) cbAt(g + A.double, () => { if (!e.dead) gbOrbit(e, { ...A, double: 0, spin: -(A.spin ?? 0.25), tele: 0 }, p); }); }
     else if (A.shape === 'safe') { gbSafe(e, A, p); if (A.seq) cbAt(g + tele + A.seq, () => { if (!e.dead) gbSafe(e, { ...A, seq: 0, tele: A.tele2 ?? 1100 }, p); }); }
     else if (A.shape === 'dark') gbDark(e, A, p);
@@ -184,7 +183,6 @@ function gbGround(e, A, p) {
       if (!A.seq) cbThornGround(e, 'line', { x: hx, y: CB.TOP + 16, ang: 90, len: CB.H - CB.TOP - 24, w: wd, tele: tele + (A.lag ?? 300), what: A.name, dmg: A.dmg, look });
       if (A.cross) for (const d of [35, 145]) { const [ux, uy] = uv(d), L = T(14); cbThornGround(e, 'line', { x: hx - ux * L / 2, y: hy - uy * L / 2, ang: d, len: L, w: wd, tele: tele + 2 * (A.lag ?? 300), what: A.name, dmg: A.dmg, look }); }
     }); else if (A.cross) for (let k = 0; k < (A.seq ? fan : 1); k++) for (let i = 0; i < A.cross; i++) line(ang + i * 360 / A.cross + (gbv(A.twist, p) ?? 0) + k * (A.turn ?? 22), k * (A.seq || 0));
-    else if (A.seq) for (let i = 0; i < fan; i++) line(null, i * A.seq);
     else for (let i = 0; i < fan; i++) line(ang + (i - (fan - 1) / 2) * (A.spread ?? 26));
   } else if (A.shape === 'circles' && A.at === 'creep') gbCreep(e, A, p);
   else if (A.shape === 'circles' && A.follow) gbFollow(e, A, p);
@@ -730,7 +728,7 @@ function gbTele(ctx, e, a, f) {
     return true;
   }
   if (a.kind === 'ring' && a.r0) { gbBandTele(ctx, a.x, a.y, a.r0, a.r, f); return true; }
-  return ['circles', 'lines', 'summon', 'beam', 'wall', 'mark', 'guard', 'orbit', 'safe', 'ripple'].includes(a.kind);
+  return ['circles', 'lines', 'summon', 'beam', 'wall', 'guard', 'orbit', 'safe', 'ripple'].includes(a.kind);
 }
 function gbBandTele(ctx, x, y, r0, r1, f) {
   ctx.strokeStyle = '#e0503a'; ctx.beginPath(); ctx.ellipse(x, y, r1, r1 * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
@@ -825,15 +823,15 @@ function seRift(e, a) {                               // the ground splits, away
 //   ring      donut (safe close in), double (a wider ring after it)
 //   missiles  bounce (off the walls), boomerang (out and back), split (bursts at the end), home (turns after Lio),
 //             radial (all round it), spiral (a stream turning round it), trail (leaves puddles)
-//   lines     cross (four from it), seq (one after another, each at Lio), edge (wall to wall through Lio, both ways)
+//   lines     cross (four from it), edge (wall to wall through Lio, both ways)
 //   circles   at: lio | rain | around, follow (one circle tracks Lio, then lands),
 //             grid (a checkerboard over the arena, then its other half), linger (the burst leaves a puddle)
 //   charge    daze (into a column), bounces (charges again at Lio), trail
 //   leap      hops (leaps again), shock (a wave when it lands), burrow (under the ground)
 //   wave      gap (a slice of the ring is safe), inward (closes in from the walls)
 //   pull      push (blows Lio away; a wall or column hurts)
-//   new shapes: beam (a line that sweeps an arc), wall (a wall crossing the arena with a gap in it), mark (a ring rides on
-//   Lio, then bursts: Step at the end), guard (its shield up: hits from the front do 10%), the Mirror Knight's six (combat-mirrors.js), and Shadowed Pip's seven (combat-bedtime.js)
+//   new shapes: beam (a line that sweeps an arc), wall (a wall crossing the arena with a gap in it), guard (
+//   its shield up: hits from the front do 10%), the Mirror Knight's six (combat-mirrors.js), and Shadowed Pip's seven (combat-bedtime.js)
 const GB_MODS = ['combo', 'lunge', 'thrust', 'donut', 'double', 'bounce', 'boomerang', 'split', 'home', 'radial', 'spiral', 'trail',
   'cross', 'seq', 'edge', 'follow', 'grid', 'linger', 'daze', 'bounces', 'hops', 'shock', 'burrow', 'gap', 'inward', 'push', 'back', 'vert',
   'flank', 'roam', 'launch', 'escalate', 'loop', 'grab'];
@@ -985,24 +983,6 @@ function gbWall(e, A, p) {                           // a wall sweeping across t
         for (let i = 0; i < (s1 - s0) / 9; i++) { const s = s0 + (hash01(i + s0) * (s1 - s0) + cb.g * 0.02 * (i % 2 ? 1 : -1) + 9999 * (s1 - s0)) % (s1 - s0 - 7), d = ((hash01(i * 7 + 3) * 2 - 1) * W * 0.6 - on * (cb.g * 0.03 + i * 5) % 12); put(Math.round(s), Math.round(bdHeld(d, 2 - W, W - 4)), 7, 2, col[i % 3 ? 2 : 0]); }
       }
     }
-    ctx.restore();
-  };
-  cb.objs.push(o);
-}
-function gbMark(e, A, p) {                           // a ring rides on Lio and bursts: only a Step at the end saves him
-  const g0 = cb.g, ms = gbv(A.tele, p) ?? 1600, o = { ground: true, until: g0 + ms + 200, done: false, x: 0, y: 0 };
-  const inA = (hx, hy) => Math.hypot(hx - o.x, (hy - o.y) / 0.62) <= A.r;
-  o.update = () => {
-    if (o.done || e.dead) return;
-    o.x = cb.hero.x; o.y = cb.hero.y;
-    if (cb.g >= g0 + ms) { o.done = true; cbImpact(A.fx || 'shadow-hit', o.x, o.y - 8); cbStrikeHero(e, (hx, hy) => Math.hypot(hx - o.x, hy - o.y) < 6 || inA(hx, hy), A.name, A.dmg); }
-  };
-  o.draw = ctx => {
-    if (o.done || e.dead) return;
-    const f = (cb.g - g0) / ms;
-    ctx.save(); ctx.strokeStyle = '#e0503a'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.ellipse(cb.hero.x, cb.hero.y, A.r, A.r * 0.62, 0, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); ctx.stroke();
-    ctx.globalAlpha = 0.25 + 0.25 * Math.sin(cb.g / 50); ctx.beginPath(); ctx.ellipse(cb.hero.x, cb.hero.y, A.r, A.r * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   };
   cb.objs.push(o);

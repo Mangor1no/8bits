@@ -222,6 +222,11 @@ Every shadow has one **archetype**. The region's look ([`villains-and-bosses.md`
   Caster **cinder slime** (sinks, a red circle under Lio 1.0 s, bursts up out of it, then crawls away) and the
   **Elite** gloom-wolf (violet aura, 2.5x HP, a charge along a red line 1.0 s). The three nearest may attack; the
   rest circle at about 3.5 tiles. Art: CraftPix freebies recoloured (`art/README.md`). Numbers are first guesses.
+- **The shadow folk** (sixteen kinds, [`bestiary-art.md`](../characters/bestiary-art.md)) fight by moves of their own, each made of beats: it draws
+  back, the ground shows red where it will strike, it strikes. Two blows within 1.3 s break a wind-up, the third braces it for 1.5 s;
+  heavy and elite ones can't be broken. A blow comes down on a disc, a fan or a lane, in a row, a ring, a cross or a rain; none of them is
+  narrower than 32 px. What is red is hit, and nothing else. Some of them change what the others do: the drummer makes them faster, the
+  powder imp takes them with it.
 - **Ailments show on the enemy:** Chill frost on the feet, Burn flames (higher with every stack), Soak drips, Static violet crackle (flashing when Charged), Rend red ticks, Venom green bubbles, Dazzle a gold halo, Mark a silver star, Taunt a red ring that points at Lio ([`hero-builds.md`](hero-builds.md#8-elements-reactions-lenses)).
 
 ---

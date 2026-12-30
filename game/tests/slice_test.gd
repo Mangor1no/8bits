@@ -106,7 +106,7 @@ func road() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 57, 33, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 57, 35, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -465,6 +465,10 @@ func folk_of(half: int) -> void:
 					await folk_guards(s, m)
 				elif b["does"] == "dive":
 					await folk_dives(s, m)
+				elif b["does"] == "rolls":
+					await folk_rolls(s, m, b)
+				elif b.has("fast"):
+					await folk_drum(s, m, b)
 				elif b["does"] == "rests":
 					await folk_rests(s, m)
 				elif b.has("slow"):
@@ -505,11 +509,55 @@ func folk_begins(s: Folk, m: Dictionary) -> void:
 	s.position = Vector2(120, 150)
 	s.velocity = Vector2.ZERO
 	s.stun_until = 0
-	hero.position = s.position + Vector2(0, clampf(float(m["far"]) * 0.5, 20.0, 60.0))
+	var away := clampf(float(m["far"]) * 0.5, 20.0, 60.0)
+	for b: Dictionary in m["beats"]:
+		if b.get("shape", "") == "disc" and not b["at"] is String and float(b["at"]) == 0.0:       # (all round it, and no further)
+			away = minf(away, float(b["r"]) * 0.4)
+	hero.position = s.position + Vector2(0, away)
 	hero.hp = 1000
 	hero.max_hp = 1000
 	hero.safe_until = 0
 	s._begin(hero, m)
+
+
+func folk_rolls(s: Folk, m: Dictionary, b: Dictionary) -> void:
+	## At its feet one is safe from the rings, and from both of them; out in the red each of them strikes.
+	for near in [true, false]:
+		folk_begins(s, m)
+		hero.position = s.position + Vector2(0, 8.0 if near else 40.0)
+		await until(func() -> bool: return s.did, 200)
+		var hits := 0
+		var had := hero.hp
+		while not s.move.is_empty():
+			hero.position = s.position + Vector2(0, 8.0 if near else 40.0)
+			hero.safe_until = 0
+			if hero.hp < had:
+				hits += 1
+				had = hero.hp
+			await frames(1)
+		check(hits == (0 if near else int(b["n"])), "%s, %s: %s (%d)" % [s.kind, m["name"], "at its feet one is safe" if near else "each ring strikes once", hits])
+		s.next_attack = Game.now() + 1000000
+
+
+func folk_drum(s: Folk, m: Dictionary, b: Dictionary) -> void:
+	## Whoever hears it is faster for a while, and then no longer.
+	var other: Folk = Foe.of("long-night-shade")
+	other.position = Vector2(190, 120)
+	level().world.add_child(other)
+	other.risen = 0
+	other.next_attack = Game.now() + 1000000
+	folk_begins(s, m)
+	check(other._quick() == 1.0, "%s: nobody is faster yet" % s.kind)
+	await until(func() -> bool: return s.did, 200)
+	await frames(2)
+	check(other._quick() > 1.3 and s._quick() == 1.0, "%s: who hears it is faster, and not he himself" % s.kind)
+	other.fast_until = Game.now() + 40
+	await frames(6)
+	check(other._quick() == 1.0, "%s: and then no longer" % s.kind)
+	s._drops()
+	s.next_attack = Game.now() + 1000000
+	other.queue_free()
+	await until_gone(other)
 
 
 func folk_room(s: Folk) -> void:
