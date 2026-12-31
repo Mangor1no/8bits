@@ -425,12 +425,11 @@ func town_life(g: Region) -> void:
 	var about: Array = life.people.filter(func(p): return p.there)
 	var walkers: Array = about.filter(func(p): return p.way.size() > 1)
 	var from: Array = walkers.map(func(p): return p.place)
-	var stones: Array = g.d["blocks"].map(func(b): return Rect2(b[0], b[1], b[2], b[3]))
 	var through := {}
 	for i in 12:
 		await frames(30)
 		for p in walkers:
-			if stones.any(func(b): return b.has_point(p.place)):
+			if g.shut(p.place):
 				through["%s %s" % [p.entry["name"], p.place.round()]] = true
 	var went_ := range(walkers.size()).filter(func(i): return walkers[i].place.distance_to(from[i]) > 20.0).size()
 	check(about.size() >= 20 and went_ >= 8, "%d of them are about by day, and %d of the %d who walk have gone somewhere in six seconds" % [about.size(), went_, walkers.size()])
@@ -458,6 +457,8 @@ func town_life(g: Region) -> void:
 	check(not day_only.there and life.people.any(func(p): return p.there), "but when he looks away they have gone home, and others are out")
 	Region.went = 0.0
 	await frames(60)
+	var ducks: Array = life.beasts.filter(func(b): return b.name_ == "duck")
+	check(ducks.size() >= 3 and ducks.all(func(b): return range(24).all(func(i): return g.shut(b._spot(i)))), "%d ducks, and none of them ever swims ashore" % ducks.size())
 	var dove: Life.Beast = life.beasts.filter(func(b): return b.name_ == "dove" and b.there)[0]
 	hero.position = dove.position + Vector2(-70, 6)
 	await frames(80)
@@ -501,10 +502,8 @@ func region() -> void:
 	hero.touch_move = Vector2.ZERO
 	check(whole_ and hero.position.x < 1780.0, "he walks west, and the ground is always there (%d px)" % (2150 - hero.position.x))
 	# the houses, the water and the rocks stop him
-	var spot := PhysicsPointQueryParameters2D.new()
-	spot.collision_mask = Actor.WALLS
-	spot.position = Vector2(3010, 1740)
-	check(g.get_world_2d().direct_space_state.intersect_point(spot).is_empty() and d["blocks"].size() > 3000, "the way is free, and %d blocks stop him elsewhere" % d["blocks"].size())
+	check(not g.shut(Vector2(3010, 1740)) and g.shut(Vector2(3010, 1480)) and d["walls"].size() > 300 and d["walls"].size() < 1200, "the way is free, and %d outlines stop him elsewhere" % d["walls"].size())
+	await edges(g)
 	await town_life(g)
 	# by day the gate is open, at night it is shut
 	check(not g.gates[0][0].visible and g.gates[0][1].disabled, "by day the gate stands open")
@@ -561,6 +560,7 @@ func region() -> void:
 	hero.position = meadow["at"] + Vector2(meadow["r"] + 90.0, 0)
 	check(meadow["back"][0] > Game.now() and meadow["back"][0] <= Game.now() + 8500 and meadow["fell"] == 1, "its place will be taken in %.1f s" % ((meadow["back"][0] - Game.now()) / 1000.0))
 	await camp_life(g, meadow)
+	await perches(g)
 	# a level: stronger, and well again
 	Game.purse.level = 1
 	Game.purse.xp = 0
@@ -579,6 +579,8 @@ func region() -> void:
 	check(last["foes"][0].max_hp > 200 and hero.harder / Region.HURTS > 2.5, "at level 14 they have %d HP and strike %.1f times as hard" % [last["foes"][0].max_hp, hero.harder / Region.HURTS])
 	# a chest, once a day
 	var ch: Scenery.Chest = get_tree().get_nodes_in_group("chest")[0]
+	var closed: Rect2i = ch.texture.get_image().get_region(Rect2i(0, 0, 32, 32)).get_used_rect()
+	check(ch.offset.y - 16 + closed.end.y == 0.0 and absf(ch.position.y + ch.shade.position.y - ch.rest.y) <= 3.0, "a chest stands on the ground, and its shadow lies under it")
 	var gold: int = Game.purse.gold
 	hero.position = ch.rest + Vector2(0, 14)
 	check(await until(func(): return Game.purse.gold > gold + 30 and not Game.purse.things.is_empty(), 500), "a chest holds gold and a thing (%d)" % (Game.purse.gold - gold))
@@ -610,6 +612,78 @@ func region() -> void:
 	check(await wait_for("region.gd", 1800) and get_tree().get_first_node_in_group("hero").position.distance_to(lair) < 60.0, "and back beside it")
 	await until(func(): return not Game._busy)
 	Game.return_at = Vector2.ZERO
+
+
+func edges(g: Region) -> void:
+	## What stops him is big, and he never gets into it, wherever he runs; along a slanted edge he slides.
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 7
+	var posts: Array = g.get_children().filter(func(n): return n is Area2D)               # (a lantern post would open the map)
+	for a in posts:
+		a.monitoring = false
+	var inside := []
+	for from in [Vector2(3010, 1740), Vector2(2250, 2650), Vector2(1240, 1190), Vector2(5640, 1000)]:
+		hero.position = from
+		for i in 200:                                                                    # (the nearest free place)
+			if [Vector2.ZERO, Vector2(14, 0), Vector2(-14, 0), Vector2(0, 12), Vector2(0, -12)].any(func(o): return g.shut(hero.position + o)):
+				hero.position = from + Vector2.from_angle(i * 2.4) * i
+		hero.touch_move = Vector2.ZERO
+		await frames(30)
+		for leg in 10:
+			hero.touch_move = Vector2.from_angle(dice.randi() % 8 * PI / 4.0)
+			for i in 24:
+				await frames(1)
+				if g.shut(hero.global_position):
+					inside.append(hero.global_position.round())
+	check(inside.is_empty(), "he runs to and fro in the town, two camps and a wood, and is never in anything %s" % [inside.slice(0, 4)])
+	var slid := 0
+	var tried := 0
+	var stays := []
+	for o in g.outlines:
+		if tried >= 6 or o[0].size.x < 300.0:
+			continue
+		var ring: PackedVector2Array = o[1]
+		for i in ring.size() - 1:
+			var a := ring[i]
+			var b := ring[i + 1]
+			var up := absf((b - a).normalized().y)
+			var out := (b - a).normalized().orthogonal()
+			var mid := (a + b) / 2.0
+			var along := (b - a).normalized() * -signf(out.y * (b - a).y)
+			if a.distance_to(b) < 26.0 or up < 0.45 or up > 0.75 or [10.0, 18.0, 26.0].any(func(k): return g.shut(mid + out * k) or g.shut(mid + out * 10.0 + along * k)) or not g.shut(mid - out * 6.0):
+				continue
+			hero.position = mid + out * 9.0
+			hero.touch_move = Vector2.ZERO
+			await frames(12)                                                                 # (what stands there has to be set up first)
+			hero.touch_move = Vector2(0, -signf(out.y))
+			var x := hero.position.x
+			await frames(24)
+			tried += 1
+			if absf(hero.position.x - x) > 5.0:
+				slid += 1
+			else:
+				stays.append([hero.position.round(), (mid + out * 9.0).round(), a, b])
+			break
+	hero.touch_move = Vector2.ZERO
+	for a in posts:
+		a.monitoring = true
+	check(tried >= 4 and slid == tried, "and where an edge is slanted he slides along it (%d of %d) %s" % [slid, tried, stays])
+
+
+func perches(g: Region) -> void:
+	## Crows sit in nests, on branches and sacks, where everybody sees them; who comes near has them round his ears.
+	var camp: Dictionary = g.grounds.filter(func(x): return x["name"] == "The Bean Field")[0]
+	hero.position = camp["at"] + Vector2(0, -camp["r"] * 0.68 - 150.0)
+	hero.touch_move = Vector2.ZERO
+	await until(func(): return camp["foes"].all(func(f): return f != null))
+	await frames(10)
+	var up: Array = camp["foes"].filter(func(f): return is_instance_valid(f) and f.duty.has("up"))
+	check(up.size() >= 4 and up.all(func(f): return f.perched() and f.anim in ["sit", "nap"] and not f.is_in_group("foe") and not f.shadow.visible and f.sprite.position.y == -float(f.duty["up"])), "%d crows sit still on what stands there, and out of reach" % up.size())
+	check(up.any(func(f): return f.asleep()) and up.any(func(f): return not f.asleep()), "some of them asleep")
+	var one: Foe = up.filter(func(f): return not f.asleep())[0]
+	hero.position = one.global_position + Vector2(0, 40)
+	check(await until(func(): return one.hunts() and one.lift.y == -8.0 and one.is_in_group("foe") and one.shadow.visible, 240), "he comes near, and one is down and after him")
+	check(one.collision_mask & Actor.WALLS == 0, "over all that stands there")
 
 
 func camp_life(g: Region, camp: Dictionary) -> void:

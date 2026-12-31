@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2026-12-31, written with page 67.
+Note of 2026-12-31, written with page 68.
 
 ## The task
 
@@ -17,9 +17,40 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 | **64** | Wickhaven in the game, to walk and farm in | "It's too squared and everything is in the same size, same order. This is a town, not a HOA" |
 | **65** | The town made anew, on the page and in the game | "The waterfall is not good. Take a loom at this reference: https://youtube.com/shorts/3VCn9L-hv-g?si=R3cElOiT4Y_2kjud also the forest is quite lots of tree. We don't have to have paths lead to the mob camps, and the mob camps are quite simple now. Try to use grasses and guide the player in a more interesting way", "The lights at night are also too hard. The light polls did not light at all, and their lighting are off imo", "The border of the chimneys are too thick, looks completely out of sync with the other parts of the houses"; on what I was making: "The rocks you added to the waterfall are not matching with our art at all", "Never make the hill edges flat like this", "The eye of the NPCs on the side view is weird, the old main character had the same issue and we fixed it. Apply the fix to the NPCs" |
 | **66** | Waterfall, soft lights, open woods, hills, rocks, chimneys, the townsfolk's eyes | open |
-| **67** | **Camps to farm in, new grass, new water, a muted land, no more roads to the camps** (this commit and the web build after it) | open |
+| **67** | Camps to farm in, new grass, new water, a muted land, no more roads to the camps | "1. The paths are too small 2. The statue at the center of the town is not good 3. I don't like the wall around the town. Should leverage the terrain here and there instead of relying on the wall only" |
+| **68** | **Wide paths, Aldric's statue drawn anew, a town held by its land instead of a wall; and your list of bugs** (this commit and the web build after it) | open |
+| **69** | Houses at the right scale, their doors higher than people | in work: "The scale of the houses and the NPCs are not making any sense, the houses are too small" |
 
-## What page 67 brings
+## What page 68 brings
+
+- **The paths are twice as wide.** Paved streets 92 px (they had 46), lanes in the town 58 (28 to 34), roads between towns 100 (50 to 62), the trodden lanes to the camps 50 (24 to 30), the path to a
+  door 32 (20). Stairs, bridges and jetties went with them; the great gate's opening is 92 (it was 32). 24 of the 57 houses moved a little to make room, one of them out along the eastern road.
+  Lamps, benches, barrels, wells and signposts step beside the street by themselves (`Room.near` in `art/src/maps/wickhaven.py`).
+- **The wall is gone, the land holds the town**: the cliff with the waterfall behind it, Mae's hill and a new knoll in the west, a new brook in the east with a bridge for the road, and in the south
+  two new shoulders of rock. Between them stands the one thing that is built: a new great gate, two round towers with pointed roofs and a timbered room over a wide arch. In the west and in the east
+  two stone piers with lanterns, and the guard.
+- **Aldric's statue is drawn anew by hand** (`art/src/maps/aldric.py`), after the notes in `docs/characters/main-cast.md`: warm bronze with verdigris in the creases, natural proportions, hair swept
+  back, a short beard, chin up, cape in the wind, Kara's greatsword before him, the lantern held out over the market place. He stands on three steps of stone, 170 px tall in all. By day a dove sits
+  on his head, at night his lantern burns. The one before was the Mirror Knight's figure, recoloured green.
+- **Your list of 2026-12-31**, each in your words, and what was done:
+  - "The chests are bugged": their picture hung 6 px over the ground. They stand on their shadow now, and the generator puts none where something hides it (three were behind bushes).
+  - "The crows are bugged behind the decoration": they sit in nests, on branches and sacks where one sees them (`art/src/builders/crow_sits.py`: sitting and sleeping, drawn for all directions),
+    come down when Lio is near, and fly over what stands about, not behind it.
+  - "Bug on these haybales", "This part is bugged" (the black egg between bushes), "Perspective of these baskets are incorrect", "These props perspectives are bugged (the wood & the wood table)",
+    "Some radishes are bugged", "Lantern is bugged": straw caves, thorn dens, baskets, tubs, woodpiles, logs, the saw table, the nests and the spilt load of turnips are drawn anew, all from the
+    same slant from above: one looks into them and onto them.
+  - "Duck is bugged": it swam on the grass of the island. Ducks keep 14 px off the shore now, and a test follows them.
+  - "Remove the camp mark (purple circle with C letter)": gone, from the ground, the trunks, the banners and the drums.
+  - "these puddles are not making sense", "When 2 puddles are collided to eachother, they must be linked into 1": puddles are poured into one shape with one edge, and only where they have a
+    reason (suds from the tubs to the brook, mud where boars lie, ooze where slimes come up, water among the graves).
+  - "There are multiple lanterns laying on the ground randomly": all gone. The posts along the lanes stay, they lead to the camps.
+  - "Need to increase the hitbox of the houses and bushes, etc. [...] It must be intended to lead the player": 4,522 small boxes became 736 closed outlines. Posts, lamps and candles stop
+    nobody, bushes and stones stop him all across, houses are 34 to 56 px deep, gaps that are too narrow are shut, and he slides along every edge. Trees stand in groups along the
+    ways, the middle of each camp is free, and what stops him there stands along the rim and leads to the dens.
+- The camp "Under the Wall" is now **the Washing Stones** by the brook (level 2, 18 shadows): tubs, suds and the town's washing, which nobody has dared to fetch since the Night came.
+- To see it: **Maps** tab, or `/play/`: the game starts on the market place.
+
+## What page 67 brought
 
 Your words: "We don't have to have paths lead to the mob camps, and the mob camps are quite simple now. Try to use grasses and guide the player in a more interesting way". And on 2026-12-31, while I
 was making it: "2 things: 1. The mob camps are too small and the numbers of the mobs are too few. We need to consider the time that players will spend there to farm the mobs. No one like to run
@@ -99,18 +130,20 @@ color of our grassland. I prefer the reference color, but not that exact color",
 
 ## Next
 
-1. Your verdict on page 67, and what it asks for.
-2. The other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
+1. **Page 69: the houses.** People are 33 to 35 px tall, doors were 27. Now doors about 44, ground floors 50, upper floors 40, windows drawn anew at that size (nothing is scaled); a third fewer
+   houses, but bigger ones, with crates and barrels against their walls (`art/src/maps/houses.py`, `homes()` in `wickhaven.py`).
+2. Your verdict on pages 68 and 69, and what it asks for.
+3. The other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
    at Night, Heart of Night (without the skulls that stand there now).
-
-3. Then something to spend the gold on, and gear that drops (`docs/systems/drops.md`).
+4. Then something to spend the gold on, and gear that drops (`docs/systems/drops.md`).
 
 How: `art/src/maps/` (see `art/README.md`), `page/js/region.js`, `game/scripts/levels/region.gd`, `game/scripts/levels/life.gd`, `game/scripts/purse.gd`,
 `scripts/godot test region`, `scripts/godot shots region`.
 
 ## Waiting for you
 
-- A verdict on the camps and the farming, the grass, the water and the colour of the land (page 67), and on the waterfall, the lights and the woods (page 66). When Wickhaven is right, the other regions get the same: towns that wind, life, shadows, soft
+- A verdict on the paths, the statue, the town without its wall and the repaired camps (page 68). Of page 67 you named only these three; the camps and the farming, the grass, the water and the colour of the land, and the
+  waterfall, the lights and the woods of page 66 have no word of yours yet. When Wickhaven is right, the other regions get the same: towns that wind, life, shadows, soft
   lights, open woods, grass, real camps. First the game file has to be split
   by region (GitHub takes no file over 100 MB; it has 56 MB with one map, and each map is about 9 MB).
 - Verdicts on the shadow folk, pages 58 to 62, and on the fights of chapters 15 to 26.

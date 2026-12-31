@@ -112,12 +112,23 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
 - **Each ground is a place of its own**, by who lives there: a goose herder's meadow turned into a counting house for stolen eggs, a sawmill
   behind a palisade, a chapel whose graves stand open, burrows round a mud hole, a ring of mushrooms, drowned graves with drums, a fort of logs. Its shadows have
   something to do there: some stand guard at the ways in, some sit at the fire, sleep (a "Zz" over them; they notice Lio late), walk their round, or wander before their den.
-  Violet is theirs (fires, banners, runes, candles), warm light is what they stole.
+  Crows sit in nests, on branches and on sacks, out of a sword's reach, until somebody comes near; then they are down and round his ears. What flies passes over what stands.
+  Violet is theirs (fires, banners, rags, candles), warm light is what they stole. They have no sign of their own on the ground or on poles.
+- **What stops Lio is big, clear and leads somewhere.** Nothing has a hitbox of a few pixels: posts, lamps, candles and washing stop nobody; a bush, a stone, a den or a house stops him all across.
+  Where two things stand so close that he could only squeeze through (under 46 px side by side, 32 one behind the other; among trees 70 and 50) the gap is shut, so a group of trees is one
+  obstacle, and bushes in its gaps show it. These are outlines, not boxes (`Land.stops`, `rings` in `art/src/maps/kit.py`): he slides along them and catches on no corner.
+  - *Woods* stand in groups along the ways, which lead between them like halls; behind them the land is open. Nothing that stops one stands alone in the open.
+  - *In a camp* the middle is free, for that is where one fights. What stops one stands along the rim, in runs with gaps of 90 px and more, and leads from the way in past the dens to what
+    there is to win.
+- **Puddles that touch are one**, with one edge, and each has a reason: suds that run from the tubs to the brook, mud where boars lie, ooze where slimes well up, water among the drowned graves.
+- **Nothing lies about without a purpose.** A lantern stands or hangs where somebody needs its light or where it leads the way; none lies on the ground.
+- **Everything is seen from the same slant from above**: one looks into baskets and tubs and onto tables, woodpiles and chests, and each stands on its own shadow. Nothing that one has to find (a chest,
+  a post, a den) is hidden behind something else: the generator looks for a place where it is seen.
 - **No road leads to a hunting ground.** What leads there instead:
-  1. *Tall grass*, in closed patches on 11 % of the land, green, golden or blue-green, sways in the wind, and every crest that runs through it runs towards the nearest
+  1. *Tall grass*, in closed patches on 10 % of the land, green, golden or blue-green, sways in the wind, and every crest that runs through it runs towards the nearest
      camp. Seeds drift the same way.
-  2. *Lanes* that feet have trodden through it, and along them what somebody lost or left: feathers, slime, claw marks, turnips, broken lanterns, posts
-     with a violet rag and a stolen lantern.
+  2. *Lanes* that feet have trodden through it. Feathers or the marks of claws on them say who lives ahead, and at their edge stand the shadows' posts with a violet rag and a stolen
+     lantern that burns at night, each in sight of the last.
   3. From afar: crows circling over six of the camps, violet fire light at night, and patches of violet grass round the camps.
 - **In tall grass** Lio stands up to his belt. It lies flat under his feet, rises behind him within half a second and springs past where it stood before it is still; his sword mows it (it has
   grown again after 30 seconds, once he is out of sight, and one clump in eighty hides a coin). Shadows see him at 96 px in the open, at 58 px when he is in the grass. It ducks wherever a red
@@ -128,8 +139,16 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
 - **The days go by** while he is out: 4 minutes of day, 3 of afternoon, 4 of night. At a lantern post he can rest until the next one.
 - **Chests** fill up again every morning.
 - **The great gate of Wickhaven**, in the south, stands open by day and in the afternoon and is shut at night, when Sal talks through her
-  window. The two gates on the road, west and east, are only watched, so the way out to the hunting grounds is open at every hour.
-- **The town lives.** Wickhaven itself is 2260 x 1390 px: streets that wind, a curved wall, 57 houses of which no two are alike, a market
+  window. Where the road from west to east comes in and goes out there is no gate, only two stone piers with lanterns and a guard, so the way out to the hunting
+  grounds is open at every hour.
+- **No wall runs round the town, the land shuts it in**: the cliff with the waterfall at its back, Mae's hill and a knoll in the west, the river through its middle, the
+  mill brook in the east (a bridge carries the road over it), and in the south two shoulders of rock. The road goes down between them through the great gate, two round
+  towers with an arch as wide as the street. The next regions do the same: their towns are held by cliffs, water and woods, and what is built stands only where a road goes through.
+- **What one walks on is wide** (Lio is 20 px broad): roads between towns 100 px, paved streets 92, the lanes of a town 58, trodden lanes to the camps 50, the path to a
+  door 32; bridges, stairs and gates as wide as the way they carry. Houses, lamps, benches and signposts stand beside it, never on it.
+- **Aldric** stands in the middle of the market place, where the street from the gate looks straight up at him: bronze, about three times as tall as a man, on three steps of
+  stone, chin up, his cape in the wind, the lantern held out. By day a dove sits on his head; at night his lantern burns, over the whole place.
+- **The town lives.** Wickhaven itself is 2260 x 1390 px: streets that wind, 57 houses of which no two are alike, a market
   place, a mill, a chapel on its hill, a green with a pond, gardens. Some thirty people are about by the hours: they walk their rounds, stand
   and talk, sit in front of the inn at night, stay in when it rains, and speak to Lio when he comes near (two lines each). Children run
   about the green; hens, sheep, cats, ducks and doves have places of their own, and the doves fly up. Chimneys smoke, washing hangs out in dry
@@ -302,7 +321,7 @@ Each companion brings one **field ability** that opens paths in the overworld. T
 
 | Story beat | How the overworld shows it |
 |---|---|
-| The gate opens a little more every arc | Lio **walks through it**. In Arc 1 he has to climb the wall; by Arc 3 the sign is a plank over the canal; in Ch 23 the gate is gone. |
+| The gate opens a little more every arc | Lio **walks through it**. In Arc 1 he has to go round by the rocks; by Arc 3 the sign is a plank over the canal; in Ch 23 the gate is gone. |
 | Wickhaven changes | NPC schedules, new districts, new residents. Sal parks by the canal; the orc lodge and dwarf forge share a wall. |
 | The statue | It's in the square you cross every day: pigeon → shadowed face → crack → gold seam and scarf. |
 | **Arc 6: Aldric pushes everyone away** | In Memory mode, allies walk up to Aldric. The **Talk** button over them shows **"…"** and Aldric walks past. The player *can't* ask. |

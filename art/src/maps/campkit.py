@@ -1,5 +1,5 @@
-"""What the shadows' camps are made of, drawn for this game: palisades, stakes, gates, torn tents, heaps of the lanterns they stole, cages with light in them, roosts, burrows,
-a drain, a wreck, a mine's mouth, drums, altars, a watchtower. Light from the top left, a dark plum line round everything, violet for all that is the Night's; warm is only
+"""What the shadows' camps are made of, drawn for this game: palisades, stakes, gates, torn tents, cages with light in them, roosts, burrows,
+a wash tub, a wreck, a mine's mouth, drums, altars, a watchtower. Light from the top left, a dark plum line round everything, violet for all that is the Night's; warm is only
 what they took from people."""
 import functools
 import math
@@ -91,23 +91,6 @@ def lantern(p, x, y, lit=False, lying=False):
     p.im.alpha_composite(grid(rows, {'k': LINE, 'i': IRON[3], 'I': IRON[1], 'g': g, 'c': c, 'd': '#c8702c' if lit else '#262c50'}), (int(x), int(y)))
 
 
-def heap(seed, n=9, lit=1):
-    """What they carried off: the town's lanterns on a heap, all out but one or two."""
-    rng = np.random.default_rng(seed)
-    wide = 6 if n > 12 else 5 if n > 7 else 4 if n > 4 else 3
-    p = Pad(wide * 8 + 16, 48)
-    at, j = [], 0
-    while len(at) < n:                                                                   # row over row, each narrower; the lowest stands in front
-        m = max(1, wide - j)
-        at += [(p.w / 2 + (i - (m - 1) / 2) * 7.4 - 4 + int(rng.integers(-1, 2)), 34 - j * 6 + int(rng.integers(0, 2)) - (3 if i in (0, m - 1) and j == 0 else 0), (i * 3 + j + seed) % 5 == 0) for i in range(m)][:n - len(at)]
-        j += 1
-    alight = set(rng.choice(n, lit, replace=False))
-    for k in sorted(range(n), key=lambda k: (at[k][1], k)):
-        x, y, lying = at[k]
-        lantern(p, x, y, k in alight, lying)
-    return trim(p.im)
-
-
 warm = lambda a: (a[..., 0] > 225) & (a[..., 1] > 140) & (a[..., 2] < 180)               # what is alight in these pictures at night
 pale = lambda a: (a[..., 2] > 225) & (a[..., 0] > 190)
 bloom = lambda a: (a[..., 2].astype(int) >= a[..., 0]) & (a[..., :3].astype(int).sum(2) > 420)
@@ -123,8 +106,6 @@ def rag(p, x, y, wide, high, seed=0, dark=0):
             k = 3 if fold > 0.35 else 2 if fold > -0.5 else 1
             p.dot(x + i, y + j, NIGHT[max(0, k - dark - (1 if j > end - 3 else 0) + (1 if j == 0 else 0))])
 
-
-MOON = ['.xxx.', 'xx...', 'xx...', 'xx...', '.xxx.']
 
 
 def gate(wide=58, seed=0):
@@ -166,17 +147,14 @@ def post(seed=0, light=True):
 
 
 def totem(seed=0):
-    """A trunk with the Night's sign cut into it."""
+    """A trunk with notches cut into it and violet bands round it."""
     p = Pad(22, 58)
     trunk(p, 4, 56, 52, 14, seed, 3)
     for y, c in ((13, NIGHT[3]), (14, NIGHT[2]), (30, NIGHT[3]), (31, NIGHT[2]), (46, NIGHT[3]), (47, NIGHT[1])):
         p.box(4, y, 18, y + 1, c)
-    for j, r in enumerate(MOON):
-        for i, c in enumerate(r):
-            if c == 'x':
-                for a in (0, 1):
-                    p.dot(6 + i * 2 + a, 18 + j * 2, '#e8d8ff')
-                    p.dot(6 + i * 2 + a, 19 + j * 2, '#b496e6')
+    for k in range(3):                                                                   # notches, in rows
+        p.line(6 + k * 4, 24, 9 + k * 4, 20, BARK[1])
+        p.line(6 + k * 4, 25, 9 + k * 4, 21, BARK[5])
     for k in range(3):
         p.line(6 + k * 4, 40, 9 + k * 4, 36, BARK[1])
         p.line(6 + k * 4, 41, 9 + k * 4, 37, BARK[5])
@@ -232,7 +210,7 @@ def cage(seed=0):
 
 
 def roost(seed=0):
-    """A dead tree with a nest in its fork, and in it what glitters: spoons, coins, a lantern."""
+    """A dead tree with a nest in its fork, and in it what glitters: a spoon, coins."""
     rng = np.random.default_rng(seed)
     p = Pad(104, 104)
     R = ['#2a1a2a', '#4a3040', '#6a4a54', '#8c6a68', '#b4928a']
@@ -263,16 +241,20 @@ def roost(seed=0):
     q = Pad(im.width, im.height)
     q.im.alpha_composite(im)
     cx, cy = im.width // 2 + 1, im.height - 40
-    for i in range(150):                                                                 # twigs, crosswise
-        a = rng.uniform(0, math.pi * 2)
-        r = math.sqrt(rng.random())
-        x, y = cx + math.cos(a) * r * 20, cy + math.sin(a) * r * 6 + (abs(math.cos(a) * r) ** 2) * -4
-        d = rng.uniform(-0.5, 0.5)
-        k = (2 if i < 60 else 3) + (1 if rng.random() < 0.3 else 0)
-        q.line(x - 4, y - d * 4, x + 4, y + d * 4, [LINE, STRAW[0], STRAW[1], STRAW[2], STRAW[3]][k])
-    lantern(q, cx - 13, cy - 13, True)
-    for x, y, c in ((cx + 1, cy - 7, '#ffd268'), (cx + 5, cy - 8, '#d2dcea'), (cx - 3, cy - 6, '#ffd268'), (cx + 9, cy - 6, '#ffe9a4')):
-        q.box(int(x), int(y), int(x) + 2, int(y) + 2, c)
+    def twigs(n, front):
+        for i in range(n):                                                               # crosswise
+            a = rng.uniform(0, math.pi) + (0 if front else math.pi)
+            r = math.sqrt(rng.uniform(0.25 if front else 0.1, 1))
+            x, y = cx + math.cos(a) * r * 20, cy + math.sin(a) * r * 6 - (math.cos(a) * r) ** 2 * 4
+            d = rng.uniform(-0.5, 0.5)
+            k = (2 if i < n * 0.4 else 3) + (1 if rng.random() < 0.3 else 0)
+            q.line(x - 4, y - d * 4, x + 4, y + d * 4, [LINE, STRAW[0], STRAW[1], STRAW[2], STRAW[3]][k])
+    twigs(80, False)
+    q.disc(cx, cy - 3, 14, 3.4, STRAW[0])                                                # its hollow, and what glitters in there: a spoon, coins. The near rim lies before them
+    for x, y, w, h, c, lit in ((-6, -5, 3, 2, '#d9982c', '#ffe9a4'), (-1, -8, 2, 6, '#93a2d0', '#eef2ff'), (4, -4, 4, 2, '#c8702c', '#ffc860')):
+        q.box(int(cx + x), int(cy + y), int(cx + x) + w, int(cy + y) + h, c)
+        q.box(int(cx + x), int(cy + y), int(cx + x) + w - 1, int(cy + y) + 1, lit)
+    twigs(90, True)
     return trim(q.im)
 
 
@@ -305,58 +287,25 @@ def burrow(seed=0):
     return trim(q.im)
 
 
-def drain():
-    """Where the town's drains come out: an arch of stone, its bars bent, and what lives in there runs out of it."""
-    p = Pad(56, 44)
-    for y in range(44):
-        for x in range(56):
-            u, v = (x - 27.5) / 27, (y - 27) / 26
-            r = math.hypot(u, min(v, 0))
-            if r > 1:
-                continue
-            if r > 0.62 or abs(u) > 0.62:
-                a = math.atan2(min(v, 0), u) if v < 0 else u * 9 + y // 9
-                edge = int(a * 5.2) != int((math.atan2(min(v - 0.05, 0), u + 0.03) if v < 0 else a) * 5.2)
-                k = 1 if edge or y % 9 == 0 and v >= 0 else 4 if u < -0.2 or v < -0.7 else 3
-                p.dot(x, y, STONE[k])
-            else:
-                p.dot(x, y, '#140f1e' if r < 0.5 else '#221a30')
-    for x, bend in ((17, -3), (24, 0), (38, 4)):
-        for y in range(12, 43):
-            p.dot(x + bend * math.sin((y - 12) / 30 * math.pi), y, IRON[2])
-            p.dot(x + 1 + bend * math.sin((y - 12) / 30 * math.pi), y, IRON[1])
-    for i, (x, n) in enumerate(((20, 7), (26, 11), (31, 9), (35, 5))):
-        for j in range(n):
-            p.box(x, 43 - j, x + 4 - j // 4, 44 - j, ['#5cb85a', '#86dc6c', '#4aa05a'][(i + j) % 3])
+def tub(seed=0):
+    """A wooden wash tub, full of suds."""
+    p = Pad(36, 26)
+    for y in range(8, 24):
+        half = 15.5 - (y - 8) * 0.16
+        for x in range(int(18 - half), int(18 + half)):
+            u = (x - 18) / half
+            c = WOOD[3 if u < -0.4 else 2 if u < 0.35 else 1]
+            p.dot(x, y, WOOD[1] if (x + seed) % 5 == 0 else c)
+    for y in (12, 20):                                                           # its hoops
+        for x in range(4, 33):
+            p.dot(x, y, NIGHT[2] if x > 22 else '#8c97b4' if x < 12 else '#626d8e') if p.im.getpixel((x, y))[3] else None
+    p.disc(18, 8, 16, 6, WOOD[4])
+    p.disc(18, 8, 14, 4.6, '#7fb2cc')
+    for i, (x, y, r) in enumerate(((11, 6, 3.6), (17, 5, 4.4), (24, 7, 3.4), (20, 8, 3), (12, 9, 2.4))):
+        p.disc(x, y, r, r * 0.8, '#d6eaf4')
+        p.disc(x - 0.8, y - 0.8, r * 0.6, r * 0.5, '#ffffff')
     return ink(p.im)
 
-
-def puddle(rx, ry, cols, seed=0, bubbles=5):
-    """Something flat: ooze or mud, with a rim and a few bubbles; to be stamped on the ground."""
-    rng = np.random.default_rng(seed)
-    w, h = int(rx * 2 + 8), int(ry * 2 + 8)
-    ys, xs = np.mgrid[0:h, 0:w]
-    a = np.arctan2((ys - h / 2) / ry, (xs - w / 2) / rx)
-    r = np.hypot((ys - h / 2) / ry, (xs - w / 2) / rx) / (1 + 0.10 * np.sin(a * 3 + seed) + 0.07 * np.sin(a * 5 + seed * 2) + 0.04 * np.sin(a * 9))
-    o = np.zeros((h, w, 4), np.uint8)
-    for lim, c in ((1.0, cols[0]), (0.93, cols[1]), (0.80, cols[2])):
-        o[r < lim] = (*rgb(c), 255)
-    p = Pad(w, h)
-    p.im = Image.fromarray(o, 'RGBA').copy()
-    for i in range(int(rx * ry / 150) + 2):                                              # long soft glints
-        t, q = rng.uniform(0, 6.28), rng.uniform(0.1, 0.66)
-        x, y = w / 2 + math.cos(t) * rx * q, h / 2 + math.sin(t) * ry * q
-        p.box(int(x), int(y), int(x) + int(rng.integers(4, 10)), int(y) + 1, cols[3])
-    for i in range(bubbles):
-        t, q = rng.uniform(0, 6.28), rng.uniform(0, 0.6)
-        x, y = w / 2 + math.cos(t) * rx * q, h / 2 + math.sin(t) * ry * q
-        p.disc(x, y, 2.6, 2, cols[0])
-        p.disc(x, y, 1.8, 1.4, cols[3])
-        p.dot(x - 1, y - 1, '#ffffff')
-    return p.im
-
-
-OOZE, SLOP = ['#22433f', '#34674e', '#528858', '#8fb87a'], ['#4a2e2c', '#6a4434', '#84583e', '#a87a52']
 
 
 def wheel(p, cx, cy, r, squash=1.0):
@@ -370,7 +319,7 @@ def wheel(p, cx, cy, r, squash=1.0):
 
 
 def wagon(seed=0):
-    """A farmer's wagon on its side, its load spilt."""
+    """A farmer's wagon on its side."""
     p = Pad(86, 60)
     wheel(p, 62, 14, 12)
     for j in range(24):                                                                  # its bed, seen from below
@@ -384,15 +333,22 @@ def wagon(seed=0):
     p.line(66, 30, 84, 44, WOOD[3], 3)                                                   # the shaft
     p.line(66, 32, 84, 46, WOOD[1], 1)
     im = ink(p.im)
-    q = Pad(im.width, im.height + 12)
-    q.im.alpha_composite(im)
-    for i, (x, y) in enumerate(((44, 37), (52, 41), (36, 44), (60, 38), (59, 46), (46, 48), (28, 47))):
-        turnip(q, x, y)
-    return trim(q.im)
+    return trim(im)
 
 
-def turnip(p, x, y):
-    p.im.alpha_composite(grid(['..g.g..', '.glgg..', '..kkk..', '.kvVvk.', '.kwvvk.', '.kwwwk.', '..kwk..', '...k...'], {'g': '#4c9a3e', 'l': '#8ed04a', 'k': LINE, 'v': '#c05a9a', 'V': '#e89ac4', 'w': '#f6ecdc'}), (int(x), int(y)))
+def turnip(i=0):
+    """It lies on the ground, with the shade that lies under it."""
+    cols = {'g': '#4c8a3e', 'l': '#8cc050', 'k': '#4a2c44', 'v': '#a8608c', 'V': '#d294b4', 'w': '#f6ecec', 'q': '#d8c4d0'}
+    im = grid([['..g..kkkk....', 'glg.kVVwwk...', '.lglvVwwwwkk.', 'glg.kvwwqqkkk', '..g..kkkk....'],
+               ['....kkkk..g..', '...kwwVVk.glg', '.kkwwwwVvlgl.', 'kkkqqwwvk.glg', '....kkkk..g..'],
+               ['.g..g..g.', 'glggl.lg.', '.glglgl..', '..kVVvk..', '.kVwwwvk.', '.kwwwqqk.', '..kqqqk..', '...kkk...']][i % 3], cols)
+    p = Pad(im.width + 2, im.height + 3)
+    d = np.zeros((p.h, p.w, 4), np.uint8)
+    ys, xs = np.mgrid[0:p.h, 0:p.w]
+    d[((xs + 0.5 - p.w / 2) / (p.w / 2 - 0.5)) ** 2 + ((ys + 0.5 - (p.h - 3)) / 2.6) ** 2 < 1] = (48, 44, 70, 92)
+    p.im = Image.fromarray(d, 'RGBA').copy()
+    p.im.alpha_composite(im, (1, 0))
+    return p.im
 
 
 def tomb(seed=0):
@@ -423,33 +379,87 @@ def tomb(seed=0):
 
 
 def thorns(seed=0):
-    """An arch of thorns, and it is dark in there."""
-    left, right, top = F.bush(30 + seed, THORN, 0.86), F.bush(40 + seed, THORN, 0.8), F.bush(50 + seed, THORN, 0.92)
-    w, h = left.width + right.width + 14, 54
-    p = Pad(w, h)
-    p.im.alpha_composite(top, ((w - top.width) // 2, 0))
-    m = left.width + 7
-    p.disc(m, 36, 15, 17, LINE)
-    p.disc(m, 38, 13, 16, '#130d1e')
-    p.im.alpha_composite(left, (0, h - left.height - 1))
-    p.im.alpha_composite(right, (w - right.width, h - right.height))
+    """A thicket of thorns with a way into it: two stems, twisted into an arch, and the trodden floor runs in under it. A violet rag hangs there, as at all their doors."""
+    p = Pad(112, 84)
+    m, foot = 56, 80
+    put = lambda s, big, x, y: (lambda b: p.im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2))))(F.bush(s + seed, THORN, big))
+    for s, big, x, y in ((50, 0.98, 34, 26), (60, 0.98, 79, 27), (70, 1.0, m, 18), (30, 1.0, 22, 48), (40, 1.0, 91, 49)):
+        put(s, big, x, y)
+    for y in range(34, foot):                                                            # inside
+        for x in range(m - 14, m + 15):
+            if y > 48 or ((x - m) / 14.5) ** 2 + ((y - 48) / 14) ** 2 < 1:
+                floor = y > 64 and abs(x - m) < 7 + (y - 64) * 0.5
+                p.dot(x, y, MUD[1 if y < 69 else 2 if y < 75 or (x * 3 + y) % 7 else 3] if floor else '#150f22' if y < 54 else '#1f1730' if y < 66 else '#2a2040')
+    for s, big, x, y in ((80, 0.95, 24, 64), (90, 0.92, 89, 65)):
+        put(s, big, x, y)
+    stem = ['#2a1a2a', '#573c4a', '#7c5a62', '#a8857e']
+    for k in (1, 0):                                                                     # the arch, of two stems that wind round each other
+        for i in range(150):
+            t = i / 149
+            if t < 0.28 or t > 0.72:
+                side, v = (-1, t / 0.28) if t < 0.28 else (1, (1 - t) / 0.28)
+                x, y = m + side * (15.5 + math.sin(v * math.pi) * 1.5), foot - 1 - v * 31
+            else:
+                a = math.pi * (1 - (t - 0.28) / 0.44)
+                x, y = m + math.cos(a) * 15.5, 48 - math.sin(a) * 14.5
+            w = math.sin(t * 34 + k * math.pi) * 1.8
+            p.disc(x + w, y + w * 0.4, 2.2, 2.2, stem[0])
+            p.disc(x + w - 0.4, y + w * 0.4 - 0.4, 1.5, 1.5, stem[2 if (i // 5 + k) % 3 else 1])
+            if i % 19 == 9 + k * 5:
+                a = math.atan2(y - 52, x - m)
+                for d in range(5):
+                    p.dot(x + math.cos(a) * (2 + d), y + math.sin(a) * (2 + d) - d * 0.3, stem[1] if d < 2 else THORN[6])
+    hang = Pad(10, 20)
+    rag(hang, 1, 1, 7, 13, seed)
+    p.im.alpha_composite(ink(hang.im), (m + (6 if seed % 2 else -14), 38))
     return trim(p.im)
 
 
 def straw(seed=0):
-    """Bales put together to a cave, as children do it. But no child lives in there."""
-    from maps.life import hay
-    bale = hay()
-    p = Pad(76, 50)
-    p.box(22, 16, 54, 49, '#1b1420')
-    p.im.alpha_composite(bale.crop((6, 0, 36, 26)), (0, 23))
-    p.im.alpha_composite(bale.crop((0, 0, 30, 26)), (46, 24))
-    p.im.alpha_composite(bale, (20 + seed % 3 - 1, 4))
-    for x in (0, 75):
-        p.box(x, 24, x + 1, 49, LINE)
-    for i in range(9):
-        p.box(28 + (i * 7) % 20, 46 + i % 3, 31 + (i * 7) % 20, 47 + i % 3, STRAW[2 + i % 3])
-    return ink(p.im)
+    """Bales put together to a cave, as children do it, with a beam over its door and loose straw for a roof. But no child lives in there: a violet rag hangs at the door."""
+    from maps.life import hay, HAY
+    r = np.random.default_rng(700 + seed)
+    p, brown = Pad(100, 74), '#43281f'
+    for y in range(28, 70):                                                              # inside: dark under the roof, and the floor runs in from the light
+        for x in range(36, 64):
+            floor = y > 56 and abs(x - 50) < 8 + (y - 56) * 0.5
+            p.dot(x, y, (HAY[0] if y < 60 else HAY[1] if y < 64 else HAY[2 + ((x * 5 + y * 3) % 7 < 3)]) if floor else '#1f1426' if y < 44 else '#2b1b28' if y < 54 else '#3a2526')
+    for x, w, k in ((39, 2, 0), (59, 2, 1)):                                             # the straw of its walls, just inside
+        p.box(x, 36, x + w, 60, brown if k else '#5c3a24')
+    left, right = (hay(seed * 4 + i, 34) for i in (0, 1)), (hay(seed * 4 + i, 34) for i in (2, 3))
+    for side, bales in ((-1, left), (1, right)):
+        for i, b in enumerate(bales):
+            p.im.alpha_composite(b, (50 + side * 28 - b.width // 2 + (side * 2 if i else 0), 70 - b.height - (17 if i else 0) - (seed + side) % 2 * i))
+    for x in range(30, 71):                                                              # the beam
+        for y in range(5):
+            p.dot(x, 31 + y + (x - 50) // 16 * (1 if seed % 2 else -1), BARK[1 if y == 4 else 2 if y > 1 or x % 9 == 4 else 3])
+    roof = Pad(100, 74)
+    for y in range(6, 33):                                                               # (closed underneath)
+        for x in range(100):
+            if ((x - 50) / 42) ** 2 + ((y - 33) / 26) ** 2 < 1:
+                roof.dot(x, y, HAY[3 if x < 44 else 2])
+    for n in range(1500):                                                                # the roof: strands that lie down its slope
+        a, q = r.uniform(math.pi, math.tau), math.sqrt(r.random())
+        x, y = 50 + math.cos(a) * q * 42, 33 + math.sin(a) * q * 26
+        slope = math.cos(a) * q * 0.75
+        light = -math.cos(a) * 0.9 * q - math.sin(a) * q * 1.6 + r.uniform(-0.7, 0.7)
+        long = r.uniform(3, 6)
+        roof.line(x, y, x + long * (1 if slope > 0 else -1), y + long * abs(slope), HAY[max(1, min(5, int(2.2 + light)))])
+    for x in range(7, 94):                                                               # and hang over its edge
+        y = 32 - ((x - 50) / 44) ** 2 * 2
+        for k in range(int(r.integers(1, 5)) + (2 if x % 7 == 0 else 0)):
+            roof.dot(x + (k // 3) * (1 if x > 50 else -1), y + k, HAY[2 if k < 2 else 1])
+    p.im.alpha_composite(ink_all(roof.im, brown))
+    rag = Pad(12, 20)
+    for y in range(14 + seed % 3):
+        for x in range(8):
+            if y < 11 + (x * 3 + seed) % 5:
+                rag.dot(2 + x + (y > 7) * (seed % 2), 1 + y, NIGHT[1 if y < 2 or x > 5 else 3 if x in (1, 2) else 2])
+    p.im.alpha_composite(ink(rag.im), (31 if seed % 2 else 59, 34))
+    for i in range(16):                                                                  # what they tread out of it
+        x, y = 50 + r.normal(0, 11), 68 + r.uniform(0, 4)
+        p.line(x - 2, y, x + 2, y + r.integers(-1, 2), HAY[int(r.integers(1, 4))])
+    return trim(p.im)
 
 
 def mine():
@@ -507,10 +517,6 @@ def drum(seed=0):
     p.disc(19, 9, 16, 6.5, '#a8885c')
     p.disc(19, 8, 15, 5.5, '#f0e0ba')
     p.disc(16, 7, 8, 2.6, '#fff6e0')
-    for j, r in enumerate(MOON):
-        for i, c in enumerate(r):
-            if c == 'x' and j % 2 == 0:
-                p.box(15 + i * 2, 5 + j, 17 + i * 2, 6 + j, NIGHT[2])
     return ink(p.im)
 
 
@@ -641,14 +647,60 @@ def pot():
 
 
 def woodpile(seed=0):
-    p = Pad(46, 30)
+    """Logs in a stack, their ends to us; one sees along the backs of the upper ones."""
+    p = Pad(58, 46)
+    long = 12
     for j, n in enumerate((5, 4, 3)):
-        for i in range(n):
-            x, y = 6 + j * 4.5 + i * 9, 24 - j * 7
-            p.disc(x, y, 4.6, 4.4, BARK[2])
-            p.disc(x - 0.4, y - 0.4, 3.6, 3.4, BARK[4])
-            p.disc(x - 0.4, y - 0.4, 2, 1.9, BARK[5])
-            p.dot(x - 0.5, y - 0.5, BARK[3])
+        for i in range(n):                                                               # their backs run away from us
+            x, y = 9 + j * 5 + i * 10, 38 - j * 8
+            for k in range(-5, 6):
+                for d in range(long):
+                    tone = 4 if k in (-3, -2) else 3 if k < 2 else 2 if k < 5 else 1
+                    p.dot(x + k, y - 4 - d, BARK[max(1, tone - ((k * 7 + d * 3 + i * 5) % 13 == 0) - (d > long - 3))])
+        for i in range(n):                                                               # and their ends
+            x, y = 9 + j * 5 + i * 10, 38 - j * 8
+            p.disc(x, y, 5.4, 5.2, LINE)
+            p.disc(x, y, 4.9, 4.7, BARK[2])
+            p.disc(x, y, 4.0, 3.8, BARK[4])
+            p.disc(x - 0.3, y - 0.3, 3.0, 2.8, BARK[5])
+            p.disc(x, y, 1.8, 1.6, BARK[4])
+            p.dot(x, y, BARK[2])
+            if (i * 3 + j + seed) % 4 == 0:
+                p.line(x, y, x + 3, y - 2, BARK[2])
+    return ink(p.im)
+
+
+def log(i=0):
+    """A trunk that lies there, with a stub, a cut end that one sees into, and some moss."""
+    long, r, tilt = (50, 42, 46)[i % 3], 6, (0, 5, -5)[i % 3]
+    p = Pad(long + 18, 34)
+    rng = np.random.default_rng(300 + i)
+    streak = rng.integers(0, 9, 400)
+    x0, y0 = 8, 17 - tilt / 2
+    if i % 3 != 1:                                                                       # a stub of a branch
+        for k in range(5):
+            for d in range(7):
+                p.dot(x0 + long * 0.42 + k + d * 0.5, y0 - r - 5 + d, BARK[4 if k == 1 else 3 if k < 3 else 2])
+    for t in range(long):
+        for k in range(-r, r + 1):
+            v = k / r
+            tone = 4 if -0.75 < v < -0.3 else 3 if v < 0.25 else 2 if v < 0.75 else 1
+            if streak[(t // 6 * 7 + (k + r) * 13) % 400] == 0 or streak[(t + (k + r) * 31) % 400] == 1:
+                tone = max(1, tone - 1)
+            edge = r * (1 - (1 - min(1, t / 3)) ** 2 * 0.5)                              # the far end is round
+            if abs(k) <= edge:
+                p.dot(x0 + t, y0 + tilt * t / long + k, BARK[tone])
+    for t in range(6, long - 8):                                                         # moss on its back
+        n = 1 + (streak[(t // 5) * 3 % 400] > 4) + (streak[(t // 5) * 3 % 400] > 6)
+        if streak[(t // 9) * 11 % 400] > 3:
+            for k in range(n):
+                p.dot(x0 + t, y0 + tilt * t / long - r + k, F.LEAF[5 if k == 0 else 4 if k == 1 else 3])
+    x, y = x0 + long, y0 + tilt
+    p.disc(x, y, 4.2, r + 0.6, LINE)
+    p.disc(x, y, 3.6, r, BARK[2])
+    p.disc(x, y, 2.9, r - 1, BARK[5])
+    p.disc(x, y, 1.9, r - 2.6, BARK[4])
+    p.disc(x, y, 0.9, r - 4.2, BARK[2])
     return ink(p.im)
 
 
@@ -700,25 +752,49 @@ def charred():
 
 
 def sawbench():
-    """The saw of the old mill, its blade still in a log."""
-    p = Pad(76, 46)
-    for x in (6, 62):
-        p.box(x, 26, x + 6, 44, WOOD[2])
-        p.box(x + 5, 26, x + 6, 44, WOOD[1])
-    p.box(1, 22, 75, 29, WOOD[3])
-    p.box(1, 22, 75, 24, WOOD[4])
-    p.box(1, 28, 75, 29, WOOD[1])
-    for y in range(11):                                                                  # the log
-        for x in range(4, 60):
-            p.dot(x, 12 + y, BARK[4 if y < 3 else 3 if y < 7 else 2] if (x * 3 + y * 5) % 17 else BARK[1])
-    p.disc(60, 17, 3.5, 5.5, BARK[3])
-    p.disc(60, 17, 2.4, 4, BARK[5])
-    for y in range(24):                                                                  # the blade
-        for x in range(26):
-            r, a = math.hypot(x - 12.5, y - 13), math.atan2(y - 13, x - 12.5)
-            if r < 11 + (1.6 if int(a * 5) % 2 else 0) and y < 14:
-                p.dot(24 + x, 2 + y, IRON[4 if x < 9 else 3 if r < 9 else 2])
-    p.box(35, 13, 39, 16, IRON[1])
+    """The saw of the old mill, its blade still in a log. One looks down on the table: its top is as deep as it is, its hind legs stand further back."""
+    p = Pad(94, 64)
+    for x in (16, 72):                                                                   # the hind legs, in the shade of the table
+        p.box(x, 38, x + 5, 53, WOOD[1])
+        p.box(x, 38, x + 1, 53, WOOD[2])
+    p.box(16, 46, 77, 49, WOOD[1])
+    for y in range(21, 40):                                                              # its top: four planks
+        for x in range(3, 91):
+            n = (y - 21) * 4 // 19
+            seam = (y - 21) * 4 // 19 != (y - 20) * 4 // 19
+            p.dot(x, y, WOOD[1 if seam or (x == 30 + n * 17 % 50) else 4 if (x * 5 + y * 11 + n * 7) % 23 else 3])
+    p.box(3, 40, 91, 45, WOOD[2])                                                        # its edge
+    p.box(3, 40, 91, 41, WOOD[3])
+    p.box(3, 44, 91, 45, WOOD[1])
+    for x in (6, 81):                                                                    # the legs before it
+        p.box(x, 45, x + 7, 62, WOOD[2])
+        p.box(x, 45, x + 2, 62, WOOD[3])
+        p.box(x + 6, 45, x + 7, 62, WOOD[1])
+    r, x0, x1, y0 = 7, 9, 68, 25
+    for x in range(x0, x1 + 3):                                                          # what the log throws on the table
+        p.dot(x, y0 + r + 1, WOOD[1])
+        p.dot(x + 1, y0 + r + 2, WOOD[2])
+
+    def wood(a, b):
+        for k in range(a, b):
+            for x in range(x0, x1):
+                v = k / r
+                tone = 4 if -0.75 < v < -0.3 else 3 if v < 0.25 else 2 if v < 0.75 else 1
+                p.dot(x, y0 + k, BARK[tone - ((x // 5 * 3 + k * 5) % 11 == 0 and tone > 1)])
+    wood(-r, 0)
+    for y in range(16):                                                                  # the blade stands in its cut: its lower half is in the wood
+        for x in range(32):
+            d, a = math.hypot(x - 15.5, y - 15.5), math.atan2(y - 15.5, x - 15.5)
+            if d < 13 + (2 if int((a + math.pi) * 6) % 2 else 0):
+                p.dot(24 + x, 8 + y, IRON[1 if d < 2.4 else 4 if x - y < 1 and d < 12 else 3 if d < 12 else 2])
+    p.box(23, y0 - 1, 57, y0, '#2e1a22')
+    wood(0, r + 1)
+    p.disc(x1, y0, 4, r + 0.6, LINE)
+    p.disc(x1, y0, 3.4, r, BARK[2])
+    p.disc(x1, y0, 2.7, r - 1, BARK[5])
+    p.disc(x1, y0, 1.5, r - 3, BARK[4])
+    for x, y in ((28, 36), (33, 37), (39, 36), (45, 37), (50, 35), (36, 38), (42, 35)):  # sawdust
+        p.box(x, y, x + 3, y + 1, '#f2d9a0')
     return ink(p.im)
 
 
@@ -749,35 +825,38 @@ def candle(seed=0):
     return trim(q.im)
 
 
-def rune(rx=58, ry=36):
-    """A circle that the Night's folk have burnt into the ground, with its sign in the middle."""
-    w, h = rx * 2 + 4, ry * 2 + 4
-    p = Pad(w, h)
-    for y in range(h):
-        for x in range(w):
-            u, v = (x - w / 2 + 0.5) / rx, (y - h / 2 + 0.5) / ry
-            r, a = math.hypot(u, v), math.atan2(v, u)
-            if 0.90 < r < 1 or 0.70 < r < 0.75 or (0.75 <= r <= 0.90 and int((a + math.pi) / math.tau * 16) % 2 == 0 and abs(r - 0.825) < 0.028):
-                p.dot(x, y, '#9a72d8' if v < 0 else '#7a52bc')
-    for j, r in enumerate(MOON):
-        for i, c in enumerate(r):
-            if c == 'x':
-                p.box(int(w / 2 - 12 + i * 5), int(h / 2 - 10 + j * 4), int(w / 2 - 7 + i * 5), int(h / 2 - 6 + j * 4), '#9a72d8')
-    return p.im
+
+
+
+def turned(p, cx, rings, skin, squash=0.38):
+    """Something round that stands, seen from above at a slant, as everything here is. `rings`: [(y, half its width)] from its rim down to its foot; one sees the front half of
+    each. `skin(t, u)`: its colour, t from the rim (0) to the foot (1), u from the left (-1) to the right (1)."""
+    for i, (y, r) in enumerate(rings):
+        for k in range(-round(r), round(r) + 1):
+            u = max(-1.0, min(1.0, k / r))
+            c = skin(i / max(1, len(rings) - 1), u)
+            for n in (0, 1):
+                p.dot(cx + k, y + r * squash * math.sqrt(1 - u * u) + n, c)
 
 
 def basket(seed=0):
-    """What was meant for the market: a basket of apples or eggs."""
-    p = Pad(28, 24)
-    for i, (x, y) in enumerate(((7, 8), (13, 6), (19, 8), (10, 10), (16, 10))):
-        c = ('#d0524a', '#ff9a7c') if seed % 2 else ('#f0e4cc', '#ffffff')
-        p.disc(x, y, 3.4, 3.2, c[0])
-        p.dot(x - 1, y - 1, c[1])
-    for y in range(10, 22):
-        half = 12 - (y - 10) * 0.25
-        for x in range(int(14 - half), int(14 + half)):
-            p.dot(x, y, STRAW[1] if (x // 3 + y // 2) % 2 else STRAW[3] if x < 14 else STRAW[2])
-    p.box(2, 10, 26, 12, STRAW[4])
+    """What was meant for the market: a round basket of apples or eggs, one looks into it from above."""
+    p = Pad(34, 30)
+    p.disc(16.5, 10, 14, 5.6, STRAW[1])                                                  # the rim behind, and the dark in it
+    p.disc(16.5, 9.4, 14, 5.6, STRAW[3])
+    p.disc(16.5, 10.2, 12, 4.4, '#3f2620')
+    dark, skin, shine = ('#8e2c38', '#d0524a', '#ff9a7c') if seed % 2 else ('#b49a78', '#f0e4cc', '#ffffff')
+    for x, y in ((-6, -2), (0, -3.4), (6, -2), (-9, 0.4), (-3, -0.4), (3, -0.6), (9, 0.4), (-6, 2.4), (0, 2.8), (6, 2.4)):
+        p.disc(16.5 + x, 9 + y, 3.7, 3.4, dark)
+        p.disc(16.5 + x, 8.6 + y, 2.9, 2.6, skin)
+        p.dot(15.6 + x, 7.4 + y, shine)
+        p.dot(16.6 + x, 7.4 + y, shine)
+
+    def weave(t, u):
+        over = (int(t * 4.99) + int((math.asin(u) / math.pi + 0.5) * 9.99)) % 2
+        return STRAW[max(0, (3 if u < 0.1 else 2) - (0 if over else 1) - (u > 0.72) - (t > 0.92))]
+    turned(p, 16.5, [(11 + i, 13.6 - i * 0.34) for i in range(10)], weave)
+    turned(p, 16.5, [(10 + i * 0.5, 14) for i in range(4)], lambda t, u: STRAW[(4 if t < 0.5 else 3) - (u > 0.45)])         # the rim before it
     return ink(p.im)
 
 
@@ -858,22 +937,17 @@ def banner(n=8):
                 fold = math.sin(i * 0.75 + f / n * math.tau - t * 3)
                 k = 3 if fold > 0.45 else 2 if fold > -0.55 else 1
                 p.dot(x0 + sway, 9 + j, NIGHT[k])
-        f2 = math.sin(f / n * math.tau - 0.4 * 4.2) * 1.4
-        for j, r in enumerate(MOON):
-            for i, c in enumerate(r):
-                if c == 'x':
-                    p.box(int(15 + i * 3 + f2), 14 + j * 3, int(18 + i * 3 + f2), 17 + j * 3, '#e8d8ff')
         got.append(ink_all(p.im))
     return got
 
 
-def ink_all(im):
+def ink_all(im, c=LINE):
     a = np.array(im)
     s = a[..., 3] > 0
     near = np.zeros_like(s)
     for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
         near |= np.roll(s, (dy, dx), (0, 1))
-    a[near & ~s] = (*rgb(LINE), 255)
+    a[near & ~s] = (*rgb(c), 255)
     return Image.fromarray(a, 'RGBA').copy()
 
 

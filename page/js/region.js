@@ -134,8 +134,10 @@ function mind(g, o, t) {
 }
 const STROLL = [2600, 1300];                                          // ms: stands, walks
 const LOOK = [0, 0, -45, 0, 0, 45];                                    // a guard looks about him
+const FLIES = S => !S.anims.idle;
 function strolls(o, t) {
   const R = o.role, T = t + o.phase;
+  if (R.up) return { x: o.x + (R.off || 0), y: o.y, up: R.up, anim: R.do === 'sleep' ? 'nap' : 'sit', dir: dir8(R.face) };                       // a crow in a nest, on a branch, on a sack
   if (R.do === 'guard') return { x: o.x, y: o.y, anim: 'idle', dir: dir8(R.face + LOOK[Math.floor(T / 1700) % 6]) };
   if (R.do === 'fire' || R.do === 'sleep') return { x: o.x, y: o.y, anim: 'idle', dir: dir8(R.face) };
   if (R.do === 'walk') {                                               // to and fro, with a halt at both ends
@@ -146,11 +148,11 @@ function strolls(o, t) {
   const step = o.S.anims.walk ? 'walk' : o.S.anims.run ? 'run' : 'idle', turn = back ? o.way + Math.PI : o.way;
   return { x: o.x + Math.cos(o.way) * o.far * k, y: o.y + Math.sin(o.way) * o.far * k * 0.6, anim: w < 0 ? 'idle' : step, dir: dir8((w < 0 && !back ? turn + Math.PI : turn) * 180 / Math.PI) };
 }
-function boxOf(o) { return o.kind === 'chest' ? [o.x - 12, o.y - 22, 24, 22] : o.kind === 'post' ? [o.x - 10, o.y - 35, 20, 35] : o.kind === 'person' ? [o.now.x - 9, o.now.y - 30, 18, 32] : [o.now.x - 12, o.now.y - 24, 24, 26]; }
+function boxOf(o) { return o.kind === 'chest' ? [o.x - 12, o.y - 22, 24, 22] : o.kind === 'post' ? [o.x - 10, o.y - 35, 20, 35] : o.kind === 'person' ? [o.now.x - 9, o.now.y - 30, 18, 32] : [o.now.x - 12, o.now.y - (o.now.up || 0) - 24, 24, 26]; }
 function drawLive(g, o, t) {
   const R = MAPS.react || {};
   if (o.kind === 'post') drawPost(g, R.post, o.x, o.y, t);
-  else if (o.kind === 'chest') { groundShadow(g, o.x, o.y, 9, 2.5); blit(g, R.chest.sheet, 0, 0, R.chest.cell, R.chest.cell, o.x - 16, o.y - 28); }
+  else if (o.kind === 'chest') { groundShadow(g, o.x, o.y - 2, 11, 3); blit(g, R.chest.sheet, 0, 0, R.chest.cell, R.chest.cell, o.x - 16, o.y - 22); }
   else if (o.kind === 'person') {
     const p = o.p, q = o.now, talks = p.chats && q.anim === 'idle' && Math.floor((t + o.phase) / 3500) % 2 === 0;
     groundShadow(g, q.x, q.y); drawChar(g, { fw: p.frame[0], fh: p.frame[1], ax: p.anchor[0], ay: p.anchor[1], dirs: p.dirs, anims: p.anims, sheet: p.sheet }, talks && p.anims.talk ? 'talk' : q.anim, q.dir, t + o.phase, q.x, q.y);
@@ -164,10 +166,11 @@ function drawLive(g, o, t) {
     if (o.q.kind !== 'duck') groundShadow(g, q.x, q.y, q.up ? 2.5 : small ? 4.5 : 9, q.up ? 1 : small ? 1.5 : 2.5);
     drawPiece(g, q.k, q.x, q.y - q.up, t + o.phase, q.left);
   } else {
-    const S = o.S;
-    groundShadow(g, o.now.x, o.now.y); drawChar(g, { fw: S.cell, fh: S.cell, ax: S.anchor[0], ay: S.anchor[1], dirs: S.dirs, anims: S.anims, sheet: S.sheet }, o.now.anim, o.now.dir, o.role.do === 'sleep' ? 0 : t + o.phase, o.now.x, o.now.y);
+    const S = o.S, up = o.now.up || 0, sits = up && !o.now.over;
+    if (!sits) groundShadow(g, o.now.x, o.now.y);
+    drawChar(g, { fw: S.cell, fh: S.cell, ax: S.anchor[0], ay: S.anchor[1], dirs: S.dirs, anims: S.anims, sheet: S.sheet }, o.now.anim, o.now.dir, o.role.do === 'sleep' && !up ? 0 : t + o.phase, o.now.x, o.now.y - up);
     const T = t + o.phase, says = o.role.do === 'sleep' ? T % 4200 < 2600 && 'zzz' : o.role.do === 'fire' && Math.floor(T / 2600) % 5 === 0 && ['dots', 'laugh'][Math.floor(T / 13000) % 2];
-    if (says && MAPS.life['says-' + says]) drawPiece(g, 'says-' + says, o.now.x + 6, o.now.y - S.anchor[1] + 8, 0);
+    if (says && MAPS.life['says-' + says]) drawPiece(g, 'says-' + says, o.now.x + 6, o.now.y - (sits ? up + 14 : S.anchor[1] - 8), 0);
   }
 }
 
@@ -387,8 +390,11 @@ function regionFrame(t) {
     if (Math.abs(o.x - cx - VW / 2) > VW / 2 + 120 || Math.abs(o.y - cy - VH / 2) > VH / 2 + 120) { o.box = null; continue; }
     if (o.kind === 'moving' || o.kind === 'fall') { now.push([o.foot, o]); continue; }
     if (o.kind === 'beast') { o.now = strays(o, t); now.push([o.now.y, o]); continue; }
-    if (o.kind === 'foe') o.now = strolls(o, t);
-    o.box = boxOf(o); now.push([o.now ? o.now.y : o.y, o]);
+    if (o.kind === 'foe') {
+      o.now = strolls(o, t);
+      if (FLIES(o.S) && !o.now.up) Object.assign(o.now, { up: Math.round(8 + 2 * Math.sin((t + o.phase) / 300)), over: true });                    // what flies is over all that stands about
+    }
+    o.box = boxOf(o); now.push([o.now?.over ? 1e6 : o.now ? o.now.y : o.y, o]);
   }
   for (const q of d.doors || []) if (q.when.includes(time)) now.push([q.thing[3], q.thing]);
   now.push(...grassRows(d, t, sky, now.filter(q => q[1].kind === 'foe' || q[1].kind === 'person').map(q => q[1].now)));
@@ -408,7 +414,10 @@ function regionFrame(t) {
   g.save(); g.translate(-cx, -cy);
   if ($('mapBlocks').checked) {
     g.fillStyle = 'rgba(230,70,70,0.45)';
-    for (const [x, y, w, h] of d.blocks) if (x < cx + VW && x + w > cx && y < cy + VH && y + h > cy) g.fillRect(x, y, w, h);
+    d.rings ||= d.walls.map(r => { const xs = r.filter((_, i) => i % 2 === 0), ys = r.filter((_, i) => i % 2); return { r, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; });
+    g.beginPath();
+    for (const { r, x0, x1, y0, y1 } of d.rings) if (x0 < cx + VW && x1 > cx && y0 < cy + VH && y1 > cy) { g.moveTo(r[0], r[1]); for (let i = 2; i < r.length; i += 2) g.lineTo(r[i], r[i + 1]); g.closePath(); }
+    g.fill('evenodd');                                                 // (a ring inside another one is a hole)
     g.fillStyle = 'rgba(232,176,75,0.5)'; for (const ex of d.exits || []) g.fillRect(...ex.rect);
   }
   const names = $('mapNames').checked, colour = o => o.kind === 'foe' ? '#d6a4ff' : '#f3ede0';

@@ -8,7 +8,7 @@ import math
 import numpy as np
 from PIL import Image
 
-from maps.kit import out, ramped, rgb, vendor
+from maps.kit import out, ramped, rgb, trim, vendor
 
 LINE = '#33222e'
 
@@ -448,14 +448,39 @@ def flowerbox(seed=0):
     return p.im
 
 
-def hay():
-    p = Pad(36, 26)
-    p.box(0, 5, 36, 26, LINE)
-    p.box(1, 1, 35, 9, LINE)
-    p.box(2, 2, 34, 9, '#f2d680')
-    p.box(1, 9, 35, 25, '#d8ac4c')
-    for i in range(70):
-        p.dot(2 + (i * 13) % 32, 3 + (i * 7) % 21, '#b8842e' if i % 2 else '#ffeaa0')
-    for x in (9, 25):
-        p.box(x, 1, x + 2, 25, '#8a5a34')
-    return p.im
+HAY = ['#7a4e24', '#a8742c', '#c99538', '#e0b44e', '#f0cf6c', '#fae59a']
+
+
+def hay(seed=0, wide=36):
+    """A bale of straw: its top in the light, strands along it, two cords that cut into it, and loose ends."""
+    r = np.random.default_rng(900 + seed)
+    p, high, top = Pad(wide + 8, 30), 25, 8
+    cords = (4 + round(wide * 0.26) + seed % 2, 4 + round(wide * 0.70) - seed % 3 // 2)
+    for y in range(high):
+        x, end = 0, 0
+        while x < wide:                                                              # each row is laid in strands
+            tone, end = int(r.choice([-1, 0, 0, 0, 1])), x + int(r.integers(3, 10))
+            while x < min(end, wide):
+                u, v = x + 4, y + 2
+                dent = any(abs(u - c) <= 1 for c in cords)
+                edge = min(x, wide - 1 - x)
+                x += 1
+                if edge == 0 and (y < 2 or y > high - 2) or edge == 1 and y == 0 or dent and y == 0:
+                    continue
+                if y < top:
+                    k = 4 + (tone > 0 or y == 1) - (tone < 0)
+                else:
+                    k = 3 + (tone if tone < 0 or y < top + 9 else 0) - (y > top + 10) - (y == high - 1) + (y == top) * 2
+                k -= (x > wide - 3) + (u - 1 in cords)
+                p.dot(u, v, HAY[max(0, min(5, k))])
+        for c in cords:
+            if y:
+                p.dot(c, y + 2, '#8c4a30' if y >= top else '#b06a40')
+    for k in range(5):                                                               # what has come loose
+        u, v = int(r.integers(5, wide)), int(r.choice([2, high + 1]))
+        p.line(u, v, u + int(r.choice([-3, 3])), v + (-1 if v == 2 else 1), HAY[3 if k % 2 else 4])
+    a = np.pad(np.array(p.im), ((1, 1), (1, 1), (0, 0)))
+    s = a[..., 3] > 0
+    near = np.roll(s, 1, 0) | np.roll(s, -1, 0) | np.roll(s, 1, 1) | np.roll(s, -1, 1)
+    a[near & ~s] = (*rgb('#43281f'), 255)
+    return trim(Image.fromarray(a, 'RGBA').copy())

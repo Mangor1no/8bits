@@ -32,7 +32,8 @@ static var asked := ""                                 # a weather asked for (te
 var area_id := "wickhaven"
 var d: Dictionary
 var pieces := {}                                       # Vector2i -> Piece
-var cells := {}                                        # Vector2i -> [indices of things, of blocks]
+var cells := {}                                        # Vector2i -> [indices of things, the pieces of the outlines that run there: from, to, from, to, ...]
+var outlines := []                                     # [Rect2, PackedVector2Array]: all that stops one, and the holes in it
 var waiting := []                                      # [Piece, layer, z, material, name]: pictures of the ground still to be laid, one a tick
 var up := {}                                           # Vector2i -> [nodes]: the cells that are there
 var grounds := []                                      # {"at", "r", "level", "kinds", "spots", "foes": [Foe or null], "back": [ms]}
@@ -61,6 +62,7 @@ var gates := []                                        # [Sprite2D, shape, when]
 var first := true
 var here := ""
 var camp := {}                                         # the one of `grounds` that he stands in
+var free_at := Vector2.ZERO                            # where he last stood free
 
 
 func _ready() -> void:
@@ -103,6 +105,7 @@ func _ready() -> void:
 		lamps.append([Vector4(p[0] + 6, p[1] - 4, 92, 17), Color(Color8(0xFF, 0xD8, 0x8C), 0.86)])
 	var at: Array = d["spawns"].get(spawn_name, d["spawns"]["start"])
 	add_hero(Vector2(at[0], at[1]) if spawn_name != "back" or Game.return_at == Vector2.ZERO else Game.return_at, 2)
+	hero.round_foot()
 	hero.strengthen()
 	_sky()
 	life = Life.new()
@@ -139,18 +142,35 @@ func _know() -> void:
 ## ---- what is there
 
 func _sort() -> void:
-	## Every thing and every block into the cells that it lies in.
+	## Every thing, and every piece of an outline, into the cells that it lies in.
 	var K: Array = d["kinds"]
 	var things: Array = d["things"]
 	for i in things.size():
 		var q: Array = things[i]
 		_cell(Vector2i(int(q[1] + K[q[0]][2] / 2.0) / CELL.x, int(q[3]) / CELL.y))[0].append(i)
-	var stones: Array = d["blocks"]
-	for i in stones.size():
-		var b: Array = stones[i]
-		for y in range(int(b[1]) / CELL.y, int(b[1] + b[3] - 1) / CELL.y + 1):
-			for x in range(int(b[0]) / CELL.x, int(b[0] + b[2] - 1) / CELL.x + 1):
-				_cell(Vector2i(x, y))[1].append(i)
+	for r: Array in d["walls"]:
+		var ring := PackedVector2Array()
+		var a := Vector2(r[-2], r[-1])
+		var whole := Rect2(a, Vector2.ZERO)
+		for i in range(0, r.size(), 2):
+			var b := Vector2(r[i], r[i + 1])
+			var q := Rect2(a, Vector2.ZERO).expand(b)
+			for y in range(int(q.position.y) / CELL.y, int(q.end.y) / CELL.y + 1):
+				for x in range(int(q.position.x) / CELL.x, int(q.end.x) / CELL.x + 1):
+					_cell(Vector2i(x, y))[1].append_array([a, b])
+			ring.append(b)
+			whole = whole.expand(b)
+			a = b
+		outlines.append([whole, ring])
+
+
+func shut(p: Vector2) -> bool:
+	## Is there something that nobody can stand in?
+	var inside := false
+	for o in outlines:
+		if o[0].has_point(p) and Geometry2D.is_point_in_polygon(p, o[1]):
+			inside = not inside
+	return inside
 
 
 func _cell(c: Vector2i) -> Array:
@@ -210,16 +230,14 @@ func _raise(k: Vector2i) -> void:
 	var nodes := []
 	for i in cells[k][0]:
 		nodes.append(_thing(d["things"][i]))
-	var stones := StaticBody2D.new()
-	for i in cells[k][1]:
-		var b: Array = d["blocks"][i]
+	if not cells[k][1].is_empty():
+		var walls := StaticBody2D.new()
 		var s := CollisionShape2D.new()
-		s.shape = RectangleShape2D.new()
-		s.shape.size = Vector2(b[2], b[3])
-		s.position = Vector2(b[0] + b[2] / 2.0, b[1] + b[3] / 2.0)
-		stones.add_child(s)
-	add_child(stones)
-	nodes.append(stones)
+		s.shape = ConcavePolygonShape2D.new()
+		s.shape.segments = PackedVector2Array(cells[k][1])
+		walls.add_child(s)
+		add_child(walls)
+		nodes.append(walls)
 	up[k] = nodes
 
 
@@ -256,7 +274,6 @@ func _places() -> void:
 		var lan := Scenery.Lantern.new()
 		lan.setup(at, react["post"])
 		world.add_child(lan)
-		block([at.x - 3, at.y - 4, 6, 4])
 		_step_in(at + Vector2(0, 6), 11, func(): hud.open_map(true))
 	for l in d["lairs"]:
 		var at := Vector2(l["at"][0], l["at"][1])
@@ -285,12 +302,7 @@ func _places() -> void:
 		a.body_entered.connect(func(body): if body is Hero: Game.visit(e["to"], "start"))
 	for c in d["chests"]:
 		var ch := Scenery.Chest.new()
-		ch.texture = Game.tex(react["chest"]["sheet"])
-		ch.hframes = int(react["chest"]["frames"])
-		ch.offset = Vector2(0, -12)
-		ch.rest = Vector2(c["pos"][0], c["pos"][1])
-		ch.position = ch.rest
-		ch.box = Rect2(ch.rest + Vector2(-22, -14), Vector2(34, 16))
+		ch.setup(Vector2(c["pos"][0], c["pos"][1]), react["chest"])
 		var key := "%s %s" % [area_id, ch.rest]
 		ch.loot = Game.opened.get(key, -1) != day()
 		ch.looted.connect(func():
@@ -580,14 +592,20 @@ func _wake(g: Dictionary, i: int, spot: Vector2, at: Vector2, again: bool) -> Fo
 	if i < g["doing"].size():
 		f.duty = g["doing"][i]
 	world.add_child(f)
+	f.round_foot()
 	f.home = spot
 	f.wander_to = spot
+	if f.duty.has("up") and at == spot:                # it has been sitting there
+		f.sat = Game.now()
+		f.lift = f._perch()
 	if f.duty.get("do", "") == "sleep":
 		var z := Doze.new()
 		z.life = life
 		z.of("says-zzz")
-		z.position = Vector2(6, 0)
-		z.up = f.info["anchor"][1] - 8.0
+		z.position = Vector2(6 + f.duty.get("off", 0), 0)
+		z.up = f.duty["up"] + 14.0 if f.duty.has("up") else f.info["anchor"][1] - 8.0
+		z.z_index = 1
+		z.late = randi() % 4200
 		f.add_child(z)
 	f.max_hp = roundi(f.max_hp * pow(Purse.STRONGER, g["level"] - 1))
 	f.hp = f.max_hp
@@ -699,6 +717,10 @@ func _physics_process(dt: float) -> void:
 	_stream()
 	_day(false, dt)
 	_hunt()
+	if not shut(hero.position):
+		free_at = hero.position
+	elif free_at.distance_to(hero.position) < 60.0:                                         # whatever pushed him into something: out again
+		hero.position = free_at
 	if hero.hp < hero.max_hp and not hero.dead and Game.now() > hero.safe_until + 4000 and Engine.get_physics_frames() % 15 == 0:
 		hero.hp = mini(hero.max_hp, hero.hp + maxi(1, hero.max_hp / 80))          # he gets his breath back
 		Game.hero_hp = hero.hp
@@ -792,8 +814,10 @@ class Piece extends Node2D:
 
 class Doze extends Life.Piece:
 	## Over the head of one that sleeps.
+	var late := 0
+
 	func _process(_dt: float) -> void:
-		visible = (get_parent() as Foe).asleep() and Game.now() % 4200 < 2600
+		visible = (get_parent() as Foe).asleep() and (Game.now() + late) % 4200 < 2600
 		if visible:
 			show_at(0)
 

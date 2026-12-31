@@ -504,6 +504,18 @@ class Chest extends Sprite2D:
 	var dusted := false
 	var loot := false
 	var looted_once := false
+	var shade: Sprite2D
+
+	func setup(at: Vector2, info: Dictionary) -> void:
+		## Its foot at `at`: in its picture that lies 6 px under the middle.
+		texture = Game.tex(info["sheet"])
+		hframes = int(info["frames"])
+		offset = Vector2(0, -6)
+		rest = at
+		position = at
+		box = Rect2(at + Vector2(-22, -14), Vector2(34, 16))
+		shade = Actor.make_shadow(Vector2i(22, 6))
+		add_child(shade)
 
 	func _process(_dt: float) -> void:
 		var hero := get_tree().get_first_node_in_group("hero") as Node2D
@@ -535,6 +547,7 @@ class Chest extends Sprite2D:
 			looted.emit()
 		frame = lid
 		position = rest - Vector2(0, lift)
+		shade.position = Vector2(0, lift - 2)            # it stays on the ground
 
 
 class Critter extends Node2D:

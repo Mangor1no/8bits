@@ -14,15 +14,18 @@ COBBLE = ['#4a3c44', '#6e5c5c', '#8a766c', '#a18c7c', '#b8a48e', '#cdbba2']
 ROCK = ['#241a26', '#42301f', '#664828', '#8c6632', '#b18640', '#d2a850', '#eecb6c']
 SOIL = ['#4e2e2a', '#6b4232', '#83543c', '#9a6848']
 WOOD = ['#3c2430', '#6a4028', '#94602f', '#bc843e', '#dfae5c']
+LIQUID = {'ooze': ['#24423a', '#3a6a4c', '#4b8155', '#5d945c', '#84b26c', '#dcf0b0'], 'mud': ['#3c262a', '#583a30', '#6c4a38', '#7e5a42', '#a27c56', '#dcbc90'],         # its edge, under the far
+          'suds': ['#4a748e', '#6f9fb8', '#88b6c8', '#a2c8d6', '#d2e6ee', '#ffffff'], 'flood': ['#2a5163', '#35687c', '#47828f', '#5b97a3', '#86bdc0', '#d8efe8']}       # bank, deep, shallow, the sky on it, a glint
 
 
 GREEN, LIME, GLINT = LIGHT, '#bcc070', '#fff0c0'                          # what grows on the rocks; the bright rim of a cliff; the light on a pebble
-SUMMER = dict(LIGHT=LIGHT, SHADE=SHADE, TROD=TROD, UNDER=UNDER, EARTH=EARTH, COBBLE=COBBLE, ROCK=ROCK, SOIL=SOIL, WOOD=WOOD, GREEN=GREEN, LIME=LIME, GLINT=GLINT)
+SUMMER = dict(LIGHT=LIGHT, SHADE=SHADE, TROD=TROD, UNDER=UNDER, EARTH=EARTH, COBBLE=COBBLE, ROCK=ROCK, SOIL=SOIL, WOOD=WOOD, GREEN=GREEN, LIME=LIME, GLINT=GLINT, LIQUID=LIQUID)
 # under snow: the same land in another set of colours. The snow is blue in its hollows, trodden on the ways, and lies on every ledge
 WINTER = dict(LIGHT=['#c4d4f0', '#dbe6f8', '#ecf3fd', '#ffffff'], SHADE=['#9daad3', '#afb8da', '#bdc2df', '#cccce0'], TROD=['#aebcdc', '#bccae6', '#cad6ee', '#dee8f8'], UNDER=['#a9bedc', '#6f8cae'],
               EARTH=['#5c5474', '#857c98', '#a9a2b8', '#c4c0d0', '#d6d6e4', '#f2f4fc'], COBBLE=['#4a4660', '#6c6a86', '#8d8da6', '#a9abc2', '#c6cadc', '#eef2fb'],
               ROCK=['#221c30', '#3c3444', '#5c5058', '#80727a', '#a89ca2', '#dce6f6', '#ffffff'], SOIL=['#5e5068', '#8c7e92', '#c0bccf', '#e4eaf6'],
-              WOOD=['#3a2a3c', '#5e4642', '#8a6c5c', '#dfe8f6', '#ffffff'], GREEN=['#5a8a78', '#7eb0a0', '#c4d8ee', '#ffffff'], LIME='#ffffff', GLINT='#ffffff')
+              WOOD=['#3a2a3c', '#5e4642', '#8a6c5c', '#dfe8f6', '#ffffff'], GREEN=['#5a8a78', '#7eb0a0', '#c4d8ee', '#ffffff'], LIME='#ffffff', GLINT='#ffffff',
+              LIQUID={**LIQUID, 'mud': ['#4a3f58', '#64566c', '#7c6d82', '#93849a', '#b8acc0', '#f2f4fc'], **dict.fromkeys(('suds', 'flood'), ['#7088ba', '#93abd6', '#b4c8e6', '#c8d8ee', '#e4eefa', '#ffffff'])})
 
 
 def rgb(h):
@@ -114,6 +117,7 @@ def paint(L, colours=SUMMER):
     if L.soil.any():
         _furrows(L, g)
     _fringe(L, g, grass)
+    _liquids(L, g)
     _banks(L, g)
     if L.face.any():
         _cliffs(L, g)
@@ -220,6 +224,59 @@ def _earth(L, g):
         else:                                                                                    # crumbs
             for dx, dy in ((0, 0), (3, 1), (1, 3), (5, 2)):
                 g[y + dy, x + dx] = E[1]
+
+
+def _liquids(L, g):
+    """What lies about in puddles. Each is one shape with one edge, however many were poured into it (kit.Land.liquids), and lies in a hollow of bare earth. We look into it at a
+    slant: it is dark under its far bank, shines along the near one, is deeper in the middle, and the sky lies on it in long strokes."""
+    for of, whole in L.liquids.items():
+        C = ramp(LIQUID[of])
+        lab, _ = ndimage.label(whole)
+        for i, (sy, sx) in enumerate(ndimage.find_objects(lab)):
+            y0, x0 = max(0, sy.start - 4), max(0, sx.start - 4)
+            here = np.s_[y0:sy.stop + 4, x0:sx.stop + 4]
+            m, out = lab[here] == i + 1, g[here]
+            h, w = m.shape
+            rng = np.random.default_rng(L.seed + x0 * 7 + y0)
+            down, up = np.zeros((h, w), int), np.zeros((h, w), int)                               # how many of its pixels lie above and below each
+            for y in range(1, h):
+                down[y] = np.where(m[y], down[y - 1] + 1, 0)
+            for y in range(h - 2, -1, -1):
+                up[y] = np.where(m[y], up[y + 1] + 1, 0)
+            far, rip = ndimage.distance_transform_edt(m), L.ripple[here]
+            t = np.where(far > 6.5 + 4 * L.wobble[here], 2, 3)
+            t[down <= 4 + rip * 1.6] = 1
+            out[m] = C[t[m]]
+            taken = np.zeros((h, w), bool)
+            spots = np.argwhere(m & (far > 3.5) & (down > 6))
+            for k in rng.permutation(len(spots))[:60]:                                            # the sky
+                y, x = spots[k]
+                n = int(rng.integers(5, 14))
+                a, b = max(1, x - n // 2), min(w - 1, x + n // 2)
+                if m[y, a:b].all() and far[y, a:b].min() > 2 and not taken[max(0, y - 4):y + 5, max(0, a - 4):b + 4].any():
+                    out[y, a:b] = C[4]
+                    if n > 8:
+                        out[y, a + 2:a + 4] = C[5]
+                        out[y + 1, a + 3:b - 1] = C[3]
+                    taken[y - 1:y + 2, a:b] = True
+            if of in ('ooze', 'suds'):                                                            # bubbles, on the ooze a few, of suds whole banks along the edges
+                foam = m & (far > 1) & (L.wobble[here] + rip * 0.5 > 0.28) if of == 'suds' else None
+                spots = np.argwhere(foam if foam is not None else m & (far > 5))
+                for k in rng.permutation(len(spots))[:len(spots) if foam is not None else max(2, int(m.sum()) // 420)]:
+                    y, x = spots[k]
+                    r = int(rng.integers(1, 3)) + (foam is not None)
+                    if y < r + 1 or x < r + 1 or y + r + 2 > h or x + r + 2 > w or taken[y - r:y + r + 1, x - r:x + r + 1].any() or not m[y - r:y + r + 1, x - r:x + r + 1].all():
+                        continue
+                    for v in range(-r, r + 1):
+                        for u in range(-r, r + 1):
+                            q = (u + 0.2) ** 2 + (v * 1.15) ** 2
+                            if q <= (r + 0.4) ** 2:
+                                edge = q > (r - 0.6) ** 2
+                                out[y + v, x + u] = C[(4 if u + v < 1 else 1) if edge else 5 if u + v < 0 or foam is not None else 3]
+                    taken[y - r:y + r + 1, x - r:x + r + 1] = True
+            out[m & (up <= 1) & (rip > -0.45)] = C[4]                                             # its near edge is wet
+            line = ndimage.binary_dilation(m) & ~m
+            out[line] = C[0]
 
 
 def _cobbles(L, g):

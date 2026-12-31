@@ -383,6 +383,9 @@ def build(only=None):
         print('creature', kind, catalogue[kind]['cell'])
     with open(path, 'w') as fh:
         json.dump(catalogue, fh, indent=1)
+    if not only or 'shadow-crow' in only:            # it sits and sleeps, too: drawn pixel by pixel, under its other drawings
+        from builders import crow_sits
+        crow_sits.add()
 
 
 # ---- slimes: a blob that squashes, hops and spits (or, the cinder slime, sinks and bursts up in flame)

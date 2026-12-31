@@ -101,6 +101,19 @@ static func footprint(along: float, across: float, angle: float) -> ImageTexture
 	return ImageTexture.create_from_image(img)
 
 
+func round_foot() -> void:
+	## On the huge maps the outlines of what stops one run at every angle. There a foot is round, and the ground knows no up and down: one slides along, and catches on no corner.
+	motion_mode = MOTION_MODE_FLOATING
+	wall_min_slide_angle = deg_to_rad(4.0)
+	var points := PackedVector2Array()
+	for i in 8:
+		points.append(Vector2.from_angle((i + 0.5) * TAU / 8.0) * box / 2.0 / cos(PI / 8.0))
+	for s in get_children():
+		if s is CollisionShape2D:
+			s.shape = ConvexPolygonShape2D.new()
+			s.shape.points = points
+
+
 func nearest(_from: Vector2) -> Vector2:
 	## The point of its body a blow from there meets: where it stands, unless it is long (Boss).
 	return global_position

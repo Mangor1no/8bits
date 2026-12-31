@@ -1,11 +1,10 @@
-"""Things that several maps use, cut from the packs or put together out of their pieces: walls, gates, lamps, the statue, a tower."""
+"""Things that several maps use, cut from the packs or put together out of their pieces: gates, bridges, lamps, a tower, and the stone that Aldric stands on (maps/aldric.py)."""
 import math
-import os
 
 import numpy as np
 from PIL import Image
 
-from maps.kit import alone, RED, SPRITES, lum, ramped, rgb, tiled, trim, vendor
+from maps.kit import alone, RED, lum, ramped, rgb, tiled, trim, vendor
 
 HOME = lambda *box: alone(vendor('main-characters-home', 'PNG', 'exterior.png').crop(box))
 GLASS = lambda *box: vendor('glassblowers-workshop', 'PNG', 'Exterior_house.png').crop(box)
@@ -19,7 +18,6 @@ ROCK = lambda n: vendor('rocks-and-stones', 'PNG', 'Objects_separately', n + '.p
 SLATE = ['#2c3450', '#3a4766', '#4c5f82', '#637ca0', '#86a2c0']                # roofs in other colours than the packs' red
 MOSS = ['#26402e', '#35583a', '#477247', '#5f8f55', '#82ad68']
 PLUM = ['#38243c', '#54324e', '#74445e', '#96606e', '#b98280']
-BRONZE = ['#1f2b33', '#2c4448', '#41625e', '#5d8478', '#80a792', '#adcbae', '#dcebd0']                   # old bronze: green with the years
 
 # what is glass: the packs paint their panes in cold blue
 PANES = lambda a: (a[..., 2].astype(int) > a[..., 0].astype(int) + 71) & (a[..., 2] > 120)
@@ -63,25 +61,6 @@ def _walls(*box):
     for y, x in zip(*np.nonzero(weeds)):
         g[y, x] = g[y, x - 1] if x else g[y - 1, x]
     return Image.fromarray(g, 'RGBA')
-
-
-def wall(wide, face=52):
-    """A piece of the town's wall, seen from the town: the battlement and so much of its face. (The pack's own is 30 high: rows of its stones are laid
-    again.)"""
-    src = _walls(134, 26, 326, 58)                                               # 192 wide: battlement 0..5, stones below
-    top, body = src.crop((0, 0, 192, 7)), src.crop((0, 7, 192, 31))
-    one = Image.new('RGBA', (192, face))
-    for y in range(7, face, 24):
-        one.alpha_composite(body.crop((0, 0, 192, min(24, face - y))), (0, y))
-    one.alpha_composite(top, (0, 0))
-    a = np.array(one).astype(float)                                              # darker towards its foot
-    for y in range(face - 14, face):
-        a[y, :, :3] *= 1 - 0.022 * (y - face + 14)
-    one = Image.fromarray(a.astype(np.uint8), 'RGBA')
-    im = Image.new('RGBA', (wide, face))
-    for x in range(0, wide, 192):
-        im.paste(one.crop((0, 0, min(192, wide - x), face)), (x, 0))
-    return im
 
 
 def _round(tex, wide, high, light=(1.10, 1.06, 0.98, 0.88, 0.76, 0.64)):
@@ -172,73 +151,75 @@ def keepers_tower():
     return im
 
 
-def tower(high=94):
-    """A tower of the wall, higher than the wall is (the pack's own is lower: rows of its stones are laid again)."""
-    t = trim(STREET(176, 6, 208, 80))
-    im = Image.new('RGBA', (t.width, high))
-    im.paste(t.crop((0, 0, t.width, 46)), (0, 0))
-    foot = t.height - 46
-    for y in range(46, high - foot, 22):
-        im.paste(t.crop((0, 40, t.width, 40 + min(22, high - foot - y))), (0, y))
-    im.paste(t.crop((0, 46, t.width, t.height)), (0, high - foot))
+def great_gate(shut=True):
+    """The great gate of Wickhaven, from outside: a round tower on either side, and over the road, as wide as a cart and its horses, an arch with the gatekeepers' room on it. At night two
+    leaves of oak with iron bands (by day one sees through). In the right one is the small window where Sal of the merfolk has been selling shells for bread, ten years long."""
+    from maps import houses as Q
+    G, M = Q.GROUND, Q.MID
+    h = Q.House(3).wall(-60, 60, 0, 72, 'stone', plinth=False)
+    y, x = h.Y, h.X
+    u, foot, spring, half = (x + 0.5 - M), G, G - 30, 46                           # the opening: straight for 30, then a round vault, 62 high
+    def arch(grow):
+        return (abs(u) < half + grow) & (y < foot) & ((y >= spring) | (u ** 2 / (half + grow) ** 2 + (y - spring) ** 2 / (32 + grow) ** 2 < 1))
+    ring = arch(8) & ~arch(0)
+    stone = np.where(y >= spring, (foot - y) // 8, np.floor(np.arctan2(spring - y, u) * 9.6)).astype(int)
+    h._lay(ring, '#8ea6c2')
+    h._lay(ring & (stone % 2 == 0), '#a9bed4')
+    joint = ring & ((np.roll(stone, 1, 0) != stone) | (np.roll(stone, 1, 1) != stone) & (y < spring))
+    h._lay(joint, '#54698a')
+    h._lay(arch(9) & ~arch(8), '#39445c')
+    h.wall(-63, 63, -72, 24, 'cream', True, plinth=False).long_roof(-60, 60, 94, 36, Q.TEAL, hip=10)
+    h.chimney(-34, 94 + 30, 'stack', fire=False).windows([-42, -20, 20, 42], 76, 'win').dormer(0, 98, Q.TEAL)
+    im = shield()
+    h.pic(im, M - im.width // 2, G - 92, 2)
+    hole = arch(0)
+    under = hole & ~np.roll(hole, 5, 0)                                             # the thickness of the vault, over the way
+    if shut:
+        wood = [rgb(c) for c in ('#3e2620', '#5c3a2a', '#754c34', '#8f6242', '#a87850')]
+        plank = (x - M + 46) % 8
+        for m, c in ((hole, wood[2]), (hole & (plank == 0), wood[0]), (hole & (plank == 1), wood[3]), (hole & ((x * 13 + y * 7) % 41 == 0), wood[1]), (hole & (abs(u) < 1), wood[0])):
+            h._lay(m, '#%02x%02x%02x' % c)
+        for b in (-14, -46):                                                        # iron
+            band = hole & (y >= G + b) & (y < G + b + 4)
+            h._lay(band, '#39445c')
+            h._lay(band & (y == G + b), '#6f87a8')
+            h._lay(band & (x % 8 == 4) & (y == G + b + 1), '#b9cbe0')
+        h._box(M - 4, G - 30, M - 2, G - 26, '#e8b84a')
+        h._box(M + 2, G - 30, M + 4, G - 26, '#e8b84a')
+        h._box(M + 12, G - 40, M + 32, G - 25, '#1e2132')                             # Sal's window, its shutter down: a shelf
+        h._box(M + 13, G - 39, M + 31, G - 27, '#7388b8')
+        h._box(M + 13, G - 39, M + 31, G - 37, '#8fa6d0')
+        h._box(M + 21, G - 39, M + 23, G - 27, '#1e2132')
+        h._box(M + 10, G - 27, M + 34, G - 24, '#a87850')
+        h._box(M + 10, G - 24, M + 34, G - 23, '#3e2620')
+        h._lay(under, '#262b40')
+    else:
+        h.a[hole] = 0
+        h._lay(under, '#39445c')
+        h._lay(hole & ~np.roll(hole, 2, 0), '#262b40')
+    for side in (-78, 78):
+        t = Q.House(5 + (side > 0)).round_wall(side, 54, 104, 'stone')
+        for wide, high, up in ((62, 9, 0), (60, 9, 90)):                            # rings of pale stone: its foot, and under the roof
+            r = Q.House(7).round_wall(side, wide, high, 'stone')
+            on = r.a[..., 3] > 0
+            lit = r.a[..., :3] * 1.25 + 34
+            lit[on & ~np.roll(on, 2, 0)] = rgb('#b9cbe0')
+            t.a[:G + 6 - up][on[up:G + 6]] = np.dstack([lit, np.full((*on.shape, 1), 255)])[up:G + 6][on[up:G + 6]]
+        t.windows([side], 66, 'arch').cone(side, 56, 98, 58, Q.TEAL)
+        h.over(t, 6)
+    return h.done()['im']
+
+
+def shield():
+    """The arms of Wickhaven: a lantern on blue."""
+    rows = ['ooooooooooooo', 'obbbbbybbbbbo', 'obbbbyyybbbbo', 'obbbyyyyybbbo', 'obbbygGgybbbo', 'obbbygGgybbbo', 'obbbygggybbbo', 'obbbyyyyybbbo', 'obbbbyyybbbbo', '.obbbbbbbbbo.', '..obbbbbbbo..', '...obbbbbo...', '....ooooo....']
+    c = {'o': '#26304c', 'b': '#46609a', 'y': '#d9a441', 'g': '#ffe08a', 'G': '#fff6cf'}
+    im = Image.new('RGBA', (13, 13))
+    for y, row in enumerate(rows):
+        for x, q in enumerate(row):
+            if q != '.':
+                im.putpixel((x, y), (*rgb(c[q]), 255))
     return im
-
-
-def gatehouse(shut=True):
-    """The gate of Wickhaven, from outside: two towers, an arch, and at night two leaves of oak with iron bands (by day one sees through). In the right one is the small window through which
-    Sal of the merfolk has been selling shells for bread, ten years long."""
-    W, H = 112, 112
-    im = Image.new('RGBA', (W, H))
-    tower = STREET(176, 6, 208, 80)
-    mid = wall(60, 78)
-    im.alpha_composite(mid, (26, 16))
-    dark = (*rgb('#171a28'), 255)
-    px = im.load()
-    wood = [rgb(c) for c in ('#3e2620', '#5c3a2a', '#754c34', '#8f6242', '#a87850')]
-    for y in range(44, 94):
-        for x in range(34, 78):
-            u, v = (x - 55.5) / 22, (y - 60) / 16
-            if y < 60 and u * u + v * v > 1:
-                continue
-            edge = (y < 60 and u * u + v * v > 0.80) or x < 36 or x > 75
-            if edge:                                                             # the arch's own stones
-                px[x, y] = (*(rgb('#8ea6c2') if (x * 3 + y * 5) % 11 else rgb('#4d607e')), 255)
-                continue
-            if not shut:                                                         # the way through, dark under the vault
-                if y < 66:
-                    px[x, y] = (*rgb('#171a28' if y < 58 or (x + y) % 2 else '#262b40'), 255)
-                elif x < 40 or x > 71:                                           # the leaves, folded back against the wall
-                    px[x, y] = (*wood[1 if x in (39, 72) else 2], 255)
-                else:
-                    px[x, y] = (0, 0, 0, 0)
-                continue
-            plank = (x - 36) % 5
-            c = wood[1] if plank == 0 else wood[3] if plank == 1 else wood[2]
-            if (x * 13 + y * 7) % 29 == 0:
-                c = wood[1]
-            if x in (55, 56):
-                c = wood[0]
-            if y in (58, 59, 80, 81):                                             # iron
-                c = rgb('#39445c') if y % 2 else rgb('#6f87a8')
-                if (x - 38) % 8 == 0:
-                    c = rgb('#b9cbe0')
-            px[x, y] = (*c, 255)
-    for x in range(60, 70) if shut else ():                                       # Sal's window, its shutter down: a shelf
-        for y in range(64, 73):
-            px[x, y] = dark if x in (60, 69) or y == 64 else (*rgb('#7388b8'), 255) if y < 72 else (*wood[4], 255)
-    for x in range(59, 71) if shut else ():
-        px[x, 73] = (*wood[4], 255)
-        px[x, 74] = (*wood[0], 255)
-    for x in range(52, 54) if shut else ():
-        px[x, 70] = px[x, 71] = (*rgb('#e8b84a'), 255)
-    big = Image.new('RGBA', (32, 100))
-    t = trim(tower)
-    big.paste(t.crop((0, 0, t.width, 46)), (0, 0))
-    big.paste(t.crop((0, 40, t.width, 62)), (0, 46))
-    big.paste(t.crop((0, 40, t.width, t.height)), (0, 64))
-    im.alpha_composite(big, (4, 0))
-    im.alpha_composite(big, (81, 0))
-    return trim(im)
 
 
 def lamp_post():
@@ -259,78 +240,108 @@ def lamp_post():
     return im
 
 
-def statue():
-    """Aldric in bronze, the lantern held high (*"Humanity's Savior"*): the armour is the one that the Mirror Knight wears in Lio's bad dream."""
-    sheet = Image.open(os.path.join(SPRITES, 'enemies', 'mirror-knight-2.png')).convert('RGBA')
-    im = sheet.crop((0, 2 * 128, 128, 3 * 128))
-    a = np.array(im)
-    ys, xs = np.nonzero(a[..., 3])
-    fist = None
-    x1 = xs.max()
-    cold = (np.abs(a[..., 0].astype(int) - a[..., 2]) < 60) & (lum(a) > 110)       # the blade: all that is pale and lies right of the fist, up there
-    blade = cold & (np.mgrid[0:128, 0:128][1] > x1 - 27) & (np.mgrid[0:128, 0:128][0] < ys.min() + 30)
-    zone = (np.mgrid[0:128, 0:128][1] > x1 - 24) & (np.mgrid[0:128, 0:128][0] < ys.min() + 24)
-    a[zone] = 0
-    fy, fx = ys.min() + 23, x1 - 25                                              # the fist
-    im = ramped(Image.fromarray(a, 'RGBA'), BRONZE)
-    px = im.load()
-    out_, br = (*rgb(BRONZE[0]), 255), [(*rgb(c), 255) for c in BRONZE]
-    for y in range(7):                                                            # the fist, and the lantern that hangs from it, held out over the square
-        for x in range(8):
-            px[fx + 1 + x, fy - 4 + y] = out_ if x in (0, 7) or y in (0, 6) else br[4 if x < 4 and y < 3 else 3]
-    for i in range(4):
-        px[fx + 5, fy + 3 + i] = br[4 if i % 2 else 2]
-    for y in range(15):
-        half = (1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 2)[y]
-        for x in range(-half, half + 1):
-            c = out_ if abs(x) == half or y in (0, 14) else br[2] if x == 0 and y < 3 else (*rgb('#ffcf66'), 255) if 4 <= y <= 11 and abs(x) < 3 else br[4]
-            px[fx + 5 + x, fy + 7 + y] = c
-    return trim(im)
+def drum(wide, high, deep, top, seed=0):
+    """A round block of the town's stone, seen from a little above: its top is an ellipse `deep` high, its side goes `high` down. `top`: (its light rim, its face, the joints)."""
+    u = (np.arange(wide) + 0.5) / wide * 2 - 1
+    bow = np.sqrt(1 - u * u) * deep / 2
+    y, x = np.mgrid[0:deep + high, 0:wide]
+    lid = abs(y + 0.5 - deep / 2) < bow
+    side = ~lid & (y + 0.5 >= deep / 2) & (y + 0.5 < deep / 2 + bow + high)
+    a = np.zeros((deep + high, wide, 4), np.uint8)
+    t = np.array(_stones().convert('RGB')).astype(float)
+    col = (np.arcsin(u) * wide * 0.72 + 200 + seed * 17).astype(int) % t.shape[1]
+    row = np.clip(np.floor(y + 0.5 - deep / 2 - bow), 0, None).astype(int) % t.shape[0]
+    shade = np.array([1.12, 1.06, 0.98, 0.90, 0.80, 0.70])[(abs(u) * 5.99).astype(int)]
+    c = t[row, col[x]] * shade[x][..., None] ** np.array([1, 1, 0.85])
+    a[side, :3] = np.clip(c, 0, 255)[side]
+    rim, face, joint = (rgb(q) for q in top)
+    a[lid, :3] = face
+    inner = abs(y + 0.5 - deep / 2) < bow - 2
+    a[lid & ~inner, :3] = rim
+    ray = np.floor((np.arctan2((y - deep / 2) * wide / deep, x - wide / 2) / np.pi + 1) * 8 + 0.5)                     # the joints run to its middle
+    a[inner & (np.roll(ray, 1, 1) != ray), :3] = joint
+    edge = side & (np.floor(y + 0.5 - deep / 2 - bow) < 2)                                                          # the light on its edge
+    a[edge, :3] = rim
+    a[lid | side, 3] = 255
+    return Image.fromarray(a, 'RGBA')
 
 
-def plinth(im):
-    """The statue on its stone."""
-    st = im
-    W, H = 58, 34
-    feet = int(np.nonzero(np.array(st)[-4:, :, 3].any(0))[0].mean())
-    half = max(W // 2, feet, st.width - feet) + 2
-    o = Image.new('RGBA', (half * 2, st.height + H - 7))
-    cx = half
-    s = _stones()
-    ped = Image.new('RGBA', (W, H))
-    ped.paste(s.crop((0, 0, 46, 20)), (6, 8))
-    ped.paste((*rgb('#8ea6c2'), 255), (3, 0, 55, 9))
-    ped.paste((*rgb('#b9cbe0'), 255), (3, 0, 55, 2))
-    ped.paste((*rgb('#6f87a8'), 255), (3, 7, 55, 9))
-    ped.paste((*rgb('#7d95b2'), 255), (1, 27, 57, 33))
-    ped.paste((*rgb('#a9bed4'), 255), (1, 27, 57, 28))
-    ped.paste((*rgb('#1e2132'), 255), (0, 33, 58, 34))
-    for x, y0, y1 in ((2, 0, 9), (55, 0, 9), (5, 9, 27), (52, 9, 27), (0, 27, 34), (57, 27, 34)):
-        ped.paste((*rgb('#1e2132'), 255), (x, y0, x + 1, y1))
-    ped.paste((*rgb('#4a3024'), 255), (15, 12, 43, 23))                              # the plate
-    ped.paste((*rgb('#be8e4c'), 255), (16, 13, 42, 22))
-    for y in (15, 18):
-        for x in range(18, 40):
-            if (x * 7 + y) % 5:
-                ped.putpixel((x, y), (*rgb('#6e4a2c'), 255))
-    o.alpha_composite(ped, (cx - W // 2, o.height - H))
-    o.alpha_composite(st, (cx - feet, 0))
-    return o
+def monument():
+    """Aldric on his stone: two round steps, a drum with his plate on it, and he (maps/aldric.py)."""
+    from maps import aldric
+    pale, dim = ('#c3d0de', '#a3b5c9', '#8499b2'), ('#a9bacd', '#8ea3bb', '#738aa5')
+    him = aldric.figure()
+    W, H = 128, him.height + 52
+    im, foot = Image.new('RGBA', (W, H)), H - 2
+    for wide, high, deep, up, top in ((118, 6, 40, 0, dim), (92, 6, 30, 6, dim), (66, 22, 22, 12, pale), (72, 5, 24, 32, pale)):          # step, step, drum, the slab he stands on
+        d = drum(wide, high, deep, top, up)
+        im.alpha_composite(d, ((W - wide) // 2, foot - up - high - deep + (40 - deep) // -2 - 0))
+    plate = Image.new('RGBA', (32, 11), (*rgb('#46302d'), 255))                      # his name, and what they wrote under it
+    plate.paste((*rgb('#a87845'), 255), (1, 1, 31, 10))
+    plate.paste((*rgb('#865b39'), 255), (2, 2, 31, 10))
+    for y, row in ((3, '.xxx.xx.xxxx.xxx.xx.xxx.xxx'), (6, '...xx.xxx.xx.xxxx.xx.xxx...')):
+        for x, c in enumerate(row):
+            if c == 'x':
+                plate.putpixel((3 + x, y), (*rgb('#ead09a'), 255))
+                plate.putpixel((3 + x, y + 1), (*rgb('#46302d'), 255))
+    im.alpha_composite(plate, (W // 2 - 16, foot - 40 + 11 - 6))
+    a = np.array(im)                                                                 # one dark line round all of the stone
+    on = a[..., 3] > 0
+    out = np.zeros_like(on)
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        out |= np.roll(on, (dy, dx), (0, 1))
+    a[out & ~on] = (*rgb('#2b2f45'), 255)
+    im = Image.fromarray(a, 'RGBA')
+    im.alpha_composite(him, (W // 2 - aldric.CX - 2, foot - 58 - aldric.GY + 8))
+    return im
 
-
-def bridge(deck):
-    """The pale bridge with the slate rail, its deck so long: (far rail and deck, near rail)."""
+def bridge(deck, wide=25):
+    """The pale bridge with the slate rail, its deck so long (32 n + 10: a post every 32) and at least so wide: (far rail and deck, near rail, how wide it is). The pack's is 25 wide;
+    its courses are laid again."""
     whole, rail = BRIDGE(64, 482, 208, 527), BRIDGE(64, 458, 208, 475)
+    more = 8 * math.ceil(max(0, wide - 25) / 8)
+
     def fit(im):
-        mid = im.crop((19, 0, 125, im.height))
         n = Image.new('RGBA', (deck, im.height))
+        for x in range(0, deck, 32):
+            n.paste(im.crop((36, 0, 68, im.height)), (16 + x, 0))
         n.paste(im.crop((0, 0, 16, im.height)), (0, 0))
-        inner = deck - 32
-        for x in range(0, inner, 64):
-            n.paste(mid.crop((1, 0, 1 + min(64, inner - x), im.height)), (16 + x, 0))
         n.paste(im.crop((128, 0, 144, im.height)), (deck - 16, 0))
         return n
-    return fit(whole), fit(rail)
+    one = fit(whole)
+    deep = Image.new('RGBA', (deck, one.height + more))
+    deep.paste(one.crop((0, 0, deck, 23)), (0, 0))
+    deep.paste(one.crop((0, 23, deck, one.height)), (0, 23 + more))
+    two = one.crop((16, 15, 16 + 64, 23))                                        # two courses, twice the pattern
+    for i in range(more // 8):                                                   # each pair a little further on than the last
+        deep.paste(one.crop((0, 15, deck, 23)), (0, 23 + i * 8))
+        for x in range(16, deck - 16, 32):
+            by = (i * 11 + 5) % 32
+            deep.paste(two.crop((by, 0, by + min(32, deck - 16 - x), 8)), (x, 23 + i * 8))
+    return deep, fit(rail), 25 + more
+
+
+def pier():
+    """A pier of the town's stone with a lantern on it: where a road comes into the town."""
+    im = Image.new('RGBA', (24, 60))
+    dark, rim, pale = (*rgb('#1e2132'), 255), (*rgb('#8ea6c2'), 255), (*rgb('#b9cbe0'), 255)
+
+    def block(x0, y0, x1, y1, tex=None):
+        im.paste(dark, (x0 - 1, y0 - 1, x1 + 1, y1 + 1))
+        im.paste(tex.crop((0, 0, x1 - x0, y1 - y0)) if tex else rim, (x0, y0, x1, y1))
+    block(4, 30, 20, 56, _stones())
+    block(2, 53, 22, 59)
+    im.paste(pale, (2, 53, 22, 54))
+    block(2, 24, 22, 30)
+    im.paste(pale, (2, 24, 22, 26))
+    rows = ['......oo......', '.....oioo.....', '....oiiiio....', '...oiiiiiio...', '..opppppppioo.', '.oooooooooooo.', '..oglogGogLo..', '..oglogGogLo..', '..oglogGogLo..', '..oglogGogLo..', '..oglogGogLo..', '..oglogGogLo..', '..oooooooooo..',
+            '.oppiiiiiiiio.']
+    ink = {'o': '#1e2132', 'i': '#4d607e', 'p': '#8fa9c4', 'g': '#8fa6d0', 'l': '#7388b8', 'G': '#9fb4dc', 'L': '#7388b8'}
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != '.':
+                im.putpixel((5 + x, 10 + y), (*rgb(ink[c]), 255))
+    return trim(im)
 
 
 def guild():

@@ -34,7 +34,8 @@ var home := Vector2.ZERO
 var wander_to := Vector2.ZERO
 var next_wander := 0
 ## What it does in its camp as long as nobody disturbs it ("doing" of a hunting ground, art/src/maps/camps.py): "guard" and "fire" stand and look one way ("face", degrees),
-## "sleep" does, too, and notices little, "walk" goes to and fro between there and "to", and "roam" strays.
+## "sleep" does, too, and notices little, "walk" goes to and fro between there and "to", and "roam" strays. A crow that sits ("sit") or sleeps does it so high "up" over the ground, and so
+## far "off" to the side: in a nest, on a branch, on a sack.
 var duty := {}
 var heart := Vector2.INF                               # the middle of its camp: so far as `leash` from there it goes after him,
 var roused := false                                    # and somebody has woken it: it needn't see him any more
@@ -42,6 +43,8 @@ var comes := false                                     # it comes out of its den
 var round_ := 1.0                                      # which way it goes round him
 var slept := -INF                                      # when it was last asleep,
 var calm := -INF                                       # and when it last had nobody to hunt
+var sat := -INF                                        # when it was last on its perch, or on its way up there
+var lift := Vector2(0, -8)                             # so far over the ground one is that flies
 
 
 static func of(what: String) -> Foe:
@@ -130,7 +133,7 @@ func _physics_process(_dt: float) -> void:
 			velocity = (goal - global_position).limit_length(1.0) * float(stats["speed"]) * 0.8
 			dir = dir8(velocity)
 			play(_move_anim())
-		elif to.length() <= stats["reach"] and t >= next_attack:
+		elif to.length() <= stats["reach"] and t >= next_attack and lift.y > -16.0:
 			striking = true
 			struck = false
 			anim = ""
@@ -143,9 +146,40 @@ func _physics_process(_dt: float) -> void:
 			velocity = Vector2.ZERO
 			play(rest_anim)
 	move_and_slide()
-	_frame(info["anims"][anim], anim == rest_anim or anim == _move_anim())
+	_frame(info["anims"][anim], anim == rest_anim or anim == _move_anim() or anim in ["sit", "nap"])
 	if rest_anim == "fly":
-		sprite.position.y = -round(8.0 + 2.0 * sin(Game.now() / 300.0))
+		_hover(_dt, hero)
+
+
+func round_foot() -> void:
+	super()
+	if rest_anim == "fly":
+		collision_mask = FOES                          # over the trees, the rocks and the water
+
+
+func _perch() -> Vector2:
+	return Vector2(duty.get("off", 0), -float(duty.get("up", 8)))
+
+
+func perched() -> bool:
+	return Game.now() - sat < 80 and lift == _perch()
+
+
+func _hover(dt: float, hero: Hero) -> void:
+	## Up to its perch and down again it beats its wings; there it sits still, out of a sword's reach. In the air it is over all that stands about, but for Lio right before it.
+	lift = lift.move_toward(_perch() if Game.now() - sat < 80 else Vector2(0, -8), dt * 90.0)
+	var on := perched()
+	sprite.position = (lift - Vector2(0, 0.0 if on else 2.0 * sin(Game.now() / 300.0))).round()
+	if aggro <= 0.0:
+		return
+	shadow.visible = not on
+	var before := hero != null and hero.global_position.y > global_position.y and hero.global_position.y < global_position.y + 40.0 and absf(hero.global_position.x - global_position.x) < 26.0
+	sprite.z_index = 0 if on or before else 1
+	if is_in_group("foe") == (lift.y < -24.0):
+		if lift.y < -24.0:
+			remove_from_group("foe")
+		else:
+			add_to_group("foe")
 
 
 func led_astray() -> bool:
@@ -169,7 +203,7 @@ func _roam(t: int) -> void:
 	## Whatever its duty is; or idle a while, then amble to a nearby spot. Head home if he led it too far.
 	calm = t
 	var does: String = duty.get("do", "roam")
-	if home.distance_to(global_position) > leash * 0.8 or does in ["guard", "fire", "sleep"]:
+	if home.distance_to(global_position) > leash * 0.8 or does in ["guard", "fire", "sleep", "sit"]:
 		wander_to = home
 	elif does == "walk":
 		if t >= next_wander and (wander_to.distance_to(global_position) <= 3.0 or is_on_wall()):
@@ -186,11 +220,19 @@ func _roam(t: int) -> void:
 		play(_move_anim())
 		return
 	velocity = Vector2.ZERO
-	play(rest_anim)
+	var rests := rest_anim
+	if duty.has("up"):
+		sat = t
+		if perched():
+			rests = "nap" if does == "sleep" else "sit"
+	if anim != rests:
+		play(rests)
+		if rests != rest_anim:
+			anim_from -= randi() % 1560                # each in its own time
 	if duty.has("face") and does != "roam":
 		var looks: int = [0, 0, -1, 0, 0, 1][t / 1700 % 6] if does == "guard" else 0             # a guard looks about him
 		dir = posmod(roundi(float(duty["face"]) / 45.0) + looks, 8)
-	if does == "sleep":
+	if does == "sleep" and (perched() or not duty.has("up")):
 		slept = t
 
 

@@ -249,8 +249,8 @@ function drawThing(ctx, th, t, props, tint) {
   else if (th.kind === 'post') {
     drawPost(ctx, R.post, th.x, th.ty, t);
   } else if (th.kind === 'chest') {
-    groundShadow(ctx, th.x, th.ty, 9, 2.5);
-    withTint(ctx, tint, [th.x - 16, th.ty - 28, 32, 32], g => blit(g, R.chest.sheet, 0, 0, R.chest.cell, R.chest.cell, th.x - 16, th.ty - 28));
+    groundShadow(ctx, th.x, th.ty - 2, 11, 3);
+    withTint(ctx, tint, [th.x - 16, th.ty - 22, 32, 32], g => blit(g, R.chest.sheet, 0, 0, R.chest.cell, R.chest.cell, th.x - 16, th.ty - 22));
   }
   else if (th.kind === 'critter') {
     const C = R[th.c.kind], f = Math.floor((t + th.phase) / 160) % 6;

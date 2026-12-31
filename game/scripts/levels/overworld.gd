@@ -98,13 +98,7 @@ func _ready() -> void:
 		world.add_child(cr)
 	for c in d.get("chests", []):
 		var ch := Scenery.Chest.new()
-		var info: Dictionary = react["chest"]
-		ch.texture = Game.tex(info["sheet"])
-		ch.hframes = int(info["frames"])
-		ch.offset = Vector2(0, -12)
-		ch.rest = Vector2(c["pos"][0], c["pos"][1])
-		ch.position = ch.rest
-		ch.box = Rect2(ch.rest + Vector2(-12 - 10, -14), Vector2(24 + 10, 14 + 2))
+		ch.setup(Vector2(c["pos"][0], c["pos"][1]), react["chest"])
 		ch.loot = c.get("loot", false) and Game.bag.is_empty()
 		ch.looted.connect(func(): hud.open_bag(true))
 		world.add_child(ch)
