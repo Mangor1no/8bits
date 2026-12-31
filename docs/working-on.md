@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2026-12-31, brought up to date after page 69.
+Note of 2027-01-01, brought up to date with page 70.
 
 ## The task
 
@@ -19,9 +19,25 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 | **66** | Waterfall, soft lights, open woods, hills, rocks, chimneys, the townsfolk's eyes | open |
 | **67** | Camps to farm in, new grass, new water, a muted land, no more roads to the camps | "1. The paths are too small 2. The statue at the center of the town is not good 3. I don't like the wall around the town. Should leverage the terrain here and there instead of relying on the wall only" |
 | **68** | Wide paths, Aldric's statue drawn anew, a town held by its land instead of a wall; and your list of bugs | "The scale of the houses and the NPCs are not making any sense, the houses are too small" (said while it was being made) |
-| **69** | **Houses at the people's measure, and the town laid out anew for them** (`b846ac54`, web build `08ff33b1`); after it, in the game: shadows find the way round a house | open |
+| **69** | **Houses at the people's measure, and the town laid out anew for them** (`b846ac54`, web build `08ff33b1`); after it, in the game: shadows find the way round a house | "Too many mini obstackles around the map, affecting the movement of the player. We want to guide them, but also want to let them explore/juke the mobs around when fighting" |
+| **70** | **Open camps, and a hitbox only for what is big by its type** | open; said while it was being made: "Don't limit them by pixel, limit them by the type of props. E.g: small rocks or the clothes hanging poles won't have hitbox, while trees and bushes will, etc", "Also don't enclose the mob camps, it's hard for player to juke around the mobs" |
 
-## What page 69 brings
+## What page 70 brings
+
+- **The type of a thing decides whether it stops Lio.** Trees, bushes, houses, fences, big rocks, tents, huts of straw and the like do. Small rocks, the poles of washing lines and flags, posts, lamps,
+  signs, baskets, sacks, crates, barrels, carts, benches, tables, logs, gravestones, stakes, fires and burrows don't. It is one table, `HITBOX` in `art/src/maps/kit.py`: to move a type from one side to the
+  other, add its name there or take it out. The next maps go by the same table.
+- **No camp is shut in any more.** The palisades, hedges, spikes and rows of bales or stones round them are gone, and so is the wood right behind them. Before, 13 % of all directions led straight out of a
+  camp's middle; now it is 56 % (what is left are cliffs, water and the edge of the map). Four to eight big things stand at each rim, far apart, to run round.
+- **Fewer things in the way everywhere**: 395 things stop him (it was 669). The woods are groups with land to run through between them, no bush stands alone in the open (a small shrub is a bush too), the fields are fenced on
+  two sides instead of four, and the Fallen Chapel's hill has three flights of steps.
+- **He doesn't stick to edges**: along a slanted one he keeps his pace, and round a tree or a corner he steps aside by himself (`_glide` in `game/scripts/actors/hero.gd`).
+- **A lantern post or a boss's lair opens only when he stops on it and no shadow is after him.** Until now the travel map popped up in the middle of a fight whenever he ran past a post, and seven of the twelve
+  posts stand near a camp. If he stops there while he is hunted, a short note tells him why nothing opens (`_opens` in `game/scripts/levels/region.gd`).
+- The camps pay as much as before (all 21 measured with the plain computer player, old map against new).
+- To see it: **Maps** tab (tick "Walls and exits" to see in red what stops him), or `/play/`: the game starts on the market place.
+
+## What page 69 brought
 
 Your words: "The scale of the houses and the NPCs are not making any sense, the houses are too small". They were: a house was three times as high as a person, and a door
 came up to the shoulders.
@@ -38,7 +54,6 @@ came up to the shoulders.
 - **After page 69, in the game only: shadows find their way round a house, a den or a bush.** They walked straight at Lio and trod on the spot for good when something stood between. Now they feel along
   the wall for the shorter side and come round (`_past`, `_shorter` in `game/scripts/actors/foe.gd`), and in a camp they step aside for each other instead of blocking each other. The camps are as hard and
   pay as much as before (measured with the plain computer player).
-- To see it: **Maps** tab, or `/play/`: the game starts on the market place.
 
 ## What page 68 brought
 
@@ -149,7 +164,7 @@ color of our grassland. I prefer the reference color, but not that exact color",
 
 ## Next
 
-1. Your verdict on pages 68 and 69, and what it asks for.
+1. Your verdict on page 70, and what it asks for.
 2. The other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
    at Night, Heart of Night (without the skulls that stand there now).
 3. Then something to spend the gold on, and gear that drops (`docs/systems/drops.md`).
@@ -159,7 +174,7 @@ How: `art/src/maps/` (see `art/README.md`), `page/js/region.js`, `game/scripts/l
 
 ## Waiting for you
 
-- A verdict on the houses (page 69) and on the paths, the statue, the town without its wall and the repaired camps (page 68). Of page 67 you named only these three; the camps and the farming, the grass, the water and the colour of the land, and the
+- A verdict on the open camps and the hitboxes (page 70), on the houses (page 69) and on the paths, the statue, the town without its wall and the repaired camps (page 68). Of page 67 you named only the paths, the statue and the wall; the camps and the farming, the grass, the water and the colour of the land, and the
   waterfall, the lights and the woods of page 66 have no word of yours yet. When Wickhaven is right, the other regions get the same: towns that wind, life, shadows, soft
   lights, open woods, grass, real camps. First the game file has to be split
   by region (GitHub takes no file over 100 MB; it has 56 MB with one map, and each map is about 9 MB).

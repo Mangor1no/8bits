@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 
 from maps.ground import ROCK as CLIFF
-from maps.kit import rgb, trim
+from maps.kit import makers, rgb, trim
 
 LEAF = ['#12343a', '#1c4a44', '#2b6046', '#427648', '#64904e', '#93b05e', '#c2cc80']          # the broad trees and the bushes
 DEEP = ['#0e2c36', '#154040', '#20544a', '#306a52', '#4a845e', '#76a674', '#aac898']          # firs, and all that grows in shade
@@ -298,6 +298,11 @@ def boulder(seed, w=34, h=28, ramp=None, grass=True, wet=False):
     return trim(Image.fromarray(a, 'RGBA').copy())
 
 
+def stone(seed, w=28, h=23, **k):
+    """A small rock. Drawn as a big one is, but one steps over it (kit.HITBOX)."""
+    return boulder(seed, w, h, **k)
+
+
 def tuft_on(a, x, y, G, rng):
     """Blades of grass out of a joint."""
     h, w = a.shape[:2]
@@ -400,3 +405,6 @@ def reeds(seed):
         elif 0 <= x < w and y > 0 and not a[y - 1, x, 3]:
             a[y - 1, x] = (*G[0], 255)
     return trim(Image.fromarray(a, 'RGBA').copy())
+
+
+makers(globals(), broad='tree', slim='tree', fir='tree', shrub='bush')

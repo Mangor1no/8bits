@@ -503,8 +503,10 @@ func region() -> void:
 	hero.touch_move = Vector2.ZERO
 	check(whole_ and hero.position.x < 1200.0, "he walks west, and the ground is always there (%d px)" % (1520 - hero.position.x))
 	# the houses, the water and the rocks stop him
-	check(not g.shut(Vector2(3010, 1740)) and g.shut(Vector2(3010, 1480)) and d["walls"].size() > 300 and d["walls"].size() < 1200, "the way is free, and %d outlines stop him elsewhere" % d["walls"].size())
+	check(not g.shut(Vector2(3010, 1740)) and g.shut(Vector2(3010, 1480)) and d["walls"].size() > 200 and d["walls"].size() < 600, "the way is free, and %d outlines stop him elsewhere" % d["walls"].size())
 	await edges(g)
+	await room_to_run(g)
+	await posts(g)
 	await town_life(g)
 	# by day the gate is open, at night it is shut
 	check(not g.gates[0][0].visible and g.gates[0][1].disabled, "by day the gate stands open")
@@ -670,6 +672,91 @@ func edges(g: Region) -> void:
 	for a in posts:
 		a.monitoring = true
 	check(tried >= 4 and slid == tried, "and where an edge is slanted he slides along it (%d of %d) %s" % [slid, tried, stays])
+
+
+func room_to_run(g: Region) -> void:
+	## Camps are open on every side, nothing loose stops him (the type of a thing decides that: art/src/maps/kit.py, HITBOX), and round a tree he runs without losing his pace.
+	var out := []
+	for c: Dictionary in g.grounds:
+		out.append(range(24).filter(func(i): return range(1, 27).all(func(k): return not g.shut(c["at"] + Vector2.from_angle(i * TAU / 24.0) * Vector2(1.0, 0.68) * c["r"] * k * 0.05))).size() / 24.0)
+	var mean: float = out.reduce(func(a, b): return a + b) / out.size()
+	check(out.min() >= 0.16 and mean > 0.5, "straight out of a camp's middle he gets on %d %% of all ways, on %d %% at the least" % [mean * 100.0, out.min() * 100.0])
+	var poles := []
+	for m in g.life.moving:
+		if m.kind.begins_with("washing") or m.kind == "bunting":
+			var half := 71.0 if m.kind == "bunting" else 46.0
+			poles += [m.position + Vector2(-half, -2), m.position + Vector2(half, -2)]
+	check(poles.size() > 16 and poles.filter(g.shut).size() <= 2, "the poles of washing lines and flags are in nobody's way (%d)" % poles.size())
+	var held := []
+	var trunks := 0
+	for o in g.outlines:
+		var at: Vector2 = o[0].get_center()
+		if trunks >= 5 or o[0].size.x > 24.0 or o[0].size.y > 14.0 or o[0].size.x < 14.0 or g.grounds.any(func(c): return c["at"].distance_to(at) < c["r"] + 260.0) \
+				or range(-60, 61, 6).any(func(x): return [-24, 24].any(func(y): return g.shut(at + Vector2(x, y))) or absi(x) > 14 and g.shut(at + Vector2(x, 0))):
+			continue
+		trunks += 1
+		hero.position = at + Vector2(-50, trunks - 3)
+		hero.touch_move = Vector2.ZERO
+		await frames(12)
+		hero.touch_move = Vector2.RIGHT
+		var took := 0
+		while hero.position.x < at.x + 40.0 and took < 240:
+			await frames(1)
+			took += 1
+		if took > 100:                                                                   # (71 ticks if nothing stood there)
+			held.append([at.round(), took])
+	hero.touch_move = Vector2.ZERO
+	check(trunks == 5 and held.is_empty(), "he runs round a tree in his way and isn't held up (%d) %s" % [trunks, held])
+
+
+func posts(g: Region) -> void:
+	## A lantern post opens the map for one who stops at it: not for whoever runs past, and not in a fight.
+	var camp: Dictionary = g.grounds.filter(func(c): return c["name"] == "The Old Quarry")[0]
+	var at: Vector2 = g.circles.map(func(c): return c[0]).reduce(func(a, b): return a if a.distance_to(camp["at"]) < b.distance_to(camp["at"]) else b)
+	for f in camp["foes"]:                                                              # nobody there yet
+		if f != null and is_instance_valid(f):
+			f.queue_free()
+	camp["foes"].fill(null)
+	camp["back"].fill(Game.now() + 60000)
+	hero.position = at + Vector2(-40, 0)
+	hero.touch_move = Vector2.ZERO
+	await frames(12)
+	hero.touch_move = Vector2.RIGHT
+	var opened := false
+	for i in 60:
+		await frames(1)
+		opened = opened or get_tree().paused
+	hero.touch_move = Vector2.ZERO
+	check(not opened and hero.position.x > at.x + 30.0, "he runs past a lantern post, and no map stops him")
+	var f := Foe.of("gloomling")
+	f.position = at + Vector2(70, 0)
+	g.world.add_child(f)
+	f.round_foot()
+	f.home = f.position
+	f.heart = camp["at"]
+	f.leash = 900.0
+	camp["foes"][0] = f
+	await until(func(): return g.hunters > 0, 200)
+	hero.safe_until = Game.now() + 60000
+	var told: int = g.hud.told.size()
+	hero.position = at
+	await frames(40)
+	check(g.hunters > 0 and not get_tree().paused and g.hud.told.size() == told + 1, "nor does he get one while a shadow is after him, and he is told so (%d)" % g.hunters)
+	f.queue_free()
+	camp["foes"][0] = null
+	hero.position = at + Vector2(40, 0)
+	await frames(12)
+	check(not get_tree().paused, "(there it is gone)")
+	hero.position = at
+	await until(func(): return get_tree().paused, 60)
+	var maps: Array = get_tree().root.get_children().filter(func(n): return n is RegionMap)
+	check(maps.size() == 1 and maps[0].at_post, "where he stops with nobody after him, the post opens the map")
+	if maps.size() == 1:
+		maps[0].do("close")
+	await frames(40)
+	check(not get_tree().paused, "and once it is shut it stays shut")
+	camp["back"].fill(0)
+	hero.safe_until = 0
 
 
 func perches(g: Region) -> void:

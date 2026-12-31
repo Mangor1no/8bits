@@ -25,6 +25,7 @@ const NEAR := 460.0                                    # px round a hunting grou
 const FAR := 900.0                                     # and from here they are not
 const LAMPS := 48                                      # as many as shaders/hour.gdshader has room for
 const NIGHTLY := 1.5                                   # so much more a shadow leaves at night
+const STOPS := 150                                     # ms he stands at a lantern post or on a lair before it opens
 
 static var went := 0.0                                 # s of the days gone by, over all huge maps
 static var asked := ""                                 # a weather asked for (tests, pictures)
@@ -62,6 +63,8 @@ var gates := []                                        # [Sprite2D, shape, when]
 var first := true
 var here := ""
 var camp := {}                                         # the one of `grounds` that he stands in
+var hunters := 0                                       # so many shadows are after him
+var circles := []                                      # lantern posts and lairs: [where, how wide, what happens there, since when he has stood in it (-1: that is done, he has to leave it first)]
 var free_at := Vector2.ZERO                            # where he last stood free
 
 
@@ -315,15 +318,26 @@ func _places() -> void:
 
 
 func _step_in(at: Vector2, r: float, then: Callable) -> void:
-	var a := Area2D.new()
-	var s := CollisionShape2D.new()
-	s.shape = CircleShape2D.new()
-	s.shape.radius = r
-	s.position = at
-	a.add_child(s)
-	a.collision_mask = Actor.LIO
-	add_child(a)
-	a.body_entered.connect(func(body): if body is Hero and not body.dead: then.call())
+	circles.append([at, r + 5.0, then, 0])
+
+
+func _opens() -> void:
+	## A lantern post and a lair open for one who stops there: not for whoever runs past, nor while shadows are after him. In a fight one dodges over such a place.
+	for c in circles:
+		if hero.dead or hero.position.distance_to(c[0]) > c[1]:
+			c[3] = 0
+		elif c[3] < 0:
+			continue
+		elif hero.velocity.length() > 20.0 or not hero.swing.is_empty():
+			c[3] = 0
+		elif c[3] == 0:
+			c[3] = Game.now()
+		elif Game.now() - c[3] > STOPS:
+			c[3] = -1
+			if hunters > 0:
+				hud.tell("Not while shadows are after you", Color8(0xFF, 0xB0, 0x90), "")
+			else:
+				c[2].call()
 
 
 func _down(boss: String, at: Vector2) -> void:
@@ -500,6 +514,7 @@ func _hunt() -> void:
 	var nearest := INF
 	var sight := (60.0 if weather == "fog" else 96.0) * (0.6 if meadow.hides(p) else 1.0)          # in the tall grass they see him late,
 	camp = {}
+	hunters = 0
 	for g in grounds:
 		var far: float = p.distance_to(g["at"])
 		var inside: bool = ((p - g["at"]) / Vector2(1, 0.68)).length() < g["r"] + 60.0
@@ -553,6 +568,7 @@ func _hunt() -> void:
 				if f.hunts():
 					hunt += 1
 					packs[f.duty.get("den", -1)] = true
+		hunters += hunt
 		if hunt > 0:
 			g["stir"] = t
 		elif g["fell"] > 0 and t > g["stir"] + FORGETS:
@@ -589,6 +605,7 @@ func _wake(g: Dictionary, i: int, spot: Vector2, at: Vector2, again: bool) -> Fo
 	f.leash = g["r"] + 130.0
 	f.heart = g["at"]
 	f.comes = again and at != spot
+	f.calm = Game.now()                                # (it hasn't seen him yet)
 	if i < g["doing"].size():
 		f.duty = g["doing"][i]
 	world.add_child(f)
@@ -717,6 +734,7 @@ func _physics_process(dt: float) -> void:
 	_stream()
 	_day(false, dt)
 	_hunt()
+	_opens()
 	if not shut(hero.position):
 		free_at = hero.position
 	elif free_at.distance_to(hero.position) < 60.0:                                         # whatever pushed him into something: out again

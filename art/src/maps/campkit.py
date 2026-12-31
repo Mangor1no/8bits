@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 
 from maps import flora as F
-from maps.kit import RED, ramped, rgb, trim, vendor
+from maps.kit import RED, makers, ramped, rgb, trim, vendor
 from maps.life import LINE, WOOD, Pad, grid
 
 BARK = F.BARK
@@ -106,30 +106,6 @@ def rag(p, x, y, wide, high, seed=0, dark=0):
             k = 3 if fold > 0.35 else 2 if fold > -0.5 else 1
             p.dot(x + i, y + j, NIGHT[max(0, k - dark - (1 if j > end - 3 else 0) + (1 if j == 0 else 0))])
 
-
-
-def gate(wide=58, seed=0):
-    """Two trunks, a beam over them, rags and stolen lanterns: one walks through under it."""
-    p = Pad(wide + 14, 66)
-    for x in (3, wide + 3):
-        trunk(p, x, 64, 58, 8, seed + x)
-    for i in range(wide + 14):
-        y = 12 + int(2.2 * math.sin(i / (wide + 14) * math.pi))
-        for w, c in enumerate((BARK[4], BARK[3], BARK[3], BARK[2], BARK[1])):
-            p.dot(i, y + w, c)
-    p.box(4, 9, 11, 21, BARK[3])
-    for x in (2, wide + 2):
-        for j in range(0, 10, 3):
-            p.box(x, 11 + j, x + 10, 12 + j, '#d8b478')
-    rag(p, 14, 18, 13, 17, seed)
-    rag(p, wide - 12, 19, 12, 14, seed + 3)
-    im = ink(p.im)
-    q = Pad(im.width, im.height)
-    q.im.alpha_composite(im)
-    for i, x in enumerate((im.width // 2 - 11, im.width // 2 + 3)):
-        q.box(x + 3, 19, x + 5, 23 + i * 3, LINE)
-        lantern(q, x, 22 + i * 3, i == seed % 2)
-    return q.im
 
 
 def post(seed=0, light=True):
@@ -953,3 +929,6 @@ def ink_all(im, c=LINE):
 
 SHEETS = {'gloomfire': (fire, 90), 'campfire': (lambda: fire(8, True), 90), 'banner-night': (banner, 130), 'crow-fly': (lambda: [grid(g, CROW) for g in (CROWFLY[0], CROWFLY[1], CROWFLY[2], CROWFLY[1])], 120),
           'crow': (lambda: [grid(CROWS[i], CROW) for i in (0, 0, 1, 0, 1, 1)], 420)}
+
+
+makers(globals(), roost='tree', fire='gloomfire')

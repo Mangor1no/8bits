@@ -45,10 +45,11 @@ grass, earth, cobbles, cliffs, stairs and banks, once in summer's colours and on
 `pieces.py` cuts and recolours what comes from the packs, and builds the great gate, bridges as deep as the way over them, piers and the statue's stone; `aldric.py` draws the statue itself
 (with the pen, `lib/pen.py`); `kit.py` holds the land and bakes it into `sprites/overworld/<id>.json` and
 `sprites/overworld/<id>/`: ground, snow, shadows, lit windows, puddles and the water's depth in pieces of 1024 x 960, all things on one sheet.
-`campkit.py` draws what the Night's camps are made of (banners, tents, palisades, violet fires, totems, tubs, baskets, nests, dens of straw and thorns), all from the same slant from above, and `camps.py` lays out
+`campkit.py` draws what the Night's camps are made of (banners, tents, violet fires, totems, tubs, baskets, nests, dens of straw and thorns), all from the same slant from above, and `camps.py` lays out
 each camp as a scene of its own and says what everybody does there; its shadows come out of its *dens* (`Camp.den`, and `more` finds room for the rest of them), `clutter` strews what stands about; `Land.trod` are the lanes that feet have trodden. `grass.py` draws the tall grass and says where it stands.
 The bake stops if a camp, a chest, a lantern post, a front door or a way out can't be reached on foot, or if a chest or a post can be seen from nowhere.
-`Land.stops` is one mask of all that stops one: water, rock faces, the foot of each thing (`block` in `put`; what is no broader than 12 px stops nobody), and every gap that is too narrow to walk through. It goes
+`Land.stops` is one mask of all that stops one: water, rock faces, the foot of each thing whose type is in the table `HITBOX` in `kit.py` (a picture's type is the name of the function that drew it, `makers`, or what
+`named` calls it), and every gap that is too narrow to walk through. It goes
 into the json as closed outlines (`walls`; a ring inside another one is a hole). `Land.shown` holds what has to stay in sight: nothing is planted before it. `Land.pour` pours a puddle: those of a kind that touch
 are one shape with one edge (`Land.liquids`, painted by `_liquids` in `ground.py`). `src/builders/crow_sits.py` draws how a crow sits and sleeps (rows 32 to 47 of its sheet).
 `cascade.py` draws a waterfall as a loop of 24 pictures (strands, foam that drifts, puffs, drops), cut to the shape that the river has on

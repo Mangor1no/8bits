@@ -8,7 +8,7 @@ import math
 import numpy as np
 from PIL import Image
 
-from maps.kit import out, ramped, rgb, trim, vendor
+from maps.kit import makers, out, ramped, rgb, trim, vendor
 
 LINE = '#33222e'
 
@@ -484,3 +484,6 @@ def hay(seed=0, wide=36):
     near = np.roll(s, 1, 0) | np.roll(s, -1, 0) | np.roll(s, 1, 1) | np.roll(s, -1, 1)
     a[near & ~s] = (*rgb('#43281f'), 255)
     return trim(Image.fromarray(a, 'RGBA').copy())
+
+
+makers(globals())

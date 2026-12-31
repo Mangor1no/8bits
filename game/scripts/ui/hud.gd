@@ -29,7 +29,7 @@ var title := ""
 var title_at := 0
 var region: Region                                     # on a huge map: gold, level, the small map
 var rang := -10000                                     # a coin has just come in
-var told := []                                         # [text, colour, ms]: what he has just found
+var told := []                                         # [text, colour, ms]: what he has just found, or has to know
 var boss: Boss
 var boss_trail := 1.0
 var boss_from := 1.0
@@ -138,8 +138,8 @@ func map_button() -> Rect2:
 	return Rect2(room().end.x - 94, 24, 88, 50)
 
 
-func tell(text: String, colour: Color) -> void:
-	told.append([text, colour, Game.now()])
+func tell(text: String, colour: Color, sign_ := "+ ") -> void:
+	told.append([sign_ + text, colour, Game.now()])
 
 
 func _farm(at: Vector2, all: Rect2) -> void:
@@ -154,7 +154,7 @@ func _farm(at: Vector2, all: Rect2) -> void:
 	FX.draw_text(view, str(p.gold), at + Vector2(13, 20), Color.WHITE if Game.now() - rang < 90 else Color8(0xFF, 0xD2, 0x7A))
 	told = told.filter(func(x): return Game.now() - x[2] < 2600)
 	for i in mini(4, told.size()):
-		FX.draw_text(view, "+ " + told[told.size() - 1 - i][0], at + Vector2(0, 36 + i * 15), told[told.size() - 1 - i][1])
+		FX.draw_text(view, told[told.size() - 1 - i][0], at + Vector2(0, 36 + i * 15), told[told.size() - 1 - i][1])
 	var m := map_button()
 	var pic := region.small
 	var me := (region.hero.global_position / 16.0).round()

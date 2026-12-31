@@ -111,16 +111,23 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
     minute at 1 and 2, two to four at 3 to 5, four to nine at 6 to 12, and 23 in the last camp; something to hit is nearly always within 110 px. He uses neither potions nor Light Arts: the
     Fallen Chapel and the High Stones he barely stands for two minutes, the Last Clearing for one.
 - **Each ground is a place of its own**, by who lives there: a goose herder's meadow turned into a counting house for stolen eggs, a sawmill
-  behind a palisade, a chapel whose graves stand open, burrows round a mud hole, a ring of mushrooms, drowned graves with drums, a fort of logs. Its shadows have
+  with its stacks of wood, a chapel whose graves stand open, burrows round a mud hole, a ring of mushrooms, drowned graves with drums, a field with straw piled as high as huts. Its shadows have
   something to do there: some stand guard at the ways in, some sit at the fire, sleep (a "Zz" over them; they notice Lio late), walk their round, or wander before their den.
   Crows sit in nests, on branches and on sacks, out of a sword's reach, until somebody comes near; then they are down and round his ears. What flies passes over what stands.
   Violet is theirs (fires, banners, rags, candles), warm light is what they stole. They have no sign of their own on the ground or on poles.
-- **What stops Lio is big, clear and leads somewhere.** Nothing has a hitbox of a few pixels: posts, lamps, candles and washing stop nobody; a bush, a stone, a den or a house stops him all across.
-  Where two things stand so close that he could only squeeze through (under 46 px side by side, 32 one behind the other; among trees 70 and 50) the gap is shut, so a group of trees is one
-  obstacle, and bushes in its gaps show it. These are outlines, not boxes (`Land.stops`, `rings` in `art/src/maps/kit.py`): he slides along them and catches on no corner.
-  - *Woods* stand in groups along the ways, which lead between them like halls; behind them the land is open. Nothing that stops one stands alone in the open.
-  - *In a camp* the middle is free, for that is where one fights. What stops one stands along the rim, in runs with gaps of 90 px and more, and leads from the way in past the dens to what
-    there is to win.
+- **The type of a thing decides whether it stops Lio, never its size** (the user: "Don't limit them by pixel, limit them by the type of props"). One table says so, `HITBOX` in `art/src/maps/kit.py`:
+  - *It stops him*: water, rock faces, houses, walls, fences, wells, market stalls, the fountain, the statue; trees, bushes (the small upright shrubs too), rocks as high as a man, standing stones, ruins; and the big things in a camp
+    (tents, huts of straw, stacks of bales or wood, thorn dens, tombs, wagon, boat, towers).
+  - *It doesn't*: small rocks, the poles of washing lines and flags, posts, lamps, signs, baskets, sacks, crates, barrels, carts, benches, tables, logs, stumps, gravestones, stakes, fires, burrows. He runs
+    through them. The bake stops if a thing has no type.
+  - Where two things that stop him stand so close that he could only squeeze through (under 46 px side by side, 32 one behind the other; among trees 70 and 50) the gap is shut, so a group of trees is one
+    obstacle, and bushes in its gaps show it. These are outlines, not boxes (`Land.stops`, `rings`).
+  - *He never sticks to an edge* (`Hero._glide`): along a slanted one he keeps his full pace, and round a trunk or a corner that he runs into he steps aside by himself.
+- **A camp is never shut in** (the user: "don't enclose the mob camps, it's hard for player to juke around the mobs"). No palisade, no hedge, no ring of stones or bales goes round it, and no wood grows at
+  its rim: he runs in and out on every side. Trodden earth and the tall grass show where it is. Four to eight big things stand far apart at the rim, to run round; the middle is free. A test runs
+  straight out of the middle of each camp in 24 directions.
+- **Woods** stand in groups with open land between them, wide enough to shake off whoever comes after him. A bush or a shrub grows where a wood is closed anyway, at a wall or behind a burrow, never alone in the open. A field is fenced on
+  two sides, so that he can run across it.
 - **Puddles that touch are one**, with one edge, and each has a reason: suds that run from the tubs to the brook, mud where boars lie, ooze where slimes well up, water among the drowned graves.
 - **Nothing lies about without a purpose.** A lantern stands or hangs where somebody needs its light or where it leads the way; none lies on the ground.
 - **Everything is seen from the same slant from above**: one looks into baskets and tubs and onto tables, woodpiles and chests, and each stands on its own shadow. Nothing that one has to find (a chest,
@@ -138,6 +145,7 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
   it, and what falls into it or drifts on it (rings, many more in rain; strokes that go with the stream). Reeds stand in the shallows, lilies in still bays.
 - **The land is a muted olive**, never a bright green, and everything that grows is tuned to it: the brightest colours are for light, fire and danger.
 - **The days go by** while he is out: 4 minutes of day, 3 of afternoon, 4 of night. At a lantern post he can rest until the next one.
+- **A lantern post and a boss's lair open for whoever stops there**, never for one who runs past and never while shadows are after him: a fight goes over such places too.
 - **Chests** fill up again every morning.
 - **The great gate of Wickhaven**, in the south, stands open by day and in the afternoon and is shut at night, when Sal talks through her
   window. Where the road from west to east comes in and goes out there is no gate, only two stone piers with lanterns and a guard, so the way out to the hunting

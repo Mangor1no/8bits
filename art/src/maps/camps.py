@@ -1,6 +1,6 @@
 """The camps of the shadows round Wickhaven: every hunting ground is a place where somebody lives, and shows who. What is burnt violet is theirs; what is warm they
-stole. A ring of something (trunks, brambles, hay, stones) shuts each of them in and is open where a lane comes. What stops one stands along that ring, in runs with wide gaps
-between them, and leads from the way in past the dens to what there is to win; the middle, where one fights, stays free but for the one thing the place is about."""
+stole. Nothing shuts a camp in (the user: "don't enclose the mob camps, it's hard for player to juke around the mobs"): one runs in and out on every side. Trodden earth shows where it is. A few big
+things stand at its rim, far apart, to run round: tents, huts of straw, trees, a stack of bales. All else that lies about there stops nobody (kit.HITBOX), and the middle, where one fights, is free."""
 import math
 
 import numpy as np
@@ -11,10 +11,10 @@ from maps import flora as F
 from maps import houses as Q
 from maps import life
 from maps import pieces as P
-from maps.kit import trim, vendor
+from maps.kit import named, trim, vendor
 
-THORNS = [F.bush(i, C.THORN, b) for i, b in ((21, 1.0), (22, 0.86), (23, 0.74))] + [F.shrub(24, C.THORN)]
-BRIARS = [F.bush(i, C.BRIAR, b) for i, b in ((25, 1.0), (26, 0.88), (27, 0.76))] + [F.shrub(28, C.BRIAR)]
+THORNS = [F.bush(i, C.THORN, b) for i, b in ((21, 1.0), (22, 0.86), (23, 0.74))]
+BRIARS = [F.bush(i, C.BRIAR, b) for i, b in ((25, 1.0), (26, 0.88), (27, 0.76))]
 GLOOM = '#a878ff'                                                                   # the light of their fires
 
 
@@ -65,55 +65,39 @@ class Camp:
         b = np.s_[max(0, int(y) - room):int(y) + room, max(0, int(x) - room):int(x) + room]
         return bool((self.L.water[b] | self.L.face[b] | self.L.solid[b] | self.L.soil[b] | self.way[b]).any())
 
-    def rim(self, pitch, q=1.0, seed=0):
-        """Points along its rim, `pitch` px apart, that no way crosses, in runs."""
-        runs, run, a = [], [], 0.0
-        while a < 360:
-            k = q * (1 + 0.05 * math.sin(math.radians(a * 3 + seed * 50 + self.x)) + 0.04 * math.sin(math.radians(a * 5 + self.y)))
-            x, y = self.p(a, k)
-            if self.open(x, y):
-                if run:
-                    runs.append(run)
+    def wall(self, a0, a1, q=1.0):
+        """A wall of trunks behind it, from one angle to the other. (Never round it: one has to be able to run out of a camp on every side.)"""
+        run, a = [], a0
+        while a < a1:
+            x, y = self.p(a, q * (1 + 0.05 * math.sin(math.radians(a * 3 + self.x)) + 0.04 * math.sin(math.radians(a * 5 + self.y))))
+            here = self.open(x, y)
+            if run and (here or abs(y - run[0][1]) > 11 or len(run) == 7):
+                if len(run) > 1:
+                    self._logs(run)
                 run = []
-            else:
-                run.append((x, y, a))
-            a += math.degrees(pitch / math.hypot(self.rx * math.sin(math.radians(a)), self.ry * math.cos(math.radians(a))) / k)
-        return runs + ([run] if run else [])
-
-    def palisade(self, q=1.0):
-        for run in self.rim(6, q):
-            group = []
-            for i, (x, y, a) in enumerate(run):
-                if group and (abs(y - group[0][1]) > 11 or len(group) == 7):
-                    self._logs(group)
-                    group = []
-                group.append((x, y))
-            if len(group) > 1:
-                self._logs(group)
+            if not here:
+                run.append((x, y))
+            a += math.degrees(6 / math.hypot(self.rx * math.sin(math.radians(a)), self.ry * math.cos(math.radians(a))) / q)
+        if len(run) > 1:
+            self._logs(run)
 
     def _logs(self, pts):
         im, x, base = C.palisade(pts, int(pts[0][0] + pts[0][1]))
         ys = [y for _, y in pts]
-        self.L.put(im, x, base, (im.width, int(max(ys) - min(ys)) + 7), form='flat')
+        self.L.put(im, x, base, (im.width, int(max(ys) - min(ys)) + 7), form='flat', what='wall')
 
-    def hedge(self, kinds, q=1.0, pitch=26):
-        for run in self.rim(pitch, q, 1):
-            for i, (x, y, a) in enumerate(run):
-                im = kinds[int(self.rng.integers(len(kinds)))]
-                x, y = x + self.rng.integers(-3, 4), y + self.rng.integers(-3, 4)
-                if not self.L.hides(im, x, y):
-                    self.L.put(im, x, y, (max(16, int(im.width * 0.86)), 14))
+    def stack(self, a, q, n=3):
+        """Straw bales piled up two high, as big as a hut."""
+        x, y = self.p(a, q)
+        for i in range(2 * n - 1):                                                  # the lower row, and one on every joint
+            up = i >= n
+            self.L.put(life.hay(i + int(a)), x + (i % n - (n - 1 - up) / 2) * 37, y + up, None, high=17 * up, sun=not up, form=14)
+        self.L.footing('haystack', x, y, n * 37 - 2, 18)
 
-    def line(self, make, q=1.0, pitch=34, arc=None, form='round'):
-        """Something every `pitch` px along the rim: make(i, angle) gives the picture. `arc`: so many side by side, then a gap as wide as so many."""
-        i = 0
-        for run in self.rim(pitch, q, 2):
-            for n, (x, y, a) in enumerate(run):
-                if not arc or n % sum(arc) < arc[0]:
-                    im = trim(make(i, a))
-                    if not self.L.hides(im, x, y):
-                        self.L.put(im, x, y, (int(im.width * 0.86), 12), form=form)
-                    i += 1
+    def cover(self, kinds):
+        """A bush behind every burrow."""
+        for i, (x, y) in enumerate(self.dens):
+            self.L.put(kinds[i % len(kinds)], x + (12, -10)[i % 2], y - 28, (34, 14))
 
     def flank(self, make, apart=36):
         """One on each side of every way in."""
@@ -137,18 +121,12 @@ class Camp:
                 run = []
         return got
 
-    def doors(self, arch=True, wide=60):
-        """At each way in an arch if it leads up or down the picture, or else a post on both its sides."""
+    def doors(self):
+        """At each way in a post, with a stolen lantern on it."""
         for i, (x, y, a) in enumerate(self.gates()):
-            up = abs(math.sin(math.radians(a))) > 0.55
-            if arch and up:
-                self.L.put(C.gate(wide, i), x, y, None, form='flat')
-                self.L.blocks += [[int(x - wide / 2 - 5), int(y - 6), 10, 6], [int(x + wide / 2 - 5), int(y - 6), 10, 6]]
-                self.L.lamp(x + 7, y - 4, 54, '#ffc070', 34, 0.5)
-            else:
-                dx, dy = (28, 0) if up else (0, -20)                              # one post by the way, with a stolen lantern on it
-                self.L.put(C.post(i * 2 + 1, True), x + dx, y + dy, (8, 5), lit=C.warm)
-                self.L.lamp(x + dx + 7, y + dy, 46, '#ffc070', 30, 0.45)
+            dx, dy = (28, 0) if abs(math.sin(math.radians(a))) > 0.55 else (0, -20)
+            self.L.put(C.post(i * 2 + 1, True), x + dx, y + dy, (8, 5), lit=C.warm)
+            self.L.lamp(x + dx + 7, y + dy, 46, '#ffc070', 30, 0.45)
 
     def fire(self, a=0, q=0, reach=122):
         """The Night's fire, with its light and a bare place round it."""
@@ -180,12 +158,13 @@ class Camp:
         self.L.shown.append((x, y + 2, 44, 34 if block else 12))                    # nothing may stand before it
 
     def clear_of(self, x, y, room):
-        """Is there nothing within `room` px that one runs into, no way, no water, and nothing that stands before it?"""
+        """Is there nothing within `room` px that stops one, nothing loose either right there, no way, no water, and nothing that stands before it?"""
         for p in self.old + self.L.props[self.first:]:
             (px, py), im = p['pos'], p['im']
             if p['base'] > y and px - 22 < x < px + im.width + 22 and py < y + 10:
                 return False
-        return not self.open(x, y, int(room * 0.7)) and all(max(a - x, x - a - w, 0) ** 2 + max(b - y, y - b - h, 0) ** 2 * 2 > room ** 2 for a, b, w, h in self.L.blocks + self.L.thin if abs(a - x) < 160 and abs(b - y) < 120)
+        free = lambda feet, room: all(max(a - x, x - a - w, 0) ** 2 + max(b - y, y - b - h, 0) ** 2 * 2 > room ** 2 for a, b, w, h in feet if abs(a - x) < 200 and abs(b - y) < 140)
+        return not self.open(x, y, 21) and free(self.L.blocks, room) and free(self.L.thin, 30)
 
     def hidden(self, x, y, wide=18, high=24, foot=None):
         """How much of a figure whose feet are at (x, y) is hidden by what stands before it: 0 to 1. `foot`: it is drawn as if it stood there."""
@@ -230,13 +209,13 @@ class Camp:
         """The rest of its dens, where there is room along the rim, as far from each other and from the ways in as can be."""
         ways = [(x, y) for x, y, _ in self.gates()]
         for i in range(max(4, self.r // 46) - len(self.dens)):
-            best = (0, 0, 0)
-            for q in (0.88, 0.80, 0.94, 0.72, 0.64):                                # (further in only where the rim is full)
-                if q == 0.72 and best[0] >= 70:
+            best, half = (0, 0, 0), WIDE.get(kinds[i % len(kinds)], 20) / 2
+            for q, half in [(q, w) for w in (half, 0) for q in (0.88, 0.80, 0.94, 0.72, 0.64)]:         # (further in, or closer to something else, only where the rim is full)
+                if q in (0.72, 0.88) and best[0] >= 70:
                     break
                 for a in range(0, 360, 8):
                     x, y = self.p(a, q)
-                    if math.hypot((x - self.x) / self.rx, (y - self.y) / self.ry) < 0.6 or not self.clear_of(x, y - 6, 30):
+                    if math.hypot((x - self.x) / self.rx, (y - self.y) / self.ry) < 0.6 or not self.clear_of(x, y - 6, 34 + half):
                         continue
                     if kinds[i % len(kinds)] == 'roost' and any(abs(p['pos'][0] + p['im'].width / 2 - x) < 48 + p['im'].width / 2 and y - 84 < p['base'] < y for p in self.L.props[self.first:]):
                         continue                                                    # (its crown would hide what is behind it)
@@ -279,25 +258,23 @@ class Camp:
         self.L.spread(self.x, self.y, self.rx * q, self.ry * q, of)
 
 
-ruin = lambda n: vendor('ruins', 'PNG', 'Assets', n + '.png')
-wood = lambda n: P.muted(vendor('forest-objects', 'PNG', 'Assets_no_shadow', n + '.png'))
-crates, barrel, cart, coal = P.GLASS(69, 163, 103, 202), P.GLASS(304, 173, 320, 197), P.GLASS(117, 163, 150, 195), P.GLASS(231, 173, 250, 197)
-scare = P.HOME(4, 547, 56, 603)
+wood = lambda n: named('mushroom', P.muted(vendor('forest-objects', 'PNG', 'Assets_no_shadow', n + '.png')))
+crates, barrel, cart, coal, scare, GRAVES = P.CRATES, P.BARREL, P.CART, P.COAL, P.SCARE, P.GRAVES
 LOGS = [C.log(i) for i in range(3)]
-GRAVES = [trim(P.CHAPEL(*b)) for b in ((199, 164, 216, 186), (231, 164, 248, 185), (169, 165, 184, 186), (199, 228, 216, 250), (167, 228, 183, 250))]
 
 
 DEN = {'burrow': lambda i: (C.burrow(i), (42, 16), 8), 'tent': lambda i: (C.tent(1 + i % 4), (50, 18), 16), 'roost': lambda i: (C.roost(3 + i % 5 * 3), (20, 10), 'round'),
        'tomb': lambda i: (C.tomb(i), (40, 20), 'flat'), 'thorns': lambda i: (C.thorns(i % 4), (92, 16), 18), 'straw': lambda i: (C.straw(i), (92, 18), 16)}     # (and ooze, that slimes well up from)
+WIDE = {'thorns': 92, 'straw': 92, 'ooze': 70, 'tent': 50, 'burrow': 42, 'tomb': 40}        # px
 # what other dens a camp has, and what stands about in it
 FARM = [C.sacks, C.basket, crates, barrel]
-WILD = [lambda i: LOGS[i % 3], lambda i: F.stump(40 + i % 6), lambda i: F.boulder(150 + i % 8, 26, 22)]
-WAR = [C.rack, crates, barrel, C.woodpile, lambda i: C.stake(i), C.sacks]
-OLD = [lambda i: GRAVES[i % 5], lambda i: F.boulder(150 + i % 8, 26, 22), lambda i: ruin(f'Blue-gray_ruins{3 + i % 3}')]
+WILD = [lambda i: LOGS[i % 3], lambda i: F.stump(40 + i % 6), lambda i: F.stone(150 + i % 8, 26, 22)]
+WAR = [C.rack, crates, barrel, lambda i: C.stake(i), C.sacks]
+OLD = [lambda i: GRAVES[i % 5], lambda i: F.stone(150 + i % 8, 26, 22)]
 HAVE = {'The Goose Meadow': (['straw', 'ooze', 'burrow'], FARM), 'The Orchard': (['roost', 'straw', 'roost', 'burrow'], [C.basket, crates, C.sacks]), 'The Washing Stones': (['ooze', 'burrow'], [C.tub, C.basket, *WILD[2:]]),
         'The Bean Field': (['straw', 'roost'], FARM), "The Miller's Field": (['roost', 'ooze', 'straw'], FARM), 'The Turnip Field': (['straw', 'tent', 'burrow'], [*FARM, cart]), 'The Heron Pond': (['ooze', 'burrow'], WILD),
         'The South Wood': (['burrow', 'roost'], WILD), 'The Burnt Farm': (['tent', 'straw'], WAR), 'The Boar Slope': (['burrow', 'thorns'], WILD), 'The Mere Shore': (['burrow', 'ooze'], [crates, barrel, *WILD]),
-        'The Old Sawmill': (['tent', 'burrow'], [C.woodpile, *WILD[:2], crates]), 'The Birch Glade': (['burrow', 'thorns', 'tent'], WILD), 'The Old Quarry': (['burrow', 'tent'], [coal, crates, *WILD[2:], cart]),
+        'The Old Sawmill': (['tent', 'burrow'], [*WILD[:2], crates]), 'The Birch Glade': (['burrow', 'thorns', 'tent'], WILD), 'The Old Quarry': (['burrow', 'tent'], [coal, crates, *WILD[2:], cart]),
         'The Fallen Chapel': (['tomb'], OLD), 'The Hollow Way': (['tent', 'burrow'], WAR), 'The Mushroom Ring': (['burrow', 'roost', 'thorns'], WILD), 'The Drowned Graves': (['tomb'], OLD),
         'The High Stones': (['tomb', 'tent'], [C.rack, *WILD[2:]]), 'The Lantern Grove': (['thorns', 'burrow'], WILD), 'The Last Clearing': (['tent', 'thorns'], WAR)}
 
@@ -307,18 +284,19 @@ HAVE = {'The Goose Meadow': (['straw', 'ooze', 'burrow'], FARM), 'The Orchard': 
 def goose(c):
     """The Goose Meadow: gloomlings have moved into the goose house and live on eggs."""
     c.earth(0.8)
-    c.put(Q.hut(11, Q.STRAW, 66, 'planks')['im'], 200, 0.86, (68, 42), form=14)
+    c.put(Q.hut(11, Q.STRAW, 66, 'planks')['im'], 200, 0.86, (68, 42), form=14, what='house')
     c.dens.append((int(c.p(200, 0.86)[0]), int(c.p(200, 0.86)[1]) + 12))
     hx, hy = c.p(200, 0.86)
     for dx, dy in ((54, 4), (80, 10), (-54, 6)):                                    # the eggs, beside its door
         c.L.put(C.basket(0), hx + dx, hy + dy, (26, 12))
     c.strew([C.feather(i) for i in range(2)], 26, 0.2, 1.5)
-    c.line(lambda i, a: life.hay(i), 1.02, 37, (3, 4), form=14)
+    c.stack(322, 0.98)
+    c.stack(138, 1.0)
     c.fire(20, 0.25, 104)
     c.bed(100, 0.66)
     c.bed(70, 0.7)
     c.pour('ooze', 250, 0.80, 38, 17)
-    c.doors(False)
+    c.doors()
 
 
 def orchard(c):
@@ -336,14 +314,14 @@ def washing(c):
     """The Washing Stones: here, at the mill brook, the town did its washing. It still hangs on its lines; since the Night came nobody has dared to fetch it."""
     c.earth(0.86)
     for i, (dx, dy, w, h) in enumerate(((-168, -52, 46, 20), (-184, -16, 52, 22), (-172, 24, 44, 19))):         # flat stones where the water is, a tub on each
-        c.L.put(F.boulder(180 + i, w, h), c.x + dx, c.y + dy, (int(w * 0.88), 12), form=6)
+        c.L.put(F.stone(180 + i, w, h), c.x + dx, c.y + dy, (int(w * 0.88), 12), form=6)
     for i, (dx, dy) in enumerate(((-134, -70), (-142, 4), (-120, 46))):
         c.L.put(C.tub(i), c.x + dx, c.y + dy, (32, 13), form=12)
     for kind, a, q in (('washing', 250, 0.88), ('washing-2', 292, 0.90), ('washing-2', 338, 0.94), ('washing', 62, 1.14)):
         x, y = (int(v) for v in c.p(a, q))
         c.L.move(kind, x, y)
         c.L.hung.append((x - 50, y - 46, x + 50, y + 6))
-        c.L.blocks.append([x - 46, y - 6, 92, 6])
+        c.L.footing('washing', x, y, 92, 6)
     for dx, dy in ((-134, -70), (-142, 4), (-120, 46)):                            # from each tub the suds run back to the brook,
         for i in range(4):
             c.L.pour('suds', c.x + dx + 4 - i * 21, c.y + dy + 8 + i * 4, 21 - i * 2, 9 - i * 0.6)
@@ -353,8 +331,7 @@ def washing(c):
     c.put(C.basket(2), 316, 0.90, (26, 12))
     c.put(barrel, 148, 0.94, (12, 7))
     c.light(C.cage(), 200, 0.96)
-    c.line(lambda i, a: F.boulder(190 + i % 5, 24 + i % 3 * 6, 20 + i % 3 * 5), 1.0, 30, (3, 4))
-    c.doors(False)
+    c.doors()
 
 
 def beans(c):
@@ -370,7 +347,7 @@ def beans(c):
     c.put(C.sacks(), 300, 1.04)
     c.put(C.basket(1), 311, 1.03, (26, 12))
     c.strew([C.feather(i, ('#4a3a7a', '#2e2450', '#1c1634')) for i in range(2)], 18, 0.2, 1.4)
-    c.doors(False)
+    c.doors()
 
 
 def turnips(c):
@@ -386,12 +363,12 @@ def turnips(c):
             there.append(q)
             im = C.turnip(len(there))
             c.L.stamp(im, q[0] - im.width / 2, q[1] - im.height / 2)
-    c.line(lambda i, a: [C.spikes('D_2'), C.stake(i), crates, C.stake(i, -1)][i % 4], 1.0, 35, (5, 3))
+    c.flank(lambda i: C.stake(i, 1 if i % 2 else -1), 44)
     c.fire(20, 0.3, 112)
     c.put(scare, 318, 0.86, (10, 6))
     c.put(scare, 160, 0.92, (10, 6))
     c.bed(100, 0.62)
-    c.doors(False)
+    c.doors()
 
 
 def pond(c):
@@ -401,37 +378,35 @@ def pond(c):
         c.den('burrow', a, q, i)
     for a, rx, ry in ((122, 40, 17), (98, 48, 20), (72, 44, 18), (52, 34, 14)):    # one long pool of it along the near side
         c.pour('ooze', a, 0.80, rx, ry)
-    c.hedge(BRIARS, 1.06, 32)
+    c.cover(BRIARS)
     c.light(C.cage(), 10, 0.62)
 
 
 def hay(c):
-    """The Miller's Field: a fort of straw bales."""
+    """The Miller's Field: straw, piled as high as huts."""
     c.earth(0.9)
-    for run in c.rim(37, 1.0):
-        for i, (x, y, a) in enumerate(run):
-            c.L.put(life.hay(i), x, y, (36, 16), form=14)
-            if i % 3 == 1 and abs(run[i - 1][1] - y) < 5:                             # one on top, over the joint of two that lie level
-                c.L.put(life.hay(i + 9), (x + run[i - 1][0]) / 2, max(y, run[i - 1][1]) + 1, None, high=17, sun=False)
+    for a, q, n in ((226, 0.94, 3), (330, 1.0, 3), (104, 1.04, 4)):
+        c.stack(a, q, n)
     c.put(C.sacks(1), 200, 0.86)
     c.put(C.sacks(), 214, 0.88)
     c.roost(12, 300, 1.3)
     c.fire(10, 0.1, 110)
     c.pour('ooze', 40, 0.78, 38, 16)
     c.bed(70, 0.72)
-    c.doors(False)
+    c.doors()
 
 
 def sawmill(c):
-    """The Old Sawmill: a wall of what was sawn there, and inside a snuffer's hoard."""
+    """The Old Sawmill: what was sawn there still lies in stacks. The snuffers keep their hoard between them."""
     c.earth(0.9, 'road')
-    c.palisade(1.04)
     c.put(C.sawbench(), 262, 0.46, (88, 24), form=22)
-    for i, (a, q) in enumerate(((204, 0.84), (217, 0.82), (230, 0.83), (322, 0.84), (337, 0.84))):         # what is sawn stands along the wall
-        c.put(C.woodpile(i), a, q, (50, 22), form=18)
-    for i, (a, q) in enumerate(((30, 0.86), (46, 0.88), (150, 0.87), (134, 0.88))):
+    for a, q, n in ((214, 0.88, 3), (328, 0.88, 2), (128, 0.92, 2)):                # three stacks, far apart
+        x, y = c.p(a, q)
+        for i in range(n):
+            c.L.put(C.woodpile(i + a), x + (i - (n - 1) / 2) * 51, y + i % 2 * 3, (51, 22), form=18)
+    for i, (a, q) in enumerate(((30, 0.86), (46, 0.88), (166, 0.87))):
         c.put(LOGS[i % 3], a, q, (int(LOGS[i % 3].width * 0.9), 12), form=10)
-    c.light(C.cage(), 318, 0.88)
+    c.light(C.cage(), 296, 0.88)
     c.fire(80, 0.28)
     c.pour('mud', 172, 0.66, 46, 20)                                               # where the boars lie
     c.pour('mud', 160, 0.74, 34, 15)
@@ -445,7 +420,7 @@ def hunters(c):
     for i, a, q in ((1, 212, 0.74), (4, 318, 0.78), (3, 150, 0.84)):
         c.put(C.tent(i, False), a, q, (44, 12), form=16)
     c.strew([C.claws(i) for i in range(2)], 9, 0.25, 1.2)
-    c.put(trim(vendor('fields-tileset', '2 Objects', '8 Camp', '6.png')), 60, 0.1, (18, 8), form=4)
+    c.put(named('campfire', trim(vendor('fields-tileset', '2 Objects', '8 Camp', '6.png'))), 60, 0.1, (18, 8), form=4)
     c.put(C.rack(), 262, 0.84, (44, 10))
     for i, (a, q) in enumerate(((22, 0.88), (100, 0.86), (346, 0.92))):
         c.put(LOGS[i], a, q, (int(LOGS[i].width * 0.9), 12), form=10)
@@ -462,26 +437,25 @@ def burnt(c):
     c.L.lamp(*c.p(246, 0.5), 84, '#ff9a50', 8, 0.5)
     B = ['#2a1a2a', '#3a2a36', '#4a3a44', '#6a5860']
     for i, (a, q) in enumerate(((190, 1.0), (300, 1.04), (20, 1.0), (130, 0.96))):
-        im = C.roost(20 + i) if i == 0 else C.ramped(C.roost(20 + i), B)          # (burnt but for one)
+        im = C.roost(20 + i) if i == 0 else named('tree', C.ramped(C.roost(20 + i), B))       # (burnt but for one)
         c.put(im, a, q, (20, 10))
     c.light(C.cage(), 60, 0.72)
     c.light(C.cage(), 122, 0.6)
     c.put(scare, 160, 0.72, (10, 6))
     c.put(scare, 95, 0.86, (10, 6))
     c.put(cart, 200, 0.86)
-    c.line(lambda i, a: C.stake(i, 1 if i % 2 else -1), 1.05, 34, (4, 3))
-    c.doors(False)
+    c.flank(lambda i: C.stake(i, 1 if i % 2 else -1), 44)
+    c.doors()
 
 
 def wallow(c):
-    """The Boar Slope: a wallow of mud inside a hedge of brambles that nobody else goes through."""
+    """The Boar Slope: a wallow of mud, and burrows under the brambles."""
     c.earth(0.95)
     for a, q, rx, ry in ((0, 0.02, 78, 36), (200, 0.34, 50, 24), (24, 0.40, 46, 21)):
         c.pour('mud', a, q, rx, ry)
-    c.hedge(BRIARS, 1.0, 24)
-    c.hedge([BRIARS[2], BRIARS[3]], 1.16, 46)
     for i, (a, q) in enumerate(((282, 0.84), (205, 0.86), (335, 0.84))):
         c.den('burrow', a, q, i + 5)
+    c.cover(BRIARS)
     c.strew([C.claws(i) for i in range(2)], 7, 0.5, 1.3)
 
 
@@ -497,9 +471,8 @@ def wreck(c):
     for i, (a, q) in enumerate(((350, 0.9), (60, 0.92))):                          # driftwood
         c.put(LOGS[i], a, q, (int(LOGS[i].width * 0.9), 12), form=10)
     c.fire(20, 0.2, 110)
-    c.line(lambda i, a: F.boulder(200 + i % 6, 22 + i % 3 * 7, 18 + i % 3 * 6), 1.04, 30, (4, 3))
     c.strew([C.claws(i) for i in range(2)], 5, 0.3, 1.1)
-    c.doors(False)
+    c.doors()
 
 
 def glade(c):
@@ -510,7 +483,6 @@ def glade(c):
     for a, q in ((150, 0.5), (24, 0.56), (200, 0.62)):
         c.bed(a, q)
     c.strew([C.claws(i) for i in range(2)], 8, 0.4, 1.3)
-    c.hedge([THORNS[1], THORNS[2], THORNS[3]], 1.12, 34)
 
 
 def quarry(c):
@@ -557,7 +529,7 @@ def chapel(c):
 def toll(c):
     """The Hollow Way: whoever wants to go through the wood has to pass here, and pay in light."""
     c.earth(0.95, 'road')
-    c.line(lambda i, a: [C.spikes('D_4'), C.spikes('D_2')][i % 2] if math.sin(math.radians(a)) > 0 else [C.spikes('U_4'), C.stake(i)][i % 2], 1.0, 34)
+    c.flank(lambda i: C.spikes('D_4') if i % 2 else C.spikes('D_2'), 50)
     for i, a, q in ((2, 238, 0.80), (1, 300, 0.82), (4, 116, 0.70)):
         c.den('tent', a, q, i)
     c.fire(0, 0.06, 130)
@@ -581,7 +553,7 @@ def fairies(c):
         c.put(small[0] if front else ring[(i * 5) % 3], i * 22.5, 1.0 + 0.05 * (i % 2), (10, 5))
     big = small[2]
     big = C.ramped(big, ['#3a1f6e', '#6a3cc0', '#9a64ee', '#cf9cff', '#f6e2ff'], C.RED)
-    big = big.resize((big.width * 2, big.height * 2), 0)
+    big = named('tree', big.resize((big.width * 2, big.height * 2), 0))               # (as high as one)
     c.put(big, 270, 0.12, (20, 10), lit=C.bloom)
     c.L.lamp(c.x, c.y - 10, 128, GLOOM, int(big.height * 0.7), 0.85)
     c.hearth = (c.x, c.y)
@@ -626,7 +598,6 @@ def stones(c):
 
 def lanterns(c):
     """The Lantern Grove: the trees here gave light of their own. Now it hangs in cages."""
-    c.hedge(THORNS, 1.04, 30)
     for i, (a, q) in enumerate(((200, 0.72), (232, 0.60), (264, 0.74), (296, 0.60), (328, 0.72), (150, 0.8), (30, 0.8))):
         c.light(C.cage(i), a, q)
     c.fire(90, 0.3)
@@ -634,9 +605,9 @@ def lanterns(c):
 
 
 def fort(c):
-    """The Last Clearing: the Night's own camp, with a wall, two towers, and guards who don't sleep."""
+    """The Last Clearing: the Night's own camp, before a wall between two towers, with guards who don't sleep."""
     c.earth(1.0, 'road')
-    c.palisade(1.0)
+    c.wall(214, 326)
     for a in (208, 332):
         c.put(C.watchtower(a), a, 0.84, (56, 14), form=24)
     for i, a, q in ((1, 244, 0.78), (3, 296, 0.78), (2, 180, 0.80), (4, 0, 0.80)):
@@ -650,8 +621,8 @@ def fort(c):
     c.bed(110, 0.64)
     for a, q in ((236, 0.9), (303, 0.82)):                                           # (beside the crystal tree, not behind it)
         c.L.move('banner-night', *c.p(a, q), block=(6, 4))
-    c.line(lambda i, a: C.spikes('D_2') if math.sin(math.radians(a)) > 0 else C.stake(i), 1.2, 34, (3, 3))
-    c.doors(True, 64)
+    c.flank(lambda i: C.spikes('D_2'), 54)
+    c.doors()
 
 
 SCENES = {'The Goose Meadow': goose, 'The Orchard': orchard, 'The Washing Stones': washing, 'The Bean Field': beans, 'The Turnip Field': turnips, 'The Heron Pond': pond, 'The Miller\'s Field': hay,
@@ -667,16 +638,16 @@ def lairs(L):
         if x == 4824:                                                               # the Gloomhound: bones there are none, but nothing grows where he lies
             c.strew([C.claws(i) for i in range(2)], 12, 0.3, 1.2)
             c.flank(C.totem)
-            c.hedge([THORNS[1], THORNS[3]], 1.16, 48)
         elif x == 5444:                                                             # the Thornmother: her brambles
-            c.hedge(THORNS, 1.0, 26)
-            c.hedge([THORNS[2], THORNS[3]], 1.2, 44)
+            for a in (196, 236, 304, 344):
+                u, v = c.p(a, 1.04)
+                for i, (dx, dy) in enumerate(((-22, 0), (20, 3), (0, 12))):
+                    L.put(THORNS[(i + a) % 3], u + dx, v + dy, (34, 14))
         else:                                                                       # the Shade Sentinel
             for a in (200, 340):
                 L.move('banner-night', *c.p(a, 0.7), block=(6, 4))
             for i in range(6):
                 c.light(C.candle(i), i * 60 + 30, 0.44, 34, GLOOM, 8, 0.4)
-            c.line(lambda i, a: F.boulder(210 + i % 6, 26 + i % 3 * 8, 22 + i % 3 * 7), 1.08, 32, (4, 2))
 
 
 PERCH = {'shadow-crow'}                                                               # who has drawings for sitting
@@ -739,7 +710,7 @@ def build(L, grounds):
         c.way = way
         SCENES[g[0]](c)
         c.more(HAVE[g[0]][0])
-        c.clutter(HAVE[g[0]][1], 3 + g[3] // 70)
+        c.clutter(HAVE[g[0]][1], 2 + g[3] // 90)
         c.last = len(L.props)
         got.append(c)
     lairs(L)

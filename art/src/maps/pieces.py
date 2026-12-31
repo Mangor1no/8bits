@@ -4,7 +4,7 @@ import math
 import numpy as np
 from PIL import Image
 
-from maps.kit import alone, RED, lum, ramped, rgb, tiled, trim, vendor
+from maps.kit import alone, RED, lum, makers, named, ramped, rgb, tiled, trim, vendor
 
 HOME = lambda *box: alone(vendor('main-characters-home', 'PNG', 'exterior.png').crop(box))
 GLASS = lambda *box: vendor('glassblowers-workshop', 'PNG', 'Exterior_house.png').crop(box)
@@ -14,6 +14,11 @@ BRIDGE = lambda *box: vendor('bridges', 'PNG_n_Tiled', 'Bridges.png').crop(box)
 TREE = lambda n: vendor('trees', 'PNG', 'Assets_separately', 'Trees', n + '.png')
 BUSH = lambda n: vendor('bushes', 'PNG', 'Assets', n + '.png')
 ROCK = lambda n: vendor('rocks-and-stones', 'PNG', 'Objects_separately', n + '.png')
+RUIN = lambda n: named('rubble' if n[-1] in '45' else 'ruin', vendor('ruins', 'PNG', 'Assets', n + '.png'))
+CRATES, BARREL = named('crates', GLASS(69, 163, 103, 202)), named('barrel', GLASS(304, 173, 320, 197))
+CART, COAL = named('cart', GLASS(117, 163, 150, 195)), named('coal', GLASS(231, 173, 250, 197))
+WELL, SCARE, APPLE = named('well', HOME(1, 498, 36, 539)), named('scarecrow', HOME(4, 547, 56, 603)), named('tree', HOME(135, 336, 186, 400))
+GRAVES = [named('grave', trim(CHAPEL(*b))) for b in ((199, 164, 216, 186), (231, 164, 248, 185), (169, 165, 184, 186), (199, 228, 216, 250), (167, 228, 183, 250))]
 
 SLATE = ['#2c3450', '#3a4766', '#4c5f82', '#637ca0', '#86a2c0']                # roofs in other colours than the packs' red
 MOSS = ['#26402e', '#35583a', '#477247', '#5f8f55', '#82ad68']
@@ -273,3 +278,6 @@ def stall(ramp):
     im.alpha_composite(crate, (6, 17))
     im.alpha_composite(ramped(aw, ramp, lambda h, s, l: l > 120), (4, 0))
     return im
+
+
+makers(globals(), great_gate='gate')

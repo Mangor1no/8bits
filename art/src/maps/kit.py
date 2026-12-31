@@ -43,8 +43,35 @@ def vendor(*p):
     return grade(Image.open(os.path.join(VENDOR, *p)))
 
 
+def named(what, im):
+    """The same picture, said to be of this type."""
+    im.what = what
+    return im
+
+
 def trim(im):
-    return im.crop(im.getbbox())
+    return named(getattr(im, 'what', None), im.crop(im.getbbox()))
+
+
+# What stops one is decided by the type of a thing, never by its size (the user: "Don't limit them by pixel, limit them by the type of props"). What is built or rooted does; what lies or stands about
+# loose, what hangs, and every pole doesn't: small rocks, washing lines, posts, lamps, baskets, crates, barrels, benches, bales, gravestones, stakes, fires. Whoever wants another one to count adds it here.
+HITBOX = {'house', 'wall', 'gate', 'fence', 'well', 'stall', 'monument', 'fountain', 'pier',               # what people built
+          'tree', 'bush', 'boulder', 'menhir', 'ruin',                                                      # what grows, and rock as high as a man
+          'tent', 'straw', 'thorns', 'tomb', 'mine', 'altar', 'charred', 'watchtower', 'sawbench', 'woodpile', 'wagon', 'boat', 'haystack'}       # and the big things in the camps
+ROUND = {'tree', 'bush', 'boulder', 'menhir', 'well', 'fountain', 'thorns', 'haystack'}                     # these have a round foot: one glides along it
+
+
+def makers(space, **types_):
+    """Whatever a function of this module draws is of the type that the function is called, or that is given for it."""
+    def typed(what, f):
+        @functools.wraps(f)
+        def made(*a, **k):
+            got, of = f(*a, **k), next((getattr(q, 'what', None) for q in a if isinstance(q, Image.Image)), None)
+            return named(of or what, got) if isinstance(got, Image.Image) else got           # (what is made of a picture stays what it was)
+        return made
+    for name, f in [*space.items()]:
+        if callable(f) and not isinstance(f, type) and getattr(f, '__module__', None) == space['__name__'] and getattr(f, '__name__', '') == name:
+            space[name] = typed(types_.get(name, name), f)
 
 
 def grade(im):
@@ -154,7 +181,7 @@ class Land:
         self.casts = []                                 # what only throws a shadow: the things that move are no props
         self.hung = []                                  # [x0, y0, x1, y1] of each line between two poles; y1 is 6 px below its foot
         self.starts = []
-        self.thin = []                                  # the feet of what stops nobody, for whoever looks for a free place
+        self.thin, self.round, self.nameless = [], set(), []                       # the feet of what stops nobody, for whoever looks for a free place; which feet are round; and what has no type
         self.shown = []                                 # what has to stay in sight: [(x, y, so wide, so high)]
         self.pours = []                                 # what lies about in puddles: [(of what, x, y, rx, ry)]
         self.falls = []                                 # where the water comes down a cliff: {pictures, pos, base} (maps/cascade.py)
@@ -406,11 +433,20 @@ class Land:
         """Something flat, painted on the ground at its top left corner."""
         self.stamps.append((im, int(x), int(y)))
 
-    def put(self, im, x, base, block=None, lit=None, sun=True, high=None, form='round'):
+    def footing(self, what, x, base, wide, deep):
+        """So wide and so deep something of this type stands on the ground: it stops one or doesn't, by its type (HITBOX)."""
+        box = [int(round(x - wide / 2)), int(base - deep), int(wide), int(deep)]
+        (self.blocks if what in HITBOX else self.thin).append(box)
+        if what in ROUND:
+            self.round.add(tuple(box))
+        if not what:
+            self.nameless.append((int(x), int(base)))
+
+    def put(self, im, x, base, block=None, lit=None, sun=True, high=None, form='round', what=None):
         """Something that stands: its middle at x, its foot on the line `base`. `block`: how wide and how deep its foot is, or None. `lit`: which of
         its pixels are glass. `high`: it hangs, or stands on something, so far over the ground. `form`: what body it has for its shadow (see _shadow).
-        What is no broader than SLIM (a post, a lamp, a candle) stops nobody: one brushes past it."""
-        roofs = getattr(im, 'roofs', None)
+        `what`: its type, if its picture doesn't say (`named`): only some types stop one."""
+        what, roofs = what or getattr(im, 'what', None), getattr(im, 'roofs', None)
         im = trim(im)
         if roofs is not None and roofs.shape == (im.height, im.width):               # (a house says what of it is roof)
             im.roofs = roofs
@@ -420,8 +456,7 @@ class Land:
             return thing
         self.props.append(thing)
         if block:
-            bw, bh = block
-            (self.blocks if bw > SLIM else self.thin).append([int(round(x - bw / 2)), int(base - bh), int(bw), int(bh)])
+            self.footing(what, x, base, *block)
         return thing
 
     def door(self, im, x, base, when, block=None, lit=None):
@@ -456,7 +491,7 @@ class Land:
         q = {'kind': kind, 'at': [int(x), int(base)], 'base': int(foot or base), 'phase': int(x * 37 + base * 11) % 1000 if phase is None else phase}
         self.moving.append({**q, **({'when': when} if when else {}), **({'dry': True} if dry else {})})
         if block:
-            (self.blocks if block[0] > SLIM else self.thin).append([int(x - block[0] / 2), int(base - block[1]), int(block[0]), int(block[1])])
+            self.footing(kind, x, base, *block)
         from maps import life
         if kind in life.CASTS:
             im, (fx, fy), form = life.still(kind)
@@ -699,7 +734,8 @@ class Land:
         ways = self.road | self.trod | self.cobble
         trunks = np.zeros_like(s)
         for x, y, w, h in self.blocks:
-            s[max(0, y):y + h, max(0, x):x + w] = True
+            here = np.s_[max(0, y):y + h, max(0, x):x + w]
+            s[here] |= ((self.X[here] + 0.5 - x - w / 2) / w) ** 2 + ((self.Y[here] + 0.5 - y - h / 2) / h) ** 2 < 0.26 if (x, y, w, h) in self.round else True
         for q in self.props:
             if q.get('tree'):
                 x, y = q['pos'][0] + q['im'].width // 2, q['base']
@@ -710,8 +746,7 @@ class Land:
         return s & (np.bincount(lab.ravel())[lab] > CRUMB)
 
 
-CRUMB = 110                                              # px^2: nothing smaller stops anybody
-SLIM = 12                                                # px: what is no broader stops nobody
+CRUMB = 110                                              # px^2: what filling the gaps leaves over in the corners
 GAP, GROVE = (23, 16), (35, 25)                          # half the width and half the depth of what one can still walk through: between two things, and between two trees
 
 
@@ -1156,6 +1191,8 @@ def bake(mid, name, land, sky, extra):
     print('  the longest straight edge of a hill: %d px, at %d, %d' % longest)
     if longest[0] > 26:
         raise SystemExit('a hill is cut off along a straight line')
+    if land.nameless:                                                              # (whether it stops one is a matter of its type)
+        raise SystemExit(f'{len(land.nameless)} things on the ground have no type: {land.nameless[:12]}')
     import time
     t0 = time.time()
     say = lambda what: print(f'  {time.time() - t0:5.1f} s  {what}', flush=True)

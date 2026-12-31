@@ -21,6 +21,7 @@ const HIT_FRAME := 3                                   # the drawing a swing lan
 const IFRAMES_MS := 800
 const TOSS_MS := 620                                   # thrown into the air (the Bramblebeast's tusks): so long, and so high
 const TOSS_HIGH := 34.0
+const ASIDE := 20                                      # px: so far he steps aside for what is in his way on a huge map (half a bush, and his foot)
 
 var moves: Dictionary
 var flow: Dictionary
@@ -114,7 +115,7 @@ func _physics_process(_dt: float) -> void:
 		_start_step(input)
 	if t < step_until:
 		velocity = step_vec
-		move_and_slide()
+		_glide()
 		play("step")
 		_animate()
 		return
@@ -135,9 +136,30 @@ func _physics_process(_dt: float) -> void:
 		elif anim != "step" or anim_time() >= STEPS[-1]:                                          # (he brakes, and stands up)
 			play("idle")
 	velocity += _eased_out()
-	move_and_slide()
+	_glide()
 	_animate()
 	_iframe_look()
+
+
+func _glide() -> void:
+	## On a huge map (round_foot) nothing holds him up: along an edge he keeps his pace, and round a trunk or a corner that he runs into he steps aside.
+	var want := velocity
+	var from := position
+	move_and_slide()
+	var left := want.length() * get_physics_process_delta_time() - position.distance_to(from)
+	if motion_mode != MOTION_MODE_FLOATING or left < 0.2 or get_slide_collision_count() == 0:
+		return
+	var along := want.slide(get_last_slide_collision().get_normal())
+	if along.length() > 0.35 * want.length():
+		move_and_collide(along.normalized() * left)
+		return
+	var ahead := want.normalized() * 8.0
+	for off in range(4, ASIDE + 1, 4):                 # the shorter way round it
+		for side: Vector2 in [ahead.orthogonal(), -ahead.orthogonal()]:
+			var by := side.normalized() * off
+			if not test_move(transform, by) and not test_move(transform.translated(by), ahead):
+				move_and_collide(side.normalized() * left)
+				return
 
 
 func _fly(k: float) -> void:
