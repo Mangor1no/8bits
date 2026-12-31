@@ -93,10 +93,38 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
   windows are lit. Each street lamp burns and clears a soft pool on the ground right under it, which fades out without an edge.
 - **Five weathers**: clear (seeds by day, fireflies by night), rain (puddles), snow (ground, trees and roofs white), fog
   and storm. Every weather goes with every time. Each map has its own forecast; Wickhaven's is clear, rain, snow.
-- **Hunting grounds**: Wickhaven has 21, level 1 near the gate to level 14 in the far corners, each a named place with its own shadows.
-  Unlike a nest, a hunting ground fills up again: a fallen shadow is back after 25 seconds, once Lio is 130 px away from its place.
-  It leaves 5 x g(level) gold, XP (8 x level^0.6 x g(level), less for one more than two levels below him) and, 12 % of the time, a
-  thing for the bag; at night half as much again. Each level is worth 12 % in strength on both sides.
+- **Hunting grounds**: Wickhaven has 21, level 1 near the gate to level 14 in the far corners, each a named camp with its own shadows. A camp is as big as the
+  screen or bigger (400 to 600 px wide) and holds 16 to 24 of them, 434 on the map. **Lio comes to stay, he never has to run after them:**
+  - Four to six *dens* stand round its middle: tents, burrows, caves of straw bales, thorns, open graves, slime holes. Whoever falls comes out of one of them again
+    after 6 to 8.5 seconds, near Lio but never on top of him.
+  - While he fights there, six of them are after him at any time: first those who share a den with one that fights already, then the nearest. Three strike, the
+    others go round him. Who is far off comes running. They follow him no further than 130 px past the camp's edge.
+  - Gold and light fly to him by themselves, and a mote of light mends 1 % of his health.
+  - *The fire*: every shadow that falls gives the camp's fire a little of its light (the small bar under the map). After 50 of them it burns warm: what they had gathered
+    lies there, the violet grass turns green, and for 30 seconds they come twice as fast and leave twice as much. Then it is quiet for 8 seconds, and the Night's fire burns again.
+    It forgets its light 40 seconds after the last blow.
+  - A blow in a camp costs 0.35 of what it costs in an arena, for there are three times as many. Each level is worth 12 % in strength on both sides.
+  - One of them leaves 2 x g(level) gold and a quarter of the XP in [`progression.md`](progression.md) (2 x level^0.6 x g(level), less for one more than two levels below him), times how hard it
+    is to beat (0.6 for a crow, 1 for a wolf, 2 for a treant, 2.4 to 3 for whoever carries a weapon and steps aside), and, 12 % of the time, a thing for the bag; at night half as much again.
+  - Measured with a plain player who hits what is next to him and steps out of the red (game's time, a camp of his own level): 10 to 60 of them fall a minute; a level takes about one
+    minute at 1 and 2, two to four at 3 to 5, four to nine at 6 to 12, and 23 in the last camp; something to hit is nearly always within 110 px. He uses neither potions nor Light Arts: the
+    Fallen Chapel and the High Stones he barely stands for two minutes, the Last Clearing for one.
+- **Each ground is a place of its own**, by who lives there: a goose herder's meadow turned into a counting house for stolen eggs, a sawmill
+  behind a palisade, a chapel whose graves stand open, burrows round a mud hole, a ring of mushrooms, drowned graves with drums, a fort of logs. Its shadows have
+  something to do there: some stand guard at the ways in, some sit at the fire, sleep (a "Zz" over them; they notice Lio late), walk their round, or wander before their den.
+  Violet is theirs (fires, banners, runes, candles), warm light is what they stole.
+- **No road leads to a hunting ground.** What leads there instead:
+  1. *Tall grass*, in closed patches on 11 % of the land, green, golden or blue-green, sways in the wind, and every crest that runs through it runs towards the nearest
+     camp. Seeds drift the same way.
+  2. *Lanes* that feet have trodden through it, and along them what somebody lost or left: feathers, slime, claw marks, turnips, broken lanterns, posts
+     with a violet rag and a stolen lantern.
+  3. From afar: crows circling over six of the camps, violet fire light at night, and patches of violet grass round the camps.
+- **In tall grass** Lio stands up to his belt. It lies flat under his feet, rises behind him within half a second and springs past where it stood before it is still; his sword mows it (it has
+  grown again after 30 seconds, once he is out of sight, and one clump in eighty hides a coin). Shadows see him at 96 px in the open, at 58 px when he is in the grass. It ducks wherever a red
+  area lies, so a warning is never hidden.
+- **Water in six layers**: depth, the light of the sky, what it mirrors (its bank, trees, reeds, piers, wavering by whole pixels), a shallow near shore where it laps, the far bank standing in
+  it, and what falls into it or drifts on it (rings, many more in rain; strokes that go with the stream). Reeds stand in the shallows, lilies in still bays.
+- **The land is a muted olive**, never a bright green, and everything that grows is tuned to it: the brightest colours are for light, fire and danger.
 - **The days go by** while he is out: 4 minutes of day, 3 of afternoon, 4 of night. At a lantern post he can rest until the next one.
 - **Chests** fill up again every morning.
 - **The great gate of Wickhaven**, in the south, stands open by day and in the afternoon and is shut at night, when Sal talks through her

@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2026-12-31, written with page 66.
+Note of 2026-12-31, written with page 67.
 
 ## The task
 
@@ -16,10 +16,34 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 | **63** | Wickhaven, the first huge map, on the preview page | "The town is not big enough, and it looks lifeless" |
 | **64** | Wickhaven in the game, to walk and farm in | "It's too squared and everything is in the same size, same order. This is a town, not a HOA" |
 | **65** | The town made anew, on the page and in the game | "The waterfall is not good. Take a loom at this reference: https://youtube.com/shorts/3VCn9L-hv-g?si=R3cElOiT4Y_2kjud also the forest is quite lots of tree. We don't have to have paths lead to the mob camps, and the mob camps are quite simple now. Try to use grasses and guide the player in a more interesting way", "The lights at night are also too hard. The light polls did not light at all, and their lighting are off imo", "The border of the chimneys are too thick, looks completely out of sync with the other parts of the houses"; on what I was making: "The rocks you added to the waterfall are not matching with our art at all", "Never make the hill edges flat like this", "The eye of the NPCs on the side view is weird, the old main character had the same issue and we fixed it. Apply the fix to the NPCs" |
-| **66** | **Waterfall, soft lights, open woods, hills, rocks, chimneys, the townsfolk's eyes** (this commit and the web build after it) | open |
-| 67 | In the making: tall grass, no more roads to the camps, camps that are real places | |
+| **66** | Waterfall, soft lights, open woods, hills, rocks, chimneys, the townsfolk's eyes | open |
+| **67** | **Camps to farm in, new grass, new water, a muted land, no more roads to the camps** (this commit and the web build after it) | open |
 
-## What page 66 brings
+## What page 67 brings
+
+Your words: "We don't have to have paths lead to the mob camps, and the mob camps are quite simple now. Try to use grasses and guide the player in a more interesting way". And on 2026-12-31, while I
+was making it: "2 things: 1. The mob camps are too small and the numbers of the mobs are too few. We need to consider the time that players will spend there to farm the mobs. No one like to run
+around too much 2. The grass visual is bad. See https://youtube.com/shorts/OaRg269C_iI?si=koc5SHRFDkMnMuS0 and https://youtube.com/shorts/2JaqA4cokh4?si=D8gKj36EZwGP6meF for grass & water", "Let's change the
+color of our grassland. I prefer the reference color, but not that exact color", "I think our grassland color is too vibrant".
+
+- **The 21 camps are three to four times as big and hold three times as many**: 16 to 24 shadows each, 434 in all (it was 6 to 8 each). Every one is a place of its own: a goose meadow with
+  stolen eggs, a sawmill behind a palisade, a chapel whose graves stand open, burrows round a mud hole, a ring of mushrooms, drowned graves with drums, a fort of logs.
+- **Lio stays, they come.** Whoever falls comes out of a den (tent, burrow, straw cave, thorns, grave) again after 6 to 8 seconds. While he fights, six are after him at any time and three strike.
+  Gold and light fly to him, and light mends him a little.
+- **The fire**: 50 fallen shadows make the camp's fire burn warm. Their hoard lies there, and for 30 seconds they come twice as fast and leave twice as much. The small bar under the map shows it.
+- **How long it takes**, measured with a plain computer player in a camp of its own level: a level in about one minute at 1 and 2, two to four at 3 to 5,
+  four to nine at 6 to 12, and 23 in the last camp. The next shadow is nearly always within 110 px. It uses neither potions nor Light Arts; the Fallen Chapel (8) and the High Stones (12) are the hard
+  ones, where it barely lasts two minutes, and in the Last Clearing (14) it falls after one.
+- **The grass is drawn anew** after your reference: tufts with blades that open like a goblet, a dark outline, dark ground and a frayed edge under them, in closed patches. It lies flat under Lio's
+  feet, rises behind him and springs. His sword mows it, and shadows notice him later in it.
+- **The water is new**, in the six layers of your reference: the bank, trees, reeds and piers mirror in it and waver, it laps at the near shore, strokes go with the stream, drops make rings.
+  Reeds and water lilies grow in it.
+- **The land is a muted olive** near your reference and not the same; trees, bushes, flowers, earth and the violet grass are tuned to it.
+- **No road leads to a camp any more.** The wind does: every crest that runs through the grass, and the seeds in the air, go towards the nearest camp. Then there are lanes trodden through the grass
+  with things that somebody lost along them, crows circling over some camps, violet light at night.
+- To see it: **Maps** tab (move the mouse through the grass), or `/play/`: out of the south gate and left to the Goose Meadow, level 1.
+
+## What page 66 brought
 
 - **The waterfall is new**, after your reference (Medievara): the water darkens as it bends over the lip, breaks into strands that close up to
   white, strikes a wide field of foam that tears into lace and drifts away. Boulders hold it on both sides, stand in its lip and lie in the pool
@@ -34,12 +58,6 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 - **The townsfolk and companions look where they go**: from the side they have Lio's eye now, the white behind and the iris in front.
   A pole (guards, Henderson, the miner, the elders) leans forward out of the hand and passes behind the head; it ran straight across the face before. (My first
   try held it out at arm's length: "The NPCs arm after your side view fix is too long".)
-
-## What page 67 will bring (being made)
-
-- **Tall grass** that sways in the wind and parts round Lio, high enough to hide in. **No dirt roads to the camps any more**: gusts of wind that run through the
-  grass, trodden lanes, things that somebody lost, light and smoke in the distance lead there.
-- **Each of the 21 camps and 3 lairs a place of its own**, by who lives there, with its folk standing guard, sitting at the fire, asleep.
 
 ## What page 65 brought
 
@@ -81,7 +99,7 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 
 ## Next
 
-1. Page 67 (above).
+1. Your verdict on page 67, and what it asks for.
 2. The other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
    at Night, Heart of Night (without the skulls that stand there now).
 
@@ -92,7 +110,7 @@ How: `art/src/maps/` (see `art/README.md`), `page/js/region.js`, `game/scripts/l
 
 ## Waiting for you
 
-- A verdict on the waterfall, the lights and the woods, then on page 67. When Wickhaven is right, the other regions get the same: towns that wind, life, shadows, soft
+- A verdict on the camps and the farming, the grass, the water and the colour of the land (page 67), and on the waterfall, the lights and the woods (page 66). When Wickhaven is right, the other regions get the same: towns that wind, life, shadows, soft
   lights, open woods, grass, real camps. First the game file has to be split
   by region (GitHub takes no file over 100 MB; it has 56 MB with one map, and each map is about 9 MB).
 - Verdicts on the shadow folk, pages 58 to 62, and on the fights of chapters 15 to 26.

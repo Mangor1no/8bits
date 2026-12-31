@@ -27,6 +27,15 @@ LAMP_GLASS = lambda a: np.isin(a[..., 0], (143, 115, 159)) & np.isin(a[..., 2], 
 LAMP_ROOM = lambda a: np.isin(a[..., 0], (90, 115, 143)) & np.isin(a[..., 2], (156, 184, 208)) | (a[..., 0] > 240) & (a[..., 1] > 200)      # the glass of the Keeper's Tower
 
 
+GREENS = lambda h, s, l: (h > 72) & (h < 178) & (s > 0.22)
+
+
+def muted(im):
+    """A pack's tree in the greens of our own."""
+    from maps.flora import LEAF
+    return ramped(im, LEAF, GREENS)
+
+
 def bricks():
     """The sand-coloured paving, whole."""
     return STREET(192, 240, 240, 288)

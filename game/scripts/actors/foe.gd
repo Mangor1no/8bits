@@ -14,6 +14,9 @@ const STATS := {
 	"shadow-crow": {"hp": 24, "speed": 54.0}, "ice-bat": {"hp": 24, "speed": 54.0}, "ink-moth": {"hp": 22, "speed": 50.0},
 }
 
+const AT_ONCE := 3                                     # so many of a camp go for him; the others wait round him
+const FAR_OFF := 130.0                                 # px: from there they come running
+
 var kind := "gloom-wolf"
 var info: Dictionary
 var stats: Dictionary
@@ -30,6 +33,15 @@ var leash := 170.0
 var home := Vector2.ZERO
 var wander_to := Vector2.ZERO
 var next_wander := 0
+## What it does in its camp as long as nobody disturbs it ("doing" of a hunting ground, art/src/maps/camps.py): "guard" and "fire" stand and look one way ("face", degrees),
+## "sleep" does, too, and notices little, "walk" goes to and fro between there and "to", and "roam" strays.
+var duty := {}
+var heart := Vector2.INF                               # the middle of its camp: so far as `leash` from there it goes after him,
+var roused := false                                    # and somebody has woken it: it needn't see him any more
+var comes := false                                     # it comes out of its den just now
+var round_ := 1.0                                      # which way it goes round him
+var slept := -INF                                      # when it was last asleep,
+var calm := -INF                                       # and when it last had nobody to hunt
 
 
 static func of(what: String) -> Foe:
@@ -47,6 +59,9 @@ func _ready() -> void:
 	rest_anim = "idle" if info["anims"].has("idle") else "fly"
 	home = position
 	wander_to = position
+	round_ = [-1.0, 1.0].pick_random()
+	if aggro > 0.0:
+		add_to_group("pack")
 	max_hp = stats["hp"]
 	hp = max_hp
 	var cell := int(info["cell"])
@@ -90,7 +105,7 @@ func _physics_process(_dt: float) -> void:
 	if anim == "hurt" and t >= stun_until:
 		play(rest_anim)
 	var hunting := hero != null and not hero.dead and (aggro <= 0.0 or
-		(hero.global_position.distance_to(global_position) < aggro and home.distance_to(global_position) < leash))
+		((roused or hero.global_position.distance_to(global_position) < aggro) and not led_astray()))
 	if anim == "hurt":
 		velocity = Vector2.ZERO
 	elif hero == null or hero.dead or (not hunting and not striking):
@@ -110,14 +125,19 @@ func _physics_process(_dt: float) -> void:
 	else:
 		var to := hero.global_position - global_position
 		dir = dir8(to)
-		if to.length() <= stats["reach"] and t >= next_attack:
+		if aggro > 0.0 and to.length() < 88.0 and not _turn_is_mine(to):               # not its turn: round him, at a distance
+			var goal := hero.global_position + (-to).normalized().rotated(round_ * 0.38) * Vector2(1, 0.8) * 62.0
+			velocity = (goal - global_position).limit_length(1.0) * float(stats["speed"]) * 0.8
+			dir = dir8(velocity)
+			play(_move_anim())
+		elif to.length() <= stats["reach"] and t >= next_attack:
 			striking = true
 			struck = false
 			anim = ""
 			play("attack")
 			velocity = Vector2.ZERO
 		elif to.length() > stats["reach"] - 4:
-			velocity = to.normalized() * float(stats["speed"])
+			velocity = to.normalized() * float(stats["speed"]) * (1.7 if aggro > 0.0 and to.length() > FAR_OFF else 1.0)
 			play(_move_anim())
 		else:
 			velocity = Vector2.ZERO
@@ -128,21 +148,58 @@ func _physics_process(_dt: float) -> void:
 		sprite.position.y = -round(8.0 + 2.0 * sin(Game.now() / 300.0))
 
 
+func led_astray() -> bool:
+	## Did he lead it too far away?
+	return (home if heart == Vector2.INF else heart).distance_to(global_position) > leash
+
+
+func busy() -> bool:
+	return striking
+
+
+func _turn_is_mine(to: Vector2) -> bool:
+	var nearer := 0
+	for f: Foe in get_tree().get_nodes_in_group("pack"):
+		if f != self and f.hunts() and (f.busy() or f.global_position.distance_to(global_position + to) < to.length()):
+			nearer += 1
+	return nearer < AT_ONCE
+
+
 func _roam(t: int) -> void:
-	## Idle a while, then amble to a nearby spot; head home if he led it too far.
-	if home.distance_to(global_position) > leash * 0.8:
+	## Whatever its duty is; or idle a while, then amble to a nearby spot. Head home if he led it too far.
+	calm = t
+	var does: String = duty.get("do", "roam")
+	if home.distance_to(global_position) > leash * 0.8 or does in ["guard", "fire", "sleep"]:
 		wander_to = home
+	elif does == "walk":
+		if t >= next_wander and (wander_to.distance_to(global_position) <= 3.0 or is_on_wall()):
+			var there := Vector2(duty["to"][0], duty["to"][1])
+			wander_to = home if wander_to == there else there
+			next_wander = t + 1800
 	elif t >= next_wander:
 		wander_to = home + Vector2(randf_range(-40, 40), randf_range(-30, 30))
 		next_wander = t + randi_range(2200, 4200)
 	var to := wander_to - global_position
-	if to.length() > 3:
+	if to.length() > 3 and not (does == "walk" and t < next_wander - 600):
 		dir = dir8(to)
 		velocity = to.normalized() * float(stats["speed"]) * 0.45
 		play(_move_anim())
-	else:
-		velocity = Vector2.ZERO
-		play(rest_anim)
+		return
+	velocity = Vector2.ZERO
+	play(rest_anim)
+	if duty.has("face") and does != "roam":
+		var looks: int = [0, 0, -1, 0, 0, 1][t / 1700 % 6] if does == "guard" else 0             # a guard looks about him
+		dir = posmod(roundi(float(duty["face"]) / 45.0) + looks, 8)
+	if does == "sleep":
+		slept = t
+
+
+func asleep() -> bool:
+	return Game.now() - slept < 80
+
+
+func hunts() -> bool:
+	return not dead and Game.now() - calm > 80
 
 
 func _frame(a: Array, loop: bool) -> void:

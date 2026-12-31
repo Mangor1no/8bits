@@ -10,10 +10,10 @@ from PIL import Image
 from maps.ground import ROCK as CLIFF
 from maps.kit import rgb, trim
 
-LEAF = ['#0c3a3c', '#12524a', '#1a6e4c', '#2a8c48', '#4bab44', '#83cc4c', '#c0ea70']          # the broad trees and the bushes
-DEEP = ['#0a3038', '#0e4446', '#145c4e', '#1c7654', '#2f9460', '#58b872', '#98dc94']          # firs, and all that grows in shade
-ROSE = ['#4e2038', '#7c3450', '#ac4e64', '#d6727c', '#f09a98', '#fcc4b8', '#ffeadc']          # a blossoming one, here and there
-GOLD = ['#4a2a1c', '#7a4620', '#a86a26', '#cf9030', '#e8b444', '#f6d468', '#fff0a8']          # fields of grain
+LEAF = ['#12343a', '#1c4a44', '#2b6046', '#427648', '#64904e', '#93b05e', '#c2cc80']          # the broad trees and the bushes
+DEEP = ['#0e2c36', '#154040', '#20544a', '#306a52', '#4a845e', '#76a674', '#aac898']          # firs, and all that grows in shade
+ROSE = ['#4a2236', '#72384e', '#9e5264', '#c4747a', '#de9a96', '#f0c0b4', '#fae4d6']          # a blossoming one, here and there
+GOLD = ['#46291e', '#6e4526', '#98682e', '#bc8c3c', '#d6ac52', '#e8c874', '#f8e8ae']          # fields of grain
 BARK = ['#2e1a22', '#54301f', '#7e4a24', '#a8682e', '#cf8c42', '#ecb668']
 
 LEAVES = (['.hh.', 'hmmm', 'mmmd', '.dd.'], ['.hm.', 'hmmd', '.md.'], ['hh..', 'hmmm', '.mmd', '..d.'], ['.hh', 'hmm', 'mmd', '.d.'])
@@ -285,7 +285,7 @@ def boulder(seed, w=34, h=28, ramp=None, grass=True, wet=False):
     a[..., 3] = np.where(k >= 0, 255, 0)
     a = rim(a, tuple(R[0]))
     if grass and not wet:
-        G = [rgb(c) for c in ('#2f7d34', '#4fa636', '#86d048')]
+        G = [rgb(c) for c in ('#43612f', '#6a8240', '#9db058')]
         joint = (own[1:-1, 1:-1] >= 0) & (own[1:-1, 1:-1] != own[2:, 1:-1]) & (own[2:, 1:-1] >= 0)
         jy, jx = np.nonzero(joint)
         for i in rng.permutation(len(jy))[:w // 20]:
@@ -337,7 +337,7 @@ def menhir(seed, w=30, h=58, ramp=None, rune=None):
             a[Y, X] = (*rgb(rune), 255)
             if a[Y + 1, X, 3] and tuple(a[Y + 1, X, :3]) != rgb(rune):
                 a[Y + 1, X] = (*R[1], 255)
-    G = [rgb(c) for c in ('#2f7d34', '#4fa636', '#86d048')]
+    G = [rgb(c) for c in ('#43612f', '#6a8240', '#9db058')]
     for x in range(1, w - 1):                                                                 # moss that climbs up its foot
         foot = np.nonzero(a[:, x, 3])[0]
         if len(foot):
@@ -352,13 +352,51 @@ RUNES = [[(3, 0), (3, 1), (3, 2), (3, 3), (3, 4), (3, 5), (3, 6), (4, 1), (5, 2)
 
 
 def lily(seed):
-    a = np.zeros((9, 14, 4), np.uint8)
-    for y in range(9):
-        for x in range(14):
-            u, v = (x - 6.5) / 6, (y - 4) / 3.6
-            if u * u + v * v < 1 and not (u > 0.1 and abs(v) < u * 0.45):
-                a[y, x] = (*rgb('#7cd05a' if v < -0.1 else '#3f9c4e'), 255)
-    if seed % 2:
-        for x, y, c in ((5, 3, '#ffd6ea'), (6, 3, '#ffffff'), (5, 4, '#f49ac0'), (6, 4, '#ffd6ea')):
-            a[y, x] = (*rgb(c), 255)
-    return trim(Image.fromarray(rim(a, rgb('#17605a')), 'RGBA').copy())
+    """A lily pad, in the water's own tones (kit.Land.WATER, 10 to 13): 1 its rim, 2, 3 where the light falls, 4 a blossom."""
+    rng = np.random.default_rng(seed)
+    w, h, notch = 9 + seed % 3 * 2, 6 + seed % 3, rng.uniform(0, math.tau)
+    y, x = np.mgrid[0:h, 0:w]
+    u, v = (x - (w - 1) / 2) / (w / 2), (y - (h - 1) / 2) / (h / 2)
+    d = np.hypot(u, v)
+    turn = np.abs((np.arctan2(v, u) - notch + math.pi) % math.tau - math.pi)
+    a = np.where((d < 1.02) & ~((turn < 0.34) & (d > 0.25)), 2, 0).astype(np.uint8)
+    p = np.pad(a > 0, 1)
+    a[(a > 0) & ~(p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:])] = 1
+    a[(a == 2) & (v < -0.05) & (u < 0.45)] = 3
+    if seed % 4 == 1:
+        m, n = h // 2, w // 2
+        a[m - 1, n - 1:n + 2] = a[m, n] = 4
+        a[m, n - 1] = a[m, n + 1] = 3
+    return a
+
+
+REED = ['#26392c', '#40582f', '#667a3c', '#98a452']
+CLUB = ['#33211e', '#5e3a26', '#8a5a34']
+
+
+def reeds(seed):
+    """What stands in shallow water: long stiff leaves that part from one place, a few of them bent over, and the brown clubs of the cattail between them."""
+    rng = np.random.default_rng(700 + seed)
+    w, h = 26, 34
+    a = np.zeros((h, w, 4), np.uint8)
+    G, C = [rgb(c) for c in REED], [rgb(c) for c in CLUB]
+    stalks = sorted(((i + 0.5) / 7 * 2 - 1 + rng.uniform(-0.12, 0.12) for i in range(7)), key=lambda s: -abs(s))
+    for i, s in enumerate(stalks):
+        high, club = int((24 - 9 * abs(s)) * rng.uniform(0.78, 1.1)), i >= 4 and (i + seed) % 3 != 0
+        bend = s * rng.uniform(5, 10) if not club else s * 2.5
+        path = [(int(round(w / 2 + s * 4.5 + bend * (j / high) ** 1.7)), h - 2 - j) for j in range(high)]
+        for j, (x, y) in enumerate(path):
+            for d in (-1, 1):
+                if 0 <= x + d < w and not a[y, x + d, 3]:
+                    a[y, x + d] = (*G[0], 255)
+            if 0 <= x < w:
+                a[y, x] = (*G[1 if j < high * 0.25 or club else 2 if j < high * 0.7 or i % 2 else 3], 255)
+        x, y = path[-1]
+        if club and 1 <= x < w - 1:
+            for j in range(-1, 6):
+                for d in (-1, 0, 1):
+                    if 0 <= y + j < h and (0 <= j < 5 or d == 0):
+                        a[y + j, x + d] = (*C[0 if j in (-1, 5) or d == 1 else 2 if d == -1 and j < 3 else 1], 255)
+        elif 0 <= x < w and y > 0 and not a[y - 1, x, 3]:
+            a[y - 1, x] = (*G[0], 255)
+    return trim(Image.fromarray(a, 'RGBA').copy())

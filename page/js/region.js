@@ -31,12 +31,14 @@ function setupCamera() {
   const c = $('mapCanvas'), m = $('mapSmall'), k = () => c.width / c.getBoundingClientRect().width;
   c.onpointerdown = ev => { if (ev.button) return; cam.drag = [ev.clientX, ev.clientY, cam.x, cam.y]; cam.moved = 0; c.setPointerCapture(ev.pointerId); };
   c.addEventListener('pointermove', ev => {
+    const b = c.getBoundingClientRect(); cam.mouse = [(ev.clientX - b.left) * k(), (ev.clientY - b.top) * k()];        // (the grass parts there: grass.js)
     if (!cam.drag) return;
     const [x, y, cx, cy] = cam.drag, dx = (ev.clientX - x) * k(), dy = (ev.clientY - y) * k();
     cam.moved = Math.max(cam.moved, Math.abs(ev.clientX - x) + Math.abs(ev.clientY - y));
     if (cam.moved > 4) lookAt(cx - dx + VW / 2, cy - dy + VH / 2);
   });
   c.onpointerup = c.onpointercancel = () => { cam.drag = null; };
+  c.addEventListener('pointerleave', () => { cam.mouse = null; });
   const KEY = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', a: 'l', d: 'r', w: 'u', s: 'd' };
   c.onkeydown = ev => { const q = KEY[ev.key]; if (!q || ev.metaKey || ev.ctrlKey || ev.altKey) return; cam.keys.add(q); ev.preventDefault(); };
   c.onkeyup = ev => { cam.keys.delete(KEY[ev.key]); };
@@ -65,13 +67,13 @@ function smallMap(d, im) {
 }
 
 // ---------------------------------------------------------------- what lives there
-// the shadows of a hunting ground: each at its spot, from where it walks towards the middle and back
+// the shadows of a camp: guards at its ways in, some round the fire, one asleep, one on patrol; the others go a few steps to and fro
 function buildRegion(d) {
   const live = [];
   for (const q of d.grounds || []) for (let i = 0; i < q.many; i++) {
     const kind = q.kinds[i % q.kinds.length], S = SHADOWS[kind], [x, y] = q.spots[i];
     if (!S) continue;
-    live.push({ kind: 'foe', S, id: kind, x, y, way: Math.atan2(q.at[1] - y, q.at[0] - x) + (hash01(i + x) - 0.5) * 1.6, far: 16 + hash01(i + y) * 14, phase: hash01(q.at[1] * 3 + i) * 7000,
+    live.push({ kind: 'foe', S, id: kind, x, y, role: (q.doing || [])[i] || { do: 'roam' }, way: Math.atan2(q.at[1] - y, q.at[0] - x) + (hash01(i + x) - 0.5) * 1.6, far: 16 + hash01(i + y) * 14, phase: hash01(q.at[1] * 3 + i) * 7000,
       name: `${titled(kind)}, level ${q.level}`, go: FOES.some(f => f.id === kind) ? mapGo('foes', () => selectFoe(kind)) : mapGo('chars', () => selectChar('shadow-' + kind)) });
   }
   for (const p of (d.people || []).map(mapPerson)) live.push({ kind: 'person', p, x: p.pos[0], y: p.pos[1], round: p.way && roundOf(p), phase: hash01(p.pos[0]) * 2000, name: p.name, when: p.when, dry: p.dry, go: mapGo('chars', () => selectChar('npc-' + slug(p.name))) });
@@ -108,6 +110,7 @@ function strays(o, t) {
   const { kind, r, at: [hx, hy] } = o.q, T = t + o.phase;
   if (kind.startsWith('butterfly')) return { k: kind, x: hx + Math.sin(T / 1700) * r + Math.sin(T / 410) * 7, y: hy + Math.cos(T / 2300) * r * 0.6, up: 13 + Math.sin(T / 300) * 5, left: Math.cos(T / 1700) < 0 };
   if (!r) return { k: kind, x: hx, y: hy, up: 0 };
+  if (kind === 'crow') { const a = T / 2100; return { k: 'crow-fly', x: hx + Math.cos(a) * r, y: hy + Math.sin(a) * r * 0.45, up: 66 + Math.sin(T / 1100) * 9, left: Math.sin(a) > 0 }; }      // round and round over a camp
   if (kind === 'dove') {
     const f = ((t + hash01(Math.round(hx / 90)) * 26000) % 26000) - 22000 - hash01(hx) * 260;
     if (f > 0 && f < 3600) { const u = f / 3600, h = Math.sin(u * Math.PI); return { k: 'dove-fly', x: hx + Math.sin(u * Math.PI * 2) * 90, y: hy, up: h * 74, left: u > 0.25 && u < 0.75 }; }
@@ -130,7 +133,15 @@ function mind(g, o, t) {
   drawPiece(g, 'says-' + MIND[Math.floor(hash01(n * 7 + o.x) * MIND.length)], q.x + 6, q.y - 31 - (T % every < 120 ? -2 : 0), 0);
 }
 const STROLL = [2600, 1300];                                          // ms: stands, walks
+const LOOK = [0, 0, -45, 0, 0, 45];                                    // a guard looks about him
 function strolls(o, t) {
+  const R = o.role, T = t + o.phase;
+  if (R.do === 'guard') return { x: o.x, y: o.y, anim: 'idle', dir: dir8(R.face + LOOK[Math.floor(T / 1700) % 6]) };
+  if (R.do === 'fire' || R.do === 'sleep') return { x: o.x, y: o.y, anim: 'idle', dir: dir8(R.face) };
+  if (R.do === 'walk') {                                               // to and fro, with a halt at both ends
+    const dx = R.to[0] - o.x, dy = R.to[1] - o.y, go = Math.hypot(dx, dy) / 24 * 1000, q = T % (2 * go + 3600), back = q > go + 1800, u = q - (back ? go + 1800 : 0), f = Math.min(1, u / go), k = back ? 1 - f : f;
+    return { x: o.x + dx * k, y: o.y + dy * k, anim: u < go ? (o.S.anims.walk ? 'walk' : o.S.anims.run ? 'run' : 'idle') : 'idle', dir: dir8(Math.atan2(back ? -dy : dy, back ? -dx : dx) * 180 / Math.PI) };
+  }
   const [stand, walk] = STROLL, all = (stand + walk) * 2, q = (t + o.phase) % all, back = q >= all / 2, w = q % (all / 2) - stand, f = w < 0 ? 0 : w / walk, k = back ? 1 - f : f;
   const step = o.S.anims.walk ? 'walk' : o.S.anims.run ? 'run' : 'idle', turn = back ? o.way + Math.PI : o.way;
   return { x: o.x + Math.cos(o.way) * o.far * k, y: o.y + Math.sin(o.way) * o.far * k * 0.6, anim: w < 0 ? 'idle' : step, dir: dir8((w < 0 && !back ? turn + Math.PI : turn) * 180 / Math.PI) };
@@ -154,7 +165,9 @@ function drawLive(g, o, t) {
     drawPiece(g, q.k, q.x, q.y - q.up, t + o.phase, q.left);
   } else {
     const S = o.S;
-    groundShadow(g, o.now.x, o.now.y); drawChar(g, { fw: S.cell, fh: S.cell, ax: S.anchor[0], ay: S.anchor[1], dirs: S.dirs, anims: S.anims, sheet: S.sheet }, o.now.anim, o.now.dir, t + o.phase, o.now.x, o.now.y);
+    groundShadow(g, o.now.x, o.now.y); drawChar(g, { fw: S.cell, fh: S.cell, ax: S.anchor[0], ay: S.anchor[1], dirs: S.dirs, anims: S.anims, sheet: S.sheet }, o.now.anim, o.now.dir, o.role.do === 'sleep' ? 0 : t + o.phase, o.now.x, o.now.y);
+    const T = t + o.phase, says = o.role.do === 'sleep' ? T % 4200 < 2600 && 'zzz' : o.role.do === 'fire' && Math.floor(T / 2600) % 5 === 0 && ['dots', 'laugh'][Math.floor(T / 13000) % 2];
+    if (says && MAPS.life['says-' + says]) drawPiece(g, 'says-' + says, o.now.x + 6, o.now.y - S.anchor[1] + 8, 0);
   }
 }
 
@@ -188,48 +201,93 @@ function tiles(g, path, ox, oy) {                                      // a pict
   const w = im.naturalWidth, h = im.naturalHeight, x0 = -(((Math.round(ox) % w) + w) % w), y0 = -(((Math.round(oy) % h) + h) % h);
   for (let y = y0; y < VH; y += h) for (let x = x0; x < VW; x += w) g.drawImage(im, x, y);
 }
-// the water, ten times a second: shallow at the shore and deep in the middle, waves that run in, glints far out, and the falls
-function regionWater(g, d, t) {
-  const [cx, cy] = camAt(), step = Math.floor(t / 100), at = [d.id, cx, cy, step].join();
+// the water, ten times a second, in six layers: depth, the light of the sky, what it mirrors, the near shore, the far bank, drops. A pixel is the number of a tone, never a mixture.
+// The pieces are a plan (art/src/maps/kit.py, water_map): red says how far the land is (up to 15 px) and, times 16, which way it runs; green, times ten, what one sees there;
+// blue how far the bank's shade is. The game does the same in shaders/regionwater.gdshader
+const WT_WAYS = [[1, 0], [1, 0], [0.7, 0.7], [0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7]], WT_MIRROR = [0, 0, 1, 8, 9], WT_RING = [[1, 0], [2, 1], [4, 2], [6, 3], [8, 4]];
+const wtHash = n => { const m = ((n % 6151) + 6151) % 6151, v = Math.abs(Math.sin(m * 12.9898) * 4375.85453); return v - Math.floor(v); };
+function regionWater(g, d, t, rains) {
+  const [cx, cy] = camAt(), step = Math.floor(t / 100), at = [d.id, cx, cy, step, rains].join();
   let flat = false, some = false;
   if (RV.at === at) { g.drawImage(RV.water.c, 0, 0); return; }
-  const o = RV.px.data, cols = d.water_colours.map(hexRGB), [deep, mid, shallow, shoal, wave, foam] = cols, T = step / 10;
-  o.fill(0);
+  const o = RV.px.data, cols = d.water_colours.map(hexRGB), T = step / 10, beat = T * Math.PI * 2 / 2.5, laps = (T % 2.5) < 1.25 ? 2 : 3;
+  if (!RV.tone) Object.assign(RV, { tone: new Uint8Array(VW * VH), plan: new Uint8Array(VW * VH * 3) });
+  const K = RV.tone, P = RV.plan; K.fill(255); P.fill(0);
   const whole = pieces(d, 'water', (im, px, py, key) => {
     const id = d.id + key; let s = RV.depth[id];
     if (!s) {
       const q = layerCv(im.naturalWidth, im.naturalHeight); q.g.drawImage(im, 0, 0);
       const src = pixels(q.g, q.c.width, q.c.height);
       if (!src) { flat = true; return; }
-      s = RV.depth[id] = { w: q.c.width, h: q.c.height, r: new Uint8Array(src.length / 4) };           // 0 land, 1 to 254 how far from it, 255 a fall
-      for (let i = 0; i < s.r.length; i++) s.r[i] = src[i * 4 + 3] < 128 ? 0 : src[i * 4 + 1] > 127 ? 255 : Math.max(1, Math.min(254, src[i * 4]));
+      s = RV.depth[id] = { w: q.c.width, h: q.c.height, v: new Uint8Array(src.length / 4 * 3) };        // which way and how far, what one sees, how far the shade; no water: all of them 0
+      for (let i = 0, j = 0; i < src.length; i += 4, j += 3) if (src[i + 3] > 127) { s.v[j] = src[i]; s.v[j + 1] = Math.round(src[i + 1] / 10); s.v[j + 2] = src[i + 2]; }
     }
     some = true;
     const x0 = Math.max(0, px), x1 = Math.min(VW, px + s.w), y0 = Math.max(0, py), y1 = Math.min(VH, py + s.h);
-    for (let y = y0; y < y1; y++) {
-      const wy = y + cy, row = (y - py) * s.w - px, sway = Math.sin(0.55 * wy - T * 2.5);
-      for (let x = x0; x < x1; x++) {
-        const v = s.r[row + x]; if (!v) continue;
-        const wx = x + cx; let c;
-        if (v === 255) {                                                 // falls: strands that run down, each at a pace of its own
-          const n = hash01(wx >> 1), run = (wy * (0.8 + n * 0.5) - T * (70 + n * 40) + n * 97) % 46, q = run < 0 ? run + 46 : run;
-          c = q < 7 ? foam : q < 18 ? wave : q < 32 ? shoal : shallow;
-        } else {
-          const near = v / 8, e = near + (near > 3 ? sway * 1.4 : 0);
-          c = e < 5 ? shoal : e < 13 ? shallow : e < 26 ? mid : deep;
-          if (near < 2.2 + 1.1 * Math.sin(2.5 * T)) c = foam;
-          else if (near > 4 && near < 20 && ((near + T * 4.4 + sway) % 11) < 1.4) c = wave;
-          else if (near > 24) {                                          // a glint: a short stroke that comes and goes
-            const gx = Math.floor(wx / 26), gy = Math.floor(wy / 11), h = hash01(gx * 57 + gy * 131), on = (T * 0.5 + h * 9) % 4;
-            if (h < 0.42 && on < 1) { const u = wx - gx * 26 - h * 30 - 3, w = 3 + (on < 0.25 || on > 0.75 ? 0 : 4); if (wy % 11 === 5 && u >= 0 && u < w) c = shoal; }
-          }
-        }
-        const i = (y * VW + x) * 4; o[i] = c[0]; o[i + 1] = c[1]; o[i + 2] = c[2]; o[i + 3] = 255;
+    for (let y = y0; y < y1; y++) P.set(s.v.subarray(((y - py) * s.w + x0 - px) * 3, ((y - py) * s.w + x1 - px) * 3), (y * VW + x0) * 3);
+  });
+  if (flat) { stencil(g, s => pieces(d, 'water', (im, x, y) => s.drawImage(im, x, y)), d.water_colours[3], 'source-over', 1); return; }        // opened from the disk: no pixels to be had
+  if (!some && whole) return;
+  const swell = RV.swell || (RV.swell = [new Float32Array(VW), new Float32Array(VW), new Float32Array(VW)]);
+  for (let x = 0; x < VW; x++) {
+    const wx = x + cx;
+    swell[0][x] = Math.round(1.6 * Math.sin(wx * 0.11 + T * 0.8)); swell[1][x] = Math.sin(wx * 0.35 - beat) + 0.5 * Math.sin(wx * 0.13 + 1 - beat) > 0.6 ? 2 : 1;
+  }
+  const put = (x, y, k, least) => { if (x < 0 || y < 0 || x >= VW || y >= VH) return; const i = y * VW + x, j = i * 3; if ((P[j] & 15) >= least && P[j + 1] < 6) K[i] = k; };
+  for (let y = 0; y < VH; y++) {
+    const wy = y + cy, sway = Math.sin(wy * 0.75 - beat), rag = 26 * wtHash(wy), a = 1.7 * Math.sin(wy * 0.031) + T * 0.21, b = wy * 0.061 - T * 0.17;
+    for (let x = 0, i = y * VW, j = i * 3; x < VW; x++, i++, j += 3) {
+      const r = P[j]; if (!r) continue;
+      const near = r & 15, flow = r >> 4, code = P[j + 1], far = P[j + 2];
+      if (code > 20) {                                                   // it falls: strands, each at a pace of its own
+        const n = wtHash((x + cx) >> 1), q = wrap(wy * (0.8 + n * 0.5) - T * (70 + n * 40) + n * 97, 46);
+        K[i] = q < 7 ? 6 : q < 18 ? 5 : q < 32 ? 4 : 3; continue;
+      }
+      if (code > 5) { K[i] = code + 4; continue; }                       // a lily pad
+      let k;
+      if (flow > 0 && flow < 9) k = near < 3 || near > 7 ? 3 : 2;
+      else {
+        const open = far + swell[0][x];
+        k = near < 3 ? 3 : open < 14 ? (near > 7 ? 1 : 2) : open < 28 || flow === 9 ? 3 : flow === 10 ? 14 : 4;
+        if (k === 4 && far > 44) { const u = x + cx + rag; if (Math.sin(u * 0.023 + a) + Math.sin(b + u * 0.011) < -0.2) k = 14; }
+      }
+      const sh = far < 3 ? 0 : Math.round((far < 30 ? 1 : 2) * sway), X = x + sh, c = X < 0 || X >= VW ? code : P[j + sh * 3 + 1];       // what it mirrors wavers by whole pixels
+      if (c > 0 && c < 5) k = WT_MIRROR[c];
+      if (far > 0 && far <= swell[1][x]) k = 0;
+      if (code === 5) {                                                  // the near shore: shallow over mud, where it laps
+        const s = x + cx + wy;
+        if (near < 3) k = 7;
+        if (near === laps && Math.sin(s * 0.55 - beat) + 0.6 * Math.sin(s * 0.23 + 1.3 - beat) > 0.55) k = 5;
+      }
+      K[i] = k;
+    }
+  }
+  // short strokes that drift, with the stream or hardly at all: `way` of the water they lie on
+  for (let way = 0; way < 9; way++) {
+    const v = WT_WAYS[way], much = way ? 0.40 : 0.17, sx = Math.floor(v[0] * (way ? 26 : 2.5) * T), sy = Math.floor((way ? v[1] : 0) * 26 * T);
+    for (let gy = Math.floor((cy - sy) / 9); gy * 9 < cy - sy + VH; gy++) for (let gx = Math.floor((cx - sx) / 26) - 1; gx * 26 < cx - sx + VW; gx++) {
+      const q = wtHash(gx * 57 + gy * 131), f = T * 0.35 + q * 13;
+      if (q >= much || f - Math.floor(f) >= 0.75) continue;
+      const y = gy * 9 + Math.floor((q * 389) % 7) + sy - cy, x = gx * 26 + Math.floor((q * 37) % 9) + sx - cx, n = 4 + Math.floor((q * 977) % 6);
+      if (y < 0 || y >= VH) continue;
+      for (let e = Math.max(0, x); e < Math.min(VW, x + n); e++) {
+        const i = y * VW + e, j = i * 3, flow = P[j] >> 4, c = P[j + 1];
+        if ((P[j] & 15) < 4 || c > 0 || (flow > 0 && flow < 9 ? flow : 0) !== way || K[i] === 0) continue;
+        K[i] = q < much * 0.22 ? 5 : K[i] > 4 ? 4 : K[i] + 1;
       }
     }
-  });
-  if (flat) { stencil(g, s => pieces(d, 'water', (im, x, y) => s.drawImage(im, x, y)), d.water_colours[1], 'source-over', 1); return; }        // opened from the disk: no pixels to be had
-  if (!some && whole) return;
+  }
+  for (const [w, h, every, share] of rains ? [[26, 18, 1.1, 0.9], [34, 22, 1.3, 0.8]] : [[74, 46, 3.4, 0.34]])       // the rings of a drop
+    for (let gy = Math.floor(cy / h); gy * h < cy + VH; gy++) for (let gx = Math.floor(cx / w); gx * w < cx + VW; gx++) {
+      const q = wtHash(gx * 31 + gy * 177 + w), e = T / every + q * 7, n = Math.floor(e), f = Math.floor((e - n) * every * 5);
+      if (f > 4 || wtHash(q * 733 + n * 3) > share) continue;
+      const X = gx * w + Math.floor(9 + wtHash(n * 17 + q * 911) * (w - 18)) - cx, Y = gy * h + Math.floor(5 + wtHash(n * 29 + q * 577) * (h - 10)) - cy, [ra, rb] = WT_RING[f];
+      for (let v = -rb; v <= rb; v++) for (let u = -ra; u <= ra; u++) {
+        const out = (u / (ra + 0.5)) ** 2 + (v / (rb + 0.5)) ** 2, into = (u / Math.max(0.3, ra - 0.5)) ** 2 + (v / Math.max(0.3, rb - 0.5)) ** 2;
+        if (out <= 1 && (f === 0 || into > 1)) put(X + u, Y + v, f < 2 ? 6 : 5, 3);
+      }
+    }
+  for (let i = 0, n = 0; i < K.length; i++, n += 4) { const k = K[i]; if (k === 255) o[n + 3] = 0; else { const c = cols[k]; o[n] = c[0]; o[n + 1] = c[1]; o[n + 2] = c[2]; o[n + 3] = 255; } }
   RV.water.g.putImageData(RV.px, 0, 0); RV.at = whole ? at : '';
   g.drawImage(RV.water.c, 0, 0);
 }
@@ -295,9 +353,9 @@ function falls(g, sky, time, t) {
       if (on > 0.5) { g.fillStyle = 'rgba(214,240,120,0.30)'; g.fillRect(x - 1, y - 2, 3, 5); g.fillRect(x - 2, y - 1, 5, 3); }
       g.fillStyle = on > 0.2 ? '#fff2a4' : '#b8c860'; g.fillRect(x, y, 1, 1);
     }
-  } else for (let i = 0; i < 34; i++) {                                  // a clear day: seeds in the air
+  } else for (let i = 0, [dx, dy] = drift(MAPS.regions[mapView.id], t); i < 34; i++) {        // a clear day: seeds in the air, and the wind takes them to the nearest camp
     g.fillStyle = i % 3 ? '#fff6cc' : '#ffffff';
-    g.fillRect(Math.round(wrap(hash01(i) * 700 + T * 13 + Math.sin(T + i) * 10 - cx, 700) - 20), Math.round(wrap(hash01(i + 30) * 400 - T * 5 + Math.sin(T * 0.7 + i * 2) * 8 - cy, 400) - 20), 1, 1);
+    g.fillRect(Math.round(wrap(hash01(i) * 700 + dx * (0.8 + hash01(i + 60) * 0.5) + Math.sin(T + i) * 10 - cx, 700) - 20), Math.round(wrap(hash01(i + 30) * 400 + dy * (0.8 + hash01(i + 60) * 0.5) + Math.sin(T * 0.7 + i * 2) * 8 - cy, 400) - 20), i % 3 ? 1 : 2, 1);
   }
 }
 
@@ -315,7 +373,7 @@ function regionFrame(t) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
   if (ready(small)) g.drawImage(small, cx / 16, cy / 16, VW / 16, VH / 16, 0, 0, VW, VH);                      // until the real one is there
   pieces(d, snow ? 'snow' : 'ground', (im, x, y) => g.drawImage(im, x, y));
-  regionWater(g, d, t);
+  regionWater(g, d, t, sky === 'rain' || sky === 'storm');
   if (sky === 'rain' || sky === 'storm') {                               // puddles: a dark rim above, the sky in them
     stencil(g, s => pieces(d, 'wet', (im, x, y) => s.drawImage(im, x, y)), '#3c4a78', 'source-over', 0.55);
     stencil(g, s => pieces(d, 'wet', (im, x, y) => { s.drawImage(im, x, y); s.globalCompositeOperation = 'destination-in'; s.drawImage(im, x, y + 1); s.globalCompositeOperation = 'source-over'; }), '#7f9ccc', 'source-over', 0.6);
@@ -333,9 +391,10 @@ function regionFrame(t) {
     o.box = boxOf(o); now.push([o.now ? o.now.y : o.y, o]);
   }
   for (const q of d.doors || []) if (q.when.includes(time)) now.push([q.thing[3], q.thing]);
+  now.push(...grassRows(d, t, sky, now.filter(q => q[1].kind === 'foe' || q[1].kind === 'person').map(q => q[1].now)));
   now.sort((p, q) => p[0] - q[0]);
   const thing = q => { const r = K[q[0]], x = q[1] - cx, y = q[2] - cy; if (x < VW && x + r[2] > 0 && y < VH && y + r[3] > 0 && ready(sheet)) g.drawImage(sheet, r[0], r[1], r[2], r[3], x, y, r[2], r[3]); };
-  const put = o => { if (Array.isArray(o)) thing(o); else { g.save(); g.translate(-cx, -cy); drawLive(g, o, t); g.restore(); } };
+  const put = o => { if (o.grass) o.grass(g); else if (Array.isArray(o)) thing(o); else { g.save(); g.translate(-cx, -cy); drawLive(g, o, t); g.restore(); } };
   let lo = 0, hi = T.length, k = 0;
   while (lo < hi) { const m = (lo + hi) >> 1; if (T[m][3] < cy) lo = m + 1; else hi = m; }
   for (let i = lo; i < T.length && T[i][3] < cy + VH + 220; i++) { while (k < now.length && now[k][0] <= T[i][3]) put(now[k++][1]); thing(T[i]); }
@@ -362,6 +421,6 @@ function regionFrame(t) {
   g.restore();
   smallMap(d, small);
   // which place this is
-  const mx = cx + VW / 2, my = cy + VH / 2, here = (d.grounds || []).find(q => Math.hypot(q.at[0] - mx, (q.at[1] - my) * 1.4) < q.r + 90), text = here ? `${here.name}: hunting ground, level ${here.level}` : REGION_CLICK;
+  const mx = cx + VW / 2, my = cy + VH / 2, here = (d.grounds || []).find(q => Math.hypot(q.at[0] - mx, (q.at[1] - my) * 1.4) < q.r + 90), text = here ? `${here.name}: hunting ground, level ${here.level}, ${here.many} shadows` : REGION_CLICK;
   if (say.textContent !== text) say.textContent = text;
 }

@@ -17,6 +17,15 @@ rivers). Wading and rings: https://www.spritecook.ai/blog/2d-trail-render-textur
 - The lip and the foot are uneven, the foam is wider than the fall, boulders stand in the lip, on both sides and in the pool (each with the shoreline's white round it).
 - The river is wider at the lip than above it, and falls into a pool. Nothing casts a shadow on the falling water.
 
+## The huge maps' water, in six layers (2026-12-31, after the user's reference, the SpriteCook short "Fix boring pixel art water in 6 layers")
+- `Land.water_map` in `art/src/maps/kit.py` bakes a *plan*, not a picture: R = how far from the land (up to 15 px) + 16 x which way it runs, G = what one sees there (mirrored dark, mirrored,
+  the far bank's mud, its grass, near shore, lily pads, a fall), B = how far from the far bank's shade, A = water. `game/shaders/regionwater.gdshader` and `regionWater` in `page/js/region.js`
+  make each pixel a number of one of 15 tones (`Land.WATER`) by the same rules, ten times a second. Change all three together.
+- The layers: depth, the sky's light, the mirror (1 to 2 px of whole-pixel waver, row by row), the near shore (mud under it, laps), the far bank standing in it, drops and drifting strokes.
+- Learned: dark ovals out on a lake read as stains: a slightly weaker tone with ragged ends instead. A mirrored bank narrows to a point below, straight or fanned out it is a fin. The mirror needs a
+  ragged end, or it stops along a ruler. Where a stream begins in a lake both need tones between theirs. Lilies belong in the plan, or the water lies over them. Puddles under 900 px go.
+- Godot takes no `TEXTURE` as a function's argument: write the `texelFetch` out.
+
 ## In the game now (2026-12-10)
 - `game/shaders/water.gdshader` draws bands, waves and foam from the distance maps `art/src/builders/regions.py` bakes (`overworld/<area>-water.png`): the pond in Mossback Hills, the sea on the Fogbound Road. The pond's far-bank trees are baked into the map's green channel (flipped, squashed to 55%, three dark tones; the shader wobbles their rows by whole pixels, darker wins). `Scenery.Ripples` plays ripple rings and glints on a 5 s loop at new spots each loop.
 

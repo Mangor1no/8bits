@@ -16,7 +16,6 @@ const LIES := 900                                      # ms: what it was lies th
 const BLINKS := 480
 const ROOM := 10.0                                     # px between two of them
 const ARM := 0.85                                      # nearer to him than so much of its reach, it steps back
-const AT_ONCE := 3                                     # so many of them go for him; the others wait round him
 const SHIELD := 75.0                                   # degrees to either side of a guard's way: there next to nothing gets through
 const LEADS := 60.0                                    # px: so far ahead of him they aim at the most
 const WALKS := 76.0                                    # px/s: (he does)
@@ -42,7 +41,6 @@ var backs := false                                    # it steps back
 var felt: Array = []                                   # when it was struck
 var braced := 0
 var risen := 0
-var round_ := 1.0                                      # which way it goes round him
 var gone := false
 var under := false                                     # it is under the floor: nobody can strike it there
 var up := 0.0                                          # px over the ground
@@ -69,7 +67,6 @@ func _ready() -> void:
 	max_hp = int(fight["game_hp"])
 	hp = max_hp
 	high = float(fight["top"]) * 0.45
-	round_ = [-1.0, 1.0].pick_random()
 	add_to_group("horde")
 	if info.has("looks"):                              # not all of a kind look alike
 		base_sheet = Game.tex(info["looks"].pick_random())
@@ -92,7 +89,7 @@ func _ready() -> void:
 	for n: String in shown:
 		kept.append(FX.Vfx.sheets_of(n))
 	get_parent().add_child.call_deferred(mark)
-	if aggro <= 0.0:                                   # (who roams the land stands there already)
+	if aggro <= 0.0 or comes:                          # (who roams the land stands there already)
 		risen = Game.now() + RISES
 		FX.vfx(get_parent(), "mob-rise", position)
 		_up()
@@ -238,7 +235,7 @@ func _physics_process(dt: float) -> void:
 		if anim == "hurt":
 			play(rest_anim)
 		var to := hero.global_position - global_position if hero else Vector2.INF
-		if hero == null or hero.dead or aggro > 0.0 and (to.length() > aggro * (1.0 if hunts_since == 0 else 1.6) or home.distance_to(global_position) > leash):
+		if hero == null or hero.dead or aggro > 0.0 and (not roused and to.length() > aggro * (1.0 if hunts_since == 0 else 1.6) or led_astray()):
 			hunts_since = 0
 			_roam(t)
 			aim = dir * PI / 4.0
@@ -295,7 +292,13 @@ static func far(to: Vector2) -> float:
 	return (to / Vector2(1, Boss.Marker.FLAT_RING)).length()
 
 
+func busy() -> bool:
+	return not move.is_empty()
+
+
 func _turn_is_mine(to: Vector2) -> bool:
+	if aggro > 0.0:
+		return super(to)
 	var nearer := 0
 	for f: Folk in get_tree().get_nodes_in_group("horde"):
 		if f != self and not f.dead and (not f.move.is_empty() or f.global_position.distance_to(global_position + to) < to.length()):
@@ -313,7 +316,7 @@ func _hunts(hero: Hero, to: Vector2) -> void:
 			if t >= int(again[m["id"]]) and d <= float(m["far"]) and d >= float(m.get("near", 0)):
 				_begin(hero, m)
 				return
-	var v := float(stats["speed"]) * _quick()
+	var v := float(stats["speed"]) * _quick() * (1.5 if aggro > 0.0 and d > FAR_OFF else 1.0)
 	var goal := hero.global_position
 	if fight.has("keep"):                              # who fights from afar keeps so far from him, and goes round him meanwhile
 		var near := float(fight["keep"][0])

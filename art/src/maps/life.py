@@ -248,6 +248,7 @@ FLY = [['r.r', 'rkr', 'r.r'], ['.r.', '.k.', '.r.']]
 SAYS = {
     'note': ['.......', '...kkk.', '...k.k.', '...k.k.', '.kkk.k.', '.kkkkk.', '...kkk.'], 'heart': ['.......', '.rr.rr.', 'rrrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'],
     'dots': ['.......', '.......', '.......', 'k..k..k', 'k..k..k', '.......', '.......'], 'laugh': ['.......', 'kk...kk', '.......', 'kkkkkkk', 'krrrrrk', '.krrrk.', '..kkk..'],
+    'zzz': ['.......', 'kkkk...', '..k....', '.k..kkk', 'kkkk.k.', '....kkk', '.......'],
     'bread': ['.......', '..yyy..', '.ykyky.', 'yyyyyyy', 'yyyyyyy', '.ddddd.', '.......'], 'sun': ['...y...', '.y.y.y.', '..yyy..', 'yyyyyyy', '..yyy..', '.y.y.y.', '...y...'],
 }
 
@@ -318,11 +319,13 @@ def still(kind):
 
 def build():
     """The sheet."""
+    from maps import campkit
     kinds = {'smoke': (smoke(), 110), 'wheel': (wheel(), 90), 'fountain': (fountain(), 100), 'washing': (washing(), 120), 'washing-2': (washing(seed=1), 120), 'bunting': (bunting(), 130), 'flag': (flags(), 120), 'sparks': (sparks(), 90),
              'dove': ([grid(g, DOVE) for g in DOVES[:3]], 220), 'dove-fly': ([grid(g, DOVE) for g in DOVES[3:]], 80), 'duck': ([grid(g, DUCK) for g in DUCKS], 480),
              'butterfly-blue': ([grid(g, {'r': '#9cc4ff', 'k': '#2b2230'}) for g in FLY], 110), 'butterfly-gold': ([grid(g, {'r': '#ffd268', 'k': '#2b2230'}) for g in FLY], 110),
              **{k: ([grid(CAT[i], {'o': '#33222e', 'e': '#7ac06a', 'p': '#e08a8a', **c}) for i in (0, 0, 0, 1, 0, 1, 2, 2)], 340) for k, c in CATS.items()},
-             **{k: (v, 110 if k.endswith('walk') else 190) for k, v in beasts().items()}, **{k: (v, 1000) for k, v in bubbles().items()}}
+             **{k: (v, 110 if k.endswith('walk') else 190) for k, v in beasts().items()}, **{k: (v, 1000) for k, v in bubbles().items()},
+             **{k: (f(), ms) for k, (f, ms) in campkit.SHEETS.items()}}
     wide, x, y, row, at = 1024, 0, 0, 0, {}
     for k in sorted(kinds, key=lambda k: -kinds[k][0][0].height):
         fr, ms = kinds[k]

@@ -10,7 +10,17 @@ const CELL := Vector2i(320, 240)
 const TIMES := ["day", "afternoon", "night"]
 const LASTS := [240, 180, 240]                         # s: so long each of them is
 const FADE := 5.0                                      # s: from one light or weather to the next
-const BACK := 25000                                    # ms: until a fallen shadow of a hunting ground is there again
+const BACK := 6000                                     # ms: until a fallen shadow of a camp comes out of a den again, and up to 2.5 s more; three times that if Lio has left it
+const PRESS := 6                                       # so many of them are after him at a time while he fights there (three strike, Foe.AT_ONCE)
+const STIRS := 6000                                    # ms: so long after the last blow the others are awake,
+const FORGETS := 40000                                 # and so long after it the fire has lost what light it had
+const WARMS := 50                                      # so many have to fall until the fire burns warm,
+const WARM := 30000                                    # ms: so long,
+const BREATH := 8000                                   # and so long it is quiet then
+const LEARNS := 0.25                                   # there are so many of them that each counts for so much of what the book of numbers says (docs/systems/progression.md): of XP,
+const EARNS := 0.4                                     # of gold,
+const HURTS := 0.35                                    # and of what a blow costs him
+const MENDS := 0.01                                    # so much of his health comes with a mote of light
 const NEAR := 460.0                                    # px round a hunting ground: from here its shadows are there,
 const FAR := 900.0                                     # and from here they are not
 const LAMPS := 48                                      # as many as shaders/hour.gdshader has room for
@@ -46,9 +56,11 @@ var falls: Falls
 var lit: CanvasLayer
 var lamps := []                                        # [its pool: x, y, how far it reaches, how high the flame is; its colour, and how strong it is]
 var life: Life
+var meadow: Meadow
 var gates := []                                        # [Sprite2D, shape, when]
 var first := true
 var here := ""
+var camp := {}                                         # the one of `grounds` that he stands in
 
 
 func _ready() -> void:
@@ -65,15 +77,14 @@ func _ready() -> void:
 		mats[n] = ShaderMaterial.new()
 		mats[n].shader = load("res://shaders/%s.gdshader" % {"water": "regionwater", "shade": "shade", "snow": "settles", "wet": "settles"}[n])
 	mats["wet"].set_shader_parameter("puddle", true)
-	var names := ["deep", "mid", "shallow", "shoal", "wave", "foam"]
-	for i in 6:
-		mats["water"].set_shader_parameter(names[i], Color(d["water_colours"][i]))
+	mats["water"].set_shader_parameter("tones", PackedColorArray(d["water_colours"].map(func(c: String) -> Color: return Color(c))))
 	_sort()
 	for r in [[-20, 0, 20, d["size"][1]], [d["size"][0], 0, 20, d["size"][1]], [0, -20, d["size"][0], 20], [0, d["size"][1], d["size"][0], 20]]:
 		block(r)
 	for g in d["grounds"]:
 		grounds.append({"name": g["name"], "at": Vector2(g["at"][0], g["at"][1]), "r": float(g["r"]), "level": int(g["level"]), "kinds": g["kinds"], "spots": g["spots"],
-			"foes": g["spots"].map(func(_s): return null), "back": g["spots"].map(func(_s): return 0)})
+			"foes": g["spots"].map(func(_s): return null), "back": g["spots"].map(func(_s): return 0), "doing": g.get("doing", []),
+			"dens": g["dens"].map(func(p): return Vector2(p[0], p[1])), "there": false, "stir": -FORGETS, "next": 0, "fell": 0, "free": 0, "quiet": 0})
 	_doors()
 	_places()
 	for f in d["falls"]:
@@ -97,6 +108,9 @@ func _ready() -> void:
 	life = Life.new()
 	life.setup(self)
 	add_child(life)
+	meadow = Meadow.new()
+	meadow.setup(self)
+	add_child(meadow)
 	add_camera(Rect2(Vector2.ZERO, Vector2(d["size"][0], d["size"][1])), d["name"])
 	hud.region = self
 	Game.purse.gained.connect(_grown)
@@ -189,6 +203,7 @@ func _stream() -> void:
 				tall.erase(n)
 				n.queue_free()
 			up.erase(k)
+	meadow.stream(v, first)
 
 
 func _raise(k: Vector2i) -> void:
@@ -406,6 +421,7 @@ func _day(at_once := false, dt := 0.0) -> void:
 		hour.set_shader_parameter(k, was[k])
 	mats["snow"].set_shader_parameter("amount", was["snow"])
 	mats["wet"].set_shader_parameter("amount", was["wet"])
+	mats["water"].set_shader_parameter("rains", was["wet"] > 0.5)
 	fog.set_shader_parameter("amount", was["fog"])
 	fog.set_shader_parameter("colour", Color8(0xD2, 0xDA, 0xEE).lerp(Color8(0x5E, 0x68, 0xA4), was["night"]))
 	falls.much = 1.0 if at_once else move_toward(falls.much, 1.0, dt / FADE) if falls.shown == falls.kind else move_toward(falls.much, 0.0, dt / 1.5)
@@ -456,9 +472,13 @@ func _lamps(corner: Vector2) -> void:
 	fog.set_shader_parameter("corner", corner)
 	fog.set_shader_parameter("view", Game.view())
 	falls.corner = corner
+	falls.wind = falls.wind.lerp(meadow.wind(corner + Game.view() / 2.0), 0.02)
 
 
-## ---- the hunting grounds
+## ---- the hunting grounds: each is a camp of the shadows (art/src/maps/camps.py)
+## Lio comes to stay and never has to run after them: whoever falls comes out of a den again a few seconds later, and as long as he fights there, the next ones come to him.
+## Every one that falls gives the fire a little of its light. When it has enough it burns warm: what they had gathered lies there, and for a while they come twice as fast to put
+## it out, and leave twice as much. Then it is quiet for a breath, and the Night's fire burns again.
 
 func _hunt() -> void:
 	var t := Game.now()
@@ -466,41 +486,109 @@ func _hunt() -> void:
 	var one := true                                    # one a tick
 	var hard := 1
 	var nearest := INF
+	var sight := (60.0 if weather == "fog" else 96.0) * (0.6 if meadow.hides(p) else 1.0)          # in the tall grass they see him late,
+	camp = {}
 	for g in grounds:
 		var far: float = p.distance_to(g["at"])
+		var inside: bool = ((p - g["at"]) / Vector2(1, 0.68)).length() < g["r"] + 60.0
+		if inside:
+			camp = g
+		if g["free"] > 0 and t >= g["free"]:
+			_burns(g, false)
 		if far - g["r"] < nearest:
 			nearest = far - g["r"]
 			hard = g["level"]
 			here = g["name"] if nearest < 60.0 else ""
+		if far > g["r"] + NEAR and not g["there"]:
+			continue
+		var warm: bool = g["free"] > 0
+		var hunt := 0                                  # so many of them are after him,
+		var packs := {}                                # from these dens,
+		var next: Foe = null                           # and that one will be the next
+		var near := INF
+		g["there"] = false
 		for i in g["foes"].size():
 			var f: Variant = g["foes"][i]
 			if f != null and not is_instance_valid(f):
 				g["foes"][i] = null
 				f = null
 			if f == null:
-				var spot := Vector2(g["spots"][i][0], g["spots"][i][1])
-				if one and far < g["r"] + NEAR and t >= g["back"][i] and (g["back"][i] == 0 or spot.distance_to(p) > 130.0):
-					one = false
-					g["foes"][i] = _wake(g, i, spot, g["back"][i] > 0)
-			elif f.dead:
+				if one and far < g["r"] + NEAR and t >= maxi(g["back"][i], g["quiet"] if g["back"][i] > 0 else 0):
+					var spot := Vector2(g["spots"][i][0], g["spots"][i][1])
+					if g["back"][i] == 0 or inside or spot.distance_to(p) > 200.0:
+						one = false
+						g["foes"][i] = _wake(g, i, spot, _den(g, p) if g["back"][i] > 0 and inside else spot, g["back"][i] > 0)
+						g["there"] = true
+				continue
+			g["there"] = true
+			if f.dead:
 				if not f.has_meta("paid"):
 					f.set_meta("paid", true)
-					g["back"][i] = t + BACK
-					_pay(g["level"], f.global_position)
+					g["back"][i] = t + int((BACK + randi() % 2500) * (0.45 if warm else 1.0) if inside else BACK * 3.0)
+					_pay(g["level"], f.global_position, (2.0 if warm else 1.0) * _tough(f))
+					g["stir"] = t
+					if not warm:
+						g["fell"] += 1
+						if g["fell"] >= WARMS:
+							_burns(g, true)
 			elif far > g["r"] + FAR:
 				f.queue_free()
 				g["foes"][i] = null
+				g["back"][i] = 0
 			else:
-				f.aggro = 60.0 if weather == "fog" else 96.0
-	hero.harder = pow(Purse.HARDER, hard - 1)
+				f.aggro = sight * (0.45 if f.asleep() else 1.0)                                    # and who sleeps only when he is close
+				f.roused = f.roused and inside
+				if f.hunts():
+					hunt += 1
+					packs[f.duty.get("den", -1)] = true
+		if hunt > 0:
+			g["stir"] = t
+		elif g["fell"] > 0 and t > g["stir"] + FORGETS:
+			g["fell"] = 0
+		if inside and t < g["stir"] + STIRS and t >= g["next"] and hunt < PRESS + (3 if warm else 0):
+			for f in g["foes"]:                        # who lives in the same den as one of them comes first, then whoever is nearest
+				if f != null and is_instance_valid(f) and not f.dead and not f.roused and not f.hunts():
+					var d: float = p.distance_to(f.global_position) - (300.0 if packs.has(f.duty.get("den", -1)) else 0.0)
+					if d < near:
+						near = d
+						next = f
+			if next:
+				next.roused = true
+				g["next"] = t + 300
+	hero.harder = pow(Purse.HARDER, hard - 1) * HURTS
 
 
-func _wake(g: Dictionary, i: int, at: Vector2, again: bool) -> Foe:
+static func _tough(f: Foe) -> float:
+	## Who is hard to beat is worth more: one who carries a weapon and steps aside takes three times as long as a wolf, however little health he has.
+	return clampf(f.fight["game_hp"] / 16.0, 0.8, 3.0) if f is Folk else clampf(f.stats["hp"] / 40.0, 0.6, 2.2)
+
+
+func _den(g: Dictionary, p: Vector2) -> Vector2:
+	## Where the next one comes out: near him, but he sees it coming.
+	var all: Array = g["dens"].filter(func(x: Vector2) -> bool: return x.distance_to(p) > 100.0)
+	all.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(p) < b.distance_to(p))
+	return all[randi() % mini(3, all.size())] + Vector2(randf_range(-9, 9), randf_range(0, 7)) if not all.is_empty() else g["at"]
+
+
+func _wake(g: Dictionary, i: int, spot: Vector2, at: Vector2, again: bool) -> Foe:
 	var f := Foe.of(g["kinds"][i % g["kinds"].size()])
 	f.position = at
 	f.aggro = 96.0
-	f.leash = maxf(170.0, g["r"] * 1.4)
+	f.leash = g["r"] + 130.0
+	f.heart = g["at"]
+	f.comes = again and at != spot
+	if i < g["doing"].size():
+		f.duty = g["doing"][i]
 	world.add_child(f)
+	f.home = spot
+	f.wander_to = spot
+	if f.duty.get("do", "") == "sleep":
+		var z := Doze.new()
+		z.life = life
+		z.of("says-zzz")
+		z.position = Vector2(6, 0)
+		z.up = f.info["anchor"][1] - 8.0
+		f.add_child(z)
 	f.max_hp = roundi(f.max_hp * pow(Purse.STRONGER, g["level"] - 1))
 	f.hp = f.max_hp
 	if again:
@@ -508,12 +596,50 @@ func _wake(g: Dictionary, i: int, at: Vector2, again: bool) -> Foe:
 	return f
 
 
-func _pay(level: int, at: Vector2) -> void:
-	var more := NIGHTLY if time == "night" else 1.0
-	var xp := roundi(Purse.xp_of(level, Game.purse.level) * more)
+func _burns(g: Dictionary, warm: bool) -> void:
+	## A camp's fire has caught his light: it burns warm, the grass round it is green again, and what they had gathered lies there. Then the Night takes it back.
+	g["free"] = Game.now() + WARM if warm else 0
+	g["fell"] = 0
+	if warm:
+		hud.show_title("%s: the fire burns warm" % g["name"])
+		meadow.frees(g)
+	else:
+		g["quiet"] = Game.now() + BREATH
+		meadow.takes(g)
+	var by := func(p: Vector2) -> bool: return ((p - g["at"]) / Vector2(1, 0.68)).length() < g["r"] * 1.15
+	var heart: Vector2 = g["at"]
+	for m: Life.Piece in life.moving:
+		if m.kind == ("gloomfire" if warm else "campfire") and by.call(m.position):
+			m.of("campfire" if warm else "gloomfire")
+			heart = m.position
+	for l in lamps:
+		if by.call(Vector2(l[0].x, l[0].y)):
+			if warm and l[1].b > l[1].r:
+				l.append(l[1])
+				l[1] = Color(Color8(0xFF, 0xB8, 0x68), l[1].a)
+			elif not warm and l.size() > 2:
+				l[1] = l.pop_back()
+	if warm:
+		var worth := Purse.worth(g["level"]) * (NIGHTLY if time == "night" else 1.0)
+		for i in 3:
+			_drop(Drop.HEAP, roundi(randf_range(4.0, 7.0) * worth), heart + Vector2(0, 8))
+			_drop(Drop.MOTE, Purse.xp_of(g["level"], Game.purse.level), heart)
+		if randf() < 0.4:
+			_drop(Drop.POUCH, _any(), heart + Vector2(0, 8))
+
+
+func find(at: Vector2) -> void:
+	## Something that lay in the tall grass (Meadow).
+	var nearest: Dictionary = grounds.reduce(func(a: Dictionary, b: Dictionary) -> Dictionary: return a if a["at"].distance_to(at) < b["at"].distance_to(at) else b)
+	_drop(Drop.COIN, maxi(1, roundi(1.6 * Purse.worth(nearest["level"]))), at)
+
+
+func _pay(level: int, at: Vector2, more := 1.0) -> void:
+	more *= NIGHTLY if time == "night" else 1.0
+	var xp := maxi(1, roundi(Purse.xp_of(level, Game.purse.level) * more * LEARNS))
 	for i in 3:
 		_drop(Drop.MOTE, xp / 3 + (1 if i < xp % 3 else 0), at)
-	var gold := maxi(1, roundi(5.0 * Purse.worth(level) * more * randf_range(0.8, 1.2)))
+	var gold := maxi(1, roundi(5.0 * Purse.worth(level) * more * EARNS * randf_range(0.8, 1.2)))
 	var coins := clampi(gold / 3, 1, 4)
 	for i in coins:
 		_drop(Drop.COIN, gold / coins + (1 if i < gold % coins else 0), at)
@@ -664,6 +790,14 @@ class Piece extends Node2D:
 		_off("lit")
 
 
+class Doze extends Life.Piece:
+	## Over the head of one that sleeps.
+	func _process(_dt: float) -> void:
+		visible = (get_parent() as Foe).asleep() and Game.now() % 4200 < 2600
+		if visible:
+			show_at(0)
+
+
 class Fall extends Sprite2D:
 	## Where the river comes down a cliff: a loop of pictures (art/src/maps/cascade.py).
 	var f: Dictionary
@@ -722,7 +856,7 @@ class Drop extends Node2D:
 		if hero == null or hero.dead:
 			return
 		var way := hero.global_position - global_position
-		drawn = drawn or kind == MOTE or (t > 500 and way.length() < PULL)
+		drawn = drawn or kind == MOTE or (t > 500 and way.length() < PULL) or (t > 2200 and way.length() < 420.0)         # (he needn't fetch what lies in a camp)
 		if drawn:
 			fast = minf(420.0, fast + 900.0 * dt)
 			position += way.limit_length(fast * dt)
@@ -739,6 +873,8 @@ class Drop extends Node2D:
 		match kind:
 			MOTE:
 				Game.purse.learn(n)
+				hero.hp = mini(hero.max_hp, hero.hp + maxi(1, roundi(hero.max_hp * MENDS)))                          # and it mends him a little
+				Game.hero_hp = hero.hp
 			POUCH:
 				Game.purse.take(n)
 				var it: Dictionary = Game.data("extras/extras.json")["ui"]["items"][n]
@@ -758,6 +894,8 @@ class Falls extends Node2D:
 	var much := 1.0
 	var dim := false
 	var corner := Vector2.ZERO
+	var wind := Vector2(0.8, -0.3)                     # it takes the seeds along, to the nearest camp (Meadow)
+	var gone := Vector2.ZERO
 	var luck := PackedFloat32Array()
 
 	func _ready() -> void:
@@ -766,7 +904,8 @@ class Falls extends Node2D:
 		for i in 1024:
 			luck.append(rng.randf())
 
-	func _process(_dt: float) -> void:
+	func _process(dt: float) -> void:
+		gone += wind * 21.0 * dt
 		queue_redraw()
 
 	func _h(i: int) -> float:
@@ -822,4 +961,5 @@ class Falls extends Node2D:
 						draw_rect(Rect2(p, Vector2.ONE), Color8(0xFF, 0xF2, 0xA4) if on > 0.2 else Color8(0xB8, 0xC8, 0x60))
 				else:                                        # seeds in the air
 					for i in int(34 * much):
-						draw_rect(Rect2(_spot(_h(i) * 700.0 + T * 13.0 + sin(T + i) * 10.0, _h(i + 30) * 400.0 - T * 5.0 + sin(T * 0.7 + i * 2) * 8.0), Vector2.ONE), Color8(0xFF, 0xF6, 0xCC) if i % 3 else Color.WHITE)
+						var far := gone * (0.8 + _h(i + 60) * 0.5)
+						draw_rect(Rect2(_spot(_h(i) * 700.0 + far.x + sin(T + i) * 10.0, _h(i + 30) * 400.0 + far.y + sin(T * 0.7 + i * 2) * 8.0), Vector2(1 if i % 3 else 2, 1)), Color8(0xFF, 0xF6, 0xCC) if i % 3 else Color.WHITE)

@@ -10,7 +10,7 @@ from scipy import ndimage
 from maps.kit import rgb
 
 # from the lip's shadow to the puffs: the river's own blues, then the whites
-TONES = ['#1d4f8c', '#2a66a8', '#3f8ac8', '#6fb4de', '#a9d4ec', '#d3e9f5', '#ffffff']
+TONES = ['#23475a', '#2f6075', '#47828f', '#6da8b3', '#a2ced0', '#d2eae6', '#fbfffc']
 FRAMES, MS, COLS = 24, 83, 6
 
 

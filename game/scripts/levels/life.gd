@@ -161,6 +161,14 @@ class Beast extends Piece:
 			up = 13.0 + sin(n / 300.0) * 5.0
 			show_at(t)
 			return
+		if name_ == "crow":                              # round and round over a camp: one sees it from afar
+			of("crow-fly")
+			var a := n / 2100.0
+			position = (home + Vector2(cos(a) * r, sin(a) * r * 0.45)).round()
+			up = 66.0 + sin(n / 1100.0) * 9.0
+			flip_h = sin(a) > 0.0
+			show_at(t)
+			return
 		if name_ == "dove":
 			if t - fled > FLIGHT + 900 and position.distance_to(lio) < SHY:
 				fled = t + phase % 260

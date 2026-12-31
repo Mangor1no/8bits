@@ -5,19 +5,21 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
-LIGHT = ['#3c8f34', '#4fa636', '#62b83c', '#86d048']                    # grass, the same everywhere: a darker floor reads as a shadow that nothing throws
-SHADE = ['#2f6f2c', '#3e812e', '#4d8f33', '#6aa23d']                    # at the foot of a cliff: as dark as every other shadow
-EARTH = ['#7a4426', '#a8642c', '#cc8a38', '#dea448', '#e9b659', '#f5d07c']
+LIGHT = ['#5f6e37', '#747f41', '#7d8847', '#98a25c']                    # grass: the small tufts, the floor, where it is lighter, a tuft's tip. The floor keeps still, so that what stands on it is seen
+SHADE = ['#4b5a34', '#5d693a', '#646f3e', '#7b864c']                    # at the foot of a cliff: as dark as every other shadow
+TROD = ['#878549', '#949050', '#9f9a5a', '#b0aa6c']                     # grass that feet have pressed flat: one sees its light side
+UNDER = ['#46562f', '#263f2b']                                          # round a patch of tall grass, which shades it, and under it: a gap between two tufts looks deep (maps/grass.py)
+EARTH = ['#6c4028', '#926034', '#b38146', '#c49754', '#d0a862', '#e4c888']
 COBBLE = ['#4a3c44', '#6e5c5c', '#8a766c', '#a18c7c', '#b8a48e', '#cdbba2']
 ROCK = ['#241a26', '#42301f', '#664828', '#8c6632', '#b18640', '#d2a850', '#eecb6c']
 SOIL = ['#4e2e2a', '#6b4232', '#83543c', '#9a6848']
 WOOD = ['#3c2430', '#6a4028', '#94602f', '#bc843e', '#dfae5c']
 
 
-GREEN, LIME, GLINT = LIGHT, '#d6ea5a', '#fff0c0'                          # what grows on the rocks; the bright rim of a cliff; the light on a pebble
-SUMMER = dict(LIGHT=LIGHT, SHADE=SHADE, EARTH=EARTH, COBBLE=COBBLE, ROCK=ROCK, SOIL=SOIL, WOOD=WOOD, GREEN=GREEN, LIME=LIME, GLINT=GLINT)
+GREEN, LIME, GLINT = LIGHT, '#bcc070', '#fff0c0'                          # what grows on the rocks; the bright rim of a cliff; the light on a pebble
+SUMMER = dict(LIGHT=LIGHT, SHADE=SHADE, TROD=TROD, UNDER=UNDER, EARTH=EARTH, COBBLE=COBBLE, ROCK=ROCK, SOIL=SOIL, WOOD=WOOD, GREEN=GREEN, LIME=LIME, GLINT=GLINT)
 # under snow: the same land in another set of colours. The snow is blue in its hollows, trodden on the ways, and lies on every ledge
-WINTER = dict(LIGHT=['#c4d4f0', '#dbe6f8', '#ecf3fd', '#ffffff'], SHADE=['#9daad3', '#afb8da', '#bdc2df', '#cccce0'],
+WINTER = dict(LIGHT=['#c4d4f0', '#dbe6f8', '#ecf3fd', '#ffffff'], SHADE=['#9daad3', '#afb8da', '#bdc2df', '#cccce0'], TROD=['#aebcdc', '#bccae6', '#cad6ee', '#dee8f8'], UNDER=['#a9bedc', '#6f8cae'],
               EARTH=['#5c5474', '#857c98', '#a9a2b8', '#c4c0d0', '#d6d6e4', '#f2f4fc'], COBBLE=['#4a4660', '#6c6a86', '#8d8da6', '#a9abc2', '#c6cadc', '#eef2fb'],
               ROCK=['#221c30', '#3c3444', '#5c5058', '#80727a', '#a89ca2', '#dce6f6', '#ffffff'], SOIL=['#5e5068', '#8c7e92', '#c0bccf', '#e4eaf6'],
               WOOD=['#3a2a3c', '#5e4642', '#8a6c5c', '#dfe8f6', '#ffffff'], GREEN=['#5a8a78', '#7eb0a0', '#c4d8ee', '#ffffff'], LIME='#ffffff', GLINT='#ffffff')
@@ -45,15 +47,26 @@ def scallop(m, rx, ry, seed):
     return np.array(im)
 
 
-def blades(h, w, seed):
-    """Which tone each pixel of grass has (0 to 3): short upright strokes, every column's set off from its neighbour's."""
+def blades(h, w, seed, crowd=None):
+    """Which tone each pixel of the grass has (0 to 3): one floor, and small tufts of two to four short blades that stand together in places."""
     rng = np.random.default_rng(seed)
-    r = rng.random((h // 3 + 3, w))
-    off = rng.integers(0, 3, w)
-    rows = (np.arange(h)[:, None] + off[None, :]) // 3
-    v = r[rows, np.arange(w)[None, :]]
-    v = v * 0.72 + np.roll(v, 1, 1) * 0.28
-    return np.where(v < 0.24, 0, np.where(v < 0.60, 1, np.where(v < 0.90, 2, 3)))
+    t = np.ones((h, w), np.int8)
+    n = h * w // 95
+    ys, xs = rng.integers(6, h - 2, n), rng.integers(4, w - 5, n)
+    if crowd is not None:
+        on = crowd[ys, xs] > 0.36 + 0.42 * rng.random(n)
+        ys, xs = ys[on], xs[on]
+    kind, big = rng.integers(0, 4, len(ys)), rng.random(len(ys))
+    TUFTS = [((-2, 2), (0, 4), (2, 3)), ((-1, 3), (1, 2)), ((-3, 1), (-1, 3), (1, 4), (3, 2)), ((0, 3), (2, 2))]                    # (blade's place, its height)
+    for i, tuft in enumerate(TUFTS):
+        y, x = ys[kind == i], xs[kind == i]
+        for dx, high in tuft:
+            for j in range(high):
+                t[y - j, x + dx] = 0
+        tip = big[kind == i] < 0.45
+        dx, high = max(tuft, key=lambda q: q[1])
+        t[y[tip] - high + 1, x[tip] + dx] = 3
+    return t
 
 
 def stones(ys, xs, size, squash, seed, jitter=0.38):
@@ -85,11 +98,15 @@ def paint(L, colours=SUMMER):
     globals().update(colours)
     h, w = L.h, L.w
     solid = L.solid
-    t = blades(h, w, L.seed + 42)
     big = L.wobble + 0.35 * L.ripple
-    t = np.minimum(t + (big > 0.75), 3)                                                           # lighter in places, never darker: that reads as a stain
+    crowd = ndimage.zoom(ndimage.gaussian_filter(np.random.default_rng(L.seed + 41).random((h // 12 + 2, w // 12 + 2)), 1.7), 12, order=1)[:h, :w]
+    crowd = np.clip((crowd - 0.5) * 3.6 + 0.5, 0, 1)
+    t = blades(h, w, L.seed + 42, crowd)
+    t[(t == 1) & (big > 0.70)] = 2                                                                # lighter in places, never darker: that reads as a stain
     g = ramp(LIGHT)[t]
     _shade(L, g, t)
+    _under(L, g)
+    _trodden(L, g)
     grass = ~L.road & ~L.water & ~solid & ~L.face
     _earth(L, g)
     if L.cobble.any():
@@ -118,6 +135,60 @@ def _shade(L, g, t):
     L.dim = s
 
 
+def _under(L, g):
+    """Under tall grass the ground is dark, and round a patch a short fringe of it is shaded, more of it before the patch than behind."""
+    rows, cols = np.nonzero(L.tall)
+    if not len(rows):
+        return
+    from maps import grass
+    h, w = L.h, L.w
+    m = np.zeros((h, w), bool)
+    xs, ys = grass.spots(cols, rows)
+    for dy in range(-6, 4):
+        half = int(9.5 * (1 - ((dy + 1.5) / 5.2) ** 2) ** 0.5) if abs(dy + 1.5) < 5.2 else 0
+        for dx in range(-half, half + 1):
+            y, x = ys + dy, xs + dx
+            ok = (y >= 0) & (y < h) & (x >= 0) & (x < w)
+            m[y[ok], x[ok]] = True
+    rng = np.random.default_rng(L.seed + 57)
+    r = rng.random((h // 9 + 2, w))
+    r = np.repeat(np.clip(0.55 * r + 0.25 * np.roll(r, 1, 1) + 0.25 * np.roll(r, 2, 1), 0, 1), 9, 0)[:h]       # how long each blade of the fringe is, side by side
+    dark, mid = m.copy(), m.copy()
+    for i in range(1, 12):
+        south = np.zeros_like(m)
+        south[i:] = m[:-i]
+        dark |= south & (i <= r * 8 - 0.6)
+        mid |= south & (i <= r * 9 + 2.4)
+        if i < 5:
+            side = np.zeros_like(m)
+            side[:, i:] |= m[:, :-i]
+            side[:, :-i] |= m[:, i:]
+            mid |= side & (i <= r * 6 - 0.4)
+    g[mid], g[dark] = ramp(UNDER)[0], ramp(UNDER)[1]
+
+
+def _trodden(L, g):
+    """A lane in the grass: blades that lie, in short strokes along the ground, a few still up at its edges, and earth showing where most feet go."""
+    m = L.trod & ~L.road & ~L.water & ~L.solid & ~L.face
+    if not m.any():
+        return
+    h, w = m.shape
+    m = scallop(m, 6, 4, L.seed + 53) & ~L.road & ~L.water & ~L.solid & ~L.face
+    rng = np.random.default_rng(L.seed + 54)
+    r, off = rng.random((h, w // 6 + 3)), rng.integers(0, 6, h)
+    v = r[np.arange(h)[:, None], (np.arange(w)[None, :] + off[:, None]) // 6]                    # strokes that lie, 6 px long
+    k = np.where(v < 0.07, 0, np.where(v < 0.90, 1, np.where(v < 0.985, 2, 3)))
+    deep = ndimage.distance_transform_edt(m)
+    g[m] = ramp(TROD)[k[m]]
+    edge = m & (deep < 3) & (v < 0.55)                                                            # it frays out into the standing grass
+    g[edge] = ramp(LIGHT)[np.minimum(3, k[edge] + 2)]
+    bare = ndimage.binary_opening((deep > 8) & (L.wobble + 0.12 * L.ripple > 0.70), np.ones((3, 5)), iterations=4)      # (no dots of it: a place or none)
+    bare = scallop(bare, 5, 3, L.seed + 55) & (deep > 6)
+    g[bare] = ramp(EARTH)[np.where(v[bare] < 0.2, 2, np.where(v[bare] > 0.85, 4, 3))]
+    rim_ = ndimage.binary_dilation(bare) & ~bare
+    g[rim_] = ramp(TROD)[0]
+
+
 def _earth(L, g):
     E = ramp(EARTH)
     m = L.road & ~L.cobble & ~L.soil
@@ -127,7 +198,7 @@ def _earth(L, g):
     off = rng.integers(0, 5, h)
     v = r[np.arange(h)[:, None], (np.arange(w)[None, :] + off[:, None]) // 5]                    # low waves, lying
     big = L.wobble * 0.5 + L.ripple * 0.2
-    k = np.where(v + big * 0.25 < 0.13, 2, np.where(v + big * 0.25 > 0.90, 4, 3))
+    k = np.where(v + big * 0.25 < 0.07, 2, np.where(v + big * 0.25 > 0.955, 4, 3))
     k = np.where(big > 0.42, np.minimum(4, k + 1), k)
     g[m] = E[k[m]]
     if L.dim is not None:                                                                        # in a cliff's shade
@@ -208,33 +279,43 @@ def _fringe(L, g, grass):
 
 
 def _banks(L, g):
-    """The shore: a lip of light earth, a brown bank below it where one looks at it (north of the water), stones at its foot."""
+    """The shore. North of the water one looks at the bank: brown earth that goes down to it, uneven, with roots and stones in it, and grass that hangs over its edge. On the near side the
+    ground is only wet. No light line runs round the water: that would make a plate of it."""
     W, E = L.water, ramp(EARTH)
     if not W.any():
         return
     land = ~W & ~L.solid & ~(L.face & ~L.road)
     rng = np.random.default_rng(L.seed + 48)
     h, w = W.shape
-    lump = (3 + 1.6 * np.sin(np.arange(w) * 0.55 + 2 * np.sin(np.arange(w) * 0.13))).astype(int)
+    x = np.arange(w) + L.X[0, 0]
+    high = (5.6 + 1.7 * np.sin(x * 0.31 + 2 * np.sin(x * 0.07)) + 1.1 * np.sin(x * 0.83)).astype(int)
+    root, stone = (x * 7919 % 23) == 0, (x * 104729 % 61) == 0
+    near = np.zeros_like(W)                                                                       # wet ground: more of it on the near side
+    long = (2.2 + 1.3 * np.sin(x * 0.37 + 1.5 * np.sin(x * 0.11)))[None, :] + L.ripple * 1.2
+    for i in range(1, 6):
+        near[i:] |= W[:-i] & (i <= long[i:])
+        if i < 4:
+            near[:, i:] |= W[:, :-i] & (i <= long[:, i:] - 0.6)
+            near[:, :-i] |= W[:, i:] & (i <= long[:, :-i] - 0.6)
+    near &= land
+    g[near] = (g[near] * 0.55 + E[1] * 0.45 * 0.82).astype(int)
+    for s, ax in ((1, 0), (1, 1), (-1, 1)):
+        e = land & np.roll(W, s, ax)
+        g[e] = E[0]
     ys, xs = np.nonzero(land[:-14] & W[1:-13])
-    for y, x in zip(ys, xs):
-        n = int(lump[x])
-        a = max(0, y - 4 - n)
-        g[a, x] = E[1]
-        g[a + 1:a + 4, x] = E[5]
-        g[a + 4:y + 1, x] = E[2]
-        if x % 7 == 0:
-            g[a + 3:y + 1, x] = E[1]
-        g[y - 1:y + 1, x] = E[0]
-    ys, xs = np.nonzero(W[:-1] & land[1:])
-    for y, x in zip(ys, xs):
-        g[y + 1, x] = E[1]
-        g[min(h - 1, y + 2):y + 4, x] = E[5]
-        g[min(h - 1, y + 4), x] = E[2]
-    for s in (1, -1):
-        for i, c in ((1, 0), (2, 1), (3, 5), (4, 5), (5, 2)):
-            e = land & np.roll(W, s * i, 1) & ~np.roll(W, s * (i - 1), 1) if i > 1 else land & np.roll(W, s, 1)
-            g[e] = E[c]
+    for y, i in zip(ys, xs):
+        a = max(1, y + 1 - high[i])
+        n = y + 1 - a
+        g[a - 1, i] = ramp(UNDER)[0] if not L.road[a - 1, i] else E[2]
+        g[a, i] = E[0]
+        g[a + 1:a + 1 + max(1, n // 2), i] = E[2]
+        g[a + 1 + max(1, n // 2):y + 1, i] = E[1]
+        g[y, i] = E[0]
+        if root[i]:
+            g[a:y + 1, i] = E[0]
+        elif stone[i] and n > 4 and i + 3 < w:
+            g[a + 2:a + 4, i:i + 3] = E[4]
+            g[a + 4, i:i + 3] = E[0]
 
 
 def _cliffs(L, g):
@@ -267,7 +348,7 @@ def _cliffs(L, g):
     for y, x in zip(*np.nonzero(F & (depth > 0) & (depth <= 1))):
         q = int(hang[(x + y) % w])
         g[y:y + q, x] = green[2]
-        g[y + q, x] = green[0]
+        g[min(len(g) - 1, y + q), x] = green[0]
         g[max(0, y - 1), x] = lime
         g[max(0, y - 2), x] = green[3]
     # its other edges: a line of light grass, so that one sees where the high ground ends

@@ -170,11 +170,31 @@ func _farm(at: Vector2, all: Rect2) -> void:
 		for f in g["foes"]:
 			if is_instance_valid(f) and not f.dead:
 				view.draw_rect(Rect2(m.position + (f.global_position / 16.0).round() - from, Vector2.ONE).intersection(m), Color8(0xE0, 0xA0, 0xFF))
+	if not region.camp.is_empty():                     # how much light the camp's fire has caught, and then how long it still burns warm
+		var c: Dictionary = region.camp
+		var warm: bool = c["free"] > 0
+		var full := float(c["free"] - Game.now()) / Region.WARM if warm else float(c["fell"]) / Region.WARMS
+		var b := Rect2(m.position + Vector2(9, m.size.y + 5), Vector2(m.size.x - 9, 4))
+		view.draw_rect(b, OUTLINE)
+		view.draw_rect(b.grow(-1), Color8(0x3A, 0x2D, 0x54))
+		view.draw_rect(Rect2(b.position + Vector2.ONE, Vector2(roundi((b.size.x - 2) * clampf(full, 0, 1)), 2)), Color8(0xFF, 0xD8, 0x6A) if warm else Color8(0xB4, 0x96, 0xE6))
+		_flame(b.position + Vector2(-6, 4), warm)
 	for q in region.d["posts"]:
 		dot.call(Vector2(q[0], q[1]), Color8(0xFF, 0xD2, 0x7A), 2)
 	for q in region.d["lairs"]:
 		dot.call(Vector2(q["at"][0], q["at"][1]), Color8(0xE8, 0x4A, 0x4A), 2)
 	dot.call(region.hero.global_position, Color.WHITE, 2)
+
+
+func _flame(foot: Vector2, warm: bool) -> void:
+	## A small fire, 7 px high, that flickers eight times a second.
+	var tips: Array = [[3, 5, 7, 5, 2], [2, 6, 7, 4, 3], [3, 4, 7, 6, 2]][Game.now() / 120 % 3]
+	for i in 5:
+		view.draw_rect(Rect2(foot + Vector2(i - 3, -tips[i] - 1), Vector2(3, tips[i] + 2)), OUTLINE)
+	for i in 5:
+		view.draw_rect(Rect2(foot + Vector2(i - 2, -tips[i]), Vector2(1, tips[i])), Color8(0xFF, 0x9A, 0x3C) if warm else Color8(0x7A, 0x50, 0xD8))
+		if i in [1, 2, 3]:
+			view.draw_rect(Rect2(foot + Vector2(i - 2, -tips[i] / 2), Vector2(1, tips[i] / 2)), Color8(0xFF, 0xE8, 0x9A) if warm else Color8(0xD8, 0xC2, 0xFF))
 
 
 func open_map(at_post := false) -> void:

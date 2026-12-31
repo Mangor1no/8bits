@@ -127,7 +127,9 @@ def noise(shape, scale, seed):
 
 
 class Land:
-    WATER = ['#2a66a8', '#3478ba', '#3f8ac8', '#58a4d6', '#8cc8ea', '#e6f8fc']                 # deep, mid, shallow, shoal, a wave, foam
+    # the water's tones; no pixel of it ever has another colour. 0 to 4: from what is mirrored darkly to the light of the sky, 5 a glint, 6 foam, 7 shallow over mud, 8 and 9 the far
+    # bank's mud and grass as the water mirrors them, 10 to 13 lily pads, 14 where the sky's light is a little weaker
+    WATER = ['#21404f', '#2a5163', '#35687c', '#47828f', '#629ea9', '#86bdc0', '#d8efe8', '#6a9788', '#36444a', '#37594c', '#2f4f38', '#4f7440', '#7e9a50', '#e2b0b8', '#5b97a3']
 
     def __init__(self, w, h, seed):
         self.w, self.h, self.seed = w, h, seed
@@ -139,6 +141,12 @@ class Land:
         self.wobble = (noise((h, w), 22, seed + 1) - 0.5) * 2
         self.ripple = (noise((h, w), 7, seed + 2) - 0.5) * 2
         self.free_way = z()                             # where one walks over water: bridges
+        self.flow = np.zeros((h, w), np.uint8)          # which way a stream runs: 0 it stands, 1 east, 2 south-east, 3 south ... 8 north-east
+        self.still = z()                                # ponds and lakes
+        self.pads = []                                  # lily pads: [(picture, x, y)]
+        self.town, self.lanes = z(), []                 # inside the walls; the lanes' lines
+        self.trod = z()                                 # lanes in the tall grass: trodden by those who live at their ends
+        self.tall = np.zeros((h // 8, w // 12), np.uint8)   # the tall grass, for every 12 x 8 px (maps/grass.py)
         self.face = z()                                 # the rock faces of the high ground,
         self.depth, self.foot, self.down = (np.zeros((self.h, self.w), np.float32) for _ in range(3))     # and where on them a pixel is
         self.doors, self.moving = [], []
@@ -189,13 +197,34 @@ class Land:
         edge = wide / 2 + self.wobble * rough + self.ripple * 1.2
         self.road |= d < edge
 
+    def lane(self, points, wide=30, rough=6.0):
+        """No road: a lane that feet have trodden through the tall grass."""
+        d, _ = self._far(points, wide)
+        self.lanes.append(self._curve(points))
+        self.trod |= d < wide / 2 + self.wobble * rough + self.ripple * 1.5
+
+    def ruts(self, points, apart=11, wide=4.0):
+        """Where carts go now and then: two ruts, and grass between them."""
+        d, _ = self._far(points, apart + 24)
+        self.road |= np.abs(d - apart - self.wobble * 2) < wide + self.ripple * 1.4
+        self.trod |= d < apart + 9 + self.wobble * 3
+
     def stream(self, points, wide):
         """`wide`: at its beginning and its end."""
         d, a = self._far(points, max(wide))
-        self.water |= d < (wide[0] + (wide[1] - wide[0]) * a) / 2 + self.wobble * 5 + self.ripple * 1.5
+        m = d < (wide[0] + (wide[1] - wide[0]) * a) / 2 + self.wobble * 5 + self.ripple * 1.5
+        self.water |= m
+        p = np.array(self._curve(points), float)
+        i = np.clip((a[m] * (len(p) - 1)).astype(int), 0, len(p) - 2)
+        way = p[i + 1] - p[i]
+        fresh = ~self.still[m]                                                      # (where it runs into a lake or leaves one, the lake stays a lake)
+        self.flow[m] = np.where(fresh, np.round(np.arctan2(way[:, 1], way[:, 0]) / (math.pi / 4)).astype(int) % 8 + 1, 0)
 
     def pool(self, x, y, rx, ry):
-        self.water |= np.hypot((self.X - x) / rx, (self.Y - y) / ry) < 1 + self.wobble * 0.10
+        m = np.hypot((self.X - x) / rx, (self.Y - y) / ry) < 1 + self.wobble * 0.16 + self.ripple * 0.03
+        self.water |= m
+        self.still |= m
+        self.flow[m] = 0
 
     def hill(self, points, face=64):
         """High ground: inside this outline of straight edges. Its southern edges are a wall of rock, so high; its sides wind, and along them one sees a flank of the rock that
@@ -272,7 +301,10 @@ class Land:
         getattr(self, of)[here] |= np.hypot((self.X[here] - x) / rx, (self.Y[here] - y) / ry) < k
 
     def shore(self, least=12, most=30):
-        """Earth all round the water."""
+        """Earth in places along the water. And no puddles or specks of land are left over from its uneven outline."""
+        for m, least_, is_ in ((self.water, 900, False), (~self.water, 260, True)):
+            lab, _ = ndimage.label(m)
+            self.water[np.bincount(lab.ravel())[lab] * m < least_ * m] = is_
         d = ndimage.distance_transform_edt(~self.water).astype(np.float32)
         self.road |= (d < least + (most - least) * np.clip(self.wobble * 0.7 + 0.5, 0, 1)) & ~self.water & ~self.high
 
@@ -290,7 +322,7 @@ class Land:
 
     def room(self):
         """How far each pixel is from anything that a tree may not stand on."""
-        return ndimage.distance_transform_edt(~(self.road | self.water | self.lawn | self.solid | self.face | self.free | self.cobble | self.stairs)).astype(np.float32)
+        return ndimage.distance_transform_edt(~(self.road | self.trod | self.water | self.lawn | self.solid | self.face | self.free | self.cobble | self.stairs)).astype(np.float32)
 
     def wood(self, inside, kinds, gap, room, off=14, taken=None, seed=0, block=True, lit=None):
         """Trees wherever `inside(x, y)` gives a chance above 0, no two nearer than `gap` px. `kinds`: [(picture, weight)]. `off`: so far from any road."""
@@ -312,8 +344,7 @@ class Land:
             taken.setdefault((cx, cy), []).append((x, y))
             im = kinds[int(rng.choice(len(kinds), p=weights))][0]
             wide = max(8, int(im.width * 0.22))
-            self.put(im, x, y, (wide, 7) if block else None, lit=lit)
-            self.props[-1]['tree'] = block
+            self.put(im, x, y, (wide, 7) if block else None, lit=lit)['tree'] = block
             n += 1
         return n
 
@@ -330,11 +361,14 @@ class Land:
         its pixels are glass. `high`: it hangs, or stands on something, so far over the ground. `form`: what body it has for its shadow (see _shadow)."""
         im = trim(im)
         px, py = int(round(x - im.width / 2)), int(round(base - im.height - (high or 0)))
-        self.props.append({'im': im, 'pos': [px, py], 'base': int(base), 'lit': lit, 'sun': sun, 'form': form})
+        thing = {'im': im, 'pos': [px, py], 'base': int(base), 'lit': lit, 'sun': sun, 'form': form}
+        if base < 6 or px + im.width < 6 or px > self.w - 6:                            # beyond the edge of the map
+            return thing
+        self.props.append(thing)
         if block:
             bw, bh = block
             self.blocks.append([int(round(x - bw / 2)), int(base - bh), int(bw), int(bh)])
-        return self.props[-1]
+        return thing
 
     def door(self, im, x, base, when, block=None):
         """Something that is there at some times of the day only (the gate's leaves at night)."""
@@ -395,7 +429,7 @@ class Land:
 
     def light(self, near=52, more=()):
         """Which grass lies open and which under the trees: open along the roads and in the places [(x, y, rx, ry)], dark in between, and in some islands."""
-        d = ndimage.distance_transform_edt(~(self.road | self.cobble | self.water | self.soil)).astype(np.float32)
+        d = ndimage.distance_transform_edt(~(self.road | self.trod | self.cobble | self.water | self.soil)).astype(np.float32)
         m = d < near + self.wobble * 30
         for x, y, rx, ry in more:
             here = np.s_[max(0, int(y - ry * 1.5)):int(y + ry * 1.5), max(0, int(x - rx * 1.5)):int(x + rx * 1.5)]
@@ -505,7 +539,7 @@ class Land:
     def lit(self):
         """The panes that are alight at night, in lamplight, and only where nothing stands before them."""
         o = Image.new('RGBA', (self.w, self.h))
-        ramp = [rgb(c) for c in ('#c8702c', '#f0a040', '#ffc860', '#ffe9a4')]
+        window, violet = [np.array([rgb(c) for c in r]) for r in (('#c8702c', '#f0a040', '#ffc860', '#ffe9a4'), ('#6a48c8', '#9a72f0', '#cda4ff', '#f6e8ff'))]
         for p in sorted((p for p in self.props if 'when' not in p), key=lambda p: p['base']):
             im = np.array(p['im'])
             solid = im[..., 3] > 0
@@ -520,7 +554,7 @@ class Land:
             lo, hi = np.percentile(l[m], [5, 95])
             k = np.clip(((l - lo) / max(1, hi - lo) * 4).astype(int), 0, 3)
             g = np.zeros_like(im)
-            g[m, :3] = np.array(ramp)[k[m]]
+            g[m, :3] = (violet if getattr(p['lit'], 'violet', False) else window)[k[m]]
             g[m, 3] = 255
             o.paste(Image.fromarray(g, 'RGBA'), tuple(p['pos']), Image.fromarray(g[..., 3]))
         return o
@@ -535,11 +569,67 @@ class Land:
         return Image.fromarray(np.dstack([r, r, r, m.astype(np.uint8) * 255]), 'RGBA')
 
     def water_map(self):
-        """R: how far each pixel is from the land (8 a pixel); G: 255 where the water falls down a rock face."""
-        d = ndimage.distance_transform_edt(self.water)
-        r = np.clip(d * 8, 0, 255).astype(np.uint8)
-        fall = self.water & self.face
-        return Image.fromarray(np.dstack([r, fall.astype(np.uint8) * 255, np.zeros_like(r), self.water.astype(np.uint8) * 255]), 'RGBA')
+        """What game and page paint the water from (game/shaders/regionwater.gdshader, page/js/region.js). R: how far from the land, up to 15 px, and 16 times which way it runs (flow);
+        G: ten times what one sees there: 1 to 4 something mirrored (dark, green, the far bank's mud, its grass), 5 the near shore, 6 to 9 a lily pad, 25.5 it falls down a rock
+        face; B: how many rows below the far shore. A: water."""
+        W = self.water
+        h, w = W.shape
+        fall = W & self.face
+        flow = self.flow * W                                                        # 9 and 10: in a lake, near and not so far from where a stream meets it: it has the stream's tone and one between
+        off = ndimage.distance_transform_edt(flow == 0) + self.wobble * 9 + self.ripple * 4
+        flow[(flow == 0) & W & (off < 46)] = 10
+        flow[(self.flow == 0) & W & (off < 22)] = 9
+        near = np.minimum(15, np.ceil(ndimage.distance_transform_edt(np.pad(W, 1, mode='edge'))[1:-1, 1:-1])).astype(np.uint8)
+        below, run = np.zeros((h, w), np.int32), np.zeros(w, np.int32)
+        for y in range(h):
+            run = np.where(W[y] & ~fall[y], np.where(fall[max(0, y - 1)], 60, run + 1), 0)      # (at the foot of a fall there is no bank)
+            below[y] = run
+        mirror = np.zeros((h, w), np.uint8)                                         # what is darker lies over what is lighter
+        rank = np.array([9, 0, 1, 2, 3])
+        shade = np.minimum(below, 60)                                               # the bank's shade grows narrower further out, as a mirrored point of land does; it has no upright sides
+        for i in range(30):
+            left, right = shade[:, :-1] - 1 - i % 2, shade[:, 1:] - 1 - i % 2
+            np.maximum(shade[:, 1:], left, out=shade[:, 1:])
+            np.maximum(shade[:, :-1], right, out=shade[:, :-1])
+        shade = np.where(below > 60, below, np.where(below > 2, np.maximum(3, shade + np.round(self.ripple * 3.4)), below)) * W
+        x = self.X[0]
+        mud = (5.5 + 1.6 * np.sin(x * 0.31 + 2 * np.sin(x * 0.07))).astype(int)
+        turf = mud + (3.2 + 1.6 * np.sin(x * 0.9) + 1.4 * np.sin(x * 2.3)).astype(int)
+        still = (below > 0) & (below - self.Y <= 0)                                 # (a column that begins in the water has no far shore)
+        mirror[still & (below <= turf)] = 4
+        mirror[still & (below <= mud)] = 3
+        for q in sorted(self.props, key=lambda q: q['base']):
+            im, (px, _), b = q['im'], q['pos'], q['base'] - (3 if q.get('tree') else 1)
+            n = int(im.height * 0.55)
+            x0, x1, y1 = max(0, px), min(w, px + im.width), min(h, b + n)
+            if x0 >= x1 or b < 0 or b >= y1 or 'when' in q or not W[b:y1, x0:x1].any():
+                continue
+            a = np.asarray(im)[::-1][np.minimum(im.height - 1, (np.arange(y1 - b) / 0.55).astype(int))][:, x0 - px:x1 - px].astype(int)
+            lum = a[..., 0] * 0.3 + a[..., 1] * 0.59 + a[..., 2] * 0.11
+            kind = np.where(lum < 82, 1, np.where((a[..., 1] > a[..., 0]) & (a[..., 1] >= a[..., 2]), 4, 2))
+            here = np.s_[b:y1, x0:x1]
+            shore = self.Y[here] - below[here] + 1                                  # the far shore lies before the thing, not behind it; or it stands in the water itself
+            on = (a[..., 3] > 127) & W[here] & ~fall[here] & (below[here] > 0) & ((shore >= b - 2) | W[min(h - 1, b + 1), min(w - 1, px + im.width // 2)])
+            on &= rank[kind] < rank[mirror[here]]
+            on &= np.arange(y1 - b)[:, None] < n - (1.6 + 1.6 * np.sin(x[x0:x1] * 0.8) + 1.4 * np.sin(x[x0:x1] * 2.1 + b))       # (nothing mirrored ends along a ruler)
+            mirror[here][on] = kind[on]
+        side = np.zeros_like(W)
+        for i in range(1, 5):
+            side[:-i] |= ~W[i:]
+            if i < 4:
+                side[:, i:] |= ~W[:, :-i]
+                side[:, :-i] |= ~W[:, i:]
+        code = mirror.astype(np.int32)
+        code[(code == 0) & side & W & (near <= 4) & (below > 8)] = 5
+        for im, px, py in self.pads:
+            a = np.asarray(im)
+            y1, x1 = min(h, py + a.shape[0]), min(w, px + a.shape[1])
+            here = np.s_[max(0, py):y1, max(0, px):x1]
+            a = a[max(0, -py):y1 - py, max(0, -px):x1 - px]
+            on = (a > 0) & W[here] & ~fall[here]
+            code[here][on] = a[on] + 5
+        g = np.where(fall, 255, code * 10).astype(np.uint8)
+        return Image.fromarray(np.dstack([near + 16 * flow, g, np.minimum(255, shade).astype(np.uint8), W.astype(np.uint8) * 255]).astype(np.uint8), 'RGBA')
 
     def ground_blocks(self, cell=8):
         """Rectangles over the water and the rock faces, that nobody walks into: their cells, run together, first along and then down."""
@@ -755,7 +845,7 @@ def small(land, ground, mid):
             g.alpha_composite(q['im'], (max(0, x), max(0, y)), (max(0, -x), max(0, -y)))
     a = np.array(g.convert('RGB'))
     deep = ndimage.binary_erosion(land.water & ~land.face, iterations=5)
-    a[land.water & ~land.face], a[deep] = rgb(land.WATER[3]), rgb(land.WATER[1])
+    a[land.water & ~land.face], a[deep] = rgb(land.WATER[2]), rgb(land.WATER[4])
     a = Image.fromarray(a)
     a.resize((land.w // 16, land.h // 16), Image.BOX).save(out('sprites', 'overworld', mid, 'small.png'), optimize=True)
     a.resize((512, land.h * 512 // land.w), Image.BOX).quantize(200, dither=Image.Dither.NONE).save(out('sprites', 'overworld', mid, 'map.png'), optimize=True)      # the game's map screen
@@ -834,11 +924,13 @@ class Paths:
 def settle(land, blocks, extra):
     """Everything that lives there stands where one can stand: what was planned in the water, a trunk or a wall goes to the nearest free spot.
     A hunting ground gets its `spots`, one for each of its shadows, spread like the seeds of a sunflower."""
-    free = ~(land.water | land.face | land.solid)
+    free = ~(land.water | land.face & ~ndimage.binary_dilation(land.stairs, np.ones((29, 1))) | land.solid)          # (a hill's foot reaches a little below its stairs)
     for x, y, w, h in blocks:
         free[max(0, y):y + h, max(0, x):x + w] = False
     free[:, :20] = free[:, -20:] = free[:30] = free[-20:] = False
-    free = ndimage.binary_erosion(free, iterations=9)
+    whole, _ = ndimage.label(on_foot(land, blocks))                                              # (over the bridges too)
+    sx, sy = extra['spawns']['start']
+    free = ndimage.binary_erosion(free, iterations=9) & (whole == whole[sy, sx])                 # and only where one gets to from the way in
     near = ndimage.distance_transform_edt(~free, return_distances=False, return_indices=True)
     moved = []
     paths = Paths(land, free)
@@ -850,10 +942,13 @@ def settle(land, blocks, extra):
             moved.append(f'{what} {math.dist(q, (x, y)):.0f} px')
         return q
     for g in extra['grounds']:
-        g['spots'] = []
-        for i in range(g['many']):
-            r, a = g['r'] * 0.78 * math.sqrt((i + 0.6) / g['many']), i * 2.39996 + g['at'][0]
-            g['spots'].append(at((g['at'][0] + math.cos(a) * r, g['at'][1] + math.sin(a) * r * 0.66)))
+        from maps import camps
+        g['dens'] = [at(p) for p in g['camp'].dens]
+        g['spots'], g['doing'] = [], camps.company(g.pop('camp'), g['kinds'], g['many'])
+        for q in g['doing']:
+            g['spots'].append(at(q.pop('at')))
+            if 'to' in q:
+                q['to'] = at(q['to'])
     for c in extra['chests']:
         c['pos'] = at(c['pos'], 'a chest')
     for c in extra['people']:
@@ -885,6 +980,39 @@ def settle(land, blocks, extra):
     return moved
 
 
+def on_foot(land, blocks):
+    """Where Lio's feet can be: they are a box of 12 x 6."""
+    stop = np.zeros((land.h, land.w), bool)
+    for x, y, w, h in blocks:
+        stop[max(0, y):y + h, max(0, x):x + w] = True
+    return ndimage.maximum_filter(stop, (7, 13)) == 0
+
+
+def reach(land, blocks, extra):
+    """What nobody can walk to from where one comes in: a list, which should be empty."""
+    lab, _ = ndimage.label(on_foot(land, blocks + [[x - 3, y - 4, 6, 4] for x, y in extra['posts']] + [[c['pos'][0] - 9, c['pos'][1] - 6, 18, 6] for c in extra['chests']]))
+    sx, sy = extra['spawns']['start']
+    near = ndimage.distance_transform_edt(lab != lab[sy, sx])
+    got = []
+
+    def say(what, x, y, far):
+        d = near[min(land.h - 1, max(0, int(y))), min(land.w - 1, max(0, int(x)))]
+        if d > far:
+            got.append(f'{what} at {int(x)}, {int(y)}: {d:.0f} px away from any way')
+    for g in extra['grounds']:
+        for (x, y), q in zip(g['spots'], g['doing']):
+            say(f"{g['name']}, its {q['kind']}", x, y, 16)
+    for l in extra['lairs']:
+        say(l['boss'], *l['at'], 14)
+    for c in extra['chests']:
+        say('a chest', *c['pos'], 24)
+    for p in extra['posts']:
+        say('a post', *p, 24)
+    for e in extra['exits']:
+        say('the way to ' + e['to'], e['rect'][0] + e['rect'][2] / 2, e['rect'][1] + e['rect'][3] / 2, 24)
+    return got
+
+
 def bake(mid, name, land, sky, extra):
     """All of a map's files. `sky`: what the weather is like at each time of the day; `extra`: people, spawns, exits, what else its json holds."""
     longest = land.straight()
@@ -900,6 +1028,10 @@ def bake(mid, name, land, sky, extra):
     blocks = land.blocks + land.ground_blocks()              # first, for a plan that nobody can walk in need not be painted
     moved = settle(land, blocks, extra)
     say('who lives there, and the ways they take')
+    lost = reach(land, blocks, extra)
+    if lost:
+        raise SystemExit('cannot be reached on foot:\n  ' + '\n  '.join(lost))
+    say('everything can be reached')
     # the layers don't depend on each other: each is drawn and cut by a process of its own, which has all of the land as it is now
     def in_summer():
         g = land.paint()
@@ -944,7 +1076,7 @@ def bake(mid, name, land, sky, extra):
             if any(p.exitcode for p in hands):
                 raise SystemExit('a layer failed: see above')
     layers = {n: got[n] for n in jobs}
-    from maps import cascade
+    from maps import cascade, grass
     falls = []
     for i, q in enumerate(land.falls):
         cascade.sheet(q['ims']).save(out('sprites', 'overworld', mid, f'fall-{i}.png'), optimize=True)
@@ -960,6 +1092,7 @@ def bake(mid, name, land, sky, extra):
          'moving': sorted(land.moving, key=lambda q: q['base']), 'blocks': blocks, 'falls': falls, 'lamps': land.lamps, 'small': f'overworld/{mid}/small.png',
          'sky': {**sky, 'times': TIMES, 'weathers': WEATHERS},
          'source': 'CraftPix packs, laid out for this map; licence: use in the game, no raw files'}
+    d['tall'] = grass.lay(land, [g['at'] for g in extra['grounds'] + extra['lairs']])
     d.update(extra)
     with open(out('sprites', 'overworld', f'{mid}.json'), 'w') as f:
         f.write('{\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps(v, separators=(",", ":"))}' for k, v in d.items()) + '\n}\n')

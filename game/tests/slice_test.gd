@@ -558,9 +558,13 @@ func region() -> void:
 	check(fell.any(func(o): return o.kind == Region.Drop.COIN) and fell.any(func(o): return o.kind == Region.Drop.MOTE), "one falls, and gold and light leap out of it (%d)" % fell.size())
 	hero.position = f0.position
 	check(await until(func(): return Game.purse.gold > 0 and Game.purse.xp > 0, 400), "he has them: %d gold, %d XP" % [Game.purse.gold, Game.purse.xp])
-	hero.position = meadow["at"] + Vector2(330, 0)
-	check(await until(func(): return is_instance_valid(meadow["foes"][0]) and not meadow["foes"][0].dead, 1700), "and after 25 seconds it is there again")
+	hero.position = meadow["at"] + Vector2(meadow["r"] + 90.0, 0)
+	check(meadow["back"][0] > Game.now() and meadow["back"][0] <= Game.now() + 8500 and meadow["fell"] == 1, "its place will be taken in %.1f s" % ((meadow["back"][0] - Game.now()) / 1000.0))
+	await camp_life(g, meadow)
 	# a level: stronger, and well again
+	Game.purse.level = 1
+	Game.purse.xp = 0
+	hero.strengthen()
 	var before := hero.max_hp
 	hero.hp = 10
 	Game.purse.learn(Purse.need(1))
@@ -572,7 +576,7 @@ func region() -> void:
 	hero.position = last["at"]
 	await until(func(): return last["foes"][0] != null)
 	await frames(2)
-	check(last["foes"][0].max_hp > 200 and hero.harder > 2.5, "at level 14 they have %d HP and strike %.1f times as hard" % [last["foes"][0].max_hp, hero.harder])
+	check(last["foes"][0].max_hp > 200 and hero.harder / Region.HURTS > 2.5, "at level 14 they have %d HP and strike %.1f times as hard" % [last["foes"][0].max_hp, hero.harder / Region.HURTS])
 	# a chest, once a day
 	var ch: Scenery.Chest = get_tree().get_nodes_in_group("chest")[0]
 	var gold: int = Game.purse.gold
@@ -606,6 +610,98 @@ func region() -> void:
 	check(await wait_for("region.gd", 1800) and get_tree().get_first_node_in_group("hero").position.distance_to(lair) < 60.0, "and back beside it")
 	await until(func(): return not Game._busy)
 	Game.return_at = Vector2.ZERO
+
+
+func camp_life(g: Region, camp: Dictionary) -> void:
+	## The tall grass, and what the shadows of a camp do there until somebody comes; and when none of them is left it is free for a minute.
+	var m := g.meadow
+	hero.position = camp["at"] + Vector2(camp["r"] + 90.0, 0)
+	await frames(30)
+	var seen := g.sees()
+	var here := 0
+	for i in m.n:
+		if m.v[i] > 0 and seen.has_point(m.spot(i % m.cols, i / m.cols)):
+			here += 1
+	var strips := g.world.get_children().filter(func(x): return x is Meadow.Strip)
+	check(m.v.size() == m.n * 3 and here > 300 and strips.size() > 20 and strips.size() < 600, "tall grass: %d clumps in the view, in %d rows" % [here, strips.size()])
+	check(strips.all(func(s): return s.position.y == s.r * 8 + 8), "and every row stands in its place among the other things")
+	# he hides in it, and his blade cuts it
+	var deep := -1
+	for i in m.n:
+		var p := m.spot(i % m.cols, i / m.cols)
+		if p.distance_to(hero.position) < 300.0 and m.hides(p) and m.hides(p + Vector2(10, 8)) and m.hides(p + Vector2(-10, -8)):
+			deep = i
+			break
+	check(deep >= 0, "there is grass up to his belt")
+	hero.position = m.spot(deep % m.cols, deep / m.cols)
+	await frames(3)
+	var awake := func(f) -> bool: return is_instance_valid(f) and not f.dead and not f.asleep()
+	check(m.hides(hero.global_position) and camp["foes"].filter(awake).all(func(f): return absf(f.aggro - 96.0 * 0.6) < 0.1), "in it he isn't seen so soon")
+	check(m.steps[0][0].distance_to(hero.global_position) < 6.0 and m.mat.get_shader_parameter("feet") >= 1, "and it parts for him")
+	m.mows({"reach_tiles": 2.0, "arc_deg": 120.0})
+	var mown := m.cut.size()
+	check(mown > 4 and m.blades.all.size() >= mown and m.cut.keys().all(func(i): return Hero.sweeps({"reach_tiles": 2.0, "arc_deg": 120.0}, hero.dir, m.spot(i % m.cols, i / m.cols) - hero.global_position)), "his blade cuts %d clumps, and only those that it reaches" % mown)
+	for i in m.cut:
+		m.cut[i] -= Meadow.GROWS
+	await frames(40)
+	check(m.cut.size() == mown, "where he stands it doesn't grow again")
+	hero.position = camp["at"] + Vector2(-60, -620)
+	hero.velocity = Vector2.ZERO
+	await frames(70)
+	check(m.cut.is_empty(), "but behind him it does (%d left, %d px away)" % [m.cut.size(), hero.global_position.distance_to(m.spot(deep % m.cols, deep / m.cols))])
+	# where a blow will fall it ducks
+	var warns := Boss.Marker.new()
+	g.world.add_child(warns)
+	warns.mark(hero.position, 30.0, Vector2(60, 0))
+	await frames(2)
+	check(m.mat.get_shader_parameter("blows") >= 1 and Meadow.under(warns)[0] == [warns.position, warns.position + Vector2(60, 0), 30.0], "where a blow is about to fall it ducks")
+	warns.queue_free()
+	# the wind blows towards the camp
+	var from: Vector2 = camp["at"] + Vector2(0, -400)
+	check(m.wind(camp["at"] + Vector2(-260, 0)).x > 0.3 and m.wind(camp["at"] + Vector2(260, 0)).x < -0.3, "the wind blows towards the camp from both sides (%s, %s)" % [m.wind(camp["at"] + Vector2(-260, 0)), m.wind(from)])
+	# guards at their posts, one asleep
+	check(g.grounds.all(func(x): return x["doing"].size() == x["foes"].size()), "every shadow of every camp has something to do")
+	var does := func(what: String) -> Array: return camp["foes"].filter(func(f): return is_instance_valid(f) and f.duty.get("do", "") == what)
+	check(not does.call("guard").is_empty() and does.call("guard").all(func(f): return f.global_position.distance_to(f.home) < 8.0), "%d guards stand at their posts" % does.call("guard").size())
+	check(not does.call("sleep").is_empty() and does.call("sleep").all(func(f): return f.asleep() and f.aggro < 50.0), "%d of them sleep, and notice little" % does.call("sleep").size())
+	# he fights there: they come to him, a few at a time, and whoever falls comes out of a den again
+	hero.position = camp["at"] + Vector2(0, 40)
+	var hunt := func() -> int: return camp["foes"].filter(func(f): return is_instance_valid(f) and f.hunts()).size()
+	var most := 0
+	var strike := 0
+	camp["stir"] = Game.now()
+	for i in 420:
+		await frames(1)
+		camp["stir"] = Game.now()
+		most = maxi(most, hunt.call())
+		strike = maxi(strike, camp["foes"].filter(func(f): return is_instance_valid(f) and f.hunts() and f.busy()).size())
+	check(most >= Region.PRESS and most <= Region.PRESS + 4 and strike <= Foe.AT_ONCE + 1, "as long as he fights there, %d of them are after him, and %d strike at once" % [most, strike])
+	check(g.grounds.all(func(x): return x["dens"].size() >= 4 and x["spots"].size() >= 16), "every camp has four dens and sixteen shadows or more (%d in all)" % g.grounds.reduce(func(a, x): return a + x["spots"].size(), 0))
+	# thirty of them fall, and the fire burns warm
+	var violet := g.lamps.filter(func(l): return Vector2(l[0].x, l[0].y).distance_to(camp["at"]) < 120.0 and l[1].b > l[1].r).size()
+	var fires := func(k: String) -> int: return g.life.moving.filter(func(x): return x.kind == k and x.position.distance_to(camp["at"]) < camp["r"]).size()
+	check(violet > 0 and fires.call("gloomfire") == 1 and camp["free"] == 0, "its fire burns violet")
+	var fell := 0
+	var again := 0
+	for i in 2400:
+		if camp["free"] > 0:
+			break
+		var up: Array = camp["foes"].filter(func(f): return is_instance_valid(f) and not f.dead)
+		if up.size() > 6 and i % 10 == 0:
+			up[0].take_hit(99999, hero.position, blow)
+			fell += 1
+		again = maxi(again, camp["foes"].filter(func(f): return is_instance_valid(f) and f.comes and not f.dead).size())
+		await frames(1)
+	check(camp["free"] > Game.now() and fell >= Region.WARMS - 2 and fires.call("campfire") == 1 and fires.call("gloomfire") == 0 and m.free.size() == 1, "%d have fallen: the camp's fire burns warm" % fell)
+	check(again > 0, "and all the while they come out of the dens again (%d)" % again)
+	check(g.lamps.filter(func(l): return Vector2(l[0].x, l[0].y).distance_to(camp["at"]) < 120.0 and l[1].b > l[1].r).is_empty(), "its light is warm, too")
+	await frames(3)
+	check(get_tree().get_nodes_in_group("drop").filter(func(o): return o.kind == Region.Drop.HEAP).size() >= 3, "and what they had gathered lies there")
+	camp["free"] = Game.now() + 1
+	await frames(20)
+	check(camp["free"] == 0 and camp["quiet"] > Game.now() and fires.call("gloomfire") == 1 and m.free.is_empty() and g.lamps.all(func(l): return l.size() == 2), "then the Night takes it back, and it is quiet for a breath")
+	camp["quiet"] = 0
+	check(await until(func(): return camp["foes"].all(func(f): return is_instance_valid(f) and not f.dead), 1200), "and all of them are there again")
 
 
 func folk() -> void:

@@ -570,6 +570,7 @@ class Marker extends Node2D:
 	func _init() -> void:
 		material = ShaderMaterial.new()
 		material.shader = preload("res://shaders/marker.gdshader")
+		add_to_group("marker")                         # (tall grass ducks there: Meadow)
 
 	func mark(at: Vector2, r: float, along := Vector2.ZERO) -> void:
 		position = at.round()
