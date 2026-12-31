@@ -493,14 +493,15 @@ func region() -> void:
 		check(covered.call() and g.pieces.size() <= 9 and hero.global_position.distance_to(at) < 40.0, "at %s the view is full (%d pieces, %d things)" % [at, g.pieces.size(), g.world.get_child_count()])
 	check(most < 2500, "and never more than 2500 things at once (%d of %d)" % [most, d["things"].size()])
 	# a walk of six seconds along the road: no hole in the ground on the way
-	hero.position = Vector2(2150, 2062)
+	hero.position = Vector2(1520, 2064)                       # (on the western road, where the next piece has to come in time)
+	await frames(12)                                         # (nobody jumps like that but behind a closed screen)
 	hero.touch_move = Vector2(-1, 0)
 	var whole_ := true
 	for i in 360:
 		await frames(1)
 		whole_ = whole_ and covered.call()
 	hero.touch_move = Vector2.ZERO
-	check(whole_ and hero.position.x < 1780.0, "he walks west, and the ground is always there (%d px)" % (2150 - hero.position.x))
+	check(whole_ and hero.position.x < 1200.0, "he walks west, and the ground is always there (%d px)" % (1520 - hero.position.x))
 	# the houses, the water and the rocks stop him
 	check(not g.shut(Vector2(3010, 1740)) and g.shut(Vector2(3010, 1480)) and d["walls"].size() > 300 and d["walls"].size() < 1200, "the way is free, and %d outlines stop him elsewhere" % d["walls"].size())
 	await edges(g)
@@ -522,7 +523,7 @@ func region() -> void:
 	# every street lamp burns, and every pool of light that can be seen is there, even where most of them are
 	var glass := 0
 	var dark_ := []
-	for l in g.lamps.filter(func(x): return x[0].w == 35.0):
+	for l in g.lamps.filter(func(x): return x[0].w == 51.0):
 		var p := Vector2i(int(l[0].x), int(l[0].y - l[0].w))
 		var lit_: Image = Game.tex("overworld/wickhaven/lit-%d-%d.png" % [p.x / 1024, p.y / 960]).get_image()
 		if lit_.get_pixel(p.x % 1024, p.y % 960).a > 0.5:

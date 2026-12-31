@@ -307,10 +307,10 @@ HAVE = {'The Goose Meadow': (['straw', 'ooze', 'burrow'], FARM), 'The Orchard': 
 def goose(c):
     """The Goose Meadow: gloomlings have moved into the goose house and live on eggs."""
     c.earth(0.8)
-    c.put(Q.hut(11, Q.STRAW, 54, 'planks')['im'], 200, 0.86, (54, 34), form=14)
+    c.put(Q.hut(11, Q.STRAW, 66, 'planks')['im'], 200, 0.86, (68, 42), form=14)
     c.dens.append((int(c.p(200, 0.86)[0]), int(c.p(200, 0.86)[1]) + 12))
     hx, hy = c.p(200, 0.86)
-    for dx, dy in ((46, 4), (72, 10), (-46, 6)):                                    # the eggs, beside its door
+    for dx, dy in ((54, 4), (80, 10), (-54, 6)):                                    # the eggs, beside its door
         c.L.put(C.basket(0), hx + dx, hy + dy, (26, 12))
     c.strew([C.feather(i) for i in range(2)], 26, 0.2, 1.5)
     c.line(lambda i, a: life.hay(i), 1.02, 37, (3, 4), form=14)

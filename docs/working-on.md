@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2026-12-31, written with page 68.
+Note of 2026-12-31, written with page 69.
 
 ## The task
 
@@ -18,10 +18,26 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 | **65** | The town made anew, on the page and in the game | "The waterfall is not good. Take a loom at this reference: https://youtube.com/shorts/3VCn9L-hv-g?si=R3cElOiT4Y_2kjud also the forest is quite lots of tree. We don't have to have paths lead to the mob camps, and the mob camps are quite simple now. Try to use grasses and guide the player in a more interesting way", "The lights at night are also too hard. The light polls did not light at all, and their lighting are off imo", "The border of the chimneys are too thick, looks completely out of sync with the other parts of the houses"; on what I was making: "The rocks you added to the waterfall are not matching with our art at all", "Never make the hill edges flat like this", "The eye of the NPCs on the side view is weird, the old main character had the same issue and we fixed it. Apply the fix to the NPCs" |
 | **66** | Waterfall, soft lights, open woods, hills, rocks, chimneys, the townsfolk's eyes | open |
 | **67** | Camps to farm in, new grass, new water, a muted land, no more roads to the camps | "1. The paths are too small 2. The statue at the center of the town is not good 3. I don't like the wall around the town. Should leverage the terrain here and there instead of relying on the wall only" |
-| **68** | **Wide paths, Aldric's statue drawn anew, a town held by its land instead of a wall; and your list of bugs** (this commit and the web build after it) | open |
-| **69** | Houses at the right scale, their doors higher than people | in work: "The scale of the houses and the NPCs are not making any sense, the houses are too small" |
+| **68** | Wide paths, Aldric's statue drawn anew, a town held by its land instead of a wall; and your list of bugs | "The scale of the houses and the NPCs are not making any sense, the houses are too small" (said while it was being made) |
+| **69** | **Houses at the people's measure, and the town laid out anew for them** (this commit and the web build after it) | open |
 
-## What page 68 brings
+## What page 69 brings
+
+Your words: "The scale of the houses and the NPCs are not making any sense, the houses are too small". They were: a house was three times as high as a person, and a door
+came up to the shoulders.
+
+- **Every house is drawn anew** (`art/src/maps/houses.py`): doors 26 x 46 px for people of 33 to 35, floors of 50, windows of 20 x 25, chimneys, knee braces, stone steps. A cottage is some 120 px
+  high now, a town house 170 to 210, the inn, the town hall and the chapel more.
+- **The inn, the shop, the town hall, the chapel, the mill, the smithy and the Keeper's tower** are drawn by the same builder now, not cut from the packs. The chapel has a coloured window that
+  glows at night.
+- **The town is laid out anew**: 47 houses and the tower on the same streets (57 small ones before), no two alike, no door hidden, no street covered. The great gate and the street lamps grew too.
+- **Fewer things in the way**: barrels, benches and crates stand at the walls instead of out on the grass, and signs hang over people's heads.
+- **One gets to every door**: the bake stops now if a front door can't be reached on foot, and the way to each is at least 32 px wide. Lamps stand at the edge of a street, never before a house.
+- **In snow** every roof is white, with some of its tiles showing, and no door is snowed over any more.
+- Everybody's round leads to the new doors; Mae's cottage, the two farms and the goose herder's house grew as well.
+- To see it: **Maps** tab, or `/play/`: the game starts on the market place.
+
+## What page 68 brought
 
 - **The paths are twice as wide.** Paved streets 92 px (they had 46), lanes in the town 58 (28 to 34), roads between towns 100 (50 to 62), the trodden lanes to the camps 50 (24 to 30), the path to a
   door 32 (20). Stairs, bridges and jetties went with them; the great gate's opening is 92 (it was 32). 24 of the 57 houses moved a little to make room, one of them out along the eastern road.

@@ -146,9 +146,13 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
   towers with an arch as wide as the street. The next regions do the same: their towns are held by cliffs, water and woods, and what is built stands only where a road goes through.
 - **What one walks on is wide** (Lio is 20 px broad): roads between towns 100 px, paved streets 92, the lanes of a town 58, trodden lanes to the camps 50, the path to a
   door 32; bridges, stairs and gates as wide as the way they carry. Houses, lamps, benches and signposts stand beside it, never on it.
+- **Houses are made to people's measure.** People are 33 to 35 px tall, so a door is 26 x 46, a gate or a barn door 34 to 44 x 46 to 60, a floor 48 to 50, a window 20 x 25. A
+  cottage stands some 120 px high, a town house 170 to 210, the inn, the hall and the chapel more: four to seven times a person. What belongs to them keeps that measure:
+  signs hang over people's heads (54 px), a street lamp is nearly twice as high as a man. Barrels, benches and crates stand at the walls, not out on the grass, and the
+  gardens lie between the houses. Not one door is hidden behind another house, and no house hides a street.
 - **Aldric** stands in the middle of the market place, where the street from the gate looks straight up at him: bronze, about three times as tall as a man, on three steps of
   stone, chin up, his cape in the wind, the lantern held out. By day a dove sits on his head; at night his lantern burns, over the whole place.
-- **The town lives.** Wickhaven itself is 2260 x 1390 px: streets that wind, 57 houses of which no two are alike, a market
+- **The town lives.** Wickhaven itself is 2260 x 1390 px: streets that wind, 47 houses of which no two are alike, a market
   place, a mill, a chapel on its hill, a green with a pond, gardens. Some thirty people are about by the hours: they walk their rounds, stand
   and talk, sit in front of the inn at night, stay in when it rains, and speak to Lio when he comes near (two lines each). Children run
   about the green; hens, sheep, cats, ducks and doves have places of their own, and the doves fly up. Chimneys smoke, washing hangs out in dry

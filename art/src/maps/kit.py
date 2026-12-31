@@ -410,7 +410,10 @@ class Land:
         """Something that stands: its middle at x, its foot on the line `base`. `block`: how wide and how deep its foot is, or None. `lit`: which of
         its pixels are glass. `high`: it hangs, or stands on something, so far over the ground. `form`: what body it has for its shadow (see _shadow).
         What is no broader than SLIM (a post, a lamp, a candle) stops nobody: one brushes past it."""
+        roofs = getattr(im, 'roofs', None)
         im = trim(im)
+        if roofs is not None and roofs.shape == (im.height, im.width):               # (a house says what of it is roof)
+            im.roofs = roofs
         px, py = int(round(x - im.width / 2)), int(round(base - im.height - (high or 0)))
         thing = {'im': im, 'pos': [px, py], 'base': int(base), 'lit': lit, 'sun': sun, 'form': form}
         if base < 6 or px + im.width < 6 or px > self.w - 6:                            # beyond the edge of the map
@@ -515,8 +518,10 @@ class Land:
             leaf |= solid & ((hue > 318) | (hue < 14)) & (sat > 0.16) if (solid & (hue > 318) & (sat > 0.16)).mean() > 0.2 else False
             roof[:] = False
             blue[:] = False
+        if getattr(im, 'roofs', None) is not None:                            # no guess: doors have the colours of roofs
+            leaf, roof, blue = np.zeros_like(solid), im.roofs & solid, np.zeros_like(solid)
         for m in (leaf, roof, blue):                                          # only if it is a real part of the thing: no flower turns white
-            if m.sum() < 0.16 * solid.sum():
+            if m.sum() < 0.16 * solid.sum() and not hasattr(im, 'roofs'):
                 m[:] = False
         n = noise((h + 8, w + 8), 6, seed)[:h, :w]
         b = a.copy()
@@ -534,6 +539,8 @@ class Land:
             if share > 0.7:                                                   # the roof's last row of tiles shows its colour
                 under = ndimage.binary_dilation(~m & solid, iterations=1) | ~np.vstack([m[4:], np.zeros((4, w), bool)])
                 lit = m & ~(under & (n > 0.25))
+                if hasattr(im, 'roofs'):                                      # and here and there it has slid off
+                    lit &= ~((noise((h + 8, w + 8), 15, seed + 3)[:h, :w] > 0.66) & (n > 0.34))
                 k = k * 0.8 + 0.2
             q = np.clip((k * 2.6 + 1.9 + (n - 0.5)).astype(int), 1, 4)
             b[lit, :3] = S[q[lit]]
@@ -1132,6 +1139,8 @@ def reach(land, stop, extra):
             say(f"{g['name']}, its {q['kind']}", x, y, 16)
     for l in extra['lairs']:
         say(l['boss'], *l['at'], 14)
+    for x, base in getattr(land, 'homes', []):
+        say('a front door', x, base + 14, 12)
     for c in extra['chests']:
         say('a chest', *c['pos'], 24)
     for p in extra['posts']:

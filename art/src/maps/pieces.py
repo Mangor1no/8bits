@@ -63,92 +63,8 @@ def _walls(*box):
     return Image.fromarray(g, 'RGBA')
 
 
-def _round(tex, wide, high, light=(1.10, 1.06, 0.98, 0.88, 0.76, 0.64)):
-    """A texture wrapped round a pillar: narrower towards its edges, and darker there in hard steps."""
-    t = np.array(tex.convert('RGBA'))
-    a = np.zeros((high, wide, 4), np.uint8)
-    for x in range(wide):
-        u = (x + 0.5) / wide * 2 - 1
-        col = int((math.asin(u) / math.pi + 0.5) * wide * 1.45) % t.shape[1]
-        k = light[int(abs(u) * 5.99)]
-        c = t[np.arange(high) % t.shape[0], col].astype(float)
-        c[:, 0] *= k
-        c[:, 1] *= k
-        c[:, 2] *= k ** 0.8
-        a[:, x] = np.clip(c, 0, 255)
-        a[:, x, 3] = 255
-    return Image.fromarray(a, 'RGBA').copy()
-
-
 def _stones():
     return _walls(150, 34, 246, 58)
-
-
-def keepers_tower():
-    """The Keeper's Tower: round, of the wall's own stone, a gallery, and over it the lamp room with the Great Lantern."""
-    W, H = 92, 190
-    im = Image.new('RGBA', (W, H))
-    dark, rim, pale = rgb('#1e2132'), rgb('#6f87a8'), rgb('#93abc6')
-    def box(x0, y0, x1, y1, c):
-        im.paste((*c, 255), (x0, y0, x1, y1))
-    body = _round(_stones(), 58, 104)
-    im.paste(body, (17, 78))
-    foot = _round(_stones(), 66, 14)
-    im.paste(foot, (13, 174))
-    box(13, 173, 79, 174, rim)
-    for x0, x1, y0, y1 in ((16, 17, 78, 174), (75, 76, 78, 174), (12, 13, 173, 188), (79, 80, 173, 188), (13, 79, 188, 189)):
-        box(x0, y0, x1, y1, dark)
-    # the gallery: a ring of stone that stands out, a rail round it
-    ring = _round(_stones(), 78, 12)
-    im.paste(ring, (7, 68))
-    box(7, 67, 85, 69, pale)
-    box(7, 79, 85, 80, dark)
-    box(6, 67, 7, 80, dark)
-    box(85, 67, 86, 80, dark)
-    for x in range(12, 84, 8):                                                    # the corbels under it
-        box(x, 80, x + 4, 83, rgb('#39445c'))
-        box(x, 83, x + 3, 84, dark)
-    # the lamp room: panes between bars of iron
-    glass = [rgb(c) for c in ('#5a6c9c', '#7388b8', '#8fa6d0')]
-    for x in range(24, 68):
-        box(x, 42, x + 1, 67, glass[2] if x < 36 else glass[1] if x < 54 else glass[0])
-    for x in (23, 33, 44, 47, 58, 68):
-        box(x, 41, x + 1, 67, dark)
-    box(23, 53, 69, 54, dark)
-    box(20, 39, 72, 42, rim)
-    box(20, 42, 72, 43, dark)
-    for y in range(47, 64):                                                       # the lantern itself, as big as a man
-        r = 5 if 50 < y < 61 else 3
-        box(46 - r, y, 46 + r, y + 1, rgb('#ffd268') if r == 5 else rgb('#8a6434'))
-    box(44, 52, 48, 59, rgb('#fff6cf'))
-    for x in range(8, 85, 6):                                                     # the rail
-        box(x, 58, x + 1, 67, rgb('#2f3a54'))
-    box(7, 57, 85, 59, rgb('#4d607e'))
-    box(7, 57, 85, 58, pale)
-    # the roof: tiles of the houses', round, up to a point
-    tiles = np.array(ramped(GLASS(300 - 0, 120, 340, 160), ['#4c1626', '#6e1c2c', '#8f2834', '#ac3a3e', '#c4574c']))
-    for y in range(5, 41):
-        half = int(1 + (y - 5) / 35 * 28 + (3 if y > 36 else 0))
-        for x in range(46 - half, 46 + half):
-            u = (x + 0.5 - 46) / half
-            c = tiles[(y * 1) % tiles.shape[0], int((u * 0.5 + 0.5) * 38)][:3].astype(float)
-            k = 1.18 if u < -0.35 else 1.02 if u < 0.15 else 0.84 if u < 0.6 else 0.66
-            im.putpixel((x, y), (*[min(255, int(v * k)) for v in c], 255))
-        im.putpixel((46 - half - 1, y), (*rgb('#3a1220'), 255))
-        im.putpixel((46 + half, y), (*rgb('#3a1220'), 255))
-    box(15, 41, 78, 42, rgb('#3a1220'))
-    box(45, 0, 47, 6, rgb('#e8b84a'))
-    box(44, 2, 48, 4, rgb('#ffe08a'))
-    # a door, two windows, ivy
-    gate = CHAPEL(176, 116, 209, 153)
-    im.alpha_composite(gate.crop((2, 2, 31, 36)), (32, 154))
-    for wx, wy in ((43, 98), (30, 126), (56, 126)):
-        box(wx - 1, wy - 2, wx + 6, wy + 11, dark)
-        box(wx, wy, wx + 5, wy + 10, glass[1])
-        box(wx, wy, wx + 2, wy + 10, glass[2])
-        box(wx, wy + 4, wx + 5, wy + 5, dark)
-        box(wx - 2, wy + 11, wx + 7, wy + 12, pale)
-    return im
 
 
 def great_gate(shut=True):
@@ -168,10 +84,10 @@ def great_gate(shut=True):
     joint = ring & ((np.roll(stone, 1, 0) != stone) | (np.roll(stone, 1, 1) != stone) & (y < spring))
     h._lay(joint, '#54698a')
     h._lay(arch(9) & ~arch(8), '#39445c')
-    h.wall(-63, 63, -72, 24, 'cream', True, plinth=False).long_roof(-60, 60, 94, 36, Q.TEAL, hip=10)
-    h.chimney(-34, 94 + 30, 'stack', fire=False).windows([-42, -20, 20, 42], 76, 'win').dormer(0, 98, Q.TEAL)
+    h.wall(-63, 63, -74, Q.UP, 'cream', True, plinth=False).chimney(-34, 74 + Q.UP + 62, 'stack').long_roof(-60, 60, 72 + Q.UP, 46, Q.TEAL, hip=12)
+    h.dormer(0, 82 + Q.UP, Q.TEAL).windows(Q.bays(-63, 63)[1:3], 82, 'win', flowers=True)
     im = shield()
-    h.pic(im, M - im.width // 2, G - 92, 2)
+    h.pic(im, M - im.width // 2, G - 72, 2)
     hole = arch(0)
     under = hole & ~np.roll(hole, 5, 0)                                             # the thickness of the vault, over the way
     if shut:
@@ -197,15 +113,15 @@ def great_gate(shut=True):
         h.a[hole] = 0
         h._lay(under, '#39445c')
         h._lay(hole & ~np.roll(hole, 2, 0), '#262b40')
-    for side in (-78, 78):
-        t = Q.House(5 + (side > 0)).round_wall(side, 54, 104, 'stone')
-        for wide, high, up in ((62, 9, 0), (60, 9, 90)):                            # rings of pale stone: its foot, and under the roof
+    for side in (-80, 80):
+        t = Q.House(5 + (side > 0)).round_wall(side, 58, 138, 'stone')
+        for wide, high, up in ((66, 11, 0), (64, 10, 122)):                            # rings of pale stone: its foot, and under the roof
             r = Q.House(7).round_wall(side, wide, high, 'stone')
             on = r.a[..., 3] > 0
             lit = r.a[..., :3] * 1.25 + 34
             lit[on & ~np.roll(on, 2, 0)] = rgb('#b9cbe0')
             t.a[:G + 6 - up][on[up:G + 6]] = np.dstack([lit, np.full((*on.shape, 1), 255)])[up:G + 6][on[up:G + 6]]
-        t.windows([side], 66, 'arch').cone(side, 56, 98, 58, Q.TEAL)
+        t.windows([side], 84, 'arch').windows([side], 34, 'slit').cone(side, 60, 132, 72, Q.TEAL)
         h.over(t, 6)
     return h.done()['im']
 
@@ -223,9 +139,13 @@ def shield():
 
 
 def lamp_post():
-    """A street lamp: the pack's iron post, a lantern on it."""
-    im = Image.new('RGBA', (13, 46))
-    im.alpha_composite(CHAPEL(90, 164, 95, 192), (4, 16))
+    """A street lamp, nearly twice as high as a man: the pack's iron post, its shaft longer, and a lantern on it."""
+    im, post = Image.new('RGBA', (13, 64)), CHAPEL(90, 164, 95, 192)
+    im.alpha_composite(post.crop((0, 0, 5, 12)), (4, 16))
+    for y in range(18):
+        im.alpha_composite(post.crop((0, 11, 5, 12)), (4, 28 + y))
+    im.alpha_composite(post.crop((0, 12, 5, 28)), (4, 46))
+    im = im.crop((0, 0, 13, 62))
     px = im.load()
     dark, iron, pale = (*rgb('#1e2132'), 255), (*rgb('#4d607e'), 255), (*rgb('#8fa9c4'), 255)
     rows = {0: (6, 6), 1: (5, 7), 2: (4, 8), 3: (3, 9), 4: (2, 10), 14: (3, 9), 15: (4, 8), 16: (5, 7)}
@@ -342,32 +262,6 @@ def pier():
             if c != '.':
                 im.putpixel((5 + x, 10 + y), (*rgb(ink[c]), 255))
     return trim(im)
-
-
-def guild():
-    """The guild hall of the pack without its sign: an inn, a school."""
-    return trim(tiled('guild-hall', ['House', 'Roof']))
-
-
-def town_hall():
-    """The guild hall of the pack, with another sign: TOWN HALL."""
-    im = tiled('guild-hall', ['House', 'Flags', 'Roof', 'Sign'])
-    a = np.array(im)
-    x0, y0 = 39, 80
-    sign = a[y0 - 1:y0 + 9, x0 - 1:x0 + 24]
-    ink = (lum(sign) < 62) & (sign[..., 2] > sign[..., 0])
-    colour = np.median(sign[ink], axis=0)
-    for row, m in zip(sign, ink):                                                 # the old letters go, the board stays
-        row[m] = np.median(row[~m], axis=0) if (~m).any() else np.median(sign[~ink], axis=0)
-    letters = {'T': ['#####', '  #  ', '  #  ', '  #  ', '  #  ', '  #  ', '  #  '], 'O': [' ### ', '#   #', '#   #', '#   #', '#   #', '#   #', ' ### '],
-               'W': ['#   #', '#   #', '#   #', '# # #', '# # #', '## ##', '#   #'], 'N': ['#   #', '##  #', '##  #', '# # #', '#  ##', '#  ##', '#   #']}
-    top = int(np.nonzero(ink.any(1))[0][0]) + y0 - 1
-    for i, c in enumerate('TOWN'):
-        for y, line in enumerate(letters[c]):
-            for x, p in enumerate(line):
-                if p == '#':
-                    a[top + y, x0 + i * 6 + x] = colour
-    return Image.fromarray(a, 'RGBA').copy()
 
 
 def stall(ramp):
