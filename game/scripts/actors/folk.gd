@@ -14,7 +14,6 @@ const BRACED := 1500
 const REST := 380
 const LIES := 900                                      # ms: what it was lies there; then it blinks out
 const BLINKS := 480
-const ROOM := 10.0                                     # px between two of them
 const ARM := 0.85                                      # nearer to him than so much of its reach, it steps back
 const SHIELD := 75.0                                   # degrees to either side of a guard's way: there next to nothing gets through
 const LEADS := 60.0                                    # px: so far ahead of him they aim at the most
@@ -67,6 +66,7 @@ func _ready() -> void:
 	max_hp = int(fight["game_hp"])
 	hp = max_hp
 	high = float(fight["top"]) * 0.45
+	girth = float(fight["r"])
 	add_to_group("horde")
 	if info.has("looks"):                              # not all of a kind look alike
 		base_sheet = Game.tex(info["looks"].pick_random())
@@ -130,7 +130,7 @@ func _drops() -> void:
 		row.queue_free()
 		row = null
 	_hides(false)
-	collision_mask = WALLS | FOES
+	collision_mask = stops
 
 
 func _hides(yes: bool) -> void:
@@ -139,7 +139,7 @@ func _hides(yes: bool) -> void:
 	under = yes
 	shadow.visible = not yes
 	collision_layer = 0 if yes or dead else FOES
-	collision_mask = WALLS if yes else WALLS | FOES
+	collision_mask = WALLS if yes else stops
 	if yes:
 		remove_from_group("foe")
 	else:
@@ -261,20 +261,6 @@ func _frame(a: Array, loop: bool) -> void:
 		set_frame(int(a[0]) + dir, int(a[1]) - 1 - anim_time() / int(a[2]) % int(a[1]))
 
 
-func _apart(hero: Hero) -> Vector2:
-	## No two of them stand on one spot, nor on him.
-	var away := Vector2.ZERO
-	for f: Folk in get_tree().get_nodes_in_group("horde"):
-		var d := (global_position - f.global_position) / Vector2(1, Boss.Marker.FLAT_RING)
-		if f != self and not f.dead and d.length() < float(fight["r"]) + float(f.fight["r"]) + ROOM:
-			away += d.normalized() if d.length() > 0.5 else Vector2.RIGHT.rotated(get_index())
-	if hero and not hero.dead:
-		var d := (global_position - hero.global_position) / Vector2(1, Boss.Marker.FLAT_RING)
-		if d.length() < 12.0:
-			away += d.normalized() if d.length() > 0.5 else Vector2.RIGHT
-	return away * Vector2(1, Boss.Marker.FLAT_RING) * 45.0
-
-
 func _lies() -> void:
 	var a: Array = info["anims"]["death"]
 	var after := anim_time() - int(a[1]) * int(a[2])
@@ -318,6 +304,7 @@ func _hunts(hero: Hero, to: Vector2) -> void:
 				return
 	var v := float(stats["speed"]) * _quick() * (1.5 if aggro > 0.0 and d > FAR_OFF else 1.0)
 	var goal := hero.global_position
+	var waits := d <= float(fight["keep"][1]) if fight.has("keep") else not mine and d < NEAR and off == 0.0 and not _behind(to)
 	if fight.has("keep"):                              # who fights from afar keeps so far from him, and goes round him meanwhile
 		var near := float(fight["keep"][0])
 		var most := float(fight["keep"][1])
@@ -341,7 +328,9 @@ func _hunts(hero: Hero, to: Vector2) -> void:
 		return
 	velocity = way.normalized() * v
 	play("walk")
-	if fight.has("keep") and test_move(global_transform, velocity * 0.1):
+	if not waits:                                      # on its way to him
+		velocity = _past(velocity, way)
+	elif test_move(global_transform, velocity * 0.1):  # round him: at a wall it turns back
 		round_ = -round_
 
 
@@ -379,7 +368,7 @@ func _tells(hero: Hero) -> void:
 		get_parent().add_child(row)
 	mark.visible = false
 	_hides(beat.has("hidden"))
-	collision_mask = WALLS if under else WALLS | FOES
+	collision_mask = WALLS if under else stops
 	_marks(hero)
 
 

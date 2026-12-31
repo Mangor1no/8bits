@@ -15,7 +15,11 @@ const STATS := {
 }
 
 const AT_ONCE := 3                                     # so many of a camp go for him; the others wait round him
-const FAR_OFF := 130.0                                 # px: from there they come running
+const ROOM := 10.0                                     # px between two of them
+const FAR_OFF := 130.0                                 # px: from there they come running,
+const NEAR := 88.0                                     # and so near they wait for their turn
+const LOOKS := 100                                     # ms: so often it looks for its way as long as something stands in it,
+const AHEAD := 9.0                                     # and so far ahead (px)
 
 var kind := "gloom-wolf"
 var info: Dictionary
@@ -41,6 +45,10 @@ var heart := Vector2.INF                               # the middle of its camp:
 var roused := false                                    # and somebody has woken it: it needn't see him any more
 var comes := false                                     # it comes out of its den just now
 var round_ := 1.0                                      # which way it goes round him
+var stops := WALLS | FOES                              # what stops it. In a camp only the walls: two who meet along one would stand there for good; there they step aside (`_apart`)
+var girth := 8.0                                       # so much room it takes (px round it)
+var off := 0.0                                         # so far it turns off now, because something stands in its way,
+var next_look := 0                                     # and when it looks again whether that is still there
 var slept := -INF                                      # when it was last asleep,
 var calm := -INF                                       # and when it last had nobody to hunt
 var sat := -INF                                        # when it was last on its perch, or on its way up there
@@ -65,6 +73,7 @@ func _ready() -> void:
 	round_ = [-1.0, 1.0].pick_random()
 	if aggro > 0.0:
 		add_to_group("pack")
+		stops = WALLS
 	max_hp = stats["hp"]
 	hp = max_hp
 	var cell := int(info["cell"])
@@ -72,6 +81,7 @@ func _ready() -> void:
 	make_sprite(base_sheet, Vector2i(cell, cell), Vector2i(int(info["anchor"][0]), int(info["anchor"][1])), Vector2i(17, 5))
 	death_anim = "knockdown" if info["anims"].has("knockdown") else "dissolve" if info["anims"].has("dissolve") else "death"
 	add_box(Vector2(12, 6), FOES)
+	collision_mask = stops
 	dir = 2
 	next_attack = Game.now() + 800
 	play(rest_anim)
@@ -127,10 +137,14 @@ func _physics_process(_dt: float) -> void:
 			play(rest_anim)
 	else:
 		var to := hero.global_position - global_position
+		var looked := dir
 		dir = dir8(to)
-		if aggro > 0.0 and to.length() < 88.0 and not _turn_is_mine(to):               # not its turn: round him, at a distance
+		if aggro > 0.0 and to.length() < NEAR and off == 0.0 and not _turn_is_mine(to) and not _behind(to):           # not its turn: round him, at a distance
 			var goal := hero.global_position + (-to).normalized().rotated(round_ * 0.38) * Vector2(1, 0.8) * 62.0
 			velocity = (goal - global_position).limit_length(1.0) * float(stats["speed"]) * 0.8
+			if t >= next_look and _wall() != Vector2.ZERO:           # (there it turns back)
+				next_look = t + 600
+				round_ = -round_
 			dir = dir8(velocity)
 			play(_move_anim())
 		elif to.length() <= stats["reach"] and t >= next_attack and lift.y > -16.0:
@@ -140,15 +154,93 @@ func _physics_process(_dt: float) -> void:
 			play("attack")
 			velocity = Vector2.ZERO
 		elif to.length() > stats["reach"] - 4:
-			velocity = to.normalized() * float(stats["speed"]) * (1.7 if aggro > 0.0 and to.length() > FAR_OFF else 1.0)
+			velocity = _past(to.normalized() * float(stats["speed"]) * (1.7 if aggro > 0.0 and to.length() > FAR_OFF else 1.0), to)
+			if off != 0.0:                             # it looks where it goes, and turns only when that is clearly another way
+				dir = looked if absf(angle_difference(looked * PI / 4.0, velocity.angle())) < 0.65 else dir8(velocity)
 			play(_move_anim())
 		else:
 			velocity = Vector2.ZERO
 			play(rest_anim)
+		if aggro > 0.0 and rest_anim != "fly" and not striking:
+			velocity += _apart(hero)
 	move_and_slide()
 	_frame(info["anims"][anim], anim == rest_anim or anim == _move_anim() or anim in ["sit", "nap"])
 	if rest_anim == "fly":
 		_hover(_dt, hero)
+
+
+func _past(way: Vector2, to: Vector2) -> Vector2:
+	## The way it goes to what lies so far off: straight, or, with a house, a den or a bush in between, along that, always on round the same side, until the straight way is free.
+	var wall := _wall() if off == 0.0 else Vector2.ZERO
+	if off == 0.0 and wall == Vector2.ZERO:
+		return way
+	if Game.now() >= next_look:
+		next_look = Game.now() + LOOKS
+		var ahead := way.normalized() * AHEAD
+		if not test_move(global_transform, ahead):
+			off = 0.0
+		else:
+			var side := signf(off) if off != 0.0 else _shorter(to, wall)
+			off = -side * 0.3                          # shut in there: then back the other way
+			for i in 16:                               # (first with room before it, then through a gap)
+				var turn := side * (i % 8 + 1) * 0.3
+				if not test_move(global_transform, ahead.rotated(turn) * (1.0 if i < 8 else 0.3)):
+					off = turn
+					break
+	return way.rotated(off)
+
+
+func _wall() -> Vector2:
+	## Which way is out from what stands there, if it has just walked against something.
+	for i in get_slide_collision_count():
+		if get_slide_collision(i).get_collider() is StaticBody2D:
+			return get_slide_collision(i).get_normal()
+	return Vector2.ZERO
+
+
+func _behind(to: Vector2) -> bool:
+	## Does what it has just walked against stand between them?
+	return _wall() != Vector2.ZERO and test_move(global_transform, to * 0.8)
+
+
+func _apart(hero: Hero) -> Vector2:
+	## No two of them stand on one spot, nor on him. (Those in the air are in nobody's way.)
+	var away := Vector2.ZERO
+	for f: Foe in get_tree().get_nodes_in_group("pack" if aggro > 0.0 else "horde"):
+		var d := (global_position - f.global_position) / Vector2(1, Boss.Marker.FLAT_RING)
+		if f != self and not f.dead and f.rest_anim != "fly" and d.length() < girth + f.girth + ROOM:
+			away += d.normalized() if d.length() > 0.5 else Vector2.RIGHT.rotated(get_index())
+	if hero and not hero.dead:
+		var d := (global_position - hero.global_position) / Vector2(1, Boss.Marker.FLAT_RING)
+		if d.length() < 12.0:
+			away += d.normalized() if d.length() > 0.5 else Vector2.RIGHT
+	return away * Vector2(1, Boss.Marker.FLAT_RING) * (45.0 if off == 0.0 else 15.0)          # (along a wall they go past each other)
+
+
+func _shorter(to: Vector2, wall: Vector2) -> float:
+	## Round which side it is there sooner: it feels along the wall as far as the corner, this way and that way, and looks from there.
+	var least := INF
+	var side := round_
+	for along: Vector2 in [wall.rotated(PI / 2.0), wall.rotated(-PI / 2.0)]:
+		var at := global_transform.translated(wall * 2.0)
+		var far := 0.0
+		var met := KinematicCollision2D.new()
+		while far < 180.0:
+			var end := test_move(at, along * 12.0, met)
+			var step := met.get_travel().length() if end else 12.0
+			at = at.translated(along * step)
+			far += step
+			if not test_move(at, -wall * 22.0):        # the corner
+				at = at.translated(-wall * 22.0)
+				var rest := global_position + to - at.origin
+				far += rest.length() + (300.0 if test_move(at, rest.limit_length(40.0)) else 0.0)
+				if far < least:
+					least = far
+					side = 1.0 if to.cross(along) >= 0.0 else -1.0
+				break
+			if end:                                    # no way on there
+				break
+	return side
 
 
 func round_foot() -> void:
@@ -217,6 +309,8 @@ func _roam(t: int) -> void:
 	if to.length() > 3 and not (does == "walk" and t < next_wander - 600):
 		dir = dir8(to)
 		velocity = to.normalized() * float(stats["speed"]) * 0.45
+		if does != "walk":                             # (who walks to and fro turns round there)
+			velocity = _past(velocity, to)
 		play(_move_anim())
 		return
 	velocity = Vector2.ZERO

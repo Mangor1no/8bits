@@ -99,6 +99,7 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
     after 6 to 8.5 seconds, near Lio but never on top of him.
   - While he fights there, six of them are after him at any time: first those who share a den with one that fights already, then the nearest. Three strike, the
     others go round him. Who is far off comes running. They follow him no further than 130 px past the camp's edge.
+  - What stands between them and him they go round, on the shorter side (`Foe._past`); they step aside for one another, and only walls stop them.
   - Gold and light fly to him by themselves, and a mote of light mends 1 % of his health.
   - *The fire*: every shadow that falls gives the camp's fire a little of its light (the small bar under the map). After 50 of them it burns warm: what they had gathered
     lies there, the violet grass turns green, and for 30 seconds they come twice as fast and leave twice as much. Then it is quiet for 8 seconds, and the Night's fire burns again.

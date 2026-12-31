@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2026-12-31, written with page 69.
+Note of 2026-12-31, brought up to date after page 69.
 
 ## The task
 
@@ -19,7 +19,7 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 | **66** | Waterfall, soft lights, open woods, hills, rocks, chimneys, the townsfolk's eyes | open |
 | **67** | Camps to farm in, new grass, new water, a muted land, no more roads to the camps | "1. The paths are too small 2. The statue at the center of the town is not good 3. I don't like the wall around the town. Should leverage the terrain here and there instead of relying on the wall only" |
 | **68** | Wide paths, Aldric's statue drawn anew, a town held by its land instead of a wall; and your list of bugs | "The scale of the houses and the NPCs are not making any sense, the houses are too small" (said while it was being made) |
-| **69** | **Houses at the people's measure, and the town laid out anew for them** (this commit and the web build after it) | open |
+| **69** | **Houses at the people's measure, and the town laid out anew for them** (`b846ac54`, web build `08ff33b1`); after it, in the game: shadows find the way round a house | open |
 
 ## What page 69 brings
 
@@ -35,6 +35,9 @@ came up to the shoulders.
 - **One gets to every door**: the bake stops now if a front door can't be reached on foot, and the way to each is at least 32 px wide. Lamps stand at the edge of a street, never before a house.
 - **In snow** every roof is white, with some of its tiles showing, and no door is snowed over any more.
 - Everybody's round leads to the new doors; Mae's cottage, the two farms and the goose herder's house grew as well.
+- **After page 69, in the game only: shadows find their way round a house, a den or a bush.** They walked straight at Lio and trod on the spot for good when something stood between. Now they feel along
+  the wall for the shorter side and come round (`_past`, `_shorter` in `game/scripts/actors/foe.gd`), and in a camp they step aside for each other instead of blocking each other. The camps are as hard and
+  pay as much as before (measured with the plain computer player).
 - To see it: **Maps** tab, or `/play/`: the game starts on the market place.
 
 ## What page 68 brought
@@ -146,19 +149,17 @@ color of our grassland. I prefer the reference color, but not that exact color",
 
 ## Next
 
-1. **Page 69: the houses.** People are 33 to 35 px tall, doors were 27. Now doors about 44, ground floors 50, upper floors 40, windows drawn anew at that size (nothing is scaled); a third fewer
-   houses, but bigger ones, with crates and barrels against their walls (`art/src/maps/houses.py`, `homes()` in `wickhaven.py`).
-2. Your verdict on pages 68 and 69, and what it asks for.
-3. The other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
+1. Your verdict on pages 68 and 69, and what it asks for.
+2. The other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
    at Night, Heart of Night (without the skulls that stand there now).
-4. Then something to spend the gold on, and gear that drops (`docs/systems/drops.md`).
+3. Then something to spend the gold on, and gear that drops (`docs/systems/drops.md`).
 
 How: `art/src/maps/` (see `art/README.md`), `page/js/region.js`, `game/scripts/levels/region.gd`, `game/scripts/levels/life.gd`, `game/scripts/purse.gd`,
 `scripts/godot test region`, `scripts/godot shots region`.
 
 ## Waiting for you
 
-- A verdict on the paths, the statue, the town without its wall and the repaired camps (page 68). Of page 67 you named only these three; the camps and the farming, the grass, the water and the colour of the land, and the
+- A verdict on the houses (page 69) and on the paths, the statue, the town without its wall and the repaired camps (page 68). Of page 67 you named only these three; the camps and the farming, the grass, the water and the colour of the land, and the
   waterfall, the lights and the woods of page 66 have no word of yours yet. When Wickhaven is right, the other regions get the same: towns that wind, life, shadows, soft
   lights, open woods, grass, real camps. First the game file has to be split
   by region (GitHub takes no file over 100 MB; it has 56 MB with one map, and each map is about 9 MB).

@@ -561,6 +561,7 @@ func region() -> void:
 	hero.position = meadow["at"] + Vector2(meadow["r"] + 90.0, 0)
 	check(meadow["back"][0] > Game.now() and meadow["back"][0] <= Game.now() + 8500 and meadow["fell"] == 1, "its place will be taken in %.1f s" % ((meadow["back"][0] - Game.now()) / 1000.0))
 	await camp_life(g, meadow)
+	await round_a_house(g)
 	await perches(g)
 	# a level: stronger, and well again
 	Game.purse.level = 1
@@ -777,6 +778,44 @@ func camp_life(g: Region, camp: Dictionary) -> void:
 	check(camp["free"] == 0 and camp["quiet"] > Game.now() and fires.call("gloomfire") == 1 and m.free.is_empty() and g.lamps.all(func(l): return l.size() == 2), "then the Night takes it back, and it is quiet for a breath")
 	camp["quiet"] = 0
 	check(await until(func(): return camp["foes"].all(func(f): return is_instance_valid(f) and not f.dead), 1200), "and all of them are there again")
+
+
+func round_a_house(g: Region) -> void:
+	## With a house between them the shadows don't tread against its wall: they come round it, the beasts, the folk, and those who strike from afar.
+	var door := Vector2(1140, 2344)                          # (the farm on the western road)
+	hero.position = door + Vector2(0, 40)
+	await frames(60)
+	var y := door.y
+	while not g.shut(Vector2(door.x, y)):
+		y -= 1.0
+	var front := y
+	while g.shut(Vector2(door.x, y)):
+		y -= 1.0
+	hero.position = Vector2(door.x, y - 14.0)
+	hero.velocity = Vector2.ZERO
+	var them: Array[Foe] = []
+	for kind in ["murk-slime", "gloom-wolf", "gloomling", "thorn-archer"]:
+		var f := Foe.of(kind)
+		f.position = Vector2(door.x - 24.0 + 16.0 * them.size(), front + 14.0)
+		f.aggro = 200.0
+		f.leash = 900.0
+		f.heart = door
+		f.roused = true
+		g.world.add_child(f)
+		f.round_foot()
+		f.home = f.position
+		them.append(f)
+	var came := {}
+	for i in 600:
+		await frames(1)
+		for f in them:
+			if f.global_position.y < y + 4.0 and not came.has(f.kind):
+				came[f.kind] = i
+		if came.size() == them.size():
+			break
+	check(front - y > 20.0 and came.size() == them.size(), "a house %d px deep stands between them: they come round it (%s)" % [front - y, ", ".join(came.keys().map(func(k): return "%s %.1f s" % [k, came[k] / 60.0]))])
+	for f in them:
+		f.queue_free()
 
 
 func folk() -> void:
