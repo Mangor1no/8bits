@@ -68,6 +68,8 @@ def cascade(edge, high, wide, reach=104, rocks=(), run=(-0.35, 1.0), seed=1):
         b = _at(broad, y * 0.5 - 64 * t, X)
         k = 0.15 + v ** 0.9 * 5.0 + (s - 0.5) * (1.1 + 2.7 * np.sin(np.clip(v, 0, 1) * math.pi) ** 0.7) + (b - 0.5) * 1.3 * (v > 0.05) - part * 2.6
         face = inside & (y >= lip) & (y < foot)
+        aside_ = np.minimum(X - left, right - 1 - X)                                # no fall ends along a ruler: at its sides it comes apart into single threads
+        face &= ~((aside_ < 9) & (y > 3) & (s < 0.24 + 0.62 * (1 - np.clip(aside_, 0, 9) / 9)))
         tone[face] = np.clip(np.floor(k), 0, 5).astype(int)[face]
         # the river above the lip: thin lines that are drawn towards it
         up = inside & (y < lip)

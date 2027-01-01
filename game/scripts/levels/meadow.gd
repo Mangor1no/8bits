@@ -31,6 +31,9 @@ var cut := {}                                          # cell -> when
 var steps := []                                        # [where Lio went, when]
 var free := []                                         # [camp, how far the green has got, how far it goes]
 var blades: Blades
+var plants := {}                                       # Vector2i (32 x 24 px) -> [Scenery.Plant]: the flowers and ferns that are there,
+var bent := {}                                         # those that don't stand straight,
+var bends_at := 0                                      # and when they are looked at again
 var gust := 1.0
 var rustled := 0
 
@@ -181,6 +184,47 @@ func _physics_process(dt: float) -> void:
 				_again(i)
 
 
+func sows(p: Scenery.Plant) -> void:
+	var k := Vector2i((p.position + Vector2(p.src.size.x / 2.0, 0)) / Vector2(32, 24))
+	p.set_meta("bed", k)
+	if not plants.has(k):
+		plants[k] = []
+	plants[k].append(p)
+
+
+func reaps(p: Scenery.Plant) -> void:
+	var k: Vector2i = p.get_meta("bed")
+	plants[k].erase(p)
+	if plants[k].is_empty():
+		plants.erase(k)
+	bent.erase(p)
+
+
+func _bends(feet: PackedVector4Array) -> void:
+	## The flowers give way as the grass does (shaders/tallgrass.gdshader): away from whoever walks in them, and behind him they swing and settle. Twelve times a second.
+	var now := {}
+	for f in feet:
+		var c := Vector2i(Vector2(f.x, f.y) / Vector2(32, 24))
+		for y in range(c.y - 1, c.y + 2):
+			for x in range(c.x - 1, c.x + 2):
+				for p: Scenery.Plant in plants.get(Vector2i(x, y), []):
+					var dx := p.position.x + p.src.size.x / 2.0 - f.x
+					var dy := p.position.y - f.y
+					if absf(dx) >= 21.0 or dy <= -10.0 or dy >= 14.0:
+						continue
+					var q: Array = now.get(p, [0.0, 0])
+					q[0] += (6.0 if dx > 0.0 else -6.0) * (1.0 - absf(dx) / 25.0) * f.z
+					if absf(dx) < 9.0 and dy > -6.0 and dy < 5.0:
+						q[1] = maxi(q[1], int(f.w) % 4)
+					now[p] = q
+	for p: Scenery.Plant in bent:
+		if not now.has(p):
+			p.feels(0.0, 0)
+	for p: Scenery.Plant in now:
+		p.feels(now[p][0], now[p][1])
+	bent = now
+
+
 func _process(_dt: float) -> void:
 	if region.camera == null:
 		return
@@ -193,6 +237,9 @@ func _process(_dt: float) -> void:
 	for f in get_tree().get_nodes_in_group("foe") + get_tree().get_nodes_in_group("drop"):
 		if feet.size() < FEET and view.has_point(f.global_position):
 			feet.append(Vector4(f.global_position.x, f.global_position.y, 1, 6.0 if f is Foe and f.hunts() else 2.0 if f is Foe else 1.0))
+	if t >= bends_at:
+		bends_at = t + 83
+		_bends(feet)
 	var from := PackedVector4Array()
 	var wide := PackedVector4Array()
 	for m: Boss.Marker in get_tree().get_nodes_in_group("marker"):

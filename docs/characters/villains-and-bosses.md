@@ -29,10 +29,10 @@
 | Heart of Night (Arc 9) | Hollow knights (smaller copies of the Hollow Keeper), ink shades |
 
 **Playable** (Combat tab: a "shadows" arena per region, and the siege; Foes tab: every kind with its moves; `index.html`
-`SHADOW_FIGHT`, `SHADOW_GROUPS`). Every kind fights one of five ways (Rusher: runs in and bites; Brute: slow, a slam in
-front of it; Shooter: keeps its distance and spits bolts; Caster: hangs back, sinks and bursts up under Lio; Swarm: flies,
-circles and dives). Arc 1's first five (gloom-wolf, shadow crow, thorn boar, murk and cinder slimes) are those five ways;
-every other kind also has **one ability of its own**, no two alike (checked with the bosses', in their own namespace):
+`SHADOW_GROUPS`). The shadow folk and the beasts each fight in their own way, two or three moves a kind, written beside their
+drawings (`FIGHT` in `art/src/handdrawn/shades/` and `beasts/`, numbers in `shadows.json`); game and page read the same ones. The
+slimes, the flyers, the snake, the crab and the scorpion still fight one of four older ways (Rusher, Shooter, Caster, Swarm) and have
+**one ability of their own**, no two alike:
 
 | Shadow | Ability | | Shadow | Ability |
 |---|---|---|---|---|
@@ -42,8 +42,8 @@ every other kind also has **one ability of its own**, no two alike (checked with
 | shadow scarecrow | Straw Burst (leaps onto Lio, then whirls) | | Long Night shade | Two Cuts (two cones) |
 | fog crab | Fog Surge (a ring rolling out) | | silent ghost | Hush (two rings of silence roll out; at its feet one is safe) |
 | drowned lantern | Lantern Glare (a sweeping beam) | | ink moth | Ink Dust (two rings rippling out) |
-| net-wraith | Fishing Net (caught, slow and hauled in; a Step frees him) | | rot-treant | Root Grab (drags Lio in, then snaps) |
-| frost wolf | Frost Howl (a ring round it) | | rot stag | Antler Charge (a line) |
+| net-wraith | Fishing Net (caught, slow and hauled in; a Step frees him) | | rot-treant | Root Grab (roots in a row that pull Lio to it, then both boughs) |
+| frost wolf | Frost Howl (two rings roll out; at its feet one is safe) | | rot stag | Antler Charge (one long lane; then a wide sweep) |
 | snow shade | Snowball (bounces on over him and bursts again) | | page wraith | Struck Out (a cross of ink over Lio, then another where he runs) |
 | ice bat | Ice Shards (a fan of three) | | ink slime | Ink Blot (follows Lio, then stays) |
 | hollow knight | Shield Wall (hit it from behind) | | ink shade | Ink Step (a pool that comes up under Lio) |

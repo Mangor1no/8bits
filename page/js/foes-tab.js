@@ -5,15 +5,9 @@
 // ---------------------------------------------------------------- Foes tab: the bestiary. Each shadow and boss, what it does
 // and how to beat it, fought live by the Combat tab's engine: Lio stands, Steps through each attack, or fights back
 const FOES = [
-  { id: 'gloom-wolf', group: [['gloom-wolf'], ['gloom-wolf']], where: 'Whispering Woods, Mossback Hills',
-    look: 'A fox-sized wolf of violet-black smoke with ember eyes; the first shadow Lio meets in the woods.',
-    moves: [['Bite', 'its ember eyes flare (0.4 s)', 'it lunges a short way and bites: 22', 'Step as the eyes flare, or keep moving: it has to stop to bite']] },
   { id: 'shadow-crow', group: [['shadow-crow'], ['shadow-crow'], ['shadow-crow'], ['shadow-crow']], where: 'Whispering Woods',
     look: 'Black grouse gone to smoke, flying in packs. They circle Lio and drop on him one at a time; they fly over the columns.',
     moves: [['Peck', 'none: they are weak', 'a dive and a peck: 7', 'kill them fast (240 HP); sweeping Arts take the whole pack']] },
-  { id: 'thorn-boar', group: [['thorn-boar']], where: 'Mossback Hills',
-    look: 'A boar wrapped in black brambles, slow and heavy. Too big to be thrown or carried.',
-    moves: [['Slam', 'a red circle in front of it (0.9 s)', 'a heavy slam: 55', 'walk out of the circle, then punish it while it recovers']] },
   { id: 'murk-slime', group: [['murk-slime'], ['murk-slime']], where: 'Whispering Woods, Mossback Hills',
     look: 'A slime of murk that keeps its distance: 4-5 tiles off, backing away if Lio closes in.',
     moves: [['Shadow bolt', 'the bolt glows in its mouth (0.5 s)', 'a slow bolt at where Lio is: 18', 'side-step the bolt (it is slower than Lio runs), then chase the slime down']] },
@@ -21,13 +15,13 @@ const FOES = [
     look: 'A slime still smouldering from the burning of the woods. It hangs back, sinks into the ground and bursts up under Lio.',
     moves: [['Cinder burst', 'it sinks; a red circle opens under Lio (1.0 s) with embers rising', 'it erupts out of the circle in flames: 35', 'leave the circle; it comes up next to you and is slow to crawl away']] },
   { id: 'elite-wolf', group: [['gloom-wolf', true]], where: 'Whispering Woods (one per nest)',
-    look: 'An Elite: a gloom-wolf in a violet aura, with 2.5x the HP and one special on top of its Bite.',
-    moves: [['Bite', 'its ember eyes flare (0.4 s)', 'a lunge and a bite: 22', 'as the gloom-wolf'],
-      ['Charge', 'a red line (1.0 s)', 'it runs the line: 40', 'step off the line; Step through it for a Perfect']] },
+    look: 'An Elite: a gloom wolf in a violet aura, with 2.5x the HP. It begins its moves sooner than its kin, and no blow breaks them.',
+    moves: [['Through Him', 'its hackles go up; a red lane through Lio, sooner than its kin', 'it runs right through him: 20, turns round and comes back', 'out of the lane, both times; a Step through it is a Perfect one'],
+      ['Bite', 'its head goes back, jaws open', 'they snap shut on the red spot: 22', 'step off the red: no blow stops this one']] },
 ];
 const foeShow = { cb: null, key: '' };
 let foeCtx = null, foePick = null;
-const foeName = f => f.boss ? (BOSSES[f.id] ? BOSSES[f.id].name : f.id) : (f.id === 'elite-wolf' ? 'Elite gloom-wolf' : SHADOW_FIGHT[f.id].name.replace(/^./, c => c.toUpperCase()));
+const foeName = f => f.boss ? (BOSSES[f.id] ? BOSSES[f.id].name : f.id) : (f.id === 'elite-wolf' ? 'Elite gloom wolf' : SHADOW_FIGHT[f.id].name.replace(/^./, c => c.toUpperCase()));
 const foeTame = kind => SHADOW_FIGHT[kind]?.arch === 'Meadow';                          // no shadow: one of the small creatures that live in the meadows (art/src/handdrawn/meadow)
 const foeHere = f => f.boss ? !!BOSSES[f.id] : !!SHADOWS[f.group[0][0]];
 function setupFoes() {

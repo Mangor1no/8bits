@@ -74,7 +74,7 @@ function buildRegion(d) {
     const kind = q.kinds[i % q.kinds.length], S = SHADOWS[kind], [x, y] = q.spots[i];
     if (!S) continue;
     live.push({ kind: 'foe', S, id: kind, x, y, role: (q.doing || [])[i] || { do: 'roam' }, way: Math.atan2(q.at[1] - y, q.at[0] - x) + (hash01(i + x) - 0.5) * 1.6, far: 16 + hash01(i + y) * 14, phase: hash01(q.at[1] * 3 + i) * 7000,
-      name: `${titled(kind)}, level ${q.level}`, go: FOES.some(f => f.id === kind) ? mapGo('foes', () => selectFoe(kind)) : mapGo('chars', () => selectChar('shadow-' + kind)) });
+      name: S.name ? `${S.name}, level ${q.level}` : titled(kind), level: q.level, go: FOES.some(f => f.id === kind) ? mapGo('foes', () => selectFoe(kind)) : mapGo('chars', () => selectChar('shadow-' + kind)) });
   }
   for (const p of (d.people || []).map(mapPerson)) live.push({ kind: 'person', p, x: p.pos[0], y: p.pos[1], round: p.way && roundOf(p), phase: hash01(p.pos[0]) * 2000, name: p.name, when: p.when, dry: p.dry, go: mapGo('chars', () => selectChar('npc-' + slug(p.name))) });
   for (const c of d.chests || []) live.push({ kind: 'chest', x: c.pos[0], y: c.pos[1], name: 'A chest' });
@@ -125,16 +125,39 @@ function drawPiece(g, k, x, y, t, left) {                              // a pict
   if (!left) { g.drawImage(im, sx, L.at[1], w, h, x - L.foot[0], y - L.foot[1], w, h); return; }
   g.save(); g.translate(x, 0); g.scale(-1, 1); g.drawImage(im, sx, L.at[1], w, h, -L.foot[0], y - L.foot[1], w, h); g.restore();
 }
+// no two animals keep time: each is a little quicker or slower than the next, and now and then it only stands there and looks (Life.Beast)
+const STANDS = { hen: 0.46, rooster: 0.58, chick: 0.38, dove: 0.5, sheep: 0.44 };
+function ownTime(k, t, phase) {
+  if (!(k in STANDS)) return t;
+  const L = MAPS.life[k], n = t * (0.8 + hash01(phase) * 0.44), turn = L.ms * L.frames;
+  return hash01(Math.floor(n / turn) * 3.1 + phase) < STANDS[k] ? 0 : n;
+}
+const wordRoom = () => $('mapTags').checked ? TAG.room : 1;              // (over the name, if it is there)
+// Names and levels over the heads, those in the middle of the picture first: where two would lie over each other one sees only that of the nearer one (the game: ui/tags.gd)
+function tagsOver(g, live, cx, cy) {
+  const all = [], taken = [];
+  for (const o of live) if (o.box && (o.kind === 'foe' || o.kind === 'person')) {
+    const foe = o.kind === 'foe', name = foe ? o.S.name : o.name, tall = (foe ? o.S.tall : o.p.tall) ?? 24;
+    if (name) all.push([Math.hypot(o.now.x - cx, o.now.y - cy) - (o.tagged ? 20 : 0), o, foe ? o.level : 0, name, o.now.x, o.now.y - (o.now.up || 0) - tall]);
+  }
+  all.sort((p, q) => p[0] - q[0]);
+  for (const [, o, level, name, x, y] of all) {
+    const b = tagBox(level, name, x, y); o.tagged = false;
+    if (!b || taken.some(q => b[0] < q[0] + q[2] && q[0] < b[0] + b[2] && b[1] < q[1] + q[3] && q[1] < b[1] + b[3])) continue;
+    o.tagged = true; taken.push(b); tagDraw(g, level, name, b);
+  }
+}
 // what somebody has in mind, over the head for two seconds and a half; those in company oftener
 const MIND = ['note', 'heart', 'dots', 'laugh', 'bread', 'sun'];
 function mind(g, o, t) {
   const q = o.now, every = o.p.chats ? 7000 : 19000, T = t + o.phase * 9, n = Math.floor(T / every);
   if (!MAPS.life || q.anim === 'walk' || T % every > 2500 || !o.p.says) return;
-  drawPiece(g, 'says-' + MIND[Math.floor(hash01(n * 7 + o.x) * MIND.length)], q.x + 6, q.y - 31 - (T % every < 120 ? -2 : 0), 0);
+  RV.words.push(['says-' + MIND[Math.floor(hash01(n * 7 + o.x) * MIND.length)], q.x + 6, q.y - (o.p.tall ?? 31) - wordRoom() - (T % every < 120 ? -2 : 0)]);          // (over everything, at the end: regionFrame)
 }
 const STROLL = [2600, 1300];                                          // ms: stands, walks
 const LOOK = [0, 0, -45, 0, 0, 45];                                    // a guard looks about him
 const FLIES = S => !S.anims.idle;
+const LOOKS8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'];
 function strolls(o, t) {
   const R = o.role, T = t + o.phase;
   if (R.up) return { x: o.x + (R.off || 0), y: o.y, up: R.up, anim: R.do === 'sleep' ? 'nap' : 'sit', dir: dir8(R.face) };                       // a crow in a nest, on a branch, on a sack
@@ -164,13 +187,13 @@ function drawLive(g, o, t) {
   else if (o.kind === 'beast') {
     const q = o.now, small = !o.q.kind.startsWith('sheep');
     if (o.q.kind !== 'duck') groundShadow(g, q.x, q.y, q.up ? 2.5 : small ? 4.5 : 9, q.up ? 1 : small ? 1.5 : 2.5);
-    drawPiece(g, q.k, q.x, q.y - q.up, t + o.phase, q.left);
+    drawPiece(g, q.k, q.x, q.y - q.up, ownTime(q.k, t + o.phase, o.phase), q.left);
   } else {
     const S = o.S, up = o.now.up || 0, sits = up && !o.now.over;
-    if (!sits) groundShadow(g, o.now.x, o.now.y);
+    if (!sits) groundShadow(g, o.now.x, o.now.y, ...(S.fight?.shade ? mbShade(S.fight.shade, LOOKS8.indexOf(o.now.dir) * 45) : []));
     drawChar(g, { fw: S.cell, fh: S.cell, ax: S.anchor[0], ay: S.anchor[1], dirs: S.dirs, anims: S.anims, sheet: S.sheet }, o.now.anim, o.now.dir, o.role.do === 'sleep' && !up ? 0 : t + o.phase, o.now.x, o.now.y - up);
     const T = t + o.phase, says = o.role.do === 'sleep' ? T % 4200 < 2600 && 'zzz' : o.role.do === 'fire' && Math.floor(T / 2600) % 5 === 0 && ['dots', 'laugh'][Math.floor(T / 13000) % 2];
-    if (says && MAPS.life['says-' + says]) drawPiece(g, 'says-' + says, o.now.x + 6, o.now.y - (sits ? up + 14 : S.anchor[1] - 8), 0);
+    if (says && MAPS.life['says-' + says]) RV.words.push(['says-' + says, o.now.x + 6, o.now.y - (sits ? up : 0) - (S.tall ?? 20) - wordRoom() - 1]);
   }
 }
 
@@ -383,7 +406,8 @@ function regionFrame(t) {
   }
   stencil(g, s => pieces(d, time === 'afternoon' ? 'shade-afternoon' : 'shade-day', (im, x, y) => s.drawImage(im, x, y)), FOOT_SHADE, 'multiply', sky === 'clear' && time !== 'night' ? 1 : snow ? 0.75 : 0.6);
   // all that stands there, on its base line
-  const K = d.kinds, T = d.things, sheet = img(snow ? d.props_snow : d.props_sheet), live = mapView.things, now = [];
+  const K = d.kinds, T = d.things, sheet = img(snow ? d.props_snow : d.props_sheet), live = mapView.things, now = [], soft = d.soft ||= new Set(d.sways || []);
+  RV.words = [];
   for (const o of live) {
     if ((o.kind === 'person' && !$('mapPeople').checked) || (o.kind === 'foe' && !$('mapFoes').checked) || (o.when && !o.when.includes(time)) || (o.dry && (sky === 'rain' || sky === 'storm' || sky === 'snow'))) { o.box = null; continue; }
     if (o.round) { o.now = onRound(o, t); o.x = o.now.x; o.y = o.now.y; } else if (o.kind === 'person') o.now = { x: o.x, y: o.y, anim: 'idle', dir: o.p.dir || 'down' };
@@ -399,7 +423,13 @@ function regionFrame(t) {
   for (const q of d.doors || []) if (q.when.includes(time)) now.push([q.thing[3], q.thing]);
   now.push(...grassRows(d, t, sky, now.filter(q => q[1].kind === 'foe' || q[1].kind === 'person').map(q => q[1].now)));
   now.sort((p, q) => p[0] - q[0]);
-  const thing = q => { const r = K[q[0]], x = q[1] - cx, y = q[2] - cy; if (x < VW && x + r[2] > 0 && y < VH && y + r[3] > 0 && ready(sheet)) g.drawImage(sheet, r[0], r[1], r[2], r[3], x, y, r[2], r[3]); };
+  const thing = q => {
+    const r = K[q[0]], x = q[1] - cx, y = q[2] - cy; if (x >= VW || x + r[2] <= 0 || y >= VH || y + r[3] <= 0 || !ready(sheet)) return;
+    const [lean, low] = soft.has(q[0]) ? bends(q[1] + r[2] / 2, q[3]) : [0, 0];
+    if (!lean && !low) { g.drawImage(sheet, r[0], r[1], r[2], r[3], x, y, r[2], r[3]); return; }
+    const h = r[3], high = h - [0, Math.floor(h / 9), Math.floor(h / 5)][low];          // a flower that somebody walks through: row by row, by whole pixels (Scenery.Plant)
+    for (let i = 0; i < high; i++) g.drawImage(sheet, r[0], r[1] + Math.round(i * (h - 1) / (high - 1)), r[2], 1, x + Math.round(lean * (1 - i / (high - 1)) ** 1.5), y + h - high + i, r[2], 1);
+  };
   const put = o => { if (o.grass) o.grass(g); else if (Array.isArray(o)) thing(o); else { g.save(); g.translate(-cx, -cy); drawLive(g, o, t); g.restore(); } };
   let lo = 0, hi = T.length, k = 0;
   while (lo < hi) { const m = (lo + hi) >> 1; if (T[m][3] < cy) lo = m + 1; else hi = m; }
@@ -412,6 +442,8 @@ function regionFrame(t) {
   if (time === 'night') { pieces(d, 'lit', (im, x, y) => g.drawImage(im, x, y)); if ($('mapDark').checked) glows(g, d); }
   falls(g, sky, time, t);
   g.save(); g.translate(-cx, -cy);
+  if ($('mapTags').checked) tagsOver(g, live, cx + VW / 2, cy + VH / 2);
+  for (const [k, x, y] of RV.words) drawPiece(g, k, x, y, 0);
   if ($('mapBlocks').checked) {
     g.fillStyle = 'rgba(230,70,70,0.45)';
     d.rings ||= d.walls.map(r => { const xs = r.filter((_, i) => i % 2 === 0), ys = r.filter((_, i) => i % 2); return { r, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; });
@@ -420,9 +452,9 @@ function regionFrame(t) {
     g.fill('evenodd');                                                 // (a ring inside another one is a hole)
     g.fillStyle = 'rgba(232,176,75,0.5)'; for (const ex of d.exits || []) g.fillRect(...ex.rect);
   }
-  const names = $('mapNames').checked, colour = o => o.kind === 'foe' ? '#d6a4ff' : '#f3ede0';
+  const names = $('mapTags').checked, colour = o => o.kind === 'foe' ? '#d6a4ff' : '#f3ede0';
   if (names) {
-    for (const o of live) if (o.box) label(g, o.name, o.box[0] + o.box[2] / 2, o.box[1] - 2, colour(o));
+    for (const o of live) if (o.box && (o.kind === 'chest' || o.kind === 'post') && o !== mapView.hover) continue; else if (o.box && o.kind !== 'foe' && o.kind !== 'person') label(g, o.name, o.box[0] + o.box[2] / 2, o.box[1] - 2, colour(o));
     for (const ex of d.exits || []) label(g, `to ${REGION_NAME[ex.to] || titled(ex.to)}`, Math.max(60, Math.min(d.size[0] - 60, ex.rect[0] + ex.rect[2] / 2)), Math.min(d.size[1] - 14, ex.rect[1] + ex.rect[3] / 2), '#e8b04b');
   }
   const h = mapView.hover;

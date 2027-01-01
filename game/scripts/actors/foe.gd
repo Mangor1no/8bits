@@ -6,10 +6,6 @@ extends Actor
 
 const DEFAULT := {"hp": 40, "speed": 40.0, "damage": 8, "reach": 20.0, "cooldown": 1200}
 const STATS := {
-	"gloom-wolf": {"hp": 40, "speed": 46.0, "damage": 8, "reach": 20.0, "cooldown": 1100},
-	"frost-wolf": {"hp": 44, "speed": 46.0, "damage": 9, "reach": 20.0, "cooldown": 1100},
-	"rot-stag": {"hp": 70, "speed": 30.0, "damage": 12, "reach": 24.0, "cooldown": 1500},
-	"rot-treant": {"hp": 80, "speed": 22.0, "damage": 14, "reach": 24.0, "cooldown": 1600},
 	"murk-slime": {"hp": 30, "speed": 24.0}, "cinder-slime": {"hp": 30, "speed": 24.0}, "ink-slime": {"hp": 30, "speed": 24.0},
 	"shadow-crow": {"hp": 24, "speed": 54.0}, "ice-bat": {"hp": 24, "speed": 54.0}, "ink-moth": {"hp": 22, "speed": 50.0},
 }
@@ -21,7 +17,7 @@ const NEAR := 88.0                                     # and so near they wait f
 const LOOKS := 100                                     # ms: so often it looks for its way as long as something stands in it,
 const AHEAD := 9.0                                     # and so far ahead (px)
 
-var kind := "gloom-wolf"
+var kind := "murk-slime"
 var info: Dictionary
 var stats: Dictionary
 var next_attack := 0
@@ -54,6 +50,7 @@ var next_sees := 0                                     # and when it looks for t
 var slept := -INF                                      # when it was last asleep,
 var calm := -INF                                       # and when it last had nobody to hunt
 var sat := -INF                                        # when it was last on its perch, or on its way up there
+var shades: Array = []                                 # the shadow of a long body: from the side, across, from ahead
 var lift := Vector2(0, -8)                             # so far over the ground one is that flies
 
 
@@ -87,6 +84,11 @@ func _ready() -> void:
 	dir = 2
 	next_attack = Game.now() + 800
 	play(rest_anim)
+	if info.get("fight", {}).has("shade"):
+		var l := float(info["fight"]["shade"][0])
+		var w := float(info["fight"]["shade"][1])
+		for a in [0.0, PI / 4.0, PI / 2.0]:
+			shades.append(Actor.blob(2 * roundi(Vector2(l * cos(a), w * sin(a)).length()) + 1, 2 * roundi(0.35 * Vector2(w * cos(a), l * sin(a)).length() + 0.6) + 1))
 	if rest_anim == "fly":                             # a flier hovers ~10 px up: its shadow 30% smaller, 35% lighter at 20 px
 		var q := 10.0 / 20.0
 		shadow.texture = Actor.blob(roundi(17 * (1.0 - 0.3 * q)), 4, 1.0 - 0.35 * q)
@@ -353,6 +355,8 @@ func _frame(a: Array, loop: bool) -> void:
 	var f := anim_time() / int(a[2])
 	f = f % int(a[1]) if loop else mini(f, int(a[1]) - 1)
 	set_frame(int(a[0]) + dir, f)
+	if not shades.is_empty() and shadow:
+		shadow.texture = shades[[0, 1, 2, 1][dir % 4]]
 
 
 func on_hit() -> void:

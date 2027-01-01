@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2027-01-01 (late in the evening), brought up to date with page 76.
+Note of 2027-01-02, brought up to date with page 77.
 
 ## The task
 
@@ -26,16 +26,63 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 | **73** | **Wickhaven laid out anew: the town in its corner, friendly creatures round it, the shadows and the bosses far off** (the second of the two) | on my first plan of it: "The roads layout are too rectangle. I don't like it"; on the page: "1. The above section is too empty and cannot be reached 2. The section below is bugged, 2 houses are stuck together", "3. The mid section of the town (market) is too crowded, need to rearrange the props and extend the section 4. Bugged houses", "Need more stone paths within the town" |
 | **74** | **The town made roomier and paved, the land above it opened** | open; said while it was being made: "The water here is too rectangle", "Push the house back a little bit. Also use only 1 type of stone path for the whole town", "Bridge is bugged", "House bugged out on the road"; on my picture of the finished town: "I want some flowers here, along with a few carts (different variants of market) selling other stuff. Some of the houses are specified for selling stuff to the player (clothes/potions/weaponry/etc) so their looks need to be different comparing to normal houses" |
 | **75** | **Flowers and carts on the green, and shops that one knows as shops from afar** | "Continue with mossback hill. Also need to update the visual of thorn boar, dusk hare, rot stag, dusk fox, fox wolf, rot treant,"; "Btw the chickens are walking backward in wickhaven, need fix too"; "Bug in potion house window , the wheel is not circle around (the center part animation got only 2 frames)" |
-| **76** | Those three bugs in Wickhaven | open |
+| **76** | Those three bugs in Wickhaven | your walk through it: twenty-nine notes, word for word below |
+| **77** | **Seven beasts drawn anew, every sprite on a small indexed palette, and your twenty-nine notes on Wickhaven** | open |
 
 ## What comes now
 
-1. **Seven beasts drawn anew** ("thorn boar, dusk hare, rot stag, dusk fox, fox wolf, rot treant"; there is no fox wolf, so both wolves, the frost wolf and the gloom wolf, which was a violet fox): `art/src/handdrawn/beasts/`, one skeleton on four legs
-   for six of them, the walking tree for itself, each with blows of its own, in all eight directions. The thorn boar is the first. Said of its first draft: "The foots are not connected to the body" (since then the legs grow out of haunch and shoulder).
-2. **Mossback Hills goes on**: `art/src/maps/mossback.py`, `mosscamps.py`, `mosskit.py`, `art/src/cast/hillfolk.py` (its 15 people are drawn); nothing of it is in the game or on the **Maps** tab yet. It was planned before pages 72 to 75, so first it gets all that
-   was learnt on Wickhaven: 25 degrees, everything winds, no house at a street, friendly creatures near the village and the shadows far off, open camps, shops and carts of its own, one kind of stone.
+**Mossback Hills** ("Continue with mossback hill"): `art/src/maps/mossback.py`, `mosscamps.py`, `mosskit.py`, `art/src/cast/hillfolk.py` (its 15 people are drawn); nothing of it is in the game or on the **Maps** tab yet. It was planned before pages 72 to 77, so first
+it gets all that was learnt on Wickhaven: 25 degrees, everything winds, no house at a street, friendly creatures near the village and the shadows far off, open camps, shops and carts of its own, guards, one kind of stone, light borders on what one walks through,
+several kinds of every small thing. Then the other seven regions, each on your word.
 
-## What page 76 brings
+## What page 77 brings
+
+**The beasts** ("update the visual of thorn boar, dusk hare, rot stag, dusk fox, fox wolf, rot treant"; there is no fox wolf, so both wolves): all seven are drawn by hand in all eight directions (`art/src/handdrawn/beasts/`), six of them on one skeleton with four legs, the
+walking tree for itself, each with blows of its own and thirteen new effects. The heavy ones (boar, stag, treant) are not pushed about, and no blow breaks their moves. "The foots are not connected to the body": the legs grow out of haunch and shoulder. "Bug here" (the
+hare's ears in its kick): they stand up, or lie flat along its back.
+
+**The colours** ("Quantize your sprite to an indexed color palette"): `scripts/art index`. Lio, people, companions and mobs have 16 colours each (they had 55 to 148), things in the hand 8 to 12, bosses, effects, floors and tilesets 32, the ground of a whole region 48, of which a
+screen shows about 26. One palette for all that belongs together (all views of a mob, a person and its shadow), picked from the colours that were drawn; single stray pixels are cleaned up. Run it again after anything that draws.
+
+**Your walk through Wickhaven**, note by note:
+
+1. "I don't like these grasses on the rock wall": nothing grows in the rock any more.
+2. "Move this baguets table to down right, next to the light pole": it stands right beside the lamp.
+3. "Make these flowers wiggle": flowers, ferns and reeds bend away from whoever walks in them, row by row, and stand up again.
+4. "The NPC here is blocked by the view": Rusk stands before the gate, where one sees him, and the bake stops if anybody stands hidden behind something. "A few more guards": six new ones in steel hats with spears; nine keep watch by day, and nine by night.
+5. "The dialog bubble must has the highest z-index": what somebody says lies over lamps, lit windows, snow and the HUD.
+6. "Snow on barrel looks clipped": snow lies on a lid as a cushion with an edge of its own.
+7. "Opened chest should be kept open": it stays open and empty, until the next day when he is far away.
+8. "The table is quite huge": tables are as high as a belt, half as broad as they were.
+9. "Stripped flag pole are placed onto road": no garland hangs over a street any more, poles and all.
+10. "These water are static": all clear water moves, down to the ponds of the geese and frogs.
+11. "This part of the bridge is mismatched with the river bank": a river is as broad as the arches it runs through, and its banks run into the bridge's walls.
+12. "The waterfall was clipped": at both sides it ends in single threads over wet rock.
+13. "The chickens animation are in sync": every animal has a pace and pauses of its own.
+14. "Props that can be walk-through should have lighter/slimmer border": light coloured outline = one walks through it, dark outline = it stops one. By type, on every map.
+15. "Make some variants of smaller props": eight benches, ten sorts of boxes, seven barrels, carts with seven loads, hand carts, barrows, baskets, tables, three wells, and five kiosks (tea, cheese, fish, juice, pots): `art/src/maps/stuff.py`.
+16. "The wooden bay is bugged": landing stages are drawn anew. They lie over the water, on posts that stand in it, and throw a shade on it.
+17. "The post is missing shadow": the lantern posts have one.
+18. "This log shadow is bugged": what lies at a slant throws its shadow from its own foot line.
+19. "The draw order is bugged": the bake finds what is drawn behind a thing it stands before, and moves it.
+20. "I don't like this stair": stairs of stone, worn in the middle, between boulders.
+21. "Remove the purple top of this watch tower": it is open now, with a fire basket and a horn.
+22. "These tombs are ugly": a crypt whose door stands open, a chest of stone with its lid pushed across, a grave dug open.
+23. "I meant you to create different variant for the bench in how they are placed", "Side view for the bench too": benches stand four ways now, seen from the front, from behind and from both sides, and each looks at something: the fountain from three sides, the river, the
+    street, the falls. Some carts point the other way. The round juice bar is drawn anew, and nothing is cut off by a roof any more.
+24. "These rocks should not be here": the lip of the waterfall is free.
+25. "This barrel looks unmatched": gone from behind the fish stall.
+26. Your reference for names and levels: over every creature and everybody in town stands the level in gold and the name in white, in small letters of our own, and a slim bar of health once it has been hit, not before. Twenty kinds have shorter names now
+    (`docs/characters/bestiary-art.md`, "What they are called in the game").
+27. "The border of pass through props are too light": the fourth of the five that I had laid side by side, as you picked it.
+28. "The rocks are not matched with the rock wall": no loose boulders lie on the cliff beside the falls, its own stones run up to the water.
+29. "Do not put any prop to block the roads, both basically and visually": the bake keeps every road free now. Some forty trees and rails before roads are gone, and as many lamps, carts, signs and tables stand beside them.
+
+**The HUD** is being built by an agent of its own, in a copy of the project ("let's spawn a separated subagent to build the HUD of the game to replace the current placeholder HUD"); it comes as a page of its own.
+
+To see it: **Maps** and **Shadows** tab, or `/play/`.
+
+## What page 76 brought
 
 - "The chickens are walking backward": in the chickens' pack the rows for left and right are the other way round than we had written down. Hens and roosters in Wickhaven look where they go now, and so do the two roosters in Mae's yard, which had it wrong all along.
 - "Bug in potion house window": the tower is round and its windows were flat, so the right one hung over the corner onto the shop's wall. Windows in a round wall now bend with it (`bent` in `houses.py`), on the two other round houses and the Keeper's Tower as well. The
@@ -43,7 +90,7 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 - "The wheel is not circle around": the mill's wheel has sixteen boards and eight spokes, and its six drawings turned it by one board: then the spokes jumped back. Twelve drawings now, a whole spoke on. The axle behind it is of iron, not brown: it looked like a spoke that
   stands still.
 
-## What page 75 brings
+## What page 75 brought
 
 "I want some flowers here, along with a few carts (different variants of market) selling other stuff. Some of the houses are specified for selling stuff to the player (clothes/potions/weaponry/etc) so their looks need to be different comparing
 to normal houses":

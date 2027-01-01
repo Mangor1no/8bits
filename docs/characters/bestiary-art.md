@@ -6,6 +6,21 @@ north-west, north, north-east). The left-facing views mirror the right-facing on
 
 References were image searches, used only to look at shape and proportion. Nothing was downloaded or traced.
 
+## What they are called in the game
+
+Over every creature stands its level in gold and its name in white (the user's reference of 2027-01-02; `art/src/builders/tags.py`, `game/scripts/ui/tags.gd`, `page/js/tags.js`), and, once it has been hit, a slim bar of its health. "Need to rename some mobs to shorter
+name so it fit the game": ten letters at the most. Files and code keep the long names (`long-night-shade`), what the player reads is short, and there is one place for it, `NAMES` in `tags.py`.
+
+| Was | Is | | Was | Is | | Was | Is |
+|---|---|---|---|---|---|---|---|
+| Long Night Shade | **Shade** | | Shadow Scarecrow | **Scarecrow** | | Ink Shade | **Inkling** |
+| Hollow Knight | **Husk** | | Shadow Crow | **Crow** | | Snow Shade | **Snowling** |
+| Silent Ghost | **Ghost** | | Bramble Snake | **Adder** | | Mine Shade | **Digger** |
+| Night Drummer | **Drummer** | | Drowned Lantern | **Wisp** | | Dune Shade | **Nomad** |
+| Thorn Archer | **Archer** | | Murk Slime | **Slime** | | Page Wraith | **Scrawl** |
+| Rot Treant | **Treant** | | Cinder Slime | **Cinder** | | Net Wraith | **Netter** |
+| Radishling | **Radish** | | Sand Scorpion | **Scorpion** | | all others | as before |
+
 ## How they are drawn
 
 | Group | Builder | Method |
@@ -14,18 +29,27 @@ References were image searches, used only to look at shape and proportion. Nothi
 | All 27 bosses | `art/handdrawn/<boss>*.pxo` | Pixelorama projects, one per view, rigged with Skeletor. First pass: curves placed by hand and inked at pixel size, posed by one skeleton for all eight directions (`art/src/handdrawn/<boss>/`, skill `handdrawn-rig`). 1.5 to 3 times the hero's height. |
 | The shadow folk (people mobs) | `art/src/handdrawn/shades/` | Drawn by hand since 2026-12-29, 18 to 28 px high, every one of them smaller than Lio: one small skeleton with its own measures for each kind, all eight views drawn (none is mirrored), and each kind's way to fight written beside its drawings. |
 | The creatures round Wickhaven | `art/src/handdrawn/meadow/` | Drawn by hand since 2027-01-01 with the shadow folk's tools, 12 to 27 px high: seven kinds in two or three looks each, one file a kind. No shadows: nothing of them is violet and no eye glows. |
+| The beasts of the hills and woods | `art/src/handdrawn/beasts/` | Drawn by hand since 2027-01-02 with the shadow folk's tools: one skeleton on four legs, all eight views drawn, a fight of its own in each kind's file. Their legs grow out of haunch and shoulder without a line between; long ears are up or lie along the back, never half way; from the front two tails go to one side, and an antler has a point to every side. |
 | The people mobs still to be redrawn | `art/src/builders/mob_people.py` | The old rig, at Lio's height. |
+
+## The beasts (2027-01-02)
+
+| Beast | What it is | What it does |
+|---|---|---|
+| Thorn boar | Violet and low, a briar rolled up in its back, tusks | **Thorn Charge**: a broad lane, right through, turns, and once more, then it stands there and pants. **Gore**: both tusks up, a hook of light. Too heavy to be stopped |
+| Dusk hare | Pink as the evening when the light went out, antlers between its ears | **Hop Hop Hop**: three spots, the third where Lio is going. **Double Kick**: it turns its back and looks over its shoulder |
+| Rot stag | It stood so long in the wood that the wood grew on it: moss, toadstools, antlers like a dead tree | **Antler Charge**: one long lane. **Antler Sweep**: a wide fan |
+| Dusk fox | Two tails with fire at their tips | **Zigzag**: three dashes, each at Lio anew, then it pants. **Pounce**: straight up, over, nose first |
+| Gloom wolf | It comes apart into smoke at the back | **Through Him**: runs through Lio and comes back. **Bite** |
+| Frost wolf | Heavier, ice along its spine | **Frost Howl**: two rings; at its feet one is safe. **Snow Run**. **Bite** |
+| Rot treant | A stump that got up, a sprout on its head | **Root Grab**: roots come up in a row and pull Lio to it, then both boughs. **Two Boughs**. Too heavy to be stopped |
+
+Where the Night lets go of one of them, something grows that it had trodden down: a briar rose, clover, a fern.
 
 ## Mobs
 
 | Mob | References | Design | Animations |
 |---|---|---|---|
-| Gloom-wolf | 8-direction wolf packs (front: head over chest; back: rump and tail) | Violet wolf, a smoke-grey ruff, a tail that breaks into smoke, ember eyes | idle, run (gallop), attack (crouch, lunge, bite), hurt, death |
-| Frost wolf | Ice/white wolf sprites | Heavier, ice-blue, ice crystals down its spine | Frost breath on the bite |
-| Dusk fox | Two-tailed fox (kitsune) sprites | Slender, a white bib, two ember-tipped tails | Pounces up and over, sparks flick off its tails |
-| Thorn boar | Top-down boar sprites | Squat, a mane of green thorns, tusks curving up | Charge and gore |
-| Dusk hare | Jackalope sprites | Long ears, small antlers, big haunches; sits up when idle | Hops; turns and double-kicks |
-| Rot stag | Undead / spirit stag sprites | Mossy branched antlers, bare ribs, mushrooms on its back, sickly green eyes | Head-down antler charge |
 | Murk slime | Slime sprite sheets | Glossy green dome, a sunken skull, rising bubbles, weed on its crown | Squash-and-stretch hops; a gulping mouth |
 | Ink slime | Slime sprite sheets | Glossy black, many small eyes, drips running into a puddle | Spits a gob of ink |
 | Cinder slime | Slime / lava sprites | Dark crust split by glowing molten cracks | Erupts sparks |
@@ -36,9 +60,8 @@ References were image searches, used only to look at shape and proportion. Nothi
 | Bramble snake | Top-down snake sprites | Twisted vine body, thorns, a hood of leaves | Coils and strikes |
 | Fog crab | Top-down crab sprites | Barnacled shell, eyes on stalks, one big claw, mist round its feet | Raises and snaps the claw |
 | Sand scorpion | Top-down scorpion sprites | Banded sand-tan plates, pincers, a thick arching tail, a dark sting | Pincers snap, the sting strikes with venom |
-| Rot treant | Treant / evil stump sprites | Walking stump, root feet, branch arms, glowing knot-eyes, moss and mushrooms | Branch-arm slam |
 
-All the flyers have fly, attack, hurt and death; all the ground mobs have idle, run, attack, hurt and death.
+The ten that are left here are still the code-drawn ones. All the flyers have fly, attack, hurt and death; the ground mobs idle, run, attack, hurt and death.
 
 ## Bosses
 

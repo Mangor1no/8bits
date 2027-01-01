@@ -2,7 +2,7 @@ class_name Folk
 extends Foe
 ## One of the shadow folk, the people whom the Night has taken: drawn by hand and smaller than Lio (art/src/handdrawn/shades). Or one of
 ## the small creatures that live round the town (art/src/handdrawn/meadow): they have only had enough, and are off (`ends`).
-## Each kind fights in its own way: `fight` in shadows.json, the same numbers that the preview page plays (combat-mobs.js, where
+## Or a beast of the hills and woods (art/src/handdrawn/beasts). Each kind fights in its own way: `fight` in shadows.json, the same numbers that the preview page plays (combat-mobs.js, where
 ## it says what the words mean). A move is a row of beats: first it tells (its wind-up, and red on the floor where it will
 ## strike), then it does it. A blow breaks what it is about to do, but not a third time at once: then it is braced.
 
@@ -150,6 +150,11 @@ func _hides(yes: bool) -> void:
 		add_to_group("foe")
 
 
+func big() -> bool:
+	## Too heavy to be pushed, and no blow breaks what it does (a boar, a treant).
+	return fight.has("big")
+
+
 func guards() -> bool:
 	return not move.is_empty() and did and beat["does"] == "guard"
 
@@ -157,6 +162,9 @@ func guards() -> bool:
 func take_hit(damage: int, from: Vector2, tier: Dictionary, stun_ms := 0) -> void:
 	if under:
 		return
+	if big():
+		tier = tier.duplicate()
+		tier["knockback_px"] = 0
 	var to := from - global_position
 	if guards() and absf(angle_difference(aim, to.angle())) < deg_to_rad(SHIELD):
 		damage = maxi(1, damage / 10)
@@ -170,7 +178,7 @@ func take_hit(damage: int, from: Vector2, tier: Dictionary, stun_ms := 0) -> voi
 func on_hit() -> void:
 	var t := Game.now()
 	if hp > 0 and not move.is_empty():
-		if t >= hit_at + int(beat.get("air", 0)) or t < braced or beat.has("steady"):
+		if t >= hit_at + int(beat.get("air", 0)) or t < braced or beat.has("steady") or big():
 			return                                     # its blow is on its way
 		felt = felt.filter(func(w: int) -> bool: return t - w < WITHIN) + [t]
 		if felt.size() > FLINCHES:

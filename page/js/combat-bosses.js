@@ -213,7 +213,7 @@ function gbCall(e, A, p) {
     const spots = L && !flies ? Array.from({ length: 26 }, (_, k) => uv(angTo(e, cb.hero) + side * (90 + (k % 2 ? -15 : 15) * (k >> 1)))).filter(([ux, uy]) => uy * 30 > 8 || Math.abs(ux) * 56 > 50).map(([ux, uy]) => ({ x: Math.round(e.x + ux * 56), y: Math.round(e.y + uy * 30) })) : [];
     const at = spots.find(q => !blocked(q.x, q.y, 10) && dist(q, cb.hero) > 30 && alive().every(o => !o.summoned || dist(q, o) > 24)); if (at) ({ x, y } = at);
     Object.assign(c, { x, y, summoned: true, nextSwing: cb.g + 1500 }); cb.enemies.push(c); if (L) cbImpact('shadow-hit', x, y - 10);
-    if (A.herd) { Object.assign(c, { herd: true, hp: HERD.hp, max: HERD.hp }); cbHerd(c, side > 0 ? 180 : 0, i * 170); }          // they run right across at once
+    if (A.herd) { Object.assign(c, { herd: true, fresh: false, hp: HERD.hp, max: HERD.hp }); cbHerd(c, side > 0 ? 180 : 0, i * 170); }          // they run right across at once
   }
   if (n > 0) { if (!L) cbImpact('shadow-hit', e.x, e.y - 10); cbLog(`${gbOwner(e).name}: ${A.say || A.name}`); }
 }

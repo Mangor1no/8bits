@@ -7,10 +7,8 @@ bosses and cast parts wrote, so it comes after them; running it twice changes no
                                  the game draws shadows as a multiply
   enemy-deaths                   enemies/deaths/<kind>-dissolve.png for every shadow and boss: the body burns
                                  away from the hit point with an ember edge, embers rising (20 frames, 40 ms), or,
-                                 for a boss whose fall is drawn, is cleansed as it lies (cleanse.py), shatters (shatter.py), or lets go of its ink (spill.py);
-                                 enemies/deaths/<kind>-knockdown.png for the four-legged beasts: rotated
-                                 RotSprite-style to 15, 35, 60, 90 degrees, the lowest corner on the floor.
-                                 Both are added to shadows.json / bosses.json as anims with their own sheet.
+                                 for a boss whose fall is drawn, is cleansed as it lies (cleanse.py), shatters (shatter.py), or lets go of its ink (spill.py).
+                                 It is added to shadows.json / bosses.json as an anim with its own sheet.
 Needs numpy (scripts/art reprocess).
 """
 import glob
@@ -26,7 +24,6 @@ from builders.common import ROOT, out
 SPRITES = os.path.join(ROOT, 'sprites')
 BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16
 EMBER_HOT, EMBER, CINDER = (0xFF, 0xD2, 0x7A), (0xFF, 0x8A, 0x3D), (0x8A, 0x3A, 0x1E)
-BEASTS = ['gloom-wolf', 'frost-wolf', 'dusk-fox', 'thorn-boar', 'rot-stag', 'dusk-hare']        # roll onto their backs
 DISSOLVE_FRAMES, DISSOLVE_MS, BODY_S = 20, 40, 0.38
 
 
@@ -130,26 +127,6 @@ def rotsprite(cell, deg, centre):
     return np.array(im)[4::8, 4::8]
 
 
-def _on_floor(r, floor):
-    ra = r[..., 3] > 0
-    if ra.any():
-        r = np.roll(r, floor - np.nonzero(ra)[0].max(), axis=0)   # the lowest corner stays on the floor
-    return r
-
-
-def knockdown(cell, dir_name):
-    """Falls backward, away from where it faces: a four-legged beast (drawn side-on, already lying along the ground)
-    tips back 15 and 35 degrees, then rolls onto its back, legs up."""
-    a = cell[..., 3] > 0
-    if not a.any():
-        return [cell] * 4
-    ys, xs = np.nonzero(a)
-    floor = ys.max()
-    centre = ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2)
-    sign = -1 if 'left' in dir_name or dir_name in ('west', 'north-west', 'south-west') else 1
-    return [_on_floor(rotsprite(cell, sign * d, centre), floor) for d in (15, 35)] + [_on_floor(np.flipud(cell), floor)] * 2
-
-
 def _sheet_of(rows, cell):
     n = max(len(r) for r in rows)
     sheet = np.zeros((cell * len(rows), cell * n, 4), np.uint8)
@@ -188,11 +165,6 @@ def _deaths(index_path, kinds_of):
             e['anims']['dissolve'] = [0, DISSOLVE_FRAMES, DISSOLVE_MS, path]
         _save(_sheet_of(rows, c), out('sprites', *path.split('/')))
         burnt = rows[dirs.index('down') if 'down' in dirs else 2]
-        if kind in BEASTS:
-            rows = [knockdown(x, dirs[d]) for d, x in enumerate(cells)]
-            kpath = f'enemies/deaths/{kind}-knockdown.png'
-            _save(_sheet_of(rows, c), out('sprites', *kpath.split('/')))
-            e['anims']['knockdown'] = [0, 4, 50, kpath]
         lineup.append((kind, None, [burnt]))
     with open(index_path, 'w') as f:
         json.dump(index, f, indent=1)

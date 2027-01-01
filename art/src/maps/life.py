@@ -412,6 +412,10 @@ def build():
              **{k: ([grid(CAT[i], {'o': '#33222e', 'e': '#7ac06a', 'p': '#e08a8a', **c}) for i in (0, 0, 0, 1, 0, 1, 2, 2)], 340) for k, c in CATS.items()},
              **{k: (v, 110 if k.endswith('walk') else 190) for k, v in beasts().items()}, **{k: (v, 1000) for k, v in bubbles().items()},
              **{k: (f(), ms) for k, (f, ms) in {**campkit.SHEETS, **mosskit.SHEETS, 'gloomfire': (goods.fire, 90), 'campfire': (lambda: goods.fire(8, True), 90)}.items()}}
+    from maps.kit import slim
+    for k in kinds:                                                              # (what hangs between poles, and every pole, stops nobody: kit.slim)
+        if k.startswith(('washing', 'bunting', 'pinwheel', 'kite', 'flag', 'banner')):
+            kinds[k] = [slim(f) for f in kinds[k][0]], kinds[k][1]
     wide, x, y, row, at = 1024, 0, 0, 0, {}
     for k in sorted(kinds, key=lambda k: -kinds[k][0][0].height):
         fr, ms = kinds[k]

@@ -106,7 +106,7 @@ static func build_groups() -> Dictionary:
 	for kind in sj:
 		var s: Dictionary = sj[kind]
 		var c := int(s["cell"])
-		shadows.append(_entry(kind.replace("-", " ").capitalize(), "Creature" if s.get("fight", {}).get("role", "") == "Meadow" else "Shadow", [["", s["sheet"]]], Vector2i(c, c),
+		shadows.append(_entry(s["name"], "Creature" if s.get("fight", {}).get("role", "") == "Meadow" else "Shadow", [["", s["sheet"]]], Vector2i(c, c),
 			Vector2i(int(s["anchor"][0]), int(s["anchor"][1])), s["dirs"], s["anims"]))
 	shadows.append(_entry("Practice Orc", "The temple arena", [["", "enemies/orc.png"]], Vector2i(64, 64), Vector2i(32, 43), EIGHT, ORC_ANIMS))
 	shadows.append(_entry("Big Orc", "The temple arena", [["", "enemies/orc-big.png"]], Vector2i(64, 64), Vector2i(32, 43), EIGHT, ORC_ANIMS))

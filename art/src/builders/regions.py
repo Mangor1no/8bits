@@ -998,12 +998,41 @@ class Area:
               f'{len(data["foes"])} foes, {len(self.blocks)} water/lava blocks')
 
 
+def chest_sheet():
+    """Five drawings of a lid that goes up, as the pack has them, and a sixth: open, and nothing in it any more."""
+    chest = Image.open(CHEST).convert('RGBA').crop((0, 128, 160, 160))
+    a = np.array(chest.crop((128, 0, 160, 32)))
+    r, g, b = (a[..., i].astype(int) for i in range(3))
+    gold = (a[..., 3] > 0) & (r > 150) & (r - b > 90) & (g > 70)
+    gold = ndimage.binary_closing(np.pad(gold, 2), np.ones((3, 3)))[2:-2, 2:-2] & (a[..., 3] > 0)
+    ys, xs = np.nonzero(gold.any(1))[0], np.nonzero(gold.any(0))[0]
+    gold[ys[0] - 1:ys[-1] + 1, xs[0]:xs[-1] + 1] |= (r - b > 34)[ys[0] - 1:ys[-1] + 1, xs[0]:xs[-1] + 1]          # (and its dark coins)
+    for y, x in zip(*np.nonzero(gold)):                  # one looks at its back wall, and lower down at its floor
+        a[y, x, :3] = (38, 22, 34) if y < ys[0] + 3 else (58, 34, 40) if y < ys[-1] - 1 else (82, 50, 44)
+    got = Image.new('RGBA', (192, 32))
+    got.paste(chest, (0, 0))
+    got.paste(Image.fromarray(a, 'RGBA'), (160, 0))
+    return got
+
+
+def our_wood(a):
+    """The pack's lantern post is salmon red with black lines. Ours is of the wood that everything else is made of, and has the light border of what one walks through."""
+    from maps.kit import slim
+    from maps.slant import WOOD, rgb
+    a = a.copy()
+    r, g, b = (a[..., i].astype(float) for i in range(3))
+    red, l = (a[..., 3] > 0) & (r > g * 1.35) & (r > 70), 0.3 * r + 0.59 * g + 0.11 * b
+    k = np.clip(np.round(np.interp(l, [70, 95, 118, 150], [1, 2, 3, 5])), 1, 5).astype(int)
+    a[red, :3] = np.array([rgb(c) for c in WOOD])[k][red]
+    return np.array(slim(Image.fromarray(a, 'RGBA')))
+
+
 def react_props():
     """foliage-and-props: the props that react, as pre-drawn frames. The lantern post split into the post and
     its lantern in six poses (RotSprite about the hook, 0.11 rad apart); the chest's lid frames; the rooster's
     idle and walk rows (down, up, right, left)."""
     from builders.reprocess import rotsprite
-    lamp = np.array(Image.open(LAMP).convert('RGBA'))
+    lamp = our_wood(np.array(Image.open(LAMP).convert('RGBA')))
     h, w = lamp.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w]
     head = (xx >= 14) & (yy >= 7) & (yy <= 16) & (lamp[..., 3] > 0)
@@ -1018,12 +1047,11 @@ def react_props():
     poses = [rotsprite(cell, -math.degrees(k * 0.11), (12, 3)) for k in range(-3, 3)]
     strip = np.concatenate(poses, axis=1)
     Image.fromarray(strip, 'RGBA').save(out('sprites', 'overworld', 'lamp-swing.png'))
-    chest = Image.open(CHEST).convert('RGBA').crop((0, 128, 160, 160))
-    chest.save(out('sprites', 'overworld', 'chest.png'))
+    chest_sheet().save(out('sprites', 'overworld', 'chest.png'))
     Image.open(ROOSTER).convert('RGBA').save(out('sprites', 'overworld', 'rooster.png'))
     data = {'post': {'sheet': 'overworld/lamp-post.png', 'swing': 'overworld/lamp-swing.png', 'cell': 24,
                      'hook': [hook[0], hook[1]], 'size': [w, h]},
-            'chest': {'sheet': 'overworld/chest.png', 'cell': 32, 'frames': 5},
+            'chest': {'sheet': 'overworld/chest.png', 'cell': 32, 'frames': 6},
             'rooster': {'sheet': 'overworld/rooster.png', 'cell': 32, 'idle': 0, 'walk': 4, 'dirs': ['down', 'up', 'left', 'right']}}
     with open(out('sprites', 'overworld', 'react.json'), 'w') as f:
         json.dump(data, f, indent=1)

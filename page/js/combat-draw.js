@@ -407,6 +407,8 @@ function cbDraw() {
     const n = Math.floor(Math.hypot(x1 - x0, y1 - y0) / 3), sh = Math.floor(g / 40);
     for (let i = 0; i < n; i++) { const k = i / n; ctx.fillStyle = (i + sh) % 4 === 0 ? '#ffffff' : i % 2 ? '#ffe070' : '#d08c24'; ctx.fillRect(Math.round(x0 + (x1 - x0) * k), Math.round(y0 + (y1 - y0) * k), 2, 2); }
   };
+  for (const tag of cb.tags || []) tag(ctx);       // names, levels and health of the shadows
+  cb.tags = [];
   const [hx0, hy0] = [h.x, h.y - 14];
   for (const s of cb.shots) if (s.chain) chainLinks(hx0, hy0, s.x, s.y);
   for (const e of cb.enemies) if (e.yank) chainLinks(hx0, hy0, e.x, e.y - 14);

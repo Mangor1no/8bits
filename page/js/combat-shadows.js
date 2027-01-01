@@ -3,41 +3,20 @@
 'use strict';
 
 // ---- the shadows (combat.md §5, villains-and-bosses.md §1): violet-black shadows with ember eyes, every one in 8
-// directions (build.py mobs: shadows.json; the people from LPC layers, the creatures modelled in 3D). Each has one archetype. The gloom-wolf is a Rusher: it runs at Lio, its eyes
-// flare (0.4 s) and it lunges and bites. The shadow crow is a Swarm: it flies in a pack, circles and dives for a weak peck
-// with no warning. The thorn boar is a Brute: slow, it slams a red circle in front of it (0.9 s). An Elite (violet aura)
-// adds a charge along a red line (1.0 s). The murk slime is a Shooter: it keeps 4-5 tiles off, backing away from Lio, and
-// spits a slow shadow bolt that glows in its mouth first (0.5 s). The cinder slime is a Caster: from the back it sinks
-// into the ground, a red circle opens under Lio (1.0 s) and it bursts up out of it in flames, then has to crawl away.
-// Fair crowds: at most 3 attack at once (Shooters and Casters too); the others circle and wait their turn.
+// directions. The shadow folk and the beasts of the hills and woods (the thorn boar, the dusk hare, the rot stag, the dusk fox, both wolves, the rot-treant) are drawn by hand and
+// fight in their own ways: combat-mobs.js, with the numbers in shadows.json. Here are the others, each with one archetype. The shadow crow is a Swarm: it flies in a pack, circles
+// and dives for a weak peck with no warning. The murk slime is a Shooter: it keeps 4-5 tiles off, backing away from Lio, and spits a slow shadow bolt that glows in its mouth first
+// (0.5 s). The cinder slime is a Caster: from the back it sinks into the ground, a red circle opens under Lio (1.0 s) and it bursts up out of it in flames, then has to crawl away.
+// An Elite (violet aura) has more HP, begins sooner, and no blow breaks what it begins. Fair crowds: at most 3 attack at once (Shooters and Casters too); the others circle and wait.
 const SHADOW_FIGHT = {
-  'gloom-wolf': { name: 'gloom-wolf', arch: 'Rusher', hp: 650, speed: 44, r: 7, top: 32,
-    bite: { tele: 400, reach: 16, lunge: 12, area: 11, dmg: 22, rest: [1100, 1700] } },
   'shadow-crow': { name: 'shadow crow', arch: 'Swarm', hp: 240, speed: 62, r: 6, top: 14, fly: 13,
     peck: { dmg: 7, every: [1300, 2200], dive: 1.9 } },
-  'thorn-boar': { name: 'thorn boar', arch: 'Brute', hp: 2400, speed: 13, r: 10, top: 25, big: true,
-    slam: { tele: 900, rx: 22, ahead: 16, dmg: 55, rest: [1500, 2200] } },
   'murk-slime': { name: 'murk slime', arch: 'Shooter', hp: 520, speed: 24, r: 6, top: 18, keep: [T(4), T(5.5)],
     spit: { tele: 500, dmg: 18, rest: [1500, 2300] } },
   'cinder-slime': { name: 'cinder slime', arch: 'Caster', hp: 760, speed: 18, r: 6, top: 18, keep: [T(5), T(7)],
     burst: { tele: 1000, sink: 300, r: 20, dmg: 35, rest: [2800, 3800] } },
   // ---- the later regions' shadows: each keeps one of the five ways of fighting above and has ONE ability of its own
   // (the generic boss engine's shapes; no two kinds share one, gbCheckSigs). `card` is its Foes tab entry.
-  'dusk-hare': { name: 'dusk hare', arch: 'Rusher', hp: 420, speed: 60, r: 5, top: 17,
-    bite: { tele: 320, reach: 14, lunge: 10, area: 9, dmg: 14, rest: [900, 1400] },
-    ability: { id: 'hop', name: 'Hop Hop Hop', shape: 'leap', hops: 3, rebound: 260, r: 12, height: 14, air: 240, tele: 600, dmg: 16, look: 'shadow', far: 30, every: 5200,
-      tell: 'it crouches; a small red circle under you, three times', hits: 'it lands on each: 16', beat: 'keep walking; it is light, two hits kill it' },
-    card: { where: 'Mossback Hills', look: 'A hare of violet smoke, quick and twitchy. Harmless alone; they come in fours.' } },
-  'rot-stag': { name: 'rot stag', arch: 'Rusher', hp: 1700, speed: 40, r: 8, top: 28,
-    bite: { tele: 450, reach: 18, lunge: 14, area: 12, dmg: 30, rest: [1200, 1800] },
-    ability: { id: 'antlers', name: 'Antler Charge', shape: 'charge', len: T(7), w: 10, ms: 420, tele: 900, dmg: 40, far: 40, near: T(8), every: 6000,
-      tell: 'it lowers its antlers; a red line (0.9 s)', hits: 'it charges the line: 40', beat: 'step off the line, then hit it while it turns' },
-    card: { where: 'Sylvanreach', look: 'A stag of shadow with black rot in its antlers, from the forest round the Thornwall.' } },
-  'frost-wolf': { name: 'frost wolf', arch: 'Rusher', hp: 1100, speed: 48, r: 7, top: 34,
-    bite: { tele: 380, reach: 16, lunge: 12, area: 11, dmg: 28, rest: [1000, 1600] },
-    ability: { id: 'howl', name: 'Frost Howl', shape: 'ring', r: 36, tele: 800, dmg: 30, look: 'ice', near: 34, every: 7000,
-      tell: 'it throws its head back; a red ring round it (0.8 s)', hits: 'frost bursts round it: 30', beat: 'step out of the ring, then back in to punish' },
-    card: { where: 'Frostpeak', look: 'A gloom-wolf of the high passes, frost in its smoke.' } },
   'ink-slime': { name: 'ink slime', arch: 'Shooter', hp: 1400, speed: 24, r: 6, top: 18, keep: [T(4), T(5.5)],
     spit: { tele: 500, dmg: 26, rest: [1500, 2300] },
     ability: { id: 'blot', name: 'Ink Blot', shape: 'circles', follow: 900, lock: 350, linger: 3000, ldmg: 10, r: 14, dmg: 28, look: 'ink', every: 6500,
@@ -48,11 +27,6 @@ const SHADOW_FIGHT = {
     ability: { id: 'whip', name: 'Thorn Whip', shape: 'lines', n: 1, len: T(5), w: 16, tele: 850, dmg: 22, look: 'thorns', near: T(5), far: 24, every: 5500,
       tell: 'it rears back; one broad red strip at you (0.85 s)', hits: 'thorns burst up all over the strip: 22', beat: 'step off the strip, then it is open' },
     card: { where: 'Whispering Woods', look: 'A snake of black vines and thorns: the vines of the Woods, gone to shadow.' } },
-  'dusk-fox': { name: 'dusk fox', arch: 'Rusher', hp: 700, speed: 52, r: 6, top: 32,
-    bite: { tele: 360, reach: 15, lunge: 12, area: 10, dmg: 22, rest: [1000, 1500] },
-    ability: { id: 'zigzag', name: 'Zigzag', shape: 'charge', bounces: 2, rebound: 260, len: T(5), w: 10, ms: 300, tele: 750, dmg: 26, far: 36, near: T(7), every: 6000,
-      tell: 'it crouches low; a red line, and a new line at you after each run', hits: 'three quick dashes: 26 each', beat: 'side-step each line; it stops, dizzy, after the third' },
-    card: { where: 'Mossback Hills', look: 'A fox of the hills at dusk: violet smoke lit rose-orange by the setting sun.' } },
   'fog-crab': { name: 'fog crab', arch: 'Brute', hp: 2200, speed: 18, r: 9, top: 13, big: true,
     slam: { tele: 850, rx: 20, ahead: 14, dmg: 45, rest: [1400, 2100] },
     ability: { id: 'surge', name: 'Fog Surge', shape: 'wave', r: 90, ms: 900, w: 7, tele: 800, dmg: 28, look: 'water', near: T(5), every: 6500,
@@ -77,14 +51,8 @@ const SHADOW_FIGHT = {
     peck: { dmg: 9, every: [1300, 2200], dive: 1.8 },
     ability: { id: 'dust', name: 'Ink Dust', shape: 'ripple', n: 2, w: 10, gap2: 20, every2: 400, tele: 800, dmg: 18, look: 'ink', near: T(5), every: 6500,
       tell: 'its wings beat hard; dust swirls round it (0.8 s)', hits: 'two rings of ink dust ripple out: 18 each', beat: 'Step through a ring, or stay far off' },
-    card: { where: 'Sylvanreach archive', look: 'Moths of ink with page-pattern wings; they gather where the Book has been read.' } },
-  'rot-treant': { name: 'rot-treant', arch: 'Brute', hp: 3200, speed: 14, r: 9, top: 31, big: true,
-    slam: { tele: 950, rx: 22, ahead: 16, dmg: 55, rest: [1500, 2200] },
-    ability: { id: 'roots', name: 'Root Grab', shape: 'pull', r: 44, pull: 0.03, tele: 1100, dmg: 35, look: 'thorns', near: T(5), every: 7500,
-      tell: 'its roots spread; a red ring round it, and Lio is dragged in (1.1 s)', hits: 'the roots snap shut: 35', beat: 'walk out against the drag, or Step out' },
-    card: { where: 'Sylvanreach; the Thornwall', look: 'A small tree of black rot that pulled itself out of the forest round the Thornwall.' } },
-};
-const ELITE = { hp: 2.5, charge: { tele: 1000, len: T(5), w: 9, ms: 260, dmg: 40, every: [4500, 6500] } };
+    card: { where: 'Sylvanreach archive', look: 'Moths of ink with page-pattern wings; they gather where the Book has been read.' } },};
+const ELITE = { hp: 2.5 };
 const SHADOW_GROUPS = {                              // [kind, elite]: the arena's waves by region
   woods: [['gloom-wolf', true], ['gloom-wolf'], ['shadow-crow'], ['shadow-crow'], ['gloomling'], ['gloomling'], ['gloomling'], ['snuffer'], ['murk-slime'], ['bramble-snake']],
   hills: [['thorn-boar'], ['dusk-fox'], ['shadow-scarecrow'], ['shadow-scarecrow'], ['shadow-scarecrow'], ['gloom-wolf'], ['murk-slime'], ['dusk-hare'], ['dusk-hare']],
@@ -106,7 +74,7 @@ function cbShadow(kind, i, elite) {
   const F = SHADOW_FIGHT[kind], e = cbEnemy(i), hp = Math.round(F.hp * (elite ? ELITE.hp : 1)); e.shadow = kind; if (F.folk) e.needs = mbNeeds(e);
   return Object.assign(e, { elite: !!elite, hp, max: hp, big: !!F.big, r: F.r, act: null, aim: 90, moving: false, token: false, phase: 1, cd: {}, fresh: !!F.folk, rises: 0, flinched: null, braced: 0, mbUp: 0, fastUntil: 0, burst: false,
     nextAbility: 2500 + i * 600 + Math.random() * 2500,
-    nextSwing: 1400 + i * 450 + Math.random() * 800, nextCharge: 3000 + Math.random() * 1500, orbit: Math.random() < 0.5 ? 1 : -1,
+    nextSwing: 1400 + i * 450 + Math.random() * 800, orbit: Math.random() < 0.5 ? 1 : -1,
     orbAng: Math.random() * 360, seed: Math.floor(Math.random() * 1000) },
     i >= SPOTS.length ? { x: -20 + (i * 107) % 280, y: CB.TOP + 26 + (i % 2) * 14 } : {});
 }
@@ -157,8 +125,8 @@ function cbHerdRuns(e, a, step) {
 function cbShadowStep(e, step) {
   const F = SHADOW_FIGHT[e.shadow], h = cb.hero, a = e.act;
   e.moving = false;
-  if (F.folk) { if (e.fresh) { e.fresh = false; mbRises(e, e.id * 80); } mbStep(e, step); return; }                                  // (the people: combat-mobs.js)
   if (a && a.kind === 'herd') { cbHerdRuns(e, a, step); return; }
+  if (F.folk && !e.herd) { if (e.fresh) { e.fresh = false; mbRises(e, e.id * 80); } mbStep(e, step); return; }                       // (the folk and the beasts: combat-mobs.js)
   if (e.herd) { e.aim = angTo(e, h); e.face = uv(e.aim); if (cb.g >= e.nextSwing && cbFoesSwing() && alive().filter(o => o.act?.kind === 'herd').length < HERD.most) cbHerd(e, e.aim); return; }
   if (a && a.A) { gbAct(e, a, step); if (cb.g >= a.end) { e.act = null; e.nextSwing = cb.g + 700; } return; }   // its own ability
   if (a) { cbShadowAct(e, a, step); return; }
@@ -194,13 +162,6 @@ function cbShadowStep(e, step) {
     return;
   }
   const reach = F.slam ? F.slam.ahead + 6 : F.bite.reach;
-  if (e.elite && swings && e.token && cb.g >= e.nextCharge && d > T(2) && d < T(6)) {      // the Elite's charge
-    const C = ELITE.charge, ang = angTo(e, target);
-    e.aim = ang; e.face = uv(ang);
-    e.act = { kind: 'charge', g0: cb.g, hit: cb.g + C.tele, end: cb.g + C.tele + C.ms + 300, x: e.x, y: e.y, ang, len: C.len, w: C.w,
-      inArea(x, y) { const [ux, uy] = uv(this.ang); return segDist({ x, y }, this, { x: this.x + ux * this.len, y: this.y + uy * this.len })[0] < this.w; } };
-    return;
-  }
   if (!e.token && !taunted) {                        // not its turn: circle at a distance
     e.orbAng = angTo(target, e) + e.orbit * 25 * step / 1000;
     const [ox, oy] = uv(e.orbAng), R = T(3.5);
@@ -242,15 +203,6 @@ function cbShadowAct(e, a, step) {
       cbStrikeHero(e, a.inArea, 'Slam', S.dmg);
     }
     if (cb.g >= a.end) { done(); e.nextSwing = cb.g + rnd(...S.rest); }
-  } else if (a.kind === 'charge') {
-    const C = ELITE.charge;
-    if (cb.g >= a.hit && cb.g < a.hit + C.ms) {
-      const k = (cb.g - a.hit) / C.ms, [ux, uy] = uv(a.ang);
-      cbClampMove(e, a.x + ux * a.len * k, a.y + uy * a.len * k, (x, y) => blockedFor(e, x, y));
-      e.moving = true;
-      if (!a.struck && Math.hypot(h.x - e.x, h.y - e.y) < a.w + 6) { a.struck = true; cbStrikeHero(e, (x, y) => Math.hypot(x - e.x, y - e.y) < a.w + 8, 'Elite charge', C.dmg); }
-    }
-    if (cb.g >= a.end) { done(); e.nextCharge = cb.g + rnd(...C.every); e.nextSwing = cb.g + 600; }
   } else if (a.kind === 'spit') {                   // the bolt glows in its mouth, then flies where Lio is now
     if (!a.struck) a.ang = angTo(e, h);
     e.aim = a.ang; e.face = uv(a.ang);
@@ -306,9 +258,6 @@ function cbShadowTelegraph(ctx, e) {
   if (a.kind === 'slam' || a.kind === 'burst') {
     ctx.beginPath(); ctx.ellipse(a.x, a.y, a.r, a.r * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(a.x, a.y, a.r * f, a.r * 0.62 * f, 0, 0, Math.PI * 2); ctx.fill();
-  } else if (a.kind === 'charge') {
-    ctx.translate(a.x, a.y); ctx.rotate(a.ang * Math.PI / 180);
-    ctx.strokeRect(0, -a.w + 0.5, a.len + a.w, a.w * 2); ctx.fillRect(0, -a.w, (a.len + a.w) * f, a.w * 2);
   }
   ctx.restore();
 }
@@ -332,12 +281,11 @@ function cbDrawShadow(ctx, e) {
   const loop = name => { anim = name; f = Math.floor((t + e.seed) / A[name][2]); };
   if (F.folk) { if (e.dead && mbGone(e)) return; [anim, f, deg, up, sink] = mbShow(e, t); if (e.fresh || t < (e.born ?? 0)) return; }
   else if (e.dead) { anim = 'death'; f = fly && g - e.diedAt < 250 ? 0 : Math.min(A.death[1] - 1, Math.floor((g - e.diedAt - (fly ? 250 : 0)) / A.death[2])); if (fly && g - e.diedAt < 250) anim = 'hurt'; }
-  else if (a && a.A && A.attack && !['charge', 'leap'].includes(a.kind)) {   // its own ability: the attack, timed to land on the hit
+  else if (a && a.A && A.attack && a.kind !== 'leap') {   // its own ability: the attack, timed to land on the hit
     deg = a.ang; anim = 'attack'; f = Math.max(0, Math.floor((t - a.hit + Math.min(a.hit - a.g0, A.attack[1] * A.attack[2] * 0.5)) / A.attack[2]));
   }
   else if (a && a.kind === 'bite') { deg = a.ang; if (t < a.hit) { anim = 'idle'; f = 0; } else { anim = A.run ? 'run' : 'walk'; f = 3; } }
   else if (a && a.kind === 'slam') { deg = a.ang; anim = 'attack'; f = t < a.hit ? Math.min(1, Math.floor((t - a.g0) / 300)) : Math.min(4, 2 + Math.floor((t - a.hit) / 90)); }
-  else if (a && (a.kind === 'charge' || a.kind === 'herd')) { deg = a.ang; if (t < a.hit) { anim = A.idle ? 'idle' : 'walk'; f = 0; } else loop(A.run ? 'run' : 'walk'); }
   else if (a && a.kind === 'spit' && t < a.hit + 180) { deg = a.ang; anim = 'attack'; f = t < a.hit ? (t - a.g0 < (a.hit - a.g0) / 2 ? 0 : 1) : 2 + Math.floor((t - a.hit) / 90); }
   else if (a && a.kind === 'burst') {                // sinks, is gone, sprouts under the circle and bursts up
     anim = 'attack'; deg = angTo(a.from, a);
@@ -372,7 +320,7 @@ function cbDrawShadow(ctx, e) {
   const x = Math.round(px0 - ax), y = Math.round(py0 - ay - lift + sink * (F.top + 2));
   let fade = 1;
   if (e.dead && !F.folk) { const k = (g - e.diedAt) / 1100; if (k >= 1) return; fade = 1 - Math.max(0, (k - 0.55) / 0.45); }
-  if (fade > 0.5 && !(F.folk && (sink > 0.4 || e.away))) groundShadow(ctx, px0, py0 + 1, fly ? 5 : F.big ? 11 : 8, fly ? 2 : 3);   // its shadow on the ground (a multiply; gone as it fades)
+  if (fade > 0.5 && !(F.folk && (sink > 0.4 || e.away))) groundShadow(ctx, px0, py0 + 1, ...(F.shade ? mbShade(F.shade, deg) : [fly ? 5 : F.big ? 11 : 8, fly ? 2 : 3]));   // its shadow on the ground (a multiply; gone as it fades)
   if (e.elite && !e.dead) {                          // an Elite: a violet aura round it, pulsing
     const p = 0.5 + 0.5 * Math.sin(g / 180);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(154,106,224,${(0.18 + 0.12 * p).toFixed(2)})`;
@@ -398,15 +346,24 @@ function cbDrawShadow(ctx, e) {
   // the ember eyes: a faint glow always, flaring as a Rusher winds up its bite
   const eyes = !e.dead && !frozen && S.eyes && S.eyes[anim] && S.eyes[anim][di] && S.eyes[anim][di][fi];
   if (eyes && eyes.length) {
-    const flare = a && ['bite', 'folk'].includes(a.kind) && t < a.hit ? Math.min(1, (t - a.g0) / (a.hit - a.g0)) : a && (a.kind === 'charge' || a.kind === 'herd') && t < a.hit ? 0.7 : 0;
+    const flare = a && ['bite', 'folk'].includes(a.kind) && t < a.hit ? Math.min(1, (t - a.g0) / (a.hit - a.g0)) : a && a.kind === 'herd' && t < a.hit ? 0.7 : 0;
+    const soft = F.glow ?? 1;                          // (on a pale face the glow of a hooded one is a white blot)
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (const [px, py] of eyes) { if (sink && y + py + 2 > py0) continue;          // (they are in the ground yet)
-      ctx.fillStyle = `rgba(255,138,61,${(0.22 + 0.5 * flare).toFixed(2)})`; ctx.fillRect(x + px - 1, y + py - 1, 3, 3);
-      if (flare > 0.2) { ctx.fillStyle = `rgba(255,210,122,${(0.35 * flare).toFixed(2)})`; ctx.fillRect(x + px - 2, y + py - 2, 5, 5); }
+      ctx.fillStyle = `rgba(255,138,61,${((0.22 + 0.5 * flare) * soft).toFixed(2)})`; ctx.fillRect(x + px - 1, y + py - 1, 3, 3);
+      if (flare > 0.2) { ctx.fillStyle = `rgba(255,210,122,${(0.35 * flare * soft).toFixed(2)})`; ctx.fillRect(x + px - 2, y + py - 2, 5, 5); }
     }
     ctx.restore();
   }
-  if (F.folk && (sink > 0.4 || e.away || e.hp === e.max && !e.elite)) return;                       // (who hasn't been struck yet has no bar: they come in crowds)
+  const S_ = SHADOWS[e.shadow], alone = !cb.enemies.some(q => q.boss), hit = e.hp < e.max;                              // name and level where shadows are fought for themselves; the bar only once it has been hit
+  const over = e.y - (S_.tall ?? F.top) - lift - (e.elite ? 2 : 0), tagged = () => (cb.tags ||= []).push(c => {       // (drawn at the end, over Lio and all else: cbDraw)
+    if (e.dead || sink > 0.4 || e.away) return;
+    const b = alone && S_.name && tagBox(S_.level, e.elite ? `Elite ${S_.name}` : S_.name, e.x, over, hit);
+    if (b) tagDraw(c, S_.level, e.elite ? `Elite ${S_.name}` : S_.name, b);
+    e.wasHp = Math.max(e.hp, (e.wasHp ?? e.max) - e.max * 0.013);
+    if (hit) tagBar(c, e.x, Math.round(over - TAG.gap - TAG.slim), e.hp / e.max, e.wasHp / e.max);
+  });
+  if (F.folk && (sink > 0.4 || e.away || !hit && !e.elite)) { tagged(); return; }
   // smoke curling off it; when it falls, the smoke lifts away in a last puff
   const motes = e.dead ? F.folk ? 0 : 9 : F.big ? 5 : 3, life = e.dead ? 700 : 1000;
   for (let i = 0; i < motes; i++) {
@@ -417,10 +374,8 @@ function cbDrawShadow(ctx, e) {
     ctx.fillRect(Math.round(mx), Math.round(my), i % 3 ? 1 : 2, i % 3 ? 1 : 2);
   }
   if (e.dead) return;
-  const w = F.big || e.elite ? 20 : 14, bx = Math.round(e.x - w / 2), by = Math.round(e.y - F.top - 4 - lift);   // its HP
-  ctx.fillStyle = '#0c1529'; ctx.fillRect(bx - 1, by - 1, w + 2, 4);
-  ctx.fillStyle = e.elite ? '#b48aff' : '#e0503a'; ctx.fillRect(bx, by, Math.max(0, Math.round(w * e.hp / e.max)), 2);
-  if (g < e.tauntUntil) { ctx.fillStyle = '#ffd45a'; ctx.fillRect(bx + w + 2, by - 3, 1, 3); ctx.fillRect(bx + w + 2, by + 1, 1, 1); }
+  tagged();
+  if (g < e.tauntUntil) { const bx = Math.round(e.x + TAG.wide / 2) + 2, by = Math.round(over - 6); ctx.fillStyle = '#ffd45a'; ctx.fillRect(bx, by - 3, 1, 3); ctx.fillRect(bx, by + 1, 1, 1); }
 }
 // ---- thorns from the ground (the Thornmother's brambles and roots, and every boss's ground lines and circles): a red line
 // or circle on the ground, and at the hit black spikes with violet edges and an amber tip burst up out of it.

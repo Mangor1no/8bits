@@ -376,8 +376,56 @@ def _banks(L, g):
             g[a + 4, i:i + 3] = E[0]
 
 
+def _steps(L, g):
+    """Stairs up a wall of rock: steps of stone, each of a few slabs, worn hollow in the middle, between two rows of boulders that wind with the rock beside them ("I don't like this stair, change it": until then it was a
+    ladder of planks, as flat as a floor, cut off straight on both sides)."""
+    C, R, green = ramp(COBBLE), ramp(ROCK), ramp(GREEN)
+    lab, n = ndimage.label(L.stairs)
+    for i, (sy, sx) in enumerate(ndimage.find_objects(lab)):
+        h, w = sy.stop - sy.start, sx.stop - sx.start
+        out, rng, mid, high = g[sy, sx], np.random.default_rng(L.seed + 90 + i), (w - 1) / 2, 9
+        rows = h // high + 2
+        cuts = [np.cumsum(rng.integers(13, 25, w // 12 + 3)) - int(rng.integers(0, 12)) for _ in range(rows)]
+        own = rng.random((rows, w // 12 + 6))
+        for x in range(w):
+            sag = 1.7 * (1 - ((x - mid) / (w / 2)) ** 2)
+            for y in range(h):
+                j, q = divmod(max(0, int(y - sag + 2)), high)
+                s = int(np.searchsorted(cuts[j], x, 'right'))
+                k = (2, 3, 3, 3, 3, 5, 2, 1, 0)[q]
+                if 0 < q < 5:                                                                # what one treads on
+                    k += int(own[j, s] > 0.72) - int(own[j, s] < 0.16) + int(rng.random() > 0.955)
+                if x in cuts[j] and q != 8:                                                  # the joint between two slabs
+                    k = 1 if q < 6 else 0
+                elif x + 1 in cuts[j] and 0 < q < 5:
+                    k = max(2, k - 1)
+                out[y, x] = C[max(0, min(5, k))]
+        for side in (0, 1):                                                                  # the boulders at both its sides, the near ones last
+            y = -3.0
+            while y < h - 3:
+                ry, rx = rng.uniform(5.5, 8.5), rng.uniform(5.0, 8.0)
+                cx, cy = (1.5 if side == 0 else w - 2.5) + rng.uniform(-1.5, 1.5), y + ry
+                Y, X = np.mgrid[max(0, int(cy - ry - 1)):min(h, int(cy + ry + 2)), max(0, int(cx - rx - 1)):min(w, int(cx + rx + 2))]
+                u, v = (X - cx) / rx, (Y - cy) / ry
+                d, l = np.hypot(u, v), -0.8 * u - 1.1 * v
+                tone = np.where(l > 0.75, 5, np.where(l > 0.25, 4, np.where(l > -0.45, 3, 2)))
+                here = out[Y[:, 0][0]:Y[:, 0][-1] + 1, X[0][0]:X[0][-1] + 1] if Y.size else None
+                if here is not None:
+                    here[d < 1.14] = R[0]
+                    here[d < 1] = R[tone][d < 1]
+                y += ry * 1.55
+        for _ in range(h // 14):                                                             # moss in the corners
+            j, side = int(rng.integers(0, max(1, h // high))), int(rng.integers(0, 2))
+            x, y = (int(rng.integers(7, 13)) if side == 0 else w - int(rng.integers(8, 14))), j * high + 1
+            for a in range(int(rng.integers(3, 6))):
+                for b in range(int(rng.integers(1, 3))):
+                    if 0 <= x + a < w and y + b < h:
+                        out[y + b, x + a] = green[1 if b else 2]
+
+
 def _cliffs(L, g):
-    """Boulders, round and lit from the top left; a lip of lit earth and bright grass over them, tufts on the ledges, rubble at the foot; stairs of planks."""
+    """Boulders, round and lit from the top left; a lip of lit earth and bright grass over them, rubble at the foot; stairs of stone. Nothing grows in the wall itself ("I don't like these grasses on the rock wall, it
+    looks fake")."""
     R = ramp(ROCK)
     F = L.face & ~L.stairs & ~L.water
     h, w = F.shape
@@ -418,15 +466,7 @@ def _cliffs(L, g):
     g[e2] = lime
     top = m & np.roll(out, 1, 0)
     g[top] = green[3]
-    # tufts and rubble
-    pick = np.nonzero(F & (depth > 16) & (foot > 8) & (rng.random((h, w)) < 0.0011))
-    for y, x in zip(*pick):
-        for i in range(-3, 4):
-            q = 4 - abs(i) // 2 + int(rng.integers(0, 2))
-            if 0 <= x + i < w:
-                g[y - q:y, x + i] = green[1 if i % 2 else 2]
-                g[y - q, x + i] = green[3]
-        g[y:y + 2, max(0, x - 3):x + 4] = R[5]
+    # rubble
     pick = np.nonzero(np.roll(F, 3, 0) & ~F & ~L.stairs & ~L.water & (rng.random((h, w)) < 0.05))
     for y, x in zip(*pick):
         q = int(rng.integers(2, 5))
@@ -436,16 +476,8 @@ def _cliffs(L, g):
         g[y, x:x + q + 1] = R[5]
         g[y + q, x:x + q + 2] = R[0]
         g[y:y + q, x + q + 2] = R[1]
-    S = L.stairs                                                                                 # stairs
-    if S.any():
-        K = ramp(WOOD)
-        q = L.Y % 8
-        for lo, hi, c in ((0, 1, 4), (1, 5, 3), (5, 7, 1), (7, 8, 0)):
-            g[S & (q >= lo) & (q < hi)] = K[c]
-        g[S & (q >= 1) & (q < 5) & (L.X % 23 == 0)] = K[2]
-        e = S & ~ndimage.binary_erosion(S, np.ones((1, 9)))
-        g[e] = K[2]
-        g[S & ~ndimage.binary_erosion(S, np.ones((1, 3)))] = K[0]
+    if L.stairs.any():
+        _steps(L, g)
     fall = L.face & L.water                                                                      # where the river goes over the edge
     if fall.any():
         B = ramp(['#2f7cc0', '#4c9ad6', '#7cc0ea', '#b4e2f8', '#ffffff'])

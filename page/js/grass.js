@@ -34,6 +34,15 @@ function grassSteps(t, walkers) {
   while (GRASS.steps.length > 18 || (GRASS.steps.length && t - GRASS.steps[GRASS.steps.length - 1][2] > 1200)) GRASS.steps.pop();
   return [...walkers.map(o => [o.x, o.y, 1, 2]), ...GRASS.steps.map(([x, y, at]) => [x, y, springs((t - at) / 1000), lies((t - at) / 1000)])];
 }
+// how far a flower there leans by now, and how low it is trodden (as Meadow._bends does in the game)
+function bends(x, y) {
+  let lean = 0, low = 0;
+  for (const [sx, sy, on, how] of GRASS.near || []) {
+    const dx = x - sx, dy = y - sy; if (Math.abs(dx) >= 21 || dy <= -10 || dy >= 14) continue;
+    lean += (dx > 0 ? 6 : -6) * (1 - Math.abs(dx) / 25) * on; if (Math.abs(dx) < 9 && dy > -6 && dy < 5) low = Math.max(low, how);
+  }
+  return [Math.round(Math.max(-6, Math.min(6, lean))), low];
+}
 // one row of it, from the left to the right of the view
 function grassRow(g, d, M, r, t, snow, blow, steps) {
   const F = d.tall, im = img(F.sheet); if (!ready(im)) return;
@@ -57,7 +66,7 @@ function grassRow(g, d, M, r, t, snow, blow, steps) {
 // all rows that can be seen, each on its base line, for the picture's order
 function grassRows(d, t, sky, walkers) {
   const M = meadow(d); if (!M) return [];
-  const cy = camAt()[1], steps = grassSteps(t, walkers), got = [];
+  const cy = camAt()[1], steps = GRASS.near = grassSteps(t, walkers), got = [];
   for (let r = Math.max(0, Math.floor((cy - 8) / 8)); r < Math.min(M.rows, (cy + VH + 24) / 8); r++) got.push([r * 8 + 8, { grass: g => grassRow(g, d, M, r, t, sky === 'snow', GUST[sky] || 1, steps) }]);
   return got;
 }

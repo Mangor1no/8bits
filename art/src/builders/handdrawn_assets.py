@@ -204,6 +204,7 @@ def build():
     for name, paths in projects().items():
         acts = actions(*paths)
         preview(name, acts)
-        if name in kinds:
+        ours = name in kinds and 'fight' not in kinds[name]          # (whoever has his own way of fighting is drawn in handdrawn/shades, beasts or meadow)
+        if ours:
             export_shadow(name, acts)
-        print('  handdrawn', name, '(in the game)' if name in kinds else '(preview only)')
+        print('  handdrawn', name, '(in the game)' if ours else '(preview only)')

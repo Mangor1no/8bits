@@ -3,6 +3,15 @@
 Every sheet here is written by `art/src/build.py`: 1x, transparent PNG, frames left to right.
 Previews of all of it are in [`../previews/`](../previews/).
 
+
+## Colours
+
+Every picture here is an indexed PNG with a palette of its own, as small as it can be ("Quantize your sprite to an indexed color palette", the user,
+2027-01-02): **characters, townsfolk and mobs 16**, Lio's hair 6, **items 8 to 12**, **bosses, effects, floors and tilesets 32**, a whole region's ground 48 (half a
+dozen tilesets in one; a screen shows about 26). What belongs together shares one palette. `scripts/art index` does it, as the last step after
+whatever draws a sheet (`art/src/builders/index_assets.py`); `python3 art/src/builders/index_assets.py` checks all of them in a second. Left as they are: light that is
+added to a picture (`-light`), and sheets that hold numbers (water, normals, lit windows).
+
 ## Shared rules
 
 - **Character frames are 64 × 56.** The ground under the character, **(32, 46)**, is the anchor for
@@ -153,10 +162,11 @@ eyes and a dark coloured outline, but has its own shape and colours, so no two r
   tailed), `net-wraith`, and `silent-ghost` and `page-wraith`, which float, their legs thinning into wisps. Each is LPC
   items recoloured to the region's ramp, scaled to Lio's height and given its diagonals in code.
 - **The creatures, modelled in 3D** (`builders/creatures.py` on `lib/sculpt.py`: each is built of ellipsoids and
-  limbs, rendered from any angle in flat light bands with coloured outlines): the four-legged `gloom-wolf`,
-  `frost-wolf`, `dusk-fox`, `thorn-boar`, `dusk-hare` (it hops), `rot-stag`; the slimes `murk-slime`, `cinder-slime`
+  limbs, rendered from any angle in flat light bands with coloured outlines): the slimes `murk-slime`, `cinder-slime`
   (sinks and bursts up in flame), `ink-slime`; the flyers `shadow-crow`, `ice-bat`, `ink-moth`, `drowned-lantern`;
-  and `bramble-snake`, `fog-crab`, `sand-scorpion`, `rot-treant` and `shadow-scarecrow` (it hops on its pole).
+  and `bramble-snake`, `fog-crab`, `sand-scorpion`.
+- **The beasts, drawn by hand** (`handdrawn/beasts/`, with the shadow folk's tools): `gloom-wolf`, `frost-wolf`, `dusk-fox`,
+  `thorn-boar`, `dusk-hare`, `rot-stag`, `rot-treant`, each with its `fight`.
 
 **The bosses** (`build.py bosses`, see [art/README.md](../README.md#bosses)): `<boss>.png` and `bosses.json`, the
 same layout: per boss its sheet, square `cell`, feet `anchor`, `top` (the empty rows above its head), `shadowW`, `dirs`
@@ -165,9 +175,14 @@ same layout: per boss its sheet, square `cell`, feet `anchor`, `top` (the empty 
 ## `enemies/deaths/` (the re-process, `build.py reprocess`)
 
 `<kind>-dissolve.png` for every shadow and boss (20 frames, 40 ms; one row per direction, like the kind's own
-sheet) and `<kind>-knockdown.png` for upright shades and four-legged beasts (4 frames, 50 ms). They are listed
+sheet) and `<kind>-knockdown.png` for upright shades (4 frames, 50 ms); who has a `fight` of his own is drawn to the end instead. They are listed
 in `shadows.json` / `bosses.json` as anims with a fourth entry, the sheet: `"dissolve": [0, 20, 40,
-"enemies/deaths/gloom-wolf-dissolve.png"]`.
+"enemies/deaths/shadow-crow-dissolve.png"]`.
+
+## `extras/letters.png` (names and levels over their heads, `build.py tags`)
+Our own small letters: capitals 6 px high, small ones 4. Three rows of `high` + 2 px: the dark line round each letter, then the letters in white and in gold. `letters.json`: `at` gives for each letter [where its cell begins, how wide it is]; a cell has
+1 px of room on both sides, and the next letter goes its width + 1 further. The same part writes `name` (ten letters at the most), `level` and `tall` (px from the feet to the top of the head) for every kind into `shadows.json`, and `tall` for everybody into
+`npc/cast.json`; run it after anything that writes those two. The game draws them in `game/scripts/ui/tags.gd`, the page in `page/js/tags.js`.
 
 ## `overworld/` (areas)
 

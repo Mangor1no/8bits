@@ -28,6 +28,7 @@ from maps import houses as Q
 from maps import life
 from maps import meadowcamps
 from maps import shops as S
+from maps import stuff as T
 from maps.kit import Land, bake, named, noise, trim, vendor
 from maps.lay import (BLOOM, BLOOMS, BROAD, BUSH, DARK_BUSH, DOOR, FERN, FIR, LANE, NIGHT, ROAD, ROSE, SHRUB, SLIM, STREET, TRAIL, TUFT, Room, bed, beside, bridge, hang, groves, hedge, hill_starts, house, marks, meadows,
                       patch, pen, people, pier, planter, posts_, rail, street_lamp)
@@ -252,22 +253,18 @@ WET = ['#1c1a2c', '#33293a', '#524242', '#735743', '#94724a', '#b89458', '#dcc08
 
 
 def the_fall(L):
-    """The river comes down into the town: boulders stand in its lip, hold it on both sides and lie in the pool below."""
-    top, foot, left, right = L.fall(5762, rocks=((5736, 15), (5801, 10)))
-    for i, (x, y, w, h, wet) in enumerate(((5736, top + 9, 34, 28, True), (5801, top + 7, 22, 18, True),
-                                           (left - 4, top + 16, 44, 40, False), (left - 34, top + 4, 34, 28, False), (right + 6, top + 18, 48, 42, False), (right + 40, top + 6, 34, 30, False),
-                                           (left - 2, top + 54, 32, 30, True), (right + 6, top + 58, 30, 28, True),
-                                           (left - 12, foot + 12, 54, 46, False), (left - 50, foot + 24, 40, 32, False), (right + 14, foot + 14, 56, 48, False), (right + 52, foot + 26, 38, 30, False), (right + 80, foot + 42, 24, 20, False),
-                                           (5698, foot + 48, 28, 21, True), (5822, foot + 42, 23, 17, True), (5678, foot + 66, 17, 13, True))):
-        if i > 12:                                                                 # it stands in the pool: a little island, and so the water has a white line round it
-            L.island(x, y - h * 0.24, w * 0.46, h * 0.30)
-        L.put(F.boulder(70 + i, w, h, WET if wet else None, wet=wet), x, y, (int(w * 0.8), 10))
-    for i, (x, y) in enumerate(((right + 62, top - 6), (left - 66, foot + 44), (right + 96, foot + 34), (left - 22, top - 14))):
+    """The river comes down into the town, between the stones of the cliff itself: nothing stands in its lip ("These rocks should not be here"), and no loose boulders lie on the wall beside it ("the
+    rocks are not matched with the rock wall"). Two lie in the pool below."""
+    top, foot, left, right = L.fall(5762)
+    for i, (x, y, w, h) in enumerate(((5698, foot + 48, 28, 21), (5822, foot + 42, 23, 17))):           # each on a little island of its own: so the water has a white line round it
+        L.island(x, y - h * 0.24, w * 0.46, h * 0.30)
+        L.put(F.boulder(83 + i, w, h, WET, wet=True), x, y, (int(w * 0.8), 10))
+    for i, (x, y) in enumerate(((right + 62, top - 8), (left - 66, foot + 44), (right + 96, foot + 34), (left - 34, top - 10))):
         L.put((BUSH + DARK_BUSH)[i + 1], x, y, (34, 13))                          # (none at the stair, which begins 30 px to the left of the rocks)
     L.clear(5756, foot + 40, 186, 92)
     L.clear(5762, top - 70, 170, 60)
     L.clear(5604, foot + 100, 62, 44)                                              # one can sit there for a while
-    L.put(goods.bench(), 5600, foot + 116, (36, 8), form=8)
+    L.put(T.bench(0, 'up'), 5610, foot + 116, (36, 8), form=8)                     # (one looks up at the falls from there)
 
 
 RED, STRAW, TEAL, BROWN, SLATE, MOSS, PLUM = Q.RED, Q.STRAW, Q.TEAL, Q.BROWN, P.SLATE, P.MOSS, P.PLUM
@@ -307,7 +304,7 @@ def homes():
 
 # whoever sells something has a house that no neighbour has (maps/shops.py), and beside its door stand his wares: [what, how far from the house's middle, how far before its foot]
 WARES = {'smithy': ((C.arms, -131, 2), (C.suit, 130, 2)), 'needle': ((C.dummy, -70, 2), (functools.partial(C.dummy, S.ROSY, 0), 66, 2)), 'potions': ((C.cauldron, 2, 8), (C.vials, -116, -4)),
-         'shop': ((C.breads, -92, 0),), 'flower': ((C.flower_steps, 84, 6),), 'paw': ((C.kennel, 98, 0),)}
+         'shop': ((C.breads, -68, 54),), 'flower': ((C.flower_steps, 84, 6),), 'paw': ((C.kennel, 98, 0),)}
 
 
 def front(name, dx=0, dy=17):
@@ -405,11 +402,13 @@ def streets(L):
 # the walk over the green, and what one finds along it ("I want some flowers here, along with a few carts (different variants of market) selling other stuff", the user, 2027-01-01): carts on its upper side, each another shape
 # and with other wares, far enough apart for a dozen people, and beds below it. Two more stand on the market among the stalls, and one over the river, where the letters are
 WALK = [(4436, 1164), (4496, 1196), (4584, 1216), (4676, 1210), (4762, 1198), (4836, 1206)]
-CARTS = {'flowers': (C.flower_cart, 4580, 1182), 'gems': (C.gem_wagon, 4706, 1186), 'toys': (C.toy_cart, 4826, 1192), 'cabbages': (C.cabbage_cart, 5222, 1248), 'pans': (C.pan_cart, 5458, 1378), 'books': (C.book_cart, 5882, 1112)}
+CARTS = {'flowers': (C.flower_cart, 4580, 1182), 'gems': (C.gem_wagon, 4732, 1178), 'toys': (C.toy_cart, 4864, 1202), 'cabbages': (C.cabbage_cart, 5222, 1248), 'pans': (C.pan_cart, 5458, 1378), 'books': (C.book_cart, 5882, 1102)}
 BEDS = [(4494, 1142, 36, 16, ((C.daisies, S.ROSY), (C.bells, S.SKY), (C.daisies, S.CREAM)), 4),
         (4524, 1258, 50, 18, ((C.tulips, S.RUBY), (C.tulips, S.AMBER), (C.daisies, S.CREAM)), 1), (4646, 1263, 56, 21, ((C.roses, S.ROSY), (C.daisies, S.CREAM), (C.bells, S.SKY)), 2),
         (4762, 1248, 42, 16, ((C.daisies, S.AMBER), (C.tulips, S.ROSY)), 3),
         (5484, 1445, 50, 17, ((C.tulips, S.ROSY), (C.daisies, S.CREAM), (C.tulips, S.RUBY)), 5, (C.sunflowers, S.AMBER)), (5512, 1496, 28, 16, ((C.bells, S.SKY), (C.roses, S.RUBY)), 6)]      # (the last two: Dora's own garden, beside her shop)
+
+TURNED = ('pans', 'books')                                                       # their shafts point the other way: nobody parks like his neighbour
 
 
 def by_cart(name, side=-1):
@@ -420,8 +419,8 @@ def by_cart(name, side=-1):
 
 def carts_and_beds(L):
     for name, (cart, x, y) in CARTS.items():
-        im = cart()
-        L.put(im, x, y, (int(im.width * 0.74), 20, -int(im.width * 0.1)), lit=P.PANES, form=20)          # (its foot is under its body, not under its shafts)
+        im, k = cart(), -1 if name in TURNED else 1
+        L.put(im if k > 0 else T.turned(im), x, y, (int(im.width * 0.74), 20, -k * int(im.width * 0.1)), lit=P.PANES, form=20)          # (its foot is under its body, not under its shafts)
         if name == 'gems':
             for dx, up in ((-9, 81), (-17, 38), (3, 38), (-12, 23)):                         # now and then the light catches one of his stones
                 L.move('glint', x + dx, y - up, foot=y + 2, when=['day', 'afternoon'])
@@ -494,16 +493,19 @@ def village(L, rng):
     L.move('sparks', 4752 + 83, 1542 - 23, foot=1543, when=['day', 'afternoon'])                             # Hob at his anvil
     blue, green = ['#2c3c66', '#46609a', '#6c8cc0', '#9cbade', '#dcecf6'], ['#2e4a34', '#4a6e42', '#74985a', '#a4c07c', '#dce6b0']
     red = ['#7a2430', '#a8383c', '#cc5a4c', '#e88a6a', '#f8c8a0']
-    for x, y, c in ((5252, 1132, red), (5492, 1150, blue), (5542, 1276, green), (5330, 1326, TEAL)):
-        put(goods.stall(c, x // 7), x, y, (60, 24), form=24)
+    put(goods.stall(red, 750), 5252, 1132, (60, 24), form=24)                      # no two of them alike: fruit under a red cloth, fish by the river, cheese under straw, tea under shingles
+    for im, x, y, r in ((T.kiosk(1), 5492, 1150, 74), (T.kiosk(4), 5546, 1276, 84), (T.kiosk(0), 5330, 1326, 92)):
+        put(im, x, y, (66, 24), form=24)
+        L.lamp(x, y + 2, r, up=36, strong=0.8)
+    for im, x, y, b in ((T.kiosk(2), 5738, 1228, 'round'), (T.kiosk(3), 4160, 1106, 18)):                 # and two more by the streets: juice, pots
+        stand(im, x, y, (44, 20) if b == 'round' else (62, 18), form=b)
     carts_and_beds(L)
     lines = []
-    for x, y in ((4966, 1318), (4386, 1036), (4946, 1648)):                        # a string of flags between two poles of its own, nothing before it
-        lines.append(('bunting', x, y, 142, 62, True))
-    crates, cart = goods.crates(), goods.barrow(1)
     beside_ = {name: (x, base, h['im'].width) for name, h, x, base, _ in homes()}
-    for im, name, side in ((crates, 'inn', 1), (cart, 'mill', -1), (crates, 'letter', 1), (crates, 'long1', 1), (crates, 'cot8', 1), (cart, 'cott2', -1),
-                           (crates, 'long3', -1), (cart, 'wing1', -1)):
+    # what stands at a house says who lives there: barrels at the inn, flour at the mill, cases where the coach stops, logs at the carpenter's
+    for im, name, side in ((T.cask(3), 'inn', 1), (T.handcart(2), 'mill', -1), (T.boxes(9), 'letter', 1), (T.boxes(2), 'long1', 1), (T.boxes(7), 'cot8', 1), (T.barrow(3), 'cott2', 1), (T.boxes(1), 'long3', -1),
+                           (T.barrow(6), 'wing1', -1), (T.cask(4), 'wing3', 1), (T.boxes(4), 'cot10', -1), (T.cask(5), 'timber2', -1), (T.boxes(12), 'wing7', -1), (T.cask(1), 'cott1', -1),
+                           (T.basket(1), 'hut3', 1), (T.handcart(1), 'cot5', -1), (T.boxes(6), 'wing4', 1), (T.boxes(11), 'cot12', -1), (T.cask(2), 'wing5', 1)):
         x, base, w = beside_[name]
         stand(im, x + side * (w // 2 + 12), base - 2, (int(trim(im).width * 0.8), 9), form=10)
     for name, wares in WARES.items():
@@ -511,14 +513,16 @@ def village(L, rng):
         for ware, dx, dy in wares:
             im = ware()
             put(im, x + dx, base + dy, (int(im.width * 0.8), 9), form='round' if im.width < 34 else 10)
-    for im, x, y in ((crates, 5302, 1128), (C.bolts(), 5489, 1272)):   # and on the market, each beside its stall
+    for im, x, y in ((T.boxes(8), 5302, 1128), (T.basket(6), 5502, 1274), (T.table(1), 5266, 1330)):          # and on the market, each beside its stall
         put(im, x, y, (int(trim(im).width * 0.8), 9), form=10)
-    for x, y in ((4180, 900), (4290, 1116), (5900, 880), (4070, 196)):
-        stand(goods.well(), x, y, (44, 20))
-    for x, y in ((4730, 1066), (4844, 1264), (5320, 1204), (5456, 1206), (4620, 1390), (5720, 1200), (4090, 700), (5840, 730), (4010, 1090), (5190, 710), (5552, 930), (4900, 296), (5080, 296), (5600, 268)):
-        stand(goods.bench(), x, y, (36, 8), form=8)
-    for x, y in ((4498, 1014), (4620, 1018), (4522, 1068)):                        # before the inn
-        stand(goods.table(x), x, y, (26, 11))
+    for i, (x, y) in enumerate(((4180, 900), (4290, 1116), (5900, 880), (4070, 196))):
+        stand(T.well((0, 1, 2, 1)[i]), x, y, (44, 20))
+    # (kind, where whoever sits there looks: at the fountain from three sides, over the river, at the pond, at the street, over the town from the cliff)
+    for x, y, i, face in ((4844, 1264, 1, 'right'), (5300, 1198, 7, 'right'), (5464, 1198, 5, 'left'), (5394, 1242, 0, 'up'), (4634, 1374, 3, 'left'),
+                          (4090, 700, 2, 'down'), (5840, 730, 5, 'right'), (4010, 1090, 0, 'up'), (5190, 710, 6, 'down'), (5552, 930, 0, 'right'), (4900, 296, 1, 'right'), (5080, 296, 5, 'down'), (5600, 268, 3, 'right')):
+        im, side = T.bench(i, face), face in ('left', 'right')
+        stand(im, x, y, (im.width - 4, T.LONG if side else 8), form=T.LONG if side else 8)
+    stand(T.table(2), 4606, 1004, (22, 10), form=8)                                 # before the inn, on the green at its wall
     lamps = [(4700, 962), (4636, 1100), (4588, 1262), (4878, 1250), (5046, 1242), (5104, 938), (5196, 984), (5200, 1136), (5222, 1330), (5392, 1332), (5582, 1340), (5524, 1012), (4460, 1040), (4300, 990), (4186, 1100), (4120, 1190), (4080, 1310), (3940, 1390), (3890, 1430),
              (5430, 940), (5666, 1020), (5780, 1090), (5860, 1230), (5880, 1390), (5044, 1400), (4930, 1500), (4870, 1620), (4990, 1700), (4842, 1846), (5058, 1846), (4250, 1520), (4420, 1560), (4600, 1610), (5190, 1590), (5390, 1570), (5520, 1590), (5710, 1560),
              (4310, 790), (4130, 830), (4510, 720), (4620, 670), (4800, 590), (4946, 600), (5080, 690), (5220, 710), (5340, 650), (5500, 590), (5740, 940), (5810, 790), (5980, 930), (4420, 1200), (4360, 1380), (3980, 700), (4068, 700), (4640, 1560), (5300, 1470),
@@ -547,7 +551,8 @@ def village(L, rng):
     put(goods.hay(1), 4796, 1348, (37, 12), form=12)
     for x, y, i in ((4720, 1740, 2), (4756, 1746, 1), (3770, 226, 1), (3934, 214, 2)):
         stand(goods.hay(i), x, y, (37, 12), form=12)
-    stand(goods.cart(1, 1), 4716, 1730, (60, 18, -14), form=18)
+    for i, x, y, k in ((1, 4716, 1730, 1), (4, 4040, 268, -1), (6, 5250, 322, 1)):       # hay at the gate, milk from the barn, pumpkins from the gardens up there; not all of them with their shafts to one side
+        stand(T.cart(i) if k > 0 else T.turned(T.cart(i)), x, y, (60, 18, -14 * k), form=18)
     for x, y in ((4300, 696), (4320, 706), (5550, 650), (6010, 1120)):
         stand(goods.hive(), x, y, (28, 8))
     stand(P.muted(P.APPLE), 4434, 1396, (18, 11))
@@ -570,7 +575,7 @@ def village(L, rng):
 def against(L):
     """What stands at the houses' own walls: a bench under a window, barrels between two, a bush at the corner. (Out on the grass each of them was one more thing to run into.) The houses
     with a sign, the shops, the hall, the chapel, the mill and the barn have things of their own."""
-    barrel, ways = goods.barrel(), L.road | L.cobble | L.water | L.solid | L.face
+    ways = L.road | L.cobble | L.water | L.solid | L.face
     for i, (name, h, x, base, sign) in enumerate(homes()):
         if sign or name in WARES or name in ('hall', 'church', 'mill', 'barn2'):
             continue
@@ -587,12 +592,12 @@ def against(L):
             return True
         far = lambda u: -min(abs(u - d) for d in h['doors'] or [0])                  # the further from a door the better
         if i % 4 in (0, 3):
-            any(at(goods.bench(), u, (36, 8), 8) for u in sorted(h['sills'], key=far))
+            any(at(T.bench((0, 4, 5, 3, 1, 2, 7)[i % 7]), u, (36, 8), 8) for u in sorted(h['sills'], key=far))
         if i % 4 in (1, 3):
             free = [u for u in range(-half + 14, half - 13) if all(abs(u - v) > 19 for v in h['sills'])]
             n = 0
             for u in sorted(free, key=far):
-                n += at(barrel, u, (14, 9), 'round')
+                n += at(T.cask((1, 0, 4, 1, 0)[(i + n) % 5]), u, (14, 9), 'round')
                 if n > i % 2:
                     break
         if i % 4 in (0, 2):
@@ -692,16 +697,24 @@ def folk():
         still('hob', *front('smithy', 100, 10), 'right', ['Good steel. Bring more.', 'Mind the sparks.'], when=light),
         p('june', [[*front('paw', 8, 24), 8000, 'up'], [3960, 1024, 9000, 'down'], [4180, 916, 6000, 'down']], ['That hen is called Dumpling. That one is Soup.', 'Shh. You\'ll scare the chicks.'], light, 36),
         p('henderson', [[*front('cott1'), 9000, 'down'], [*front('wing1', 30), 12000, 'down'], [3900, 262, 14000, 'up']], ['Corn is high this year. The hedgehogs know it too.', 'My father told me a story once. Wrong colours in it.'], light, 20),
-        p('rusk', [[4914, 1730, 14000, 'down'], [4950, 1470, 5000, 'up'], [5062, 1734, 8000, 'down']], ['Stand up straight, Keeper.', 'Gate shuts at dark. No arguments.'], light, 26),
-        still('rusk', 4950, 1716, 'up', ['Gate is shut. Go round by the western one. It is watched.'], when=[EVE]),
+        # the town guard: by the great gate never behind it, where nobody sees them ("The NPC here is blocked by the view"); and at every way in, at the hall, on the cliff, over the river, and one who goes round
+        p('rusk', [[4908, 1560, 14000, 'down'], [4990, 1420, 5000, 'up'], [4992, 1562, 8000, 'down']], ['Stand up straight, Keeper.', 'Gate shuts at dark. No arguments.'], light, 26),
+        still('rusk', 4908, 1566, 'down', ['Gate is shut. Go round by the western one. It is watched.'], when=[EVE]),
+        still('garrick', 4884, 1850, 'down', ['Twenty years at this gate. It has never once opened itself.', 'Out there is yours, Keeper. In here is ours.']),
+        still('hild', 5016, 1850, 'down', ['If you see my other glove out there: it is the left one.', 'Shut at dusk, open at dawn. I do like a plan.']),
+        still('edda', 5012, 934, 'down', ['The hall is open. The Mayor is not in the mood.', 'I guard the door. The door guards the biscuits.']),
+        p('bram', [[5322, 1092, 6000, 'down'], [5452, 1240, 5000, 'left'], [5026, 1216, 5000, 'down'], [4666, 1076, 7000, 'down'], [4300, 1036, 5000, 'right']], ['Round and round. Somebody has to.', 'Loud boots, quiet streets. That is how I like it.'], light, 30),
+        p('bram', [[5026, 1216, 5000, 'down'], [4666, 1076, 4000, 'down'], [4140, 1132, 4000, 'left'], [4000, 1380, 5000, 'down'], [4340, 1506, 4000, 'right'], [4910, 1580, 4000, 'up'], [5300, 1560, 4000, 'up']], ['All lamps lit. I count them twice.', 'Off to bed with you, Keeper. Or is it breakfast?'], [EVE], 30),
+        still('sunna', 5034, 306, 'down', ['From up here I see everybody. Wave, next time.', 'Two lights in the west last night. They were not ours.']),
+        still('wystan', 5668, 1072, 'left', ['Good bridge, this. Bad river to fall in.', 'The lighthouse burns all night. I check.']),
         # the town
-        p('nell', [[4180, 838, 9000, 'up'], [*front('cot5', -60, 22), 8000, 'up'], [4180, 916, 6000, 'up']], ['Sheets by morning, socks by noon.', 'If it rains again I shall scream.'], light, dry=True),
+        p('nell', [[4152, 884, 9000, 'right'], [*front('cot5', -60, 22), 8000, 'up'], [4180, 916, 6000, 'up']], ['Sheets by morning, socks by noon.', 'If it rains again I shall scream.'], light, dry=True),
         still('dora', *by_cart('flowers'), 'down', ['Red ones for luck. You look like you need two.', 'Flowers grow where you have been, did you know?'], when=light, dry=True),
         p('dora', [[*front('flower'), 9000, 'down'], [5484, 1528, 9000, 'up']], ['They close at dusk. I don\'t, quite.'], [EVE], 20, True),
-        p('bess', [[*front('inn', 34), 9000, 'down'], [4498, 1034, 5000, 'up'], [4490, 1112, 5000, 'up']], ['The Lantern Inn never puts its lantern out.', 'Sit down, Keeper. Soup is on.']),
+        p('bess', [[*front('inn', 34), 9000, 'down'], [4528, 1000, 5000, 'down'], [4478, 1052, 5000, 'down']], ['The Lantern Inn never puts its lantern out.', 'Sit down, Keeper. Soup is on.']),
         p('lina', [[*front('needle'), 9000, 'down'], [5450, 1396, 11000, 'up']], ['That cloak has more holes than cloak.', 'Hold still. No? Later, then.'], light),
-        still('greta', 5310, 1224, 'right', ['I saw the last Long Night, child. I was so high.', 'Sit with me. The fountain is good company.'], when=light, dry=True),
-        still('abel', 5335, 1226, 'left', ['She tells it differently every time.', 'In my day the doves were fatter.'], when=light, dry=True),
+        still('greta', 5322, 1174, 'right', ['I saw the last Long Night, child. I was so high.', 'Sit with me. The fountain is good company.'], when=light, dry=True),
+        still('abel', 5323, 1203, 'right', ['She tells it differently every time.', 'In my day the doves were fatter.'], when=light, dry=True),
         p('ada', [[*front('church', 0, 24), 9000, 'down'], [3866, 572, 9000, 'right'], [4160, 670, 7000, 'up']], ['I ring for whoever is still on the road.', 'Every name on these stones had a lamp.'], light, 22),
         still('ada', *front('church', 0, 24), 'down', ['The chapel is open. It always is.'], when=[EVE]),
         p('wat', [[*front('cot10'), 7000, 'left'], [*front('wing3'), 10000, 'down'], [5448, 1452, 6000, 'up']], ['Roofs, fences, chairs. I do it all.', 'The old sawmill? Boars have it now.'], light),
@@ -722,15 +735,15 @@ def folk():
         still('britt', 2868, 1752, 'left', ['This is the last bridge where anybody stands. Over there it is theirs.', 'The further you go, the worse they get. Come back before dark. Or after. Just come back.']),
         # the children play on the green
         p('tansy', [[4450, 1330, 900, 'right'], [4604, 1296, 700, 'left'], [4656, 1356, 900, 'up'], [4640, 1416, 700, 'right'], [4456, 1390, 1500, 'down']], ['You\'re it!', 'I\'m Aldric! Robin is the Night.'], light, 66, True),
-        p('robin', [[4440, 1350, 900, 'right'], [4616, 1306, 700, 'left'], [4666, 1376, 900, 'up'], [4650, 1424, 700, 'right'], [4450, 1408, 1500, 'down']], ['Why am I always the Night?', 'Is Flick real fire?'], light, 64, True),
-        p('milo', [[4822, 1214, 9000, 'up'], [4880, 1160, 2500, 'right'], [5396, 1214, 6000, 'up'], [5440, 1262, 1500, 'down'], [5050, 1024, 1500, 'down']], ['I almost touched a dove!', 'They always fly off. Always.'], light, 58, True),
+        p('robin', [[4478, 1352, 900, 'right'], [4616, 1306, 700, 'left'], [4666, 1376, 900, 'up'], [4650, 1424, 700, 'right'], [4450, 1408, 1500, 'down']], ['Why am I always the Night?', 'Is Flick real fire?'], light, 64, True),
+        p('milo', [[4822, 1214, 9000, 'up'], [4930, 1188, 2500, 'right'], [5396, 1214, 6000, 'up'], [5440, 1262, 1500, 'down'], [5050, 1024, 1500, 'down']], ['I almost touched a dove!', 'They always fly off. Always.'], light, 58, True),
         p('poppy', [[4446, 1420, 5000, 'left'], [4660, 1420, 5000, 'down'], [4602, 1206, 6000, 'up']], ['This one is for you. It\'s a weed.', 'I counted nine butterflies.'], light, 50, True),
         # the evening
-        still('odo', 4456, 1098, 'right', ['One more and then home.', 'He says nine wolves. Yesterday it was four.'], when=[EVE]),
-        still('wat', 4516, 1100, 'left', ['Nine wolves, I tell you!', 'Sit, sit. There is room.'], when=[EVE]),
-        still('jory', 4552, 1074, 'left', ['My feet have the evening off.'], when=[EVE]),
-        p('corin', [[4492, 1068, 20000, 'right'], [*front('mill'), 9000, 'down']], ['The wheel turns at night too. So do my thoughts.'], [EVE], 20),
-        p('perrin', [[4486, 1114, 60000, 'up']], ['No letters at night. House rule.'], [EVE]),
+        still('odo', 4510, 1046, 'right', ['One more and then home.', 'He says nine wolves. Yesterday it was four.'], when=[EVE]),
+        still('wat', 4610, 1046, 'left', ['Nine wolves, I tell you!', 'Sit, sit. There is room.'], when=[EVE]),
+        still('jory', 4540, 1066, 'up', ['My feet have the evening off.'], when=[EVE]),
+        p('corin', [[4582, 1066, 20000, 'up'], [*front('mill'), 9000, 'down']], ['The wheel turns at night too. So do my thoughts.'], [EVE], 20),
+        p('perrin', [[4480, 1078, 60000, 'right']], ['No letters at night. House rule.'], [EVE]),
         p('lina', [[5078, 316, 14000, 'down'], [4904, 314, 9000, 'down']], ['The lamps are pretty from up here.'], [EVE], 22),
         p('henderson', [[*front('cott1'), 20000, 'down'], [4116, 1200, 6000, 'right']], ['Biscuit is at Mae\'s again. Better stew.'], [EVE], 20)]
 
@@ -742,7 +755,7 @@ def mae(L):
     """Grandma Mae's cottage on its hill, with its garden and its well; and her apple trees, in rows round the place where the bees live now."""
     house(L, Q.wing(21, RED, 160, 'stone', 'cream', -1), 3452, 1060)
     pen(L, 3280, 896, 3600, 1120, 3420, 70)
-    for im, x, y, b in ((goods.well(), 3572, 1052, (44, 20)), (goods.crates(1), 3358, 1068, (36, 9)), (goods.barrel(), 3528, 1068, (15, 8)), (P.SCARE, 3326, 1002, (10, 6)),
+    for im, x, y, b in ((goods.well(), 3572, 1052, (44, 20)), (T.boxes(7), 3358, 1068, (26, 9)), (T.cask(1), 3528, 1068, (15, 8)), (T.barrow(6), 3390, 1092, (30, 9)), (P.SCARE, 3326, 1002, (10, 6)),
                         (named('stump', P.HOME(165, 635, 202, 663)), 3560, 1104, (24, 10)), (ROSE[0], 3568, 980, (18, 11)), (BUSH[0], 3340, 934, (20, 8)), (DARK_BUSH[2], 3302, 944, (20, 8))):
         L.put(im, x, y, b)
     L.field(3296, 1006, 64, 80)
@@ -779,9 +792,10 @@ def farms(L, rng):
                     L.put(crop[what], i + int(rng.integers(-1, 2)), j, None)
     for x, y in ((3846, 2316), (3176, 2346)):                                       # (the places where somebody lives have their own)
         L.put(P.SCARE, x, y, (10, 6))
-    barrel, crates, cart = goods.barrel(), goods.crates(2), goods.barrow(2)
-    for im, x, y in ((crates, 3438, 2396), (barrel, 3578, 2396), (cart, 3470, 2440), (crates, 3112, 2228), (barrel, 2938, 2232), (cart, 2944, 2262)):
-        L.put(im, x, y, (int(trim(im).width * 0.8), 8), form='round' if im is barrel else 10)
+    for im, x, y in ((T.boxes(5), 3438, 2396), (T.cask(1), 3578, 2396), (T.turned(T.barrow(4)), 3470, 2440), (T.boxes(8), 3112, 2228), (T.cask(2), 2938, 2232), (T.barrow(2), 2944, 2262), (T.cart(6), 3320, 2420), (T.boxes(2), 3040, 2240),
+                     (T.basket(1), 3500, 2400), (T.basket(7), 3160, 2232), (T.long_table(0), 3390, 2448)):          # (the long table for those who bring the harvest in)
+        L.put(im, x, y, (int(im.width * 0.8), 8), form='round' if im.width < 24 else 10)
+    L.put(T.turned(T.cart(3)), *beside(L, 3900, 2040, 66, 20), (60, 18, 14), form=18)                     # logs for the carpenter, left where the road is
     for x, y in ((3388, 2434), (3080, 2250), (3560, 2070), (3020, 1910), (3960, 2100), (4240, 2030), (4700, 2180), (5180, 1950), (5740, 2000), (4860, 2420),
                  (4106, 2262), (5150, 2104), (3262, 436), (4386, 2560), (3660, 2808), (2846, 2570), (4986, 2590)):                          # and one where people work in the fields: that is where it is friendly at night
         street_lamp(L, *beside(L, x, y, 8, 6))
@@ -798,7 +812,7 @@ def places(L, rng):
     pier(L, 5490, 2430, 2530)
     pier(L, 60, 2296, 2376)
     for x, y in ((6082, 232),):                                         # the end of the walk on the cliff: from there one sees the town
-        put(goods.bench(), x, y, (36, 8), form=8)
+        put(T.bench(3), x, y, (36, 8), form=8)
     street_lamp(L, 6020, 172)
     for x, y in ((3716, 250), (3958, 262), (4108, 322), (4570, 306)):
         street_lamp(L, *beside(L, x, y, 8, 6))
@@ -836,9 +850,8 @@ def places(L, rng):
         if n.startswith(('Lum', 'Light')):
             L.lamp(x, y - 4, 104, '#d8f0a8', int(trim(im).height * 0.6), 0.6)
     # signposts where the roads part
-    sign = [named('sign', trim(vendor('fields-tileset', '2 Objects', '3 Pointer', f'{i}.png'))) for i in (1, 4)]
-    for i, (x, y) in enumerate(((4990, 2070), (5060, 1840), (3500, 2070), (3620, 1390), (2930, 1900), (2570, 1800), (2380, 2150), (1830, 2140), (1060, 2130), (840, 2100), (1930, 860), (4870, 2760))):
-        put(sign[i % 2], *beside(L, x, y, 10, 6), (8, 5), form='flat')
+    for i, (x, y) in enumerate(((4990, 2070), (4790, 1900), (3500, 2070), (3620, 1390), (2930, 1900), (2570, 1800), (2380, 2150), (1830, 2140), (1060, 2130), (840, 2100), (1930, 860), (4870, 2760))):
+        put(T.signpost(i), *beside(L, x, y, 10, 6), (8, 5), form='flat')
     L.spots = [*(beside(L, x, y, 14, 8) for x, y in SPOTS[:12]), *SPOTS[12:]]          # (a lantern post stands beside the road)
 
 

@@ -22,7 +22,10 @@ const mbFolk = kind => !!SHADOW_FIGHT[kind]?.folk;
 const mbQuick = e => (e.fastUntil ?? 0) > cb.g ? 1.35 : 1;                   // (who hears the drum)
 const mbTurn = (e, h) => { e.aim = angTo(e, h); e.face = uv(e.aim); };
 function mbLearn() {                                 // what shadows.json says of them (main)
-  for (const [k, S] of Object.entries(SHADOWS)) if (S.fight) SHADOW_FIGHT[k] = { ...S.fight, arch: S.fight.role, folk: true };
+  for (const [k, S] of Object.entries(SHADOWS)) {
+    if (S.fight) SHADOW_FIGHT[k] = { ...S.fight, arch: S.fight.role, folk: true };
+    if (S.name && SHADOW_FIGHT[k]) SHADOW_FIGHT[k].name = S.name;                                  // (one name for it everywhere: art/src/builders/tags.py)
+  }
 }
 const mbSheet = e => SHADOWS[e.shadow].looks?.[e.id % SHADOWS[e.shadow].looks.length] ?? SHADOWS[e.shadow].sheet;                     // not all of a kind look alike
 const mbLooks = b => [b.fx, b.what, b.trail, b.falls, b.stays?.fx, b.fast?.fx, ...(b.again ?? []).map(n => n.fx)].flat();
@@ -326,14 +329,18 @@ function mbShow(e, t) {
   const A = SHADOWS[e.shadow].anims, a = e.act, n = k => A[k][1], at = (k, ms) => Math.max(0, Math.floor(ms / A[k][2]));
   if (e.dead) return ['death', Math.min(n('death') - 1, at('death', t - e.diedAt - 60)), e.aim, Math.max(0, e.mbUp - 0.2 * Math.max(0, t - e.diedAt - 60)), 0];
   if (t < e.rises) { const k = Math.max(0, Math.min(1, (e.rises - 120 - t) / (MB_RISES - 220))), from = mbF(e).lands; return from ? ['walk', at('walk', t) % n('walk'), e.aim, k * k * from, 0] : ['idle', 0, e.aim, 0, k]; }          // (a goose comes down out of the air)
-  if (a) {
+  if (a && a.b) {
     const b = a.b, before = a.m.beats[a.i - 1];
     if (t < a.hit) return b.wind ? [b.wind, b.winds ? at(b.wind, t - a.g0) % n(b.wind) : Math.min(n(b.wind) - 1, at(b.wind, t - a.g0)), a.ang, 0, 0] : before ? [before.play, n(before.play) - 1, a.ang, 0, 0] : ['idle', at('idle', t) % n('idle'), a.ang, 0, 0];
     const f = at(b.play, t - a.hit); return [b.play, b.loop ? f % n(b.play) : Math.min(n(b.play) - 1, f), a.ang, e.mbUp, 0];
   }
+  if (a && a.kind === 'herd') return t < a.hit ? ['run_windup', Math.min(n('run_windup') - 1, at('run_windup', t - a.g0)), a.ang, 0, 0] : ['run', at('run', t - a.hit) % n('run'), a.ang, 0, 0];          // (the Bramblebeast's: cbHerd)
   const hurt = e.hits.length ? t - e.hits[e.hits.length - 1] : 1e9;
   if (hurt < n('hurt') * A.hurt[2]) return ['hurt', at('hurt', hurt), e.aim, e.mbUp, 0];
   const k = e.moving ? 'walk' : 'idle', f = at(k, t * (e.moving ? mbQuick(e) : 1) + e.seed) % n(k); return [k, e.moving && e.backs ? n(k) - 1 - f : f, e.aim, 0, 0];
+}
+function mbShade([long, wide], deg) {                // the shadow of a long body: as broad as it is long from the side, and the other way round from ahead
+  const a = Math.round(deg / 45) * Math.PI / 4, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)); return [Math.round(Math.hypot(long * c, wide * s)), Math.round(0.35 * Math.hypot(wide * c, long * s) + 0.6)];
 }
 const MB_LIES = 900, MB_BLINKS = 480;                // ms: what it was lies there; then it blinks out
 function mbGone(e) { if (e.burst) return true; const A = SHADOWS[e.shadow].anims.death, k = cb.g - e.diedAt - 60 - A[1] * A[2] - MB_LIES; return k > MB_BLINKS || k > 0 && Math.floor(k / 60) % 2 === 0; }

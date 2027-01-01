@@ -73,10 +73,30 @@ def street_lamp(L, x, y):
     L.lamp(x, y - 2, 94, up=51)
 
 
+def banks(L, x0, x1, row, way, far=58):
+    """At a bridge the river is just as broad as its arches are, and finds back from there to its own banks ("this part of the bridge is mismatched with the river bank"). `way`: up (-1) or down the map (1) from `row`."""
+    mid = (x0 + x1) // 2
+    for i in range(far):
+        y = row + way * i
+        if not 0 <= y < L.h or not L.water[y, mid - 8:mid + 9].any():
+            break
+        wet = np.nonzero(~L.water[y, max(0, mid - 160):mid - 8])[0], np.nonzero(~L.water[y, mid + 9:mid + 161])[0]           # its own banks there
+        a, b = max(0, mid - 160) + (wet[0][-1] + 1 if len(wet[0]) else 0), mid + 9 + (wet[1][0] if len(wet[1]) else 152)
+        k = i / far
+        k = k * k * (3 - 2 * k)
+        l, r = round(x0 * (1 - k) + a * k), round(x1 * (1 - k) + b * k)
+        flow = L.flow[y, mid]
+        L.water[y, min(a, l):max(b, r)] = False
+        L.water[y, l:r] = True
+        L.flow[y, l:r] = np.where(L.flow[y, l:r] == 0, flow, L.flow[y, l:r])
+
+
 def bridge(L, x, y, long, wide):
     """A bridge from west to east, its middle at x, y, as wide as the way that runs over it. Its deck is paved as the streets are; whoever crosses walks before its far wall and behind its near one."""
     far, near = P.bridge(long)
     x0, x1, top, foot = x - long // 2, x - long // 2 + long, y - wide // 2, y - wide // 2 + wide
+    banks(L, x0 + 21, x1 - 21, foot + 6, 1, 58 + P.SIDE)
+    banks(L, x0 + 21, x1 - 21, top - 8, -1, 58 + 24)
     L.put(far, x, top, None, form='flat', what='pier')
     L.put(near, x, foot + P.SIDE, None, form=8, what='pier')
     L.water[top - 8:foot + 6, x0 + 4:x1 - 4] = False
@@ -137,14 +157,18 @@ class Room:
 
 
 def hang(L, inside, kind, x, y, w, h, ways=False):
-    """A line between two poles, as near to (x, y) as there is room for all of it: it hides no door, and nothing stands before it. `ways`: it may cross a street."""
+    """A line between two poles, as near to (x, y) as there is room for all of it: it hides no door, and nothing stands before it. `ways`: it crosses a street, and then its poles stand on the grass
+    beside it ("Stripped flag pole are placed onto road which looks annoying")."""
     no = ~inside | L.water | L.solid | L.face | (np.zeros_like(L.road) if ways else L.road | L.cobble)
     boxes = [(p['pos'][0], p['pos'][1], p['pos'][0] + p['im'].width, p['pos'][1] + p['im'].height) for p in L.props] + L.hung
-    best = None
+    best, way = None, L.road | L.cobble
+
+    def spans(cx, cy):
+        return not any(way[cy - 9:cy + 7, int(cx + s * (w / 2 - 4.5)) - 8:int(cx + s * (w / 2 - 4.5)) + 9].any() for s in (-1, 1)) and way[cy - 4:cy + 1, cx - 24:cx + 25].all()
     for dy in range(-240, 241, 6):
         for dx in range(-260, 261, 6):
             far = math.hypot(dx, dy)
-            if best and far >= best[0]:
+            if best and far >= best[0] or ways and not spans(x + dx, y + dy):
                 continue
             a, b, c, e = x + dx - w // 2 - 4, y + dy - h - 4, x + dx + w // 2 + 4, y + dy + 6
             if not no[b:e, a:c].any() and not any(p < c and r > a and q < e and t > b for p, q, r, t in boxes) and not any(abs(door - x - dx) < w // 2 + 12 and base - 6 < y + dy < base + 74 for door, base in L.homes):
@@ -155,7 +179,7 @@ def hang(L, inside, kind, x, y, w, h, ways=False):
     far, x, y = best
     if far > 40:
         print(f'    {kind} moved {far:.0f} px, to {x}, {y}')
-    L.move(kind, x, y, dry=kind.startswith('washing'))
+    L.move(kind, x, y)
     L.hung.append((x - w // 2 - 4, y - h - 4, x + w // 2 + 4, y + 6))
     L.footing(kind, x, y, w, 4)                                                       # (one walks through under it)
 
@@ -211,22 +235,24 @@ def bed(L, x, y, rx, ry, kinds, seed=0, tall=None):
 
 
 def pier(L, x, y0, y1, wide=54):
-    """Planks out over the water."""
-    im = Image.new('RGBA', (wide, y1 - y0))
-    c = [rgb(q) for q in ('#3c2430', '#6a4028', '#94602f', '#bc843e', '#dfae5c')]
-    for y in range(im.height):
-        for i in range(wide):
-            q = y % 9
-            k = 4 if q == 0 else 0 if q == 8 else 3 if (i * 7 + y // 9 * 5) % 19 else 2
-            im.putpixel((i, y), (*c[0 if i in (0, wide - 1) else k], 255))
-    L.stamp(im, x - wide // 2, y0)
-    L.free_way[y0:y1, x - wide // 2 + 3:x + wide // 2 - 3] = True
-    L.solid[y0:y1, x - wide // 2:x + wide // 2] = True
-    L.water[y0:y1, x - wide // 2:x + wide // 2] = False
-    post = trim(P.HOME(208, 16, 216, 32))
-    for y in range(y0 + 20, y1 + 8, 44):
+    """Planks out over the water. They begin on the land and end on it, or out in the water, where one sees what bears them. It is a thing that lies over the water, not a piece of painted ground: that had been a bank of
+    its own for the water, with a light shore along it and turf mirrored at its foot, and its posts had hung at its sides ("The wooden bay is bugged, fix it")."""
+    x0, x1 = x - wide // 2, x + wide // 2
+    dry = lambda y: not L.water[max(0, min(L.h - 1, y)), x0 - 3:x1 + 3].any()
+    up = next((d for d in range(0, 70) if dry(y0 - d)), 0)
+    down = next((d for d in range(0, 70) if dry(y1 + d)), None)
+    y0, y1 = y0 - up - 4, y1 + (down + 5 if down is not None else 0)
+    wet = L.water.copy()
+    im = goods.jetty(y1 - y0, wide, down is None, x)
+    q = L.put(im, x, y0 + im.height, None, form='flat', what='pier', sun=False)
+    q['base'], q['wet'] = y0 + 2, True                                                 # (whoever walks on it is nearer than it)
+    L.free_way[y0:y1, x0 + 3:x1 - 3] = True
+    L.solid[y0:y1, x0:x1] = True
+    for y in range(y0 + 26, y1 + 8, 46):
         for s in (-1, 1):
-            L.put(post, x + s * wide / 2, min(y1 + 6, y), None)
+            px, py = x + s * (wide // 2 + 3), min(y1 + 9, y)
+            if wet[min(L.h - 1, py), px - 3:px + 4].all():
+                L.put(goods.pile(), px, py + 3, None, what='post')['wet'] = True
 
 
 def beside(L, x, y, wide, deep):

@@ -114,6 +114,8 @@ hidden top row so it stays in the body as the body lifts. The run is a gallop: e
 pushes, collected, hind pushes, reach.
 
 ## Reworking a hand-drawn base (gloom-wolf v3, 2026-12-21)
+(Gone since 2027-01-02: both wolves, the boar, the hare, the stag, the fox and the treant are drawn from scratch now, in `src/handdrawn/beasts/`, and `gloom_wolf.py` with its project is deleted. What
+follows is kept for what it taught.)
 After two from-scratch drafts fell short, the user chose to rework a professional base instead: the CraftPix
 fox. `src/handdrawn/gloom_wolf.py` maps the fox's colours onto the wolf's palette by role (coat by brightness
 onto the violet ramp, white fur onto smoke, socks, outline to plum, the white fur's outline to slate; each

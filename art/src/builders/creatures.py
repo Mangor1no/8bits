@@ -558,7 +558,6 @@ def moth(anim, t):
 
 
 IRON = ramp('#0A0C10', '#161A22', '#242A36', '#343C4C', '#4A5468', '#6A7690')
-COLD = ramp('#5AC8E8')
 COLDFLAME = ramp('#B8F4FF')
 WEED = ramp('#0C1410', '#162418', '#223822', '#30502E', '#46703E')
 
@@ -730,58 +729,15 @@ def _scorpion(anim, t, SAND, SAND_DARK, eyer, glints, legk, segs):
 scorpion = scorpion_model()
 
 
-# ---- the rot-treant: a small tree of black rot on two root-legs, branch arms with leaves
 BARK = ramp('#0A0806', '#18120C', '#261C12', '#36281A', '#4A3824', '#624A30')
 LEAF = ramp('#0C1008', '#18200E', '#263216', '#36461E', '#4A5E28', '#627A34')
-ROTMOSS = ramp('#1A1A08', '#34320E', '#504C16', '#6E6820')
-
-
-def treant(anim, t):
-    walk = 1.0 if anim == 'run' else 0.0
-    sway = S(t) * (2 if anim == 'run' else 1)
-    arms_up, slam = 0.0, 0.0
-    if anim == 'attack':
-        if t < 0.45:
-            arms_up = ease(t / 0.45)
-        elif t < 0.6:
-            arms_up, slam = 1 - ease((t - 0.45) / 0.15) * 1.5, ease((t - 0.45) / 0.15)
-        else:
-            arms_up, slam = -0.5 * (1 - ease((t - 0.6) / 0.4)), 1 - ease((t - 0.6) / 0.4)
-    bob = abs(S(t)) * 1.0 * walk
-    z0 = 7 + bob
-    m = [ell((0, 0, z0 + 6), (5.0, 4.4, 7.0), BARK, 'trunk', roll=sway),
-         ell((0, 0.4, z0 + 1), (5.6, 5.0, 3.0), BARK, 'trunk'),
-         ell((0, -0.4, z0 + 14), (7.4, 6.4, 5.0), LEAF, 'crown'),
-         ell((-3.6, 0.8, z0 + 12.4), (4.0, 3.6, 3.4), LEAF, 'crown'),
-         ell((3.8, -0.6, z0 + 12.8), (4.0, 3.6, 3.4), LEAF, 'crown'),
-         ell((1.4, 3.6, z0 + 3.8), (1.6, 0.8, 1.2), ROTMOSS, 'moss', bias=-0.3)]
-    for sx in (1, -1):
-        m.append(ell((sx * 1.6, 3.9, z0 + 8.4), (0.7, 0.5, 0.9), EMBER, 'eye', glow=True, bias=1.0))
-        ph = t + (0.5 if sx < 0 else 0)
-        lift = max(0.0, S(ph)) * 2.6 * walk
-        sw = C(ph) * 2.6 * walk
-        hip = (sx * 2.6, 0, z0)
-        ft = (sx * 3.6, sw, 0.8 + lift)
-        m += limb(hip, ft, 2.0, 1.6, BARK, 'root', step=0.5)
-        for k in (-1, 0, 1):                         # root toes
-            m += limb(ft, (ft[0] + sx * 1.2 + k * 1.0, ft[1] + 2.0 + abs(k) * -0.6, 0.6), 1.0, 0.5, BARK, 'root', step=0.5)
-        sh = (sx * 4.4, 0.6, z0 + 9)
-        el = (sx * 8.0, 2.0 + slam * 2, z0 + 6 + arms_up * 8 - slam * 3)
-        hand = (sx * 7.0, 5.0 + slam * 3, z0 + 2 + arms_up * 12 - slam * 6)
-        m += limb(sh, el, 1.5, 1.1, BARK, 'arm', step=0.5) + limb(el, hand, 1.1, 0.8, BARK, 'arm', step=0.5)
-        for k in range(3):
-            m += limb(hand, (hand[0] + sx * (k - 1) * 1.2, hand[1] + 1.8, hand[2] - 1.0 + k * 0.6), 0.6, 0.35, BARK, 'arm', step=0.4)
-        m.append(ell((el[0], el[1], el[2] + 1.0), (2.0, 1.8, 1.6), LEAF, 'leaf'))
-    return fall(m, t, 1) if anim == 'death' else m
 
 
 MODELS['bramble-snake'] = snake
 MODELS['fog-crab'] = crab
 MODELS['sand-scorpion'] = scorpion
-MODELS['rot-treant'] = treant
 SCALE.update({'shadow-crow': 1.45, 'ice-bat': 1.45, 'ink-moth': 1.6, 'drowned-lantern': 2.2, 'murk-slime': 1.5,
-              'cinder-slime': 1.5, 'ink-slime': 1.5, 'bramble-snake': 1.5, 'fog-crab': 1.5, 'sand-scorpion': 1.55,
-              'rot-treant': 1.45, 'dusk-hare': 1.3})
+              'cinder-slime': 1.5, 'ink-slime': 1.5, 'bramble-snake': 1.5, 'fog-crab': 1.5, 'sand-scorpion': 1.55})
 
 
 def build_all():

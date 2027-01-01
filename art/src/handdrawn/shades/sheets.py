@@ -1,4 +1,4 @@
-"""The sheets of the shadow folk, and of the small creatures round the town (handdrawn/meadow), for the page and the game. From art/src: python3 -m handdrawn.shades.sheets [kind ...] (or build.py shades)
+"""The sheets of the shadow folk, of the beasts that the Night has taken (handdrawn/beasts) and of the small creatures round the town (handdrawn/meadow), for the page and the game. From art/src: python3 -m handdrawn.shades.sheets [kind ...] (or build.py shades)
 
 One sheet a kind, sprites/enemies/<kind>.png: a block of eight rows for each action, one row a direction (DIRS). A second one, <kind>-2.png, where the first would be longer than phones take. Its entry in shadows.json
 says which rows, how many drawings and how long each is up, where its eyes are (they glow), and how it fights (FIGHT in the kind's own file: the page and the game read the same numbers). Not all of a kind need look alike:
@@ -20,7 +20,8 @@ KINDS = {'long-night-shade': 'soldier', 'hollow-knight': 'knight', 'ink-shade': 
          'shadow-scarecrow': 'scarecrow', 'snuffer': 'snuffer', 'net-wraith': 'fisher', 'snow-shade': 'snowman',
          'slag-imp': 'slag', 'mine-shade': 'miner', 'powder-imp': 'powder', 'dune-shade': 'dune',
          'silent-ghost': 'ghost', 'night-drummer': 'drummer', 'page-wraith': 'reader', 'thorn-archer': 'archer',
-         'dew-slime': 'meadow.slime', 'goose': 'meadow.goose', 'hedgehog': 'meadow.hedgehog', 'bumblebee': 'meadow.bee', 'radishling': 'meadow.radish', 'frog': 'meadow.frog', 'toadling': 'meadow.mushling'}
+         'dew-slime': 'meadow.slime', 'goose': 'meadow.goose', 'hedgehog': 'meadow.hedgehog', 'bumblebee': 'meadow.bee', 'radishling': 'meadow.radish', 'frog': 'meadow.frog', 'toadling': 'meadow.mushling',
+         'thorn-boar': 'beasts.boar', 'dusk-hare': 'beasts.hare', 'rot-stag': 'beasts.stag', 'dusk-fox': 'beasts.fox', 'gloom-wolf': 'beasts.gloomwolf', 'frost-wolf': 'beasts.frostwolf', 'rot-treant': 'beasts.treant'}
 DIRS = ['side', 'down-side', 'down', 'down-side-left', 'side-left', 'up-side-left', 'up', 'up-side']             # right, then clockwise, as everywhere
 SIDE = 4096
 
@@ -42,8 +43,8 @@ def one(job):
             im, face = Image.new('L', (drawing.W, drawing.H)), Image.new('L', (drawing.W, drawing.H))
             for part, ink, mk in layers:
                 im.paste(ink, (0, 0), mk)
-                face.paste(ink if part == 'head' else 0, (0, 0), mk)
-            out.append((act, i, im.tobytes(), [] if '.' in KINDS[name] else eyes(face)))        # (only the eyes of shadows glow)
+                face.paste(ink if part == getattr(kind, 'FACE', 'head') else 0, (0, 0), mk)
+            out.append((act, i, im.tobytes(), [] if KINDS[name].startswith('meadow.') else eyes(face)))        # (only the eyes of shadows glow)
             if act in getattr(kind, 'HOLDS', {}):
                 at.setdefault(act, []).append(hand(view, pose, kind.BUILD, kind.HOLDS[act]))
     return out, at
@@ -65,7 +66,8 @@ def eyes(im):
                     todo.append(n)
         if len(patch) < 9:
             out.append((min(p[0] for p in patch), min(p[1] for p in patch)))
-    return sorted(out) if len(out) < 3 else []
+    out = sorted(out, key=lambda q: q[1])
+    return sorted(out[:2]) if len(out) == 3 and out[2][1] > out[1][1] + 1 else sorted(out) if len(out) < 3 else []          # (what is lit below them is its mouth)
 
 
 def hand(view, pose, build, side):

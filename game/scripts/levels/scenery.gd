@@ -70,6 +70,35 @@ class Tuft extends Node2D:
 				Rect2(src.position.x, src.position.y + sr, src.size.x, 1), shade)
 
 
+class Plant extends Node2D:
+	## A flower or a fern of a huge map. It stands still, drawn in one piece, until somebody walks in it: then it bends away from him row by row, by whole pixels, swings back past
+	## where it stood and settles, as the tall grass does (Meadow.bends).
+	const MOST := 6.0                                  # px: so far its tip goes to a side
+	var tex: Texture2D
+	var src := Rect2()
+	var top := 0.0                                     # where its picture begins, from its foot
+	var lean := 0
+	var low := 0                                       # 2: he stands in it, 1: it is half up again
+
+	func feels(l: float, down: int) -> void:
+		var n := roundi(clampf(l, -MOST, MOST))
+		if n != lean or down != low:
+			lean = n
+			low = down
+			queue_redraw()
+
+	func _draw() -> void:
+		var h := int(src.size.y)
+		var w := src.size.x
+		if lean == 0 and low == 0:
+			draw_texture_rect_region(tex, Rect2(0, top, w, h), src)
+			return
+		var high: int = h - [0, h / 9, h / 5][low]     # trodden down it is lower
+		for r in high:
+			var t := 1.0 - float(r) / (high - 1)       # 1 at its tip, 0 at its foot, which never moves
+			draw_texture_rect_region(tex, Rect2(roundi(lean * pow(t, 1.5)), top + h - high + r, w, 1), Rect2(src.position.x, src.position.y + roundi(r * (h - 1.0) / (high - 1)), w, 1))
+
+
 class AnimProp extends Sprite2D:
 	## A prop that plays a strip of frames (the campfires), from its own sheet.
 	var frames := 1
@@ -462,6 +491,9 @@ class Lantern extends Node2D:
 		info = i
 		var size: Array = info["size"]
 		position = at
+		var shade := Actor.make_shadow(Vector2i(13, 5))
+		shade.position = Vector2(0, -1)
+		add_child(shade)
 		var post := Sprite2D.new()
 		post.texture = Game.tex(info["sheet"])
 		post.centered = false
@@ -496,7 +528,9 @@ class Chest extends Sprite2D:
 	signal looted
 	## A chest that bumps once each time Lio reaches it (18 ticks): 3 ticks low, 6 up 3 px with the lid open,
 	## 4 up 1 px with the lid half open, 3 landing, 2 at rest; dust on tick 10. Its box reaches 10 px left and
-	## 2 px down toward him.
+	## 2 px down toward him. One with something in it goes all the way open, and then it stays open, and empty ("Opened chest should be kept open"), until it is filled again (`fill`).
+	const OPEN := 4                                    # its drawings: the lid all the way up, and the same with nothing in it
+	const EMPTY := 5
 	var box := Rect2()
 	var inside := false
 	var bump_at := -10000
@@ -504,6 +538,8 @@ class Chest extends Sprite2D:
 	var dusted := false
 	var loot := false
 	var looted_once := false
+	var emptied := false
+	var refills := false                               # somebody has put something in again: one sees that when one comes back
 	var shade: Sprite2D
 
 	func setup(at: Vector2, info: Dictionary) -> void:
@@ -517,8 +553,22 @@ class Chest extends Sprite2D:
 		shade = Actor.make_shadow(Vector2i(22, 6))
 		add_child(shade)
 
+	func fill() -> void:
+		refills = true
+
 	func _process(_dt: float) -> void:
 		var hero := get_tree().get_first_node_in_group("hero") as Node2D
+		if refills and (hero == null or hero.global_position.distance_to(rest) > 420.0):          # (never before his eyes)
+			refills = false
+			emptied = false
+			looted_once = false
+			loot = true
+			bump_at = -10000                               # (shut again: nobody has been there since)
+		if emptied:
+			frame = EMPTY
+			position = rest
+			shade.position = Vector2(0, -2)
+			return
 		if hero:
 			var f := hero.global_position
 			var now := f.x - 9 < box.end.x and box.position.x < f.x + 9 and f.y - 26 < box.end.y and box.position.y < f.y
@@ -542,9 +592,14 @@ class Chest extends Sprite2D:
 		if k >= 10 and k < 18 and not dusted:
 			dusted = true
 			FX.impact(get_parent(), "step-dust", position)
+		if loot and not looted_once and k >= 9 and bump_at > 0:
+			lid = clampi(2 + (k - 9) / 4, 2, OPEN)       # and on it goes, up to the hinge
 		if k >= 18 and loot and not looted_once and Game.now() - bump_at < 2000:
 			looted_once = true                       # the first time: what's inside comes out (hud-ui reveal)
 			looted.emit()
+		if looted_once:
+			lid = OPEN
+			emptied = k >= 30
 		frame = lid
 		position = rest - Vector2(0, lift)
 		shade.position = Vector2(0, lift - 2)            # it stays on the ground

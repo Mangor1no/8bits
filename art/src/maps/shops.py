@@ -451,20 +451,6 @@ def posy(ramp, pot='#b0603a', n=5, rim='#d08858'):
     return p.ink(LEAFY[0])
 
 
-def herbs(n=2):
-    """Bunches of herbs that hang under the eaves to dry."""
-    p = Pad(n * 9 + 2, 20)
-    for i in range(n):
-        x, ramp = 5 + i * 9, (LEAFY, ['#5c5a2a', '#86843a', '#aaa64e', '#cfc870', '#ece8a0'])[i % 2]
-        p.line(x, 0, x, 5, WOOD[3])
-        for y in range(5, 17):
-            half = 0.6 + (y - 5) * 0.28 if y < 15 else 1.6
-            for u in range(-round(half), round(half) + 1):
-                p.dot(x + u, y, ramp[max(1, min(4, 2 + (hash_(u, y, i) > 0.6) - (hash_(u, y, i) < 0.3) + (u < 0)))])
-        p.box(x - 1, 5, x + 2, 7, '#c8503c')
-    return p.ink()
-
-
 def vitrine(w, h, wares, wood=CRATE, shelf=None, arch=0):
     """A shop window: a wide pane, its frame in the shop's colour, and what there is to buy before the light of the room. `wares`: (picture, x of its middle, 0 on the sill or 1 on the `shelf`, so high over the sill).
     (The pane has the colours of every window, so at night it is lit, and the wares stand before the light.)"""

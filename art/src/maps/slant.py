@@ -31,6 +31,7 @@ class Pad:
     def __init__(self, w, h):
         self.im = Image.new('RGBA', (w, h))
         self.w, self.h = w, h
+        self.flat = None                                                                 # what of it lies flat and looks at the sky: snow lies there
 
     def dot(self, x, y, c):
         x, y = math.floor(x + 0.5), math.floor(y + 0.5)
@@ -105,7 +106,25 @@ class Pad:
             a[m, :3] = (a[m, :3] * np.array([k, k * 0.97, min(1, k + 0.08)])).astype(np.uint8)
             self.im = Image.fromarray(a, 'RGBA').copy()
         self.im.alpha_composite(im.convert('RGBA'), (max(0, x), max(0, y)), (max(0, -x), max(0, -y)))
+        flat = getattr(im, 'flat', None)
+        if flat is not None or self.flat is not None:
+            m = np.zeros((self.h, self.w), bool) if self.flat is None else self.flat.copy()
+            x0, y0, x1, y1 = max(0, x), max(0, y), min(self.w, x + im.width), min(self.h, y + im.height)
+            if x0 < x1 and y0 < y1:
+                q = np.array(im.convert('RGBA'))[y0 - y:y1 - y, x0 - x:x1 - x, 3] > 0
+                m[y0:y1, x0:x1] = np.where(q, flat[y0 - y:y1 - y, x0 - x:x1 - x] if flat is not None else False, m[y0:y1, x0:x1])
+            self.flat = m
         return self
+
+    def lies(self, of):
+        """Those pixels of it lie flat. of(X, Y): which."""
+        Y, X = np.mgrid[0:self.h, 0:self.w]
+        self.flat = of(X, Y) if self.flat is None else self.flat | of(X, Y)
+
+    def cut(self):
+        """The picture, without the empty room round it."""
+        self.im.flat = self.flat
+        return trim(self.im)
 
     def dim(self, x0, y0, x1, y1, k):
         """A part of it lies in the shade (or, over 1, in the light)."""
@@ -114,7 +133,7 @@ class Pad:
         self.im = Image.fromarray(a.astype(np.uint8), 'RGBA').copy()
 
     def ink(self, c=LINE):
-        return ink(self.im, c)
+        return ink(self.im, c, self.flat)
 
     def seal(self, c=LINE):
         """The same line round all that is on the pad so far; nothing moves."""
@@ -126,7 +145,7 @@ class Pad:
         return self
 
 
-def ink(im, c=LINE):
+def ink(im, c=LINE, flat=None):
     """A dark line all round it."""
     a = np.pad(np.array(im.convert('RGBA')), ((1, 1), (1, 1), (0, 0)))
     s = a[..., 3] > 0
@@ -134,7 +153,11 @@ def ink(im, c=LINE):
     for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
         near |= np.roll(s, (dy, dx), (0, 1))
     a[near & ~s] = (*rgb(c), 255)
-    return trim(Image.fromarray(a, 'RGBA').copy())
+    out = Image.fromarray(a, 'RGBA').copy()
+    if flat is not None:                                                                 # (the line round a lid belongs to it)
+        q = np.pad(flat, 1)
+        out.flat = (q | near & ~s & (np.roll(q, 1, 0) | np.roll(q, -1, 0) | np.roll(q, 1, 1) | np.roll(q, -1, 1))) & (a[..., 3] > 0)
+    return trim(out)
 
 
 # ---- what is made of these
@@ -161,6 +184,7 @@ def crate(wide=18, high=14, deep=9, seed=0, ramp=CRATE, full=None):
         p.box(0, 0, wide, 1, ramp[5])
         p.box(0, 0, 1, deep, ramp[5])
         p.box(2, 2, wide - 2, 3, ramp[2])
+        p.lies(lambda X, Y: Y < deep)
     p.boards(2, deep + 2, wide - 2, deep + high - 2, ramp, 2, 4, seed + 5)
     for i in range(wide - 4):                                                            # a brace across its front
         y = deep + high - 3 - round(i * (high - 5) / (wide - 5))
@@ -209,6 +233,7 @@ def barrel(rx=8.5, high=18, seed=0, full=None, ramp=WOOD):
             for x in range(-int(rx), int(rx) + 1):
                 if (x / (rx - 1.8)) ** 2 + (y / (rx * SLANT - 1.3)) ** 2 < 1:
                     p.dot(cx + x, cy + 0.8 + y, ramp[2 if (x + 20 + seed) % 5 == 0 else 4 if y < 0 or x < -2 else 3])
+        p.lies(lambda X, Y: ((X - cx) / (rx + 0.4)) ** 2 + ((Y - cy) / (rx * SLANT + 0.4)) ** 2 <= 1)
     return p.ink()
 
 

@@ -9,8 +9,10 @@ from scipy import ndimage
 from maps import campkit as C
 from maps import flora as F
 from maps import goods
+from maps import stuff as T
 from maps import mosskit as K
 from maps import pieces as P
+from maps import tombs
 from maps.ground import LIQUID
 from maps.kit import named, trim, vendor
 
@@ -25,10 +27,10 @@ class Camp:
         self.L, (self.name, self.x, self.y, self.r) = L, g[:4]
         self.rx, self.ry = self.r, self.r * 0.68
         self.rng = np.random.default_rng(self.x + self.y * 7)
-        self.beds, self.hearth, self.dry = [], None, None
+        self.beds, self.tombs, self.hearth, self.dry = [], [], None, None
         self.dens = []                                                              # where its shadows come out: the spot before each mouth
         self.old = [p for p in L.props if abs(p['pos'][0] - self.x) < self.r * 1.4 + 120 and abs(p['base'] - self.y) < self.r + 160]
-        self.first, self.last = len(L.props), None                                  # its own things among all that stands on the map
+        self.first, self.own = len(L.props), None                                   # its own things begin there as long as it is being built; afterwards it has them in a list, for what is left out later shifts all numbers
         self.about, self.taken = None, []
 
     def p(self, a, q):
@@ -71,7 +73,7 @@ class Camp:
         x, y = self.p(a, q)
         for i in range(2 * n - 1):                                                  # the lower row, and one on every joint
             up = i >= n
-            self.L.put(goods.hay(i + int(a)), x + (i % n - (n - 1 - up) / 2) * 37, y + up, None, high=17 * up, sun=not up, form=14)
+            self.L.put(goods.hay(i + int(a)), x + (i % n - (n - 1 - up) / 2) * 37, y + up, None, high=17 * up, sun=not up, form=14)['pile'] = True
         self.L.footing('haystack', x, y, n * 37 - 2, 18)
 
     def cover(self, kinds):
@@ -127,6 +129,9 @@ class Camp:
         self._den(kind, *self.p(a, q), i)
 
     def _den(self, kind, x, y, i):
+        if kind == 'tomb':                                                          # the kind whose next of kin stands furthest from here
+            i = max(range(3), key=lambda k: (min((math.hypot(x - a, (y - b) * 1.4) for a, b, q in self.tombs if q == k), default=9e3), (k + i) % 3))
+            self.tombs.append((x, y, i))
         im, block, form = DEN[kind](i) if kind in DEN else (None, None, None)
         self.L.spread(x, y + 8, 38, 17, 'trod')
         if kind in LIQUID:                                                          # slimes well up from a puddle
@@ -136,7 +141,8 @@ class Camp:
                 self.L.stamp(K.spill(i), x - 42, y - 4)
             self.L.put(im, x, y, block, form=form, lit=C.pale if kind == 'tomb' else None)['nest'] = kind == 'roost'
         if kind == 'tomb':
-            self.L.lamp(x - 6, y - 8, 60, GLOOM, 6, 0.6)
+            dx, dy, up = tombs.KINDS[i % 3][3]
+            self.L.lamp(x + dx, y + dy, 60, GLOOM, up, 0.6)
         self.dens.append((int(x), int(y + (12 if block else 2))))
         self.L.shown.append((x, y + 2, 44, 34 if block else 12))                    # nothing may stand before it
 
@@ -171,7 +177,8 @@ class Camp:
     def perches(self, at):
         """Where a crow can sit: in a nest, on a branch, a sack, a bale. [(x, y, so far beside, so high over it, is it a nest?)]: x, y is a place on the ground before the thing."""
         got = []
-        for p in self.L.props[self.first:self.last]:
+        here = {id(p) for p in self.L.props}
+        for p in [p for p in self.own if id(p) in here]:
             a = np.array(p['im'])[..., 3] > 0
             h, w = a.shape
             if h < 16 or w < 14 or p.get('tree'):
@@ -242,13 +249,14 @@ class Camp:
 
 
 wood = lambda n: named('mushroom' if n[-1] == '3' else 'tree', P.muted(vendor('forest-objects', 'PNG', 'Assets_no_shadow', n + '.png')))         # (two of the three have a trunk and boughs)
-crates, barrel, barrow, coal, scare, GRAVES = goods.crates, goods.barrel, goods.barrow, goods.coal, P.SCARE, goods.GRAVES
+barrow, coal, scare, GRAVES = T.barrow, goods.coal, P.SCARE, goods.GRAVES
+crates, barrel = lambda i=0: T.boxes((0, 2, 3, 6, 8, 12, 4)[int(i) % 7]), lambda i=0: T.cask((0, 5, 2, 3, 0, 1)[int(i) % 6])          # (what was carried off from the farms: never twice the same beside each other)
 LOGS = [goods.log(i) for i in range(3)]
 
 
 DEN = {'burrow': lambda i: (K.burrow(i), (70, 18), 16), 'tent': lambda i: (goods.tent(1 + i % 4), (56, 15), 15), 'roost': lambda i: (C.roost(3 + i % 5 * 3), (20, 10), 'round'),
-       'tomb': lambda i: (goods.tomb(i), (50, 32), 'flat'), 'thorns': lambda i: (C.thorns(i % 4), (92, 16), 18), 'straw': lambda i: (goods.straw(i), (94, 20), 20)}     # (and ooze, that slimes well up from)
-WIDE = {'thorns': 92, 'straw': 94, 'ooze': 70, 'tent': 56, 'burrow': 72, 'tomb': 50}        # px
+       'tomb': lambda i: tombs.tomb(i)[:3], 'thorns': lambda i: (C.thorns(i % 4), (92, 16), 18), 'straw': lambda i: (goods.straw(i), (94, 20), 20)}     # (and ooze, that slimes well up from)
+WIDE = {'thorns': 92, 'straw': 94, 'ooze': 70, 'tent': 56, 'burrow': 72, 'tomb': 72}        # px
 # what other dens a camp has, and what stands about in it
 WILD = [lambda i: LOGS[i % 3], lambda i: F.stump(40 + i % 6), lambda i: F.stone(150 + i % 8, 26, 22)]
 WAR = [goods.rack, crates, barrel, lambda i: C.stake(i), goods.sacks]
@@ -537,7 +545,7 @@ def build(L, grounds, scenes, have, lairs):
         scenes[g[0]](c)
         c.more(have[g[0]][0])
         c.clutter(have[g[0]][1], 2 + g[3] // 90)
-        c.last = len(L.props)
+        c.own = L.props[c.first:]
         got.append(c)
     lairs(L)
     for m in L.liquids.values():                                                    # each puddle lies in bare earth

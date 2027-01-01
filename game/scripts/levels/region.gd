@@ -37,6 +37,7 @@ var cells := {}                                        # Vector2i -> [indices of
 var outlines := []                                     # [Rect2, PackedVector2Array]: all that stops one, and the holes in it
 var waiting := []                                      # [Piece, layer, z, material, name]: pictures of the ground still to be laid, one a tick
 var up := {}                                           # Vector2i -> [nodes]: the cells that are there
+var sways := {}                                        # the kinds of things that bend (Scenery.Plant)
 var grounds := []                                      # {"at", "r", "level", "kinds", "spots", "foes": [Foe or null], "back": [ms]}
 var known: Array[Foe] = []                             # one of each kind that lives here, never seen: so its pictures are there before it is met
 var tall := {}                                         # Sprite2D -> its box in the picture
@@ -58,6 +59,7 @@ var falls: Falls
 var lit: CanvasLayer
 var lamps := []                                        # [its pool: x, y, how far it reaches, how high the flame is; its colour, and how strong it is]
 var life: Life
+var tags: Tags                                         # names, levels and bars of health over their heads
 var meadow: Meadow
 var gates := []                                        # [Sprite2D, shape, when]
 var first := true
@@ -76,6 +78,8 @@ func _ready() -> void:
 	white = Game.tex(d["props_snow"])
 	drops = Game.tex("overworld/drops.png")
 	small = Game.tex(d["small"])
+	for k in d.get("sways", []):
+		sways[int(k)] = true
 	covering = ShaderMaterial.new()
 	covering.shader = SEE_THROUGH
 	for n in ["water", "shade", "snow", "wet"]:
@@ -114,6 +118,8 @@ func _ready() -> void:
 	life = Life.new()
 	life.setup(self)
 	add_child(life)
+	tags = Tags.new()
+	tags.setup(self)
 	meadow = Meadow.new()
 	meadow.setup(self)
 	add_child(meadow)
@@ -229,6 +235,8 @@ func _stream() -> void:
 		if not v.grow_individual(420, 330, 420, 470).intersects(Rect2(Vector2(k) * c, c)):
 			for n: Node in up[k]:
 				tall.erase(n)
+				if n is Scenery.Plant:
+					meadow.reaps(n)
 				n.queue_free()
 			up.erase(k)
 	meadow.stream(v, first)
@@ -249,8 +257,17 @@ func _raise(k: Vector2i) -> void:
 	up[k] = nodes
 
 
-func _thing(q: Array) -> Sprite2D:
+func _thing(q: Array) -> Node2D:
 	var r: Array = d["kinds"][q[0]]
+	if sways.has(int(q[0])):                           # one walks through it, and it gives way
+		var p := Scenery.Plant.new()
+		p.tex = white if snowed else sheet
+		p.src = Rect2(r[0], r[1], r[2], r[3])
+		p.position = Vector2(q[1], q[3])
+		p.top = float(q[2] - q[3])
+		world.add_child(p)
+		meadow.sows(p)
+		return p
 	var s := prop(white if snowed else sheet, Rect2(r[0], r[1], r[2], r[3]), Vector2(q[1], q[2]), q[3])
 	if r[3] >= 40:
 		tall[s] = Rect2(q[1], q[2], r[2], r[3])
@@ -313,6 +330,7 @@ func _places() -> void:
 		ch.setup(Vector2(c["pos"][0], c["pos"][1]), react["chest"])
 		var key := "%s %s" % [area_id, ch.rest]
 		ch.loot = Game.opened.get(key, -1) != day()
+		ch.emptied = not ch.loot                       # he has been here today
 		ch.looted.connect(func():
 			Game.opened[key] = day()
 			_chest(ch.rest))
@@ -425,9 +443,9 @@ func _day(at_once := false, dt := 0.0) -> void:
 	var w := sky_at(went) if asked == "" else asked
 	if t != time or w != weather:
 		if t == "day" and time != "" and t != time:
-			get_tree().call_group("chest", "set", "looted_once", false)
 			for ch in get_tree().get_nodes_in_group("chest"):
-				ch.loot = Game.opened.get(ch.get_meta("key"), -1) != day()
+				if Game.opened.get(ch.get_meta("key"), -1) != day():
+					ch.fill()
 		time = t
 		weather = w
 		falls.kind = w
@@ -625,7 +643,7 @@ func _wake(g: Dictionary, i: int, spot: Vector2, at: Vector2, again: bool) -> Fo
 		z.life = life
 		z.of("says-zzz")
 		z.position = Vector2(6 + f.duty.get("off", 0), 0)
-		z.up = f.duty["up"] + 14.0 if f.duty.has("up") else f.info["anchor"][1] - 8.0
+		z.up = (f.duty["up"] if f.duty.has("up") else 0.0) + f.info["tall"] + Tags.ROOM + 1.0
 		z.z_index = 1
 		z.late = randi() % 4200
 		f.add_child(z)
@@ -803,6 +821,7 @@ class Piece extends Node2D:
 		layers[n] = s
 		if layer == "lit":
 			s.position = position
+			s.material = of.covering                # (through the hole in a wall one sees him, and not its lit windows on his face)
 			of.lit.add_child(s)
 		else:
 			add_child(s)

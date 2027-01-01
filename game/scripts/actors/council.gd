@@ -1563,7 +1563,7 @@ class Wolf extends Sprite2D:
 	## One of them.
 	var of: Pack
 	var back := 0.0
-	var row := 0
+	var run: Array = []
 	var shade := Actor.make_shadow(Vector2i(27, 7))
 
 	func _ready() -> void:
@@ -1573,7 +1573,7 @@ class Wolf extends Sprite2D:
 		vframes = texture.get_height() / int(foe["cell"])
 		centered = false
 		offset = -Vector2(foe["anchor"][0], foe["anchor"][1])
-		row = int(foe["anims"]["run"][0]) + (0 if of.way > 0 else 4)
+		run = foe["anims"]["run"]
 		add_child(shade)
 		shade.show_behind_parent = true
 		_process(0.0)
@@ -1585,7 +1585,7 @@ class Wolf extends Sprite2D:
 		var ms := Game.now() - of.born
 		visible = ms >= 0
 		position.x = roundf(of.x - back * of.way)
-		frame = row * hframes + ((ms + int(back) * 5) / 80 % 6 if of.runs_now() else 0)
+		frame = (int(run[0]) + (0 if of.way > 0 else 4)) * hframes + ((ms + int(back) * 5) / int(run[2]) % int(run[1]) if of.runs_now() else 0)
 
 
 # ---- We Need No One

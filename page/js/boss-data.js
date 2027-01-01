@@ -22,7 +22,7 @@ const BOSS_FIGHT = {
         tell: 'it breaks off and runs a half circle round you; a broad red strip turns to follow you, then locks (0.4 s) from behind you', hits: 'it lunges down all of it: 55 (a column in the way: it pounces over it)', beat: 'turn with it and Step sideways as the strip locks' },
       { id: 'howl', name: 'Howl', shape: 'ring', r: 60, tele: 1000, dmg: 30, look: 'shadow', anim: 'howl', near: 62, every: 9000, calls: [null, 'pack'],
         tell: 'it throws its head back; a red ring round it (1.0 s)', hits: 'the howl blasts out: 30', beat: 'walk out of the ring' },
-      { id: 'pack', name: 'Call the Pack', shape: 'summon', kinds: ['gloom-wolf'], n: 2, max: 2, auto: false, phase: 2, every: 16000, say: 'two gloom-wolves come out of the trees',
+      { id: 'pack', name: 'Call the Pack', shape: 'summon', kinds: ['gloom-wolf'], n: 2, max: 2, auto: false, phase: 2, every: 16000, say: 'two gloom wolves come out of the trees',
         tell: 'from half HP, with a Howl', hits: 'two gloom-wolves join the hunt', beat: 'kill them while the Alpha is circling' },
     ],
     cleansed: { sheet: 'npc/wickhaven/biscuit.png', who: "Biscuit, the Hendersons' old sheepdog" } },

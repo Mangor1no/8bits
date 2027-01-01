@@ -30,7 +30,7 @@ function tabFrame(t, run, step) {
 const SAVE_KEY = 'kotl-preview';
 const SAVED_IDS = ['face', 'hair', 'rank', 'zoom', 'speed', 'ground', 'weapon', 'aura', 'power', 'shots', 'dummyOn',
                    'artWeapon', 'artFoe', 'artSurge', 'foeLio', 'foeClass', 'cbClass', 'cbWeapon', 'cbFeel', 'cbFoe', 'cbSwings', 'cbFast',
-                   'mapTime', 'mapSky', 'mapPeople', 'mapFoes', 'mapNames', 'mapDark', 'mapWeather', 'mapBlocks'];
+                   'mapTime', 'mapSky', 'mapPeople', 'mapFoes', 'mapTags', 'mapDark', 'mapWeather', 'mapBlocks'];
 const TABS = ['chars', 'hero', 'arts', 'combat', 'foes', 'maps', 'gallery'];
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { saved = {}; }
@@ -95,7 +95,7 @@ async function main() {
     const cards = Object.entries(SHADOW_FIGHT).filter(([k, F]) => F.card && SHADOWS[k]).map(([k, F]) => {
       if (F.folk) return { id: k, group: [...Array.from({ length: F.card.group ?? 3 }, () => [k]), ...(F.card.beside ?? []).map(o => [o])], where: F.card.where, look: F.card.look, moves: F.moves.map(m => [m.name, ...m.says]) };
       const [n, tell, dmg, beat] = base(F), A = F.ability;
-      return { id: k, group: k === 'dusk-hare' || F.fly ? [[k], [k], [k], [k]] : [[k], [k]], where: F.card.where, look: F.card.look,
+      return { id: k, group: F.fly ? [[k], [k], [k], [k]] : [[k], [k]], where: F.card.where, look: F.card.look,
         moves: [[n, tell, String(dmg), beat], [A.name, A.tell, A.hits, A.beat]] };
     });
     FOES.splice(FOES.findIndex(f => f.boss), 0, ...cards);

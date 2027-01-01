@@ -1,0 +1,1 @@
+"""The beasts that the Night has: wolves, a fox, a boar, a hare, a stag, and a tree that walks (the user, 2027-01-01: "Also need to update the visual of thorn boar, dusk hare, rot stag, dusk fox, fox wolf, rot treant")."""

@@ -4043,6 +4043,42 @@
    "place": "ground",
    "desc": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce."
   },
+  "mob-antlers": {
+   "name": "Antlers",
+   "frame": [
+    127,
+    90
+   ],
+   "anchor": [
+    63,
+    56
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.5,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 13,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-antlers-back.png",
+    "front": "vfx/mob-antlers-front.png",
+    "light": "vfx/mob-antlers-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Five thin crescents, one inside the other, go across before it, and torn grass flies."
+  },
   "mob-arrowfall": {
    "name": "Arrow, falling",
    "frame": [
@@ -4142,6 +4178,35 @@
    "cues": {},
    "place": "ground",
    "desc": "A short bow of light right before the shield; sparks of its gold."
+  },
+  "mob-bite": {
+   "name": "Bite",
+   "frame": [
+    65,
+    56
+   ],
+   "anchor": [
+    30,
+    38
+   ],
+   "frames": 12,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.46,
+   "dirs": null,
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-bite-back.png",
+    "front": "vfx/mob-bite-front.png",
+    "light": "vfx/mob-bite-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0.05
+   },
+   "place": "ground",
+   "desc": "Two rows of teeth snap shut, red and then white, and smoke rolls off."
   },
   "mob-boom": {
    "name": "Keg",
@@ -4261,6 +4326,42 @@
    "cues": {},
    "place": "ground",
    "desc": "A hole opens with a red glow far down in it; rock breaks up round it, stones and dust fly; it closes."
+  },
+  "mob-charge": {
+   "name": "Charge",
+   "frame": [
+    254,
+    250
+   ],
+   "anchor": [
+    124,
+    134
+   ],
+   "frames": 25,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.98,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 16,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/mob-charge-back.png",
+    "front": "vfx/mob-charge-front.png",
+    "light": null
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Dust rolls up high behind it, with clods and torn grass in it."
   },
   "mob-chill": {
    "name": "Chill",
@@ -4766,6 +4867,71 @@
    "place": "ground",
    "desc": "The floor splits in a star, ice stands up out of it in a ring, snow jumps and rolls out."
   },
+  "mob-foxfire": {
+   "name": "Fire off its tails",
+   "frame": [
+    236,
+    226
+   ],
+   "anchor": [
+    118,
+    118
+   ],
+   "frames": 14,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.56,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 14,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-foxfire-back.png",
+    "front": "vfx/mob-foxfire-front.png",
+    "light": null
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Two licks of fire stretch out behind the fox, burn down to nothing, and sparks jump out."
+  },
+  "mob-frostbite": {
+   "name": "Frostbite",
+   "frame": [
+    60,
+    62
+   ],
+   "anchor": [
+    32,
+    41
+   ],
+   "frames": 12,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.46,
+   "dirs": null,
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-frostbite-back.png",
+    "front": "vfx/mob-frostbite-front.png",
+    "light": "vfx/mob-frostbite-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0.05
+   },
+   "place": "ground",
+   "desc": "Two rows of icicles snap shut, and powder jumps out between them."
+  },
   "mob-gaff": {
    "name": "Gaff",
    "frame": [
@@ -4802,6 +4968,42 @@
    "place": "ground",
    "desc": "A thrust: a white line, and water that is thrown up to both sides of it."
   },
+  "mob-gore": {
+   "name": "Gore",
+   "frame": [
+    113,
+    88
+   ],
+   "anchor": [
+    56,
+    59
+   ],
+   "frames": 12,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.46,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-gore-back.png",
+    "front": "vfx/mob-gore-front.png",
+    "light": "vfx/mob-gore-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Two hooks of light come up out of the ground before it, one inside the other, and earth and grass with them."
+  },
   "mob-hit": {
    "name": "Dusk hit",
    "frame": [
@@ -4828,6 +5030,33 @@
    "cues": {},
    "place": "ground",
    "desc": "A small crooked star, sparks."
+  },
+  "mob-howl": {
+   "name": "Frost howl",
+   "frame": [
+    213,
+    141
+   ],
+   "anchor": [
+    107,
+    74
+   ],
+   "frames": 22,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.86,
+   "dirs": null,
+   "cols": 19,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/mob-howl-back.png",
+    "front": "vfx/mob-howl-front.png",
+    "light": "vfx/mob-howl-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A wall of powder rolls out over the ground, white at its edge; ice springs up where it goes by."
   },
   "mob-hush": {
    "name": "Hush",
@@ -4910,6 +5139,42 @@
    "cues": {},
    "place": "ground",
    "desc": "Ink that stands on the ground: it shimmers, rings run over it, bubbles come up; then it dries."
+  },
+  "mob-kick": {
+   "name": "Double kick",
+   "frame": [
+    111,
+    68
+   ],
+   "anchor": [
+    56,
+    40
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.4,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-kick-back.png",
+    "front": "vfx/mob-kick-front.png",
+    "light": "vfx/mob-kick-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Two hard flashes side by side, and streaks that go on ahead of them."
   },
   "mob-ladle": {
    "name": "Hot ladle",
@@ -5300,6 +5565,33 @@
    "place": "ground",
    "desc": "A pool of night opens, smoke runs in to it, and embers fly up."
   },
+  "mob-roots": {
+   "name": "Root grab",
+   "frame": [
+    74,
+    59
+   ],
+   "anchor": [
+    36,
+    39
+   ],
+   "frames": 17,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.66,
+   "dirs": null,
+   "cols": 17,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-roots-back.png",
+    "front": "vfx/mob-roots-front.png",
+    "light": "vfx/mob-roots-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Seven roots shoot up out of the ground in a ring, curl shut over its middle, and are pulled back in."
+  },
   "mob-slag": {
    "name": "Slag lands",
    "frame": [
@@ -5382,6 +5674,33 @@
    "place": "ground",
    "desc": "Plates of crust with fire in the seams, and small flames on it; it cools, and is gone."
   },
+  "mob-slam": {
+   "name": "Two boughs",
+   "frame": [
+    128,
+    100
+   ],
+   "anchor": [
+    67,
+    69
+   ],
+   "frames": 20,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.78,
+   "dirs": null,
+   "cols": 20,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-slam-back.png",
+    "front": "vfx/mob-slam-front.png",
+    "light": "vfx/mob-slam-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The ground splits in a star, clods and leaves jump high, a wall of dust rolls out."
+  },
   "mob-smash": {
    "name": "Hollow smash",
    "frame": [
@@ -5417,6 +5736,42 @@
    "cues": {},
    "place": "ground",
    "desc": "Straight down from over his shoulder: a white edge, night in its middle."
+  },
+  "mob-smokerun": {
+   "name": "Smoke behind it",
+   "frame": [
+    224,
+    220
+   ],
+   "anchor": [
+    112,
+    118
+   ],
+   "frames": 19,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.74,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 18,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/mob-smokerun-back.png",
+    "front": "vfx/mob-smokerun-front.png",
+    "light": null
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Violet smoke stays where the wolf ran, and a few embers in it."
   },
   "mob-snip": {
    "name": "Snip",
@@ -5525,6 +5880,42 @@
    "cues": {},
    "place": "ground",
    "desc": "The last of it breaks: a smaller ring, powder and a few lumps."
+  },
+  "mob-snowrun": {
+   "name": "Snow behind it",
+   "frame": [
+    226,
+    220
+   ],
+   "anchor": [
+    111,
+    118
+   ],
+   "frames": 19,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.74,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 18,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/mob-snowrun-back.png",
+    "front": "vfx/mob-snowrun-front.png",
+    "light": null
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Powder jumps up behind the wolf and lies down again, with splinters of ice in it."
   },
   "mob-splash": {
    "name": "Splash",
@@ -5822,6 +6213,33 @@
    "cues": {},
    "place": "ground",
    "desc": "Eleven thorns shoot up out of the ground round an arrow, with leaves on them, stand, and sink back."
+  },
+  "mob-torch": {
+   "name": "Like a torch",
+   "frame": [
+    63,
+    62
+   ],
+   "anchor": [
+    31,
+    36
+   ],
+   "frames": 14,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.56,
+   "dirs": null,
+   "cols": 14,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-torch-back.png",
+    "front": "vfx/mob-torch-front.png",
+    "light": "vfx/mob-torch-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A ring of low flames jumps up round where it lands, sparks fly out of it."
   },
   "mob-whirl": {
    "name": "Sickle whirl",

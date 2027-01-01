@@ -10,6 +10,8 @@ const PACE := {"hen": 17.0, "rooster": 17.0, "chick": 15.0, "sheep": 10.0, "duck
 const MIND := ["note", "heart", "dots", "laugh", "bread", "sun"]
 const FLIGHT := 3600.0                                 # ms
 
+const WORDS := 11                                      # (the HUD: 10; the map and the bag: 50)
+
 var region: Region
 var kinds: Dictionary
 var sheet: Texture2D
@@ -51,8 +53,12 @@ func setup(r: Region) -> void:
 		m.dry = q.get("dry", false)
 		r.world.add_child(m)
 		moving.append(m)
+	var over := CanvasLayer.new()                      # what somebody says is over everything: lamps, lit windows, rain and snow, and what the HUD shows; only what stops the game lies over it
+	over.layer = WORDS
+	over.follow_viewport_enabled = true
+	r.add_child(over)
 	says = Says.new()
-	r.lit.add_child(says)
+	over.add_child(says)
 
 
 func turn(at_once := false) -> void:
@@ -129,7 +135,9 @@ class Piece extends Sprite2D:
 
 
 class Beast extends Piece:
+	const STILL := {"hen": 46, "rooster": 58, "chick": 38, "dove": 50, "sheep": 44}       # %: so often it only stands there and looks, instead of moving on the spot
 	var name_ := ""
+	var own := 1.0                                     # how quick it is: no two of them keep time ("The chickens animation are in sync")
 	var home := Vector2.ZERO
 	var r := 0.0
 	var fled := -INF                                   # when it flew up
@@ -140,13 +148,24 @@ class Beast extends Piece:
 		home = Vector2(e["at"][0], e["at"][1])
 		r = e["r"]
 		position = home
-		phase = hash(home) % 9000
+		phase = absi(hash("%s %d %d" % [name_, int(home.x), int(home.y)])) % 90000
+		own = 0.8 + float(phase % 101) / 101.0 * 0.44
 		when = e.get("when", Region.TIMES)
 		dry = e.get("dry", false)
 		of(name_)
 		if name_ != "duck":
 			shade = Actor.make_shadow(Vector2i(17, 5) if name_ == "sheep" else Vector2i(5, 3) if name_.begins_with("butterfly") else Vector2i(9, 3))
 			add_child(shade)
+
+	func show_at(t: int) -> void:
+		super(t)
+		if not STILL.has(kind):
+			return
+		var ms := int(q["ms"])
+		var n := int((t + phase) * own)
+		var turn_ := n / (ms * int(q["frames"]))       # each time round it makes up its mind anew
+		var i := 0 if absi(hash([turn_, phase])) % 100 < STILL[kind] else n / ms % int(q["frames"])
+		region_rect.position.x = q["at"][0] + i * q["size"][0]
 
 	func _spot(i: int) -> Vector2:
 		var h := hash([i, phase])
@@ -280,7 +299,7 @@ class Neighbour extends "res://scripts/levels/overworld.gd".Townsfolk:
 			if on:
 				mind.of("says-" + MIND[hash([n / every, entry["sheet"]]) % MIND.size()])
 				mind.position = Vector2(6, 0)
-				mind.up = 31.0 + (2.0 if n % every < 120 else 0.0)
+				mind.up = entry["tall"] + Tags.ROOM + (2.0 if n % every < 120 else 0.0)          # (over his name)
 				mind.show_at(0)
 
 	static func _toward(v: Vector2) -> String:
@@ -313,7 +332,7 @@ class Says extends Node2D:
 		who = p
 		visible = p != null and not p.lines.is_empty()
 		if visible:
-			position = p.position + Vector2(0, -36)
+			position = p.position + Vector2(0, -float(p.entry["tall"]) - Tags.ROOM - 4.0)
 
 	func _draw() -> void:
 		var wide := 0

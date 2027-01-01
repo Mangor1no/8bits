@@ -1,9 +1,8 @@
 """Shadow creatures redrawn from hand-drawn CraftPix sheets (the art-style bar) instead of modelled in 3D.
 
-The fox, boar, deer, hare and black grouse of the "hunt animals" pack and the three "slime mobs" are recoloured into
+The black grouse of the "hunt animals" pack and the three "slime mobs" are recoloured into
 each shadow's own palette: every source colour is placed by its brightness on the shadow's ramp (so the drawing's
-shading, clusters and outlines survive), with a few materials on ramps of their own (the boar's bristles go to
-thorns, the hare's ears to embers, white spots to rot). Their eyes become the shadows' ember eyes, and are listed per
+shading, clusters and outlines survive), with a few materials on ramps of their own (white feathers, the brow). Their eyes become the shadows' ember eyes, and are listed per
 frame for the glow (shadows.json 'eyes').
 
 The packs have four directions (down, up, left, right); the diagonals use the side views. Kinds without an attack
@@ -61,32 +60,11 @@ def _slime(n):
             for a, stem in (('idle', 'Idle'), ('run', 'Run'), ('attack', 'Attack'), ('death', 'Death'))}
 
 
-FOX = dict(idle='Fox_Idle', run='Fox_Run', death='Fox_Death')
-WHITE = lambda h, s, v: s < 0.2 and v > 0.62            # noqa: E731  white fur, spots, tusks
-NAVY = lambda h, s, v: 0.5 < h < 0.75 and v < 0.45      # noqa: E731  the boar's bristles, the fox's dark socks
-RED = lambda h, s, v: (h < 0.04 or h > 0.93) and s > 0.45 and v > 0.45   # noqa: E731  the hare's ears, the grouse's brow
+WHITE = lambda h, s, v: s < 0.2 and v > 0.62            # noqa: E731  white feathers, a slime's glints
+NAVY = lambda h, s, v: 0.5 < h < 0.75 and v < 0.45      # noqa: E731  a boar's bristles (boss_handdrawn.py)
+RED = lambda h, s, v: (h < 0.04 or h > 0.93) and s > 0.45 and v > 0.45   # noqa: E731  the grouse's brow
 
 KINDS = {
-    'gloom-wolf': dict(src=_hunt('Fox', FOX), gamma=1.15,
-                       ramp=hx('#0A0812', '#171226', '#251C3A', '#362A52', '#4C3C6C', '#6A5890', '#8A78B0'),
-                       mats=[(WHITE, hx('#3A2D56', '#4C3C6C', '#5E4E82')), (NAVY, hx('#06050A', '#0E0B16', '#171226'))]),
-    'frost-wolf': dict(src=_hunt('Fox', FOX), gamma=1.0,
-                       ramp=hx('#10162A', '#1E2944', '#2E3E60', '#465C86', '#6884AE', '#98B6D8', '#C8E0F2'),
-                       mats=[(WHITE, hx('#B8D4EC', '#DCEEFA', '#F4FCFF')), (NAVY, hx('#0A0E1C', '#141C30', '#1E2944'))],
-                       eye=(0x9E, 0xF0, 0xFF)),
-    'dusk-fox': dict(src=_hunt('Fox', FOX), gamma=0.95,
-                     ramp=hx('#24121E', '#4A2232', '#7A3A42', '#A44E4C', '#CC7458', '#EC9E70', '#F8C894'),
-                     mats=[(WHITE, hx('#D0A8A4', '#F0D8CC', '#FFF0E6')), (NAVY, hx('#14080E', '#24121E', '#3A1C2A'))]),
-    'thorn-boar': dict(src=_hunt('Boar', dict(idle='Boar_Idle', run='Boar_Run', attack='Boar_Attack', death='Boar_Death')),
-                       gamma=1.05, ramp=hx('#120C08', '#2A1A12', '#40281A', '#5A3A24', '#7A5232', '#9E7048', '#BC8C5E'),
-                       mats=[(NAVY, hx('#0E140A', '#1E2A14', '#2E401E', '#46602A', '#648838', '#8AAE4A')),
-                             (WHITE, hx('#6A5A48', '#A8987E', '#D8CCB0', '#F4ECD8'))], eye=(0xFF, 0x6A, 0x3D), eye_v=0.24),
-    'rot-stag': dict(src=_hunt('Deer', dict(idle='Deer_Idle', run='Deer_Run', death='Deer_Death')), gamma=1.05,
-                     ramp=hx('#0E1210', '#1C2620', '#2C3A30', '#3E5042', '#566C58', '#748C72', '#94AC8C'),
-                     mats=[(WHITE, hx('#8A8A3A', '#B4B04E', '#D8D070')), (NAVY, hx('#0A0A06', '#1A1A0E', '#2A2814'))], eye_max=7, edge_ok=True, slit=True),
-    'dusk-hare': dict(src=_hunt('Hare', dict(idle='Hare_Idle', run='Hare_Run', death='Hare_Death')), gamma=0.95,
-                      ramp=hx('#1C1220', '#36243C', '#56385A', '#7A5478', '#A47A9C', '#C8A0BC', '#E4C8DA'),
-                      mats=[(RED, hx('#7A2A2A', '#C8503A', '#FF8A4A')), (WHITE, hx('#D0A8C0', '#F0D8E4', '#FFF0F6'))]),
     'shadow-crow': dict(src=_hunt('Black_grouse', dict(fly='Black_grouse_Flight', death='Black_grouse_Death')), gamma=1.1,
                         ramp=hx('#0B0812', '#15101F', '#221A33', '#30254A', '#41325E', '#574478', '#7A64A0'),
                         mats=[(RED, hx('#7A2A10', '#FF6A3D', '#FFB050')), (WHITE, hx('#41325E', '#5E4C84', '#8A76B0'))], eyes='red'),

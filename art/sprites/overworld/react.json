@@ -15,7 +15,7 @@
  "chest": {
   "sheet": "overworld/chest.png",
   "cell": 32,
-  "frames": 5
+  "frames": 6
  },
  "rooster": {
   "sheet": "overworld/rooster.png",

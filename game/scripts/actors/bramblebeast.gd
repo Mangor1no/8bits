@@ -600,6 +600,8 @@ class Boar extends Foe:
 			if t >= goes_at - TOLD and lane.landed_at < 0:
 				if not lane.visible:
 					lane.mark(from, BROAD, goal - from)
+					anim = ""
+					play("run_windup")                 # it paws the ground
 				lane.progress = 1.0 - float(goes_at - t) / TOLD
 		else:
 			if lane.landed_at < 0:
@@ -621,4 +623,4 @@ class Boar extends Foe:
 				lane.visible = false
 				next_attack = t + randi_range(BREATH[0], BREATH[1])
 				play(rest_anim)
-		_frame(info["anims"][anim], true)
+		_frame(info["anims"][anim], anim != "run_windup")

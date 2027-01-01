@@ -32,6 +32,8 @@ def page_data():
         data['vfx'] = load('fx', 'vfx.json')
     if os.path.exists(out('sprites', 'enemies', 'shadows.json')):       # the shadows (build.py craftpix)
         data['shadows'] = load('enemies', 'shadows.json')
+    if os.path.exists(out('sprites', 'extras', 'letters.json')):        # the small letters over people's heads (build.py tags)
+        data['letters'] = load('extras', 'letters.json')
     if os.path.exists(out('sprites', 'enemies', 'bosses.json')):        # the bosses (build.py bosses)
         data['bosses'] = load('enemies', 'bosses.json')
     if os.path.exists(out('sprites', 'npc', 'cast.json')):              # companions, townsfolk, cleansed (build.py cast)

@@ -29,7 +29,7 @@ function setupMaps() {
   setupCamera();
   const areas = MAPS.areas.filter(a => MAPS.data[a.id]), huge = Object.values(MAPS.regions || {});
   mapPick = makePick('maplist', 'Area', [['Huge maps', huge.map(d => [d.id, d.name])], ['Still small', areas.map(a => [a.id, a.name])]].filter(([, items]) => items.length), selectMap);
-  for (const id of ['mapPeople', 'mapFoes', 'mapNames', 'mapDark', 'mapWeather', 'mapBlocks']) restore(id);
+  for (const id of ['mapPeople', 'mapFoes', 'mapTags', 'mapDark', 'mapWeather', 'mapBlocks']) restore(id);
   $('mapTime').onchange = $('mapDark').onchange = () => { mapView.dark = null; if (isRegion(mapView.id)) skyMenu(mapData(mapView.id)); };
   $('mapcard').onclick = ev => {
     const b = ev.target.closest('[data-go], [data-at]');
@@ -149,6 +149,7 @@ function flatLayer(im, col) {
 // the lantern post, its foot at (x, y); the lantern sways a step
 function drawPost(ctx, P, x, y, t) {
   const [w, h] = P.size;
+  groundShadow(ctx, x, y - 1, 6, 2);
   blit(ctx, P.sheet, 0, 0, w, h, x - w / 2, y - h);
   blit(ctx, P.swing, 0, 0, P.cell, P.cell, x - w / 2 + P.hook[0] - 12 + Math.floor(t / 400) % 2, y - h + P.hook[1] - 3);
 }
@@ -325,7 +326,7 @@ function mapsFrame(t) {
     ctx.fillStyle = 'rgba(232,176,75,0.5)';
     for (const ex of d.exits || []) ctx.fillRect(...ex.rect);
   }
-  if ($('mapNames').checked) {
+  if ($('mapTags').checked) {
     for (const th of mapView.things) if (th.name && th.box && !(th.kind === 'person' && !$('mapPeople').checked) && !(th.kind === 'foe' && !$('mapFoes').checked))
       label(ctx, th.name, th.box[0] + th.box[2] / 2, th.box[1] - 2, th.kind === 'foe' ? '#d6a4ff' : '#f3ede0');
     for (const ex of d.exits || []) label(ctx, `to the ${ex.to}`, ex.rect[0] - 14, ex.rect[1] + ex.rect[3] / 2, '#e8b04b');
@@ -333,6 +334,6 @@ function mapsFrame(t) {
   const h = mapView.hover;
   if (h && h.box) {
     ctx.strokeStyle = '#e8b04b'; ctx.lineWidth = 1; ctx.strokeRect(h.box[0] + 0.5, h.box[1] + 0.5, h.box[2] - 1, h.box[3] - 1);
-    if (!$('mapNames').checked) label(ctx, h.name, h.box[0] + h.box[2] / 2, h.box[1] - 2, h.kind === 'foe' ? '#d6a4ff' : '#f3ede0');
+    if (!$('mapTags').checked) label(ctx, h.name, h.box[0] + h.box[2] / 2, h.box[1] - 2, h.kind === 'foe' ? '#d6a4ff' : '#f3ede0');
   }
 }

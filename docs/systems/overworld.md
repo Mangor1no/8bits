@@ -138,6 +138,28 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
   - *He never sticks to an edge* (`Hero._glide`): along a slanted one he keeps his full pace, and round a trunk or a corner that he runs into he steps aside by himself, up to 20 px, if
     that gets him on (it reckons with sliding along whatever comes next). The region test lets him run against 70 things all over the map and fails if he stands still where there is a way round.
   - *What is shut is counted, edge by edge* (`Region.shut`): `Geometry2D.is_point_in_polygon` errs where its ray runs through a corner of the outline, and the net that takes him out of things pinned him to the open grass there.
+- **Its border says so** (the user, 2027-01-02: "Props that can be walk-through should have lighter/slimmer border than props that have hitbox"): what stops him has the full dark outline, what he can walk through has a light one in
+  its own colours (`kit.slim`; the moving things too, `life.build`).
+- **What one wades through gives way**: flowers, ferns, tufts and reeds (`kit.SWAYS`, `sways` in the map's json) bend away from Lio row by row, swing back past where they stood and settle, as the tall grass does (`Scenery.Plant`,
+  `Meadow._bends`; on the page `grass.js: bends`).
+- **Nobody stands hidden** behind a house or a gate: the bake refuses him (`settle`). **Nothing that is hung stands on a street**: a garland crosses it, and both its poles stand on the grass (`lay.hang`).
+- **A river is as broad at a bridge as the bridge's arches** and finds back to its own banks from there (`lay.banks`). **All clear water moves**, the small ponds in the meadows too (`kit.CLEAR`). A **waterfall** comes apart into single threads at its
+  sides, over wet rock, and boulders stand at its real edges; nothing grows in a wall of rock.
+- **Snow** lies on a lid as a cushion with an edge of its own, a little over the thing's top (`kit.HEAD`, `Pad.lies`), and here and there it hangs over the rim.
+- **The town guard** wears a steel hat with a broad brim and carries a spear: two before the great gate, one at each way in, at the hall, on the cliff and over the river, and one on his round, by day and by night.
+- **What somebody says lies over everything** (`Life.WORDS`): lamps, lit windows, rain, snow and the HUD. **A chest that he has emptied stays open**, until it is filled again the next day, when he isn't near.
+- **Of every small thing several kinds** (`art/src/maps/stuff.py`; the user: "make some variants of smaller props like the benches/carts/kios/boxes so the game has more depth"): eight benches (planks, painted slats on iron, stone, half a trunk, with
+  a blanket, with a pot of flowers), ten sorts of boxes (stacks, trays, bottles in straw, jam, pumpkins, a pile under a waxed cloth, cases and a hat box), seven barrels, farm carts with seven loads, hand carts in five paints, barrows, eight baskets,
+  four tables and a long one, three wells (roofed, open, a pump), and five kiosks: tea, cheese under straw, fish on ice, juice at a round counter, a potter's table. What stands at a house says who lives there.
+- **Stairs up a cliff are steps of stone**, worn in their middle, between boulders. **A landing stage** lies over the water (it is a thing, not painted ground): it begins and ends on land, or ends in the water on two piles, and its posts stand in the
+  water (`lay.pier`, `goods.jetty`, `goods.pile`). The Night's **watchtower** is open to the sky, with a fire basket and a horn.
+- **Tombs** (`art/src/maps/tombs.py`; shades come out of them) are three: a crypt whose door stands open on steps that go down, a chest of stone with its lid pushed across, a grave dug open with the heap and the spade beside it. Violet light comes up out of all three.
+- **What lies at a slant** (a log, a boat, a mound: `kit.LYING`) throws its shadow from its own foot line, column by column. **Nobody is drawn behind what he stands before**: `Land.untangle` finds such pairs (a toadstool at the end of a mound) and
+  moves the smaller one aside.
+- **Nothing stands on a road, and nothing hides one** (the user: "please do not put any prop to block the roads, both basically and visually UNLESS it's intentional for the gameplay"). `Land.core` knows where people walk (every road and street; the market is a place, not a
+  road), and `Land.uncover` keeps it free: trees, bushes and rails before a road go, lamp posts, carts, signs, tables and bales move to its side, and the bake says what is still in the way. Bridges and gates belong to the road.
+- **Names and levels** stand over the heads of creatures and people: the level in gold, the name in white, a slim bar of health only for who has been hit. Small letters of our own, 6 px high. Where two would lie over each other one sees that of the nearer one.
+- **No two animals keep time**: each has a pace of its own and stands still now and then (`Life.Beast.STILL`, `region.js: ownTime`).
 - **A camp is never shut in** (the user: "don't enclose the mob camps, it's hard for player to juke around the mobs"). No palisade, no hedge, no ring of stones or bales goes round it, and no wood grows at
   its rim: he runs in and out on every side. Trodden earth and the tall grass show where it is. Four to eight big things stand far apart at the rim, to run round; the middle is free. A test runs
   straight out of the middle of each camp in 24 directions.

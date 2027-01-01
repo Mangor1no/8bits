@@ -32,6 +32,17 @@ LONG = (_sym(FACE, [(2, y, "oHhh"[:4] if y % 2 else "ohHh") for y in range(12, 1
 BUN = (_edit(["." * 24] * 2 + SHORT[0], [(9, 0, ".oooo."), (8, 1, "ohHHho"), (8, 2, "ohhHho")])[:],
        SHORT[1], npc.back_head([(6, 4, "oooo"), (5, 5, "ohHho"), (5, 6, "ohhho"), (6, 7, "ooo")]))
 
+# the town guard's hat of steel, with a broad brim (one knows them by it from afar): 1 to 3 from its light to its shade
+HAT = (['........oooooooo........', '......oo11222222oo......', '.....o112222222223o.....', '....o11222222222223o....', '....o11222222222233o....', '..oo1122222222222233oo..', '.o11122222222222222333o.', '.o33333333333333333333o.'],
+       ['.....12223........', '...112222233......', '..11222222233.....', '.1122222222333....', '.1122222222333....', '112222222222333...', '1222222222222333..', '3333333333333333..'],
+       ['.....122223.......', '...1122222233.....', '..112222222233....', '.11222222222333...', '.11222222222333...', '1122222222222333..', '12222222222223333.', '33333333333333333.'])
+STEEL = (('1', '#C8D0DA'), ('2', '#9AA4B0'), ('3', '#6E7686'))
+
+
+def helm(head):
+    return tuple(hat + rows[len(hat):] for hat, rows in zip(HAT, head))
+
+
 HAIR = {'black': ('#5a4a5e', '#3e3244', '#2a2030'), 'brown': ('#9a6238', '#744526', '#4c2c1a'), 'red': ('#d0683a', '#a34a28', '#6e2e1a'), 'blond': ('#f0cf7a', '#d2a24c', '#9a7030'),
         'sand': ('#caa06a', '#a37c4a', '#6e5230'), 'grey': ('#c4cad4', '#9aa2b0', '#6e7686'), 'white': ('#f0f0f4', '#ccd0dc', '#98a0b4')}
 SKINS = {'fair': ('#F0C8A4', '#D69E7C', '#F0A08C'), 'pale': ('#F8DCC0', '#DDB294', '#F4AC9C'), 'tan': ('#D89E70', '#B47850', '#D8805C'), 'dark': ('#9A6444', '#74462E', '#A85C40')}
@@ -86,8 +97,10 @@ PEOPLE = [
     person('Odo', M, SHORT, 'brown', 'dark', '#b0603a', '#f0dcb4', '#4e4450', 3),
     person('Perrin', M, SHORT, 'blond', 'fair', '#4a62a8', '#f2c84e', '#3e4668', 2),                 # brings the letters
     person('Abel', M, SHORT, 'grey', 'fair', '#7a6a5a', '#d8c8a8', '#4e463e', 0, old=True),
-    person('Ansel', R, SHORT, 'brown', 'fair', '#4a6288', '#e8dcc0', '#3a4052', 2, hold=npc.spear),  # the gate guards
-    person('Britt', R, SHORT, 'blond', 'tan', '#4a6288', '#e8dcc0', '#3a4052', 1, hold=npc.spear),
+    *[person(name, R, helm(head), hair, skin, '#4a6288', '#e8dcc0', '#3a4052', height, hold=npc.spear, also=STEEL)                # the town guard: at the west gate and the bridge,
+      for name, head, hair, skin, height in (('Ansel', SHORT, 'brown', 'fair', 2), ('Britt', SHORT, 'blond', 'tan', 1),
+                                             ('Garrick', SHORT, 'grey', 'tan', 2), ('Hild', LONG, 'blond', 'fair', 0), ('Edda', LONG, 'red', 'pale', 0),      # before the great gate, and at the hall's door,
+                                             ('Bram', SHORT, 'black', 'dark', 3), ('Sunna', LONG, 'black', 'tan', 0), ('Wystan', SHORT, 'sand', 'fair', 1))],  # on his round, on the cliff, over the river
     person('Yarrow', E, BUN, 'black', 'dark', '#2f7a58', '#e6ecd0', skirt=True),                     # potions, and what bubbles before her door
     person('Hanne', E, SHORT, 'sand', 'fair', '#c4633a', '#f6ecd0', skirt=True),                     # fruit, on the market
     person('Tobin', M, SHORT, 'grey', 'tan', '#8a6a3c', '#d8b878', '#4e4440', 2),                    # the tinker

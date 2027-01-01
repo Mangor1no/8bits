@@ -2,6 +2,7 @@
 
     python3 build.py                 # everything (a few minutes)
     python3 build.py hero weapons    # only some parts
+    python3 build.py index=enemies   # a part, and only some of what it does
 
 Parts (each writes game-ready sheets to art/sprites/ and review sheets to art/previews/):
   hero      the hero: the layers of every stance (base, hair, weapon back and front), the game's sheet, the points of his weapons, aura rings, previews
@@ -20,7 +21,10 @@ Parts (each writes game-ready sheets to art/sprites/ and review sheets to art/pr
             bottle, stacked boat, laundry, spider, birds and fish (needs numpy: scripts/art extras)
   reprocess the skills' passes over the built character sheets: palette-only smoke, no baked shadows, dissolve
             and knockdown deaths (after mobs and bosses; needs numpy: scripts/art reprocess)
+  tags      what is written over people's and creatures' heads: small letters, and for every kind a short name, its level and how tall it is (after everything that writes shadows.json)
   overworld overworld areas baked from CraftPix Tiled maps: ground, y-sorted props, blocks (skipped without the packs)
+  index     every picture in an indexed palette of its own: a character 16 colours, an item 12, a boss or a floor 32; the last part of all, for it works on what the others
+            have written (needs numpy: scripts/art index)
   handdrawn the Pixelorama projects in art/handdrawn/ (hand-drawn, rigged with Skeletor): previews, and the game sheet of any named after a shadow
 
 What each sheet holds and how the game puts them together: art/sprites/README.md.
@@ -34,7 +38,7 @@ PARTS = {'hero': 'hero_assets', 'props': 'prop_assets',
          'cast': 'cast_assets', 'page': 'page_data', 'vfx': 'vfx_assets', 'craftpix': 'craftpix_assets',
          'mobs': 'creatures:build_all', 'shades': 'shade_assets', 'bosses': 'boss_assets', 'lpc': 'lpc_assets', 'creatures': 'creatures',
          'overworld': 'overworld_assets', 'regions': 'regions', 'maps': 'map_assets', 'extras': 'extras', 'reprocess': 'reprocess',
-         'handdrawn': 'handdrawn_assets'}    # each builder is imported only when its part runs (some need numpy)
+         'handdrawn': 'handdrawn_assets', 'tags': 'tags', 'index': 'index_assets'}    # each builder is imported only when its part runs (some need numpy)
 
 
 def part(name):
@@ -44,11 +48,12 @@ def part(name):
 
 if __name__ == '__main__':
     wanted = sys.argv[1:] or list(PARTS)
-    unknown = [p for p in wanted if p not in PARTS]
+    unknown = [p for p in wanted if p.partition('=')[0] not in PARTS]
     if unknown:
         sys.exit(f'unknown part(s): {", ".join(unknown)}; pick from {", ".join(PARTS)}')
     for name in wanted:
         t = time.time()
-        part(name)()
+        name, _, what = name.partition('=')
+        part(name)(*([what.split(',')] if what else []))
         print(f'{name}: {time.time() - t:.0f} s', flush=True)
     print('done')

@@ -6,15 +6,16 @@ from maps import campkit as C
 from maps import camps
 from maps import flora as F
 from maps import goods
+from maps import stuff as T
 from maps import houses as Q
 from maps import meadowkit as M
 from maps import mosskit as K
 from maps import pieces as P
 from maps.lay import BLOOM, BUSH, ROSE
 
-crates, barrel, barrow, scare, LOGS = goods.crates, goods.barrel, goods.barrow, P.SCARE, camps.LOGS
+barrow, scare, LOGS = T.barrow, P.SCARE, camps.LOGS
+crates, barrel = lambda i=0: T.boxes((1, 0, 5, 2, 8, 7, 3)[int(i) % 7]), lambda i=0: T.cask((1, 4, 0, 2, 5)[int(i) % 5])
 REEDS = [F.reeds(i) for i in range(6)]
-PADS = [M.lily(i) for i in range(8)]
 camps.DEN.update(nest=lambda i: (M.nest(i), (44, 16), 'round'), mound=lambda i: (M.mound(i), (54, 15), 14), toadstools=lambda i: (M.toadstools(i), (46, 14), 'round'), hive=lambda i: (M.hives(i), (66, 12), 12),
                  hole=lambda i: (K.burrow(i, True), (70, 18), 16))                  # (and suds and dew, that slimes and frogs come out of)
 camps.WIDE.update(nest=50, mound=58, toadstools=60, hive=70, hole=72, suds=70, dew=70)
@@ -36,9 +37,9 @@ def pool(c, a, q, rx=46, ry=20, of='dew', lilies=3, reeds=2, seed=0):
     x, y = c.p(a, q)
     c.L.pour(of, x, y, rx, ry)
     for i in range(lilies):
-        im = PADS[(i * 3 + seed) % 8]
+        pad = F.lily(i * 3 + seed)
         t = i * 2.3 + seed * 1.7 + 0.6
-        c.L.stamp(im, int(x + math.cos(t) * rx * 0.55 - im.width / 2), int(y + math.sin(t) * ry * 0.5 - im.height / 2))
+        c.L.pads.append((pad, int(x + math.cos(t) * rx * 0.55 - pad.shape[1] / 2), int(y + math.sin(t) * ry * 0.5 - pad.shape[0] / 2)))
     for i in range(reeds):
         c.L.put(REEDS[(i + seed) % 6], x + (i - (reeds - 1) / 2) * 30 + rx * 0.3, y - ry * 0.95, None, form='flat')
 
@@ -56,7 +57,7 @@ def goose(c):
         c.den('nest', a, q, i)
     pool(c, 62, 0.66, 62, 24, lilies=4, seed=1)
     c.dens.append(tuple(int(v) for v in c.p(62, 0.66)))
-    c.stack(284, 1.0)
+    c.stack(252, 0.94)                                                              # (not further east: the road runs close by there)
     c.strew([C.feather(i) for i in range(2)], 26, 0.2, 1.4)
     for i, (a, q) in enumerate(((180, 1.06), (342, 1.08), (134, 1.10), (248, 1.06), (82, 1.10))):
         flowers(c, a, q, 9, ((0, 3, 1), (3, 0, 5), (1, 3, 2))[i % 3], seed=i)
@@ -128,7 +129,7 @@ def hay(c):
         c.stack(a, q, n)
     c.put(goods.sacks(1), 196, 0.90)
     c.put(goods.sacks(), 207, 0.96)
-    c.put(goods.cart(2, 1), 356, 0.92, (60, 18, -14), form=18)
+    c.put(T.cart(6), 356, 0.92, (60, 18, -14), form=18)
     for i, (a, q) in enumerate(((268, 0.84), (60, 0.88))):
         c.den('nest', a, q, i + 1)
     for i, (a, q) in enumerate(((150, 0.86), (26, 0.80), (176, 0.72))):
@@ -235,7 +236,7 @@ def fairies(c):
 
 SCENES = {'The Goose Meadow': goose, 'The Cherry Hill': cherries, 'The Orchard': orchard, 'The Washing Stones': washing, 'The Bean Field': beans, 'The Turnip Field': turnips, 'The Heron Pond': pond, 'The Miller\'s Field': hay, 'The Mere Shore': shore,
           'The Mushroom Ring': fairies}
-FARM, WILD = [goods.sacks, goods.basket, crates, barrel], [lambda i: LOGS[i % 3], lambda i: F.stump(40 + i % 6), lambda i: F.stone(150 + i % 8, 26, 22)]
+FARM, WILD = [goods.sacks, T.basket, crates, barrel], [lambda i: LOGS[i % 3], lambda i: F.stump(40 + i % 6), lambda i: F.stone(150 + i % 8, 26, 22)]
 # what other dens a place has if there is room, and what stands about in it
 HAVE = {'The Cherry Hill': (['hive', 'dew'], [lambda i: goods.basket(1)]), 'The Goose Meadow': (['nest'], [lambda i: goods.basket(0), goods.sacks, barrel]), 'The Orchard': (['hive', 'hole'], [lambda i: goods.basket(1), crates, lambda i: goods.barrow(1)]), 'The Washing Stones': (['suds'], [goods.tub, lambda i: goods.basket(i, linen=True)]),
         'The Bean Field': (['hive', 'toadstools'], FARM), "The Miller's Field": (['hole', 'nest'], FARM), 'The Turnip Field': (['mound', 'hole'], [*FARM, barrow]), 'The Heron Pond': (['dew'], WILD), 'The Mere Shore': (['nest', 'dew'], [crates, barrel, WILD[0]]),

@@ -75,7 +75,7 @@ def crates(seed=0):
     p.over(small, b, 46 - small.height - 2)
     p.over(big, a, 46 - big.height)
     p.over(top, a + 2, 46 - big.height - top.height + 9, 2)
-    return trim(p.im)
+    return p.cut()
 
 
 def crate(seed=0, full=None):
@@ -126,7 +126,7 @@ LINEN = (('#aaa4c0', '#dcd8e8', '#ffffff'), ('#4a68a8', '#7ca0dc', '#bcd6f8'), (
 def basket(seed=0, linen=False):
     """A round basket, one looks into it from above: apples or eggs for the market, or the washing from the lines beside it."""
     p, cx, cy = Pad(34, 40), 16.5, 9.5 + 4 * linen
-    three = APPLES if seed % 2 else EGGS
+    three = (EGGS, APPLES, PLUMS, LOAVES, GREENS, ROOTS)[seed % 6]
 
     def weave(t, u):
         over = (int(t * 5.99) + int((math.asin(u) / math.pi + 0.5) * 9.99)) % 2
@@ -436,62 +436,6 @@ def grave(i=0):
 
 
 
-def tomb(seed=0):
-    """A grave that stands open: one looks down into it; its slab has been pushed aside, and a pale light comes up."""
-    S = GREY
-    q = Pad(76, 78)
-    for d in range(4):                                                                   # the headstone at its far end
-        for y in range(24):
-            half = 13 if y > 5 else (8, 10, 11, 12, 13, 13)[y]
-            q.box(31 - half, 5 + y - d, 31 + half, 6 + y - d, S[5])
-    for y in range(24):
-        half = 13 if y > 5 else (8, 10, 11, 12, 13, 13)[y]
-        q.box(31 - half, 5 + y, 31 + half, 6 + y, S[3])
-        q.box(31 - half, 5 + y, 32 - half, 6 + y, S[4])
-        q.box(31 + half - 3, 5 + y, 31 + half, 6 + y, S[2])
-    for y, a, b in ((12, 23, 38), (15, 25, 37), (18, 24, 34)):
-        q.box(a, y, b, y + 1, S[1])
-    q.seal()
-    k = Pad(54, 50)                                                                      # the kerb, and the pit in it
-    k.box(1, 1, 51, 35, S[4])
-    k.box(1, 1, 51, 2, S[5])
-    k.box(1, 1, 2, 35, S[5])
-    k.box(1, 35, 51, 45, S[2])
-    k.box(1, 35, 51, 36, S[5])
-    for x in (14, 27, 40):
-        k.box(x, 36, x + 1, 45, S[1])
-    for y in (9, 18, 27):
-        k.box(1, y, 7, y + 1, S[2])
-        k.box(45, y, 51, y + 1, S[2])
-    k.box(7, 5, 45, 31, '#110c1e')
-    for y in range(5, 15):                                                               # (its far wall)
-        k.box(7, y, 45, y + 1, S[2 if y < 8 else 1])
-        if y in (9, 13):
-            k.box(7, y, 45, y + 1, S[0])
-    for y in range(15, 31):
-        t = (y - 15) / 16
-        half = int(18 - 10 * (1 - t))
-        k.box(26 - half, y, 26 + half, y + 1, NIGHT[min(5, 1 + int(t * 4.4))])
-    k.box(7, 30, 45, 31, S[5])
-    k.seal()
-    q.over(k.im, 5, 26, 2)
-    s = Pad(38, 42)                                                                      # the slab lies askew, half on the kerb
-    for y in range(28):
-        x = 1 + (27 - y) // 4
-        s.box(x, 1 + y, x + 27, 2 + y, S[5 if y < 1 else 4])
-        s.dot(x, 1 + y, S[5])
-        s.dot(x + 26, 1 + y, S[3])
-        if y in (3, 24):
-            s.box(x + 3, 1 + y, x + 24, 2 + y, S[2])
-    for x, y in ((16, 10), (17, 11), (17, 12), (18, 13), (19, 13), (20, 14), (13, 18), (12, 19), (12, 20)):
-        s.dot(x, y, S[2])
-    for y in range(29, 36):
-        s.box(1, y, 28, y + 1, S[3 if y == 29 else 2])
-    s.seal()
-    q.over(s.im, 39, 36, 3)
-    return trim(q.im)
-
-
 def altar(seed=0):
     """A slab on two blocks, its cloth hangs down in front; candles that burn violet stand on it."""
     S, out = GREY, Pad(84, 76)
@@ -556,34 +500,30 @@ def bench(seed=0):
 
 
 def table(seed=0):
-    """A round table from above: two mugs, a loaf on a plate, a knife; under it the foot it stands on."""
-    p, cx = Pad(50, 48), 24
-    p.disc(cx, 39, 10, 4.6, WOOD[1])
-    p.disc(cx, 38, 9, 3.8, WOOD[3])
-    p.box(cx - 3, 24, cx + 4, 38, WOOD[2])
-    p.box(cx - 3, 24, cx - 1, 38, WOOD[3])
+    """A round table for two or three, as high as Lio's belt ("The table is quite huge in size": it had been as high as he is): a mug, a loaf on a plate; under it the foot it stands on."""
+    p, cx = Pad(36, 32), 17
+    p.disc(cx, 25, 6.6, 3.2, WOOD[1])
+    p.disc(cx, 24.4, 5.8, 2.5, WOOD[3])
+    p.box(cx - 2, 15, cx + 3, 24, WOOD[2])
+    p.box(cx - 2, 15, cx - 1, 24, WOOD[3])
     p.seal()
-    t, cx, cy = Pad(48, 36), 23, 12
-    t.round(cx, cy, 21, 5, lambda a, u: WOOD[1 if a > 0.7 else 3 if u < 0.2 else 2])
-    t.lid(cx, cy, 21, WOOD[5])
-    for y in range(-10, 11):
-        for x in range(-20, 21):
-            if (x / 19.8) ** 2 + (y / 8.9) ** 2 < 1:
-                t.dot(cx + x, cy + y, WOOD[2 if (y + 20) % 5 == 0 else 5 if (y + 20) % 5 == 1 and hash_(x // 5, y, seed) > 0.4 else 3 if hash_(x // 6, y, seed + 2) > 0.82 else 4])
-    for x, y in ((-10, -3), (9, 2)):
-        t.disc(cx + x, cy + y, 3.9, 4.6, LINE)
-        t.disc(cx + x, cy + y + 0.6, 2.9, 3.6, '#c08a3c')
-        t.disc(cx + x, cy + y - 2, 3.0, 1.7, '#fff6e4')
-        t.disc(cx + x + 0.4, cy + y - 1.7, 1.8, 0.9, '#f0c878')
-        t.line(cx + x + 4, cy + y - 1, cx + x + 5, cy + y + 1, LINE)
-    t.disc(cx + 1, cy - 3, 6.6, 3.4, '#b8a8b0')
-    t.disc(cx + 1, cy - 3.5, 6, 2.9, '#f4eee2')
-    t.disc(cx + 1, cy - 4.8, 4, 2.6, '#8a5028')
-    t.disc(cx + 0.8, cy - 5.3, 3.4, 2.0, '#dc9c50')
-    t.line(cx - 6, cy + 5, cx - 1, cy + 6, '#dce4ee')
-    t.line(cx - 8, cy + 4, cx - 6, cy + 5, WOOD[1])
+    t, cx, cy, r = Pad(34, 24), 16, 8, 13
+    t.round(cx, cy, r, 3, lambda a, u: WOOD[1 if a > 0.7 else 3 if u < 0.2 else 2])
+    t.lid(cx, cy, r, WOOD[5])
+    for y in range(-6, 7):
+        for x in range(-r, r + 1):
+            if (x / (r - 1.1)) ** 2 + (y / (r * SLANT - 0.9)) ** 2 < 1:
+                t.dot(cx + x, cy + y, WOOD[2 if (y + 20) % 4 == 0 else 5 if (y + 20) % 4 == 1 and hash_(x // 5, y, seed) > 0.5 else 4])
+    x, y = cx + 7, cy + 1
+    t.disc(x, y, 2.6, 3.2, LINE)
+    t.disc(x, y + 0.4, 1.8, 2.4, '#c08a3c')
+    t.disc(x, y - 1.5, 2.0, 1.1, '#fff6e4')
+    t.disc(cx - 3, cy - 0.6, 4.6, 2.5, '#b8a8b0')
+    t.disc(cx - 3, cy - 1, 4.1, 2.0, '#f4eee2')
+    t.disc(cx - 3, cy - 2, 2.9, 1.9, '#8a5028')
+    t.disc(cx - 3.2, cy - 2.4, 2.3, 1.4, '#dc9c50')
     im = t.ink()
-    p.over(im, 24 - im.width // 2, 0, 4)
+    p.over(im, 17 - im.width // 2, 0, 3)
     return trim(p.im)
 
 
@@ -906,47 +846,114 @@ def boat(seed=0, sail=True):
 
 
 def watchtower(seed=0):
-    """A platform on four legs with a rail of spears, under a round roof of the Night's cloth: one looks down on both."""
-    q = Pad(88, 156)
+    """A platform on four legs with a rail of stakes, open to the sky (the user, 2027-01-02: "Remove the purple top of this watch tower"): one looks down on its floor. Up there stand a basket of iron for a signal fire
+    and a horn on its hook."""
+    q = Pad(88, 124)
     for x in (20, 63):                                                                   # the back legs
-        q.box(x, 84, x + 5, 140, WOOD[1])
-    q.line(22, 136, 66, 96, WOOD[1], 3)
+        q.box(x, 52, x + 5, 108, WOOD[1])
+    q.line(22, 104, 66, 64, WOOD[1], 3)
     for x in (9, 72):                                                                    # and the front ones
-        q.box(x, 96, x + 7, 154, WOOD[3])
-        q.box(x, 96, x + 2, 154, WOOD[4])
-        q.box(x + 6, 96, x + 7, 154, WOOD[1])
-    q.line(15, 149, 72, 104, WOOD[1], 5)
-    q.line(15, 148, 72, 103, WOOD[4], 2)
-    for y in range(104, 152, 8):                                                         # the ladder
+        q.box(x, 64, x + 7, 122, WOOD[3])
+        q.box(x, 64, x + 2, 122, WOOD[4])
+        q.box(x + 6, 64, x + 7, 122, WOOD[1])
+    q.line(15, 117, 72, 72, WOOD[1], 5)
+    q.line(15, 116, 72, 71, WOOD[4], 2)
+    for y in range(72, 120, 8):                                                          # the ladder
         q.box(37, y, 51, y + 3, WOOD[5])
         q.box(37, y + 2, 51, y + 3, WOOD[2])
     for x in (35, 50):
-        q.box(x, 96, x + 3, 154, WOOD[3])
-        q.box(x, 96, x + 1, 154, WOOD[5])
+        q.box(x, 64, x + 3, 122, WOOD[3])
+        q.box(x, 64, x + 1, 122, WOOD[5])
     q.seal()
-    f = Pad(82, 48)
-    f.boards(1, 1, 80, 31, WOOD, 3, 7, seed, True)                                            # its floor
-    f.box(1, 31, 80, 42, WOOD[2])
-    f.box(1, 31, 80, 32, WOOD[5])
-    f.box(1, 41, 80, 42, WOOD[1])
+    f = Pad(82, 64)
+    f.boards(1, 12, 80, 47, WOOD, 3, 7, seed, True)                                          # its floor, in the shade of the far rail
+    f.dim(1, 12, 80, 18, 0.72)
+    f.box(1, 47, 80, 58, WOOD[2])
+    f.box(1, 47, 80, 48, WOOD[5])
+    f.box(1, 57, 80, 58, WOOD[1])
     f.seal()
-    q.over(f.im, 3, 62, 6)
-    for x in (5, 77):                                                                    # what bears the roof
-        q.box(x - 1, 38, x + 6, 94, LINE)
-        q.box(x, 38, x + 5, 94, WOOD[3])
-        q.box(x, 38, x + 2, 94, WOOD[4])
-    for i in range(9):                                                                   # the rail of stakes before it
-        s = Pad(8, 28)
-        s.box(1, 4, 5, 26, BARK[3])
-        s.box(1, 4, 2, 26, BARK[5])
-        s.box(4, 4, 5, 26, BARK[1])
-        s.box(2, 1, 4, 4, BARK[5])
-        q.over(s.ink(), 9 + i * 8, 74, 1)
-    q.box(4, 84, 84, 88, LINE)
-    q.box(4, 85, 84, 87, '#d8b478')
-    r = cone(41, 36, 9, NIGHT, seed)
-    q.over(r, 44 - r.width // 2, 0, 8, 0.58)
+    q.over(f.im, 3, 14, 6)
+
+    def rail_(y, n):                                                                     # stakes, and a pole across them
+        for i in range(n):
+            s = Pad(8, 24)
+            s.box(1, 4, 5, 22, BARK[3])
+            s.box(1, 4, 2, 22, BARK[5])
+            s.box(4, 4, 5, 22, BARK[1])
+            s.box(2, 1, 4, 4, BARK[5])
+            q.over(s.ink(), 9 + i * 8, y, 1)
+        q.box(4, y + 9, 84, y + 13, LINE)
+        q.box(4, y + 10, 84, y + 12, '#d8b478')
+    rail_(8, 9)
+    for x in (3, 78):                                                                    # the corner posts, and the rails at both sides
+        q.box(x - 1, 2, x + 7, 72, LINE)
+        q.box(x, 3, x + 6, 72, WOOD[3])
+        q.box(x, 3, x + 2, 72, WOOD[4])
+        q.box(x, 3, x + 6, 5, WOOD[5])
+    b = Pad(22, 30)                                                                      # the basket for the fire: iron, and wood laid in it
+    for x0, x1 in ((7, 2), (11, 16), (9, 9)):                                            # on three legs that stand apart
+        b.line(x0, 13, x1, 25, IRON[2], 2)
+    b.round(9, 7, 7, 4, lambda t, u: IRON[1] if t > 0.7 else '#2a1c2a' if int((u + 1) * 5) % 2 else IRON[3], 5)
+    b.lid(9, 7, 7.6, IRON[4])
+    b.lid(9, 7.4, 6.2, '#2a1c2a')
+    for x0, y0, x1, y1 in ((4, 8, 14, 4), (5, 4, 13, 8), (9, 9, 10, 2)):
+        b.line(x0, y0, x1, y1, BARK[2], 2)
+        b.dot(x1, y1, '#ecb668')
+    q.over(b.seal().im, 52, 18, 2)
+    h = Pad(14, 12)                                                                      # and the horn
+    for k in range(9):
+        t = k / 8
+        h.disc(2 + 8 * t, 3 + 5 * t * t, 0.9 + 1.7 * t, 0.9 + 1.7 * t, '#e8d8b0' if k < 7 else '#c8a468')
+    q.over(h.seal().im, 16, 20, 1)
+    rail_(42, 9)
     return trim(q.im)
+
+
+def jetty(long, wide=54, ends=True, seed=0):
+    """A landing stage from above: planks across it, no two of a length or a colour, worn light along their edges. `ends`: its near end stands in the water, so one sees the beam there, and the dark under it."""
+    under = 15 if ends else 2
+    p, r = Pad(wide + 8, long + under), np.random.default_rng(seed)
+    y, n = 0, 0
+    while y < long:
+        high = min(long - y, int(r.integers(7, 10)))
+        a, b = 4 - int(r.integers(0, 3)), wide + 4 + int(r.integers(0, 3))
+        k = int(r.choice([2, 3, 3, 3, 4]))
+        for v in range(high):
+            for x in range(a, b):
+                q = k + (v == 0) - (hash_(n * 7 + v, (x + n * 13) // 7, seed) > 0.80) - (x > b - 3)
+                p.dot(x, y + v, WOOD[1] if v == high - 1 else WOOD[max(1, min(5, q + 1 if v == 0 else q))])
+        for x in (9, wide - 2):                                                          # its nails
+            p.dot(x, y + 2, WOOD[1])
+        y, n = y + high, n + 1
+    if ends:
+        for x in range(4, wide + 4):
+            for v, c in enumerate((WOOD[4], WOOD[3], WOOD[3], WOOD[2], WOOD[1], '#14202c', '#16283a', '#1b3446', '#22425a')):
+                p.dot(x, long + v, c)
+            if (x * 7) % 5 < 3:
+                p.dot(x, long + 9, '#22425a')
+        for x in (10, wide - 6):                                                         # two piles that bear it there, and the line of light round them
+            p.box(x - 1, long + 5, x + 6, long + 13, LINE)
+            p.box(x, long + 5, x + 5, long + 12, BARK[2])
+            p.box(x, long + 5, x + 1, long + 12, BARK[3])
+            p.box(x - 3, long + 12, x + 8, long + 13, '#a8d4dc')
+    return p.seal().im
+
+
+def pile(wet=True, seed=0):
+    """What a landing stage hangs on: a trunk with a flat head, tarred below; in the water with a ring of light round it."""
+    p = Pad(14, 32)
+    p.round(6, 4, 3.6, 19, lambda t, u: BARK[1] if t > 0.72 else BARK[4 if u < -0.3 else 3 if u < 0.25 else 2], 3.9)
+    p.lid(6, 4, 4, '#ecb668')
+    p.lid(6, 4, 2.6, '#d49a50')
+    p.dot(6, 4, BARK[2])
+    for x in range(2, 11):
+        p.dot(x, 11 + (x in (4, 5, 6, 7, 8)), '#e0c890')                                 # a rope round it
+        p.dot(x, 12 + (x in (4, 5, 6, 7, 8)), '#a07c4c')
+    p.seal()
+    if wet:
+        for x, y in ((0, 25), (1, 26), (2, 27), (3, 27), (4, 28), (5, 28), (6, 28), (7, 28), (8, 28), (9, 27), (10, 27), (11, 26), (12, 25)):
+            p.dot(x, y - 1, '#a8d4dc')
+    return trim(p.im)
 
 
 def cone(rx, high, panels, ramp, seed=0, hang=6):
