@@ -189,6 +189,7 @@ class Land:
         self.casts = []                                 # what only throws a shadow: the things that move are no props
         self.hung = []                                  # [x0, y0, x1, y1] of each line between two poles; y1 is 6 px below its foot
         self.starts = []
+        self.planted = np.zeros((self.h, self.w), bool)                             # flower beds
         self.thin, self.round, self.nameless = [], set(), []                       # the feet of what stops nobody, for whoever looks for a free place; which feet are round; and what has no type
         self.shown = []                                 # what has to stay in sight: [(x, y, so wide, so high)]
         self.pours = []                                 # what lies about in puddles: [(of what, x, y, rx, ry)]
@@ -1230,7 +1231,7 @@ class Paths:
 def settle(land, stop, extra):
     """Everything that lives there stands where one can stand: what was planned in the water, a trunk or a wall goes to the nearest free spot.
     A hunting ground gets its `spots`, one for each of its shadows, spread like the seeds of a sunflower."""
-    free = ~(stop | land.solid)
+    free = ~(stop | land.solid | land.planted)                                     # (nobody who lives here walks through a flower bed)
     free[:, :20] = free[:, -20:] = free[:30] = free[-20:] = False
     whole, _ = ndimage.label(on_foot(stop))                                                      # (over the bridges too)
     sx, sy = extra['spawns']['start']

@@ -263,6 +263,49 @@ def sparks(n=10):
     return got
 
 
+def pinwheel(ramp=('#96203a', '#cc3a4a', '#ec6e66'), other=('#c4ac94', '#f8ecd2', '#fffaee'), n=8):
+    """A toy: four folded sails of two colours, turning in the wind."""
+    got = []
+    for f in range(n):
+        p = Pad(17, 17)
+        for y in range(17):
+            for x in range(17):
+                u, v = x - 8, y - 8
+                r, a = math.hypot(u, v), (math.atan2(v, u) - math.pi * f / n) % math.tau
+                i, q = int(a / (math.pi / 2)) % 4, (a / (math.pi / 2)) % 1
+                if r < 7.6 * (1 - 0.62 * q) and r > 0.8:
+                    c = ramp if i % 2 else other
+                    p.dot(x, y, c[2 if q < 0.22 else 1 if q < 0.62 else 0])
+        a = np.array(p.im)
+        on = a[..., 3] > 0
+        near = np.zeros_like(on)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            near |= np.roll(on, (dy, dx), (0, 1))
+        a[near & ~on] = (*rgb(LINE), 255)
+        p.im = Image.fromarray(a, 'RGBA').copy()
+        p.box(7, 7, 10, 10, LINE)
+        p.box(7, 7, 9, 9, '#f0c452')
+        got.append(p.im)
+    return got
+
+
+def glint(n=18):
+    """Light that catches a cut stone now and then: a star of four rays, for a moment."""
+    got = []
+    for f in range(n):
+        p = Pad(13, 13)
+        r = (1, 3, 5, 6, 4, 2)[f] if f < 6 else 0
+        for i in range(-r, r + 1):
+            c = '#ffffff' if abs(i) < r * 0.6 else '#c4f6ff'
+            p.dot(6 + i, 6, c)
+            p.dot(6, 6 + i, c)
+        if r > 3:
+            for dy, dx in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+                p.dot(6 + dx, 6 + dy, '#e4fbff')
+        got.append(p.im)
+    return got
+
+
 DOVE = {'o': '#4a4460', 'w': '#f4f2fa', 'g': '#c4c2dc', 'd': '#8e8cb4', 'b': '#e8a04a', 'e': '#2b2230'}
 DOVES = [
     ['............', '.......ooo..', '......owwwo.', '......owewbb', '..oo.ogwwo..', '.oddogwwwo..', 'odddggwwwo..', '.oddgggwo...', '..oooooo....', '....b.b.....'],
@@ -359,7 +402,7 @@ def still(kind):
 def build():
     """The sheet."""
     from maps import campkit, goods, mosskit
-    kinds = {'smoke': (smoke(), 110), 'wheel': (wheel(), 90), 'sails': (sails(), 110), 'fountain': (goods.fountain(), 100), 'washing': (washing(), 120), 'washing-2': (washing(seed=1), 120), 'bunting': (bunting(), 130), 'flag': (flags(), 120), 'sparks': (sparks(), 90),
+    kinds = {'smoke': (smoke(), 110), 'wheel': (wheel(), 90), 'sails': (sails(), 110), 'fountain': (goods.fountain(), 100), 'washing': (washing(), 120), 'washing-2': (washing(seed=1), 120), 'bunting': (bunting(), 130), 'pinwheel': (pinwheel(), 70), 'glint': (glint(), 90), 'flag': (flags(), 120), 'sparks': (sparks(), 90),
              'dove': ([grid(g, DOVE) for g in DOVES[:3]], 220), 'dove-fly': ([grid(g, DOVE) for g in DOVES[3:]], 80), 'duck': ([grid(g, DUCK) for g in DUCKS], 480),
              'butterfly-blue': ([grid(g, {'r': '#9cc4ff', 'k': '#2b2230'}) for g in FLY], 110), 'butterfly-gold': ([grid(g, {'r': '#ffd268', 'k': '#2b2230'}) for g in FLY], 110),
              **{k: ([grid(CAT[i], {'o': '#33222e', 'e': '#7ac06a', 'p': '#e08a8a', **c}) for i in (0, 0, 0, 1, 0, 1, 2, 2)], 340) for k, c in CATS.items()},
@@ -391,12 +434,9 @@ def build():
 
 # ---- what stands about in a town
 
-ICON = {
-    'bread': ['..yyyyy..', '.ykyykyy.', 'yyyyyyyyy', 'yyyyyyyyy', '.ddddddd.'], 'mug': ['.wwwww...', '.yyyyykk.', '.yyyyy.k.', '.yyyyykk.', '.ddddd...'],
-    'anvil': ['ggggggggg', '.ggggggg.', '...ggg...', '..ggggg..', '.ggggggg.'], 'flower': ['...r.r...', '..rryrr..', '...rrr...', '....l....', '..lllll..'],
-    'book': ['.bbb.bbb.', '.www.www.', '.www.www.', '.www.www.', '.bbbbbbb.'], 'needle': ['.......w.', 'rrrr..w..', 'rrrr.w...', 'rrrrw....', 'rrrw.....'],
-    'letter': ['wwwwwwwww', 'wkwwwwwkw', 'wwkwwwkww', 'wwwkrkwww', 'wwwwwwwww'], 'paw': ['.k.k.k...', '.k.k.k...', '..kkk....', '.kkkkk...', '..k.k....'],
-}
+ICON = {'mug': ['.wwwww...', '.yyyyykk.', '.yyyyy.k.', '.yyyyykk.', '.ddddd...'],
+        'book': ['.bbb.bbb.', '.www.www.', '.www.www.', '.www.www.', '.bbbbbbb.'],
+        'letter': ['wwwwwwwww', 'wkwwwwwkw', 'wwkwwwkww', 'wwwkrkwww', 'wwwwwwwww']}
 INK = {'y': '#e8b04b', 'd': '#9a6030', 'k': '#4a3040', 'w': '#fff6e4', 'g': '#4d607e', 'r': '#d0524a', 'l': '#4c7a3a', 'b': '#46609a'}
 
 

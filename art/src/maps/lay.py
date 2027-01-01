@@ -190,6 +190,26 @@ def patch(L, x, y, cols, rows, kinds, dx=17, dy=15):
             L.put(kinds[(i + j * 2) % len(kinds)], x + i * dx + (j % 2) * 4, y + j * dy, None)
 
 
+def bed(L, x, y, rx, ry, kinds, seed=0, tall=None):
+    """A flower bed as a gardener plants it: dark earth in a ring of stones, no corner anywhere, and the flowers close together in drifts, from left to right one kind and colour after the other. `kinds`: [(drawing, its
+    colours), ...] (maps/carts.py); `tall`: what stands behind them all."""
+    from maps import carts as C
+    im, r = C.bed_ground(rx, ry, seed), np.random.default_rng(seed)
+    L.stamp(im, x - im.width // 2, y - im.height // 2)
+    here = np.s_[y - ry - 10:y + ry + 10, x - rx - 10:x + rx + 10]
+    L.free[here] = True
+    L.planted[here] |= np.hypot((L.X[here] - x) / (rx + 3), (L.Y[here] - y) / (ry + 3)) < 1
+    n = max(2, round(ry * 1.5 / 10) + 1)
+    for j in range(n):
+        v = -0.62 + 1.2 * j / (n - 1)                                            # (the stones before them stay free)
+        half, draw = rx * math.sqrt(1 - v * v) - 14, tall if tall and j == 0 else None
+        many = max(1, int(half * 2 / 20) + 1)
+        for i in range(many):
+            u = (i - (many - 1) / 2) * min(20, half * 2 / max(1, many - 1)) + r.uniform(-2, 2)
+            f, ramp = draw or kinds[min(len(kinds) - 1, max(0, int(((u / rx + 1) / 2 + 0.07 * math.sin(j * 2.4 + seed)) * len(kinds))))]
+            L.put(f(ramp, (i + j * 2 + seed) % 3), x + u, y + v * ry + 3, None)
+
+
 def pier(L, x, y0, y1, wide=54):
     """Planks out over the water."""
     im = Image.new('RGBA', (wide, y1 - y0))

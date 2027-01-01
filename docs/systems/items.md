@@ -320,12 +320,19 @@ Every chance and the rarity table live in **[`drops.md`](drops.md)**. In short:
 ### Shops
 | Shop | Where, when | Sells |
 |---|---|---|
-| **Hob's smithy** | Wickhaven, Ch 1 | Common–Uncommon gear of races met (restocks daily), always including a Common weapon of each of Lio's classes; Training and Long Night set pieces (missing pieces only, for gold); **forging, enchanting, salvage** (§10) |
+| **Hob's smithy** | Wickhaven, Ch 1 | Common–Uncommon weapons, Plate and Leather of races met (restocks daily), always including a Common weapon of each of Lio's classes; Training and Long Night set pieces (missing pieces only, for gold); **forging, enchanting, salvage** (§10) |
 | **Race traders** | Each race's hub, when the race joins | That race's gear, better with **Trust**: Friendly adds Uncommon, Trusted Rare and the race's set pieces (missing pieces only), Devoted one Epic per day. Each trader also sells that race's **Storied items** once Trust is high enough (§9), and at **Allied** its Allied set. |
 | **Kara's forge** | The great forge in the Ember Mines from Ch 14; also her forge in Wickhaven's dwarf district once the dwarves move in (Arc 5) | Forging **past +10** and Night set pieces (post-game, missing pieces only) |
-| **Tom's bakery**, **Hollis's museum booth** | Wickhaven | Potions and buns; a few Storied curiosities |
-| **June's shop** | Henderson's farm | **Pet** gear and supplies only (see [`pets.md`](pets.md)) |
-| **Marlo's Glimmer Cart** | Wickhaven market, Ch 1, and the **Shop** tab anywhere | **Radiant gear** for Lio and pets, and **talismans**, for **diamonds** only ([`economy.md`](economy.md#3-radiant-gear-the-diamond-shop)) |
+| **Lina's**, the tailor | Wickhaven, Ch 1 | The same for **Woven** gear: caps, robes, mitts, felt shoes, always one Common of each; cloaks and hats for Lio's wardrobe (looks only) |
+| **Yarrow's apothecary** | Wickhaven, Ch 1 | Belt potions, tonics and **herbs** for brewing |
+| **Tom's bakery** | Wickhaven, Ch 1 | Buns and loaves (buffs), flour for the kitchen |
+| **Dora's** | Wickhaven, Ch 1: her shop, and by day her cart on the green | Flowers: **Trust gifts** that everybody likes |
+| **June's shop** | Wickhaven, the western end of the high street | **Pet** gear and supplies only (see [`pets.md`](pets.md)) |
+| **The carts** | Wickhaven, by day: Odo and Tobin on the market, Linnet on the green, Tilda over the river (she stays at night) | Odo: cabbages and what the fields give, for the kitchen. Tobin, tinker: pans and jugs, materials. Linnet: toys, for children and pets (gifts). Tilda: books, recipes and journal pages that Lio has missed |
+| **Hollis's museum booth** | Wickhaven | A few Storied curiosities |
+| **Marlo's Glimmer Cart** | Wickhaven, on the green beside the market, Ch 1, and the **Shop** tab anywhere | **Radiant gear** for Lio and pets, and **talismans**, for **diamonds** only ([`economy.md`](economy.md#3-radiant-gear-the-diamond-shop)) |
+
+**A shop looks like what it sells.** Nobody has to read a sign to find one: see the town rules in [`overworld.md`](overworld.md#11-wickhaven-hub-town).
 
 Every shop except Marlo's takes **gold**, which comes from monsters, the Vigil, chests, quests and salvage, so shop purchases are earned by fighting. Prices: [`economy.md`](economy.md#1-gold).
 

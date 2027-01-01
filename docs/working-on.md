@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2027-01-01, brought up to date with page 74.
+Note of 2027-01-01, brought up to date with page 75.
 
 ## The task
 
@@ -25,10 +25,29 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 | **72** | **Everything on Wickhaven drawn anew, seen from 25° above** (the first of the two) | open; on my first picture of houses, seen from 45°: "Bugs. Tilted them by 45 deg is too much, maybe 25 deg is ok", with red circles where roofs lay over each other like paper and windows, a chimney and a bell were half hidden |
 | **73** | **Wickhaven laid out anew: the town in its corner, friendly creatures round it, the shadows and the bosses far off** (the second of the two) | on my first plan of it: "The roads layout are too rectangle. I don't like it"; on the page: "1. The above section is too empty and cannot be reached 2. The section below is bugged, 2 houses are stuck together", "3. The mid section of the town (market) is too crowded, need to rearrange the props and extend the section 4. Bugged houses", "Need more stone paths within the town" |
 | **74** | **The town made roomier and paved, the land above it opened** | open; said while it was being made: "The water here is too rectangle", "Push the house back a little bit. Also use only 1 type of stone path for the whole town", "Bridge is bugged", "House bugged out on the road"; on my picture of the finished town: "I want some flowers here, along with a few carts (different variants of market) selling other stuff. Some of the houses are specified for selling stuff to the player (clothes/potions/weaponry/etc) so their looks need to be different comparing to normal houses" |
+| **75** | **Flowers and carts on the green, and shops that one knows as shops from afar** | open |
 
-**Next: page 75**, your last two wishes: flower beds and carts of different kinds on the green left of the market (round 4590, 1200), and shops that one knows as shops from afar (clothes, potions, weapons and so on). **Mossback Hills is paused** until you say so. What there is of it lies in `art/src/maps/mossback.py`, `mosscamps.py`, `mosskit.py` and `art/src/cast/hillfolk.py` (its 15 people are drawn); nothing of it is in the game or on the **Maps** tab.
+**Mossback Hills is paused** until you say so. What there is of it lies in `art/src/maps/mossback.py`, `mosscamps.py`, `mosskit.py` and `art/src/cast/hillfolk.py` (its 15 people are drawn); nothing of it is in the game or on the **Maps** tab.
 
-## What page 74 brings
+## What page 75 brings
+
+"I want some flowers here, along with a few carts (different variants of market) selling other stuff. Some of the houses are specified for selling stuff to the player (clothes/potions/weaponry/etc) so their looks need to be different comparing
+to normal houses":
+
+- **The green left of the market**, where your circle was: a paved walk winds over it, with four flower beds (tulips, daisies, roses, bells in drifts of one colour, dark earth in a ring of stones, no corner anywhere), benches and lamps. Whoever lives in town walks round the beds.
+- **Six carts, each of another shape and with other wares** (`art/src/maps/carts.py`). On the green Dora's flowers under a striped cloth, Marlo's wagon with its patchwork roof and gems on velvet that flash now and then, and toys under a round parasol with
+  pinwheels that turn. On the market Odo's heap of cabbages and a tinker's pans and jugs, in place of two of the six alike stalls. Over the river a little house on wheels full of books. Whoever sells stands beside his cart.
+- **Six shops that no neighbour looks like** (`art/src/maps/shops.py`), each with a shape and a roof of its own, an emblem as big as a person, a shop window with what there is to buy, and wares beside its door:
+  *weapons*, Hob's smithy: an iron roof, the forge's chimney, swords and a shield on the gable, an open forge with an anvil from which sparks fly; *clothes*, Lina's: rose tiles, a spool with its needle, a dress and a coat in the window; *potions*, the
+  apothecary: a round white tower under a pointed green hat, a green flask over the door, a cauldron that stands before it; *bread*, Tom's: a pretzel on the roof, loaves and a cake in the window; *flowers*, Dora's: a roof on which flowers grow, a glass
+  house, and a garden with sunflowers; *pets*, June's: an egg in its nest on the straw, hens in their boxes, a kennel. At night their windows shine.
+- **Five new people** sell there: Yarrow (potions), Hanne (fruit), Tobin (the tinker), Linnet (toys), Tilda (books). 34 live in town now, it was 29.
+- One hut made room for Dora's garden, so there are 40 houses in town.
+- Nothing can be bought yet: gold has no use before the next step ("Next", 2). Who sells what is written down in `docs/systems/items.md`, "Shops".
+
+To see it: **Maps** tab, or `/play/`.
+
+## What page 74 brought
 
 Your points on the town, one by one:
 
@@ -256,7 +275,7 @@ color of our grassland. I prefer the reference color, but not that exact color",
 
 ## Next
 
-1. Your verdict on the town as it is now (page 74), and what it asks for. Then, on your word, the other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
+1. Your verdict on the town as it is now (pages 74 and 75), and what it asks for. Then, on your word, the other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
    at Night, Heart of Night (without the skulls that stand there now).
 2. Then something to spend the gold on, and gear that drops (`docs/systems/drops.md`).
 
@@ -265,7 +284,7 @@ How: `art/src/maps/` (see `art/README.md`), `page/js/region.js`, `game/scripts/l
 
 ## Waiting for you
 
-- A verdict on the 25° view (page 72), on the new layout with its friendly creatures (page 73) and on the roomier town (page 74).
+- A verdict on the 25° view (page 72), on the new layout with its friendly creatures (page 73), on the roomier town (page 74), and on its shops, carts and flowers (page 75).
 - Words of yours on the open camps and the hitboxes (pages 70 and 71), on the houses (page 69) and on the paths, the statue, the town without its wall and the repaired camps (page 68). Of page 67 you named only the paths, the statue and the wall; the camps and the farming, the grass, the water and the colour of the land, and the
   waterfall, the lights and the woods of page 66 have no word of yours yet. When Wickhaven is right, the other regions get the same: towns that wind, life, shadows, soft
   lights, open woods, grass, real camps. First the game file has to be split

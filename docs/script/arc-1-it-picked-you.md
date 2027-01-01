@@ -222,7 +222,7 @@
 > **HOB**: Bring me what they drop. And coin. Coal's not free.
 
 `[SYSTEM]` **Hob's smithy unlocked!** Forge gear to raise its stats. Each forge can fail; higher levels are riskier. *(Your first forge is free and can't fail. Pick any item.)*
-`[SYSTEM]` **Marlo's Glimmer Cart** is in the market square: Radiant gear and talismans, for diamonds.
+`[SYSTEM]` **Marlo's Glimmer Cart** is on the green beside the market: Radiant gear and talismans, for diamonds.
 
 ---
 

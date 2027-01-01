@@ -187,8 +187,17 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
     None stands on a cliff or at the water's very edge, and none hides a street. The bake stops if one does (`Land.crowded`).
   - No street runs into rock, and no land in sight of the town is bare or out of reach.
   - Where the river widens, its bank winds there too, never along a ruler. A bridge is the street itself, carried over arches, with a wall and pillars on both sides.
-- **The town lives.** Wickhaven itself is 2260 x 1390 px, and it goes on up on the cliff behind it: streets that wind, 41 houses of which no two are alike, a market
-  place, a watermill, a windmill, a chapel on its hill, a green with a pond, gardens. Some thirty people are about by the hours: they walk their rounds, stand
+- **A shop looks like what it sells** (the user: "Some of the houses are specified for selling stuff to the player (clothes/potions/weaponry/etc) so their looks need to be different comparing to normal houses"). One knows it by four things, from far to near:
+  1. *its shape and its roof*, which no dwelling has: the smithy's iron roof and forge chimney, the apothecary's round tower under a pointed green hat, the florist's roof on which flowers grow, the tailor's rose tiles;
+  2. *its emblem*, as big as a person, on the roof or over the door: swords and shield, a flask, a spool with its needle, a pretzel, a flower, an egg in its nest;
+  3. *its shop window*, with the very things one can buy, lit at night;
+  4. *its wares* beside the door: a barrel of swords, a suit of armour, cloaks on their stands, a cauldron that bubbles, baskets of bread, steps with pots, a kennel.
+  A dwelling has none of these. Small hanging signs are left to the inn, the school and the post.
+- **Carts sell what the stalls don't** (the user: "a few carts (different variants of market) selling other stuff"), and no two have the same shape: flowers under a cloth, gems in a covered wagon, toys under a round parasol, cabbages in a heap, pans on a
+  frame, books in a little house on wheels. They stand on the upper side of a way, their front to the viewer, with room before them for a dozen people; whoever sells stands beside his cart, never behind it.
+- **Flowers grow in beds**: dark earth in a ring of stones with a winding outline, never a rectangle, the flowers close together and in drifts, one kind and one colour next to the other (tulips, daisies, roses, bells, sunflowers at the back). No violet ones: violet is the shadows' colour. Whoever lives in town walks round them (`Land.planted`); Lio may run through.
+- **The town lives.** Wickhaven itself is 2260 x 1390 px, and it goes on up on the cliff behind it: streets that wind, 40 houses of which no two are alike, six of them shops, a market
+  place, a watermill, a windmill, a chapel on its hill, a green with a pond, flower beds and carts, gardens. Some thirty-five people are about by the hours: they walk their rounds, stand
   and talk, sit in front of the inn at night, stay in when it rains, and speak to Lio when he comes near (two lines each). Children run
   about the green; hens, sheep, cats, ducks and doves have places of their own, and the doves fly up. Chimneys smoke, washing hangs out in dry
   weather, the mill's wheel turns. Nobody appears or vanishes while he can see it.
@@ -380,11 +389,16 @@ The town the player returns to all game. Built like a small Stardew-style town.
 | **Mae's house** | Home. Bed (sleep and save), **kitchen** (cooking), Elise's chest, the window candle, Lio's room (outfit wardrobe). Mae at the table with her teacup. |
 | **Statue square** | Aldric's statue, the notice board (side quests), Hollis's museum booth. |
 | **The gate** | The story's progress meter (see §10). Sal's window, then Sal's stall. |
-| **Tom's bakery** | Shop (healing items, buff buns). The floor Lio used to sweep. |
-| **Hob's smithy** | By the gate. Gear shop, **forging** and **enchanting with gems** (see [`items.md`](items.md#10-forging-and-enchanting)). |
+| **Tom's bakery** | On the market, a pretzel on its roof. Shop (bread, buff buns). The floor Lio used to sweep. |
+| **Lina's** | Beside it, a spool and a needle on the roof. Clothes: Woven gear, cloaks, hats. |
+| **Yarrow's apothecary** | On the street from the gate, a round white tower with a green flask over its door. Potions, tonics, herbs. |
+| **Dora's** | Across the lane from it, flowers on its roof, a glass house and a garden. Flowers (gifts). |
+| **June's shop** | At the western end of the high street, an egg in its nest on the roof. Pet gear and supplies. |
+| **The green** | Left of the market: a walk between flower beds, and three carts: Dora's flowers, **Marlo's Glimmer Cart**, Linnet's toys. Cabbages and pans stand on the market, books over the river. |
+| **Hob's smithy** | By the gate, swords and a shield on its gable. Gear shop, **forging** and **enchanting with gems** (see [`items.md`](items.md#10-forging-and-enchanting)). |
 | **Guard yard** | Rusk, Wren's training post, the **Training Yard** (test pencilled Mastery points against defeated bosses). |
 | **Keeper's Tower** | The Great Lantern and **the Vigil**. |
-| **Henderson farm** | Biscuit, outside the gate. **June's Hatchery** and the **Pet Barn** (pets, a side system: see [`pets.md`](pets.md)). |
+| **Henderson farm** | Biscuit, outside the gate. **June's Hatchery** and the **Pet Barn** (pets, a side system: see [`pets.md`](pets.md)); her shop is in town. |
 | **Race districts** | Six empty lots that fill in as races join: beastkin longhouse, merfolk canal, orc lodge, dwarf forge (Kara's forge), elf grove. |
 | **Lantern post** | Fast travel. |
 

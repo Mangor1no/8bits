@@ -103,34 +103,39 @@
 ### Marlo *(the peddler)*
 | | |
 |---|---|
-| **Role** | Travelling peddler. Runs **Marlo's Glimmer Cart** in Wickhaven's market square: **Radiant gear** for diamonds ([`economy.md`](../systems/economy.md#3-radiant-gear-the-diamond-shop)). No story role. |
+| **Role** | Travelling peddler. Runs **Marlo's Glimmer Cart** on the green beside Wickhaven's market: **Radiant gear** for diamonds ([`economy.md`](../systems/economy.md#3-radiant-gear-the-diamond-shop)). No story role. |
 | **Age** | 40s |
 | **First appears** | Arc 1, Ch 1 (Wickhaven market, after the gate scene). He was inside selling when Hollis shut the gate, and has been "stuck" ever since; he doesn't seem to mind. |
 
-**Look.** Lanky, sunburnt, a wide straw hat stuck with glittering pins, a patchwork coat with too many pockets, a monocle he only uses to look at diamonds. His cart is pulled by a grey mule called **Tuesday**, who wears a tiny bell.
+**Look.** Lanky, sunburnt, a wide straw hat stuck with glittering pins, a patchwork coat with too many pockets, a monocle he only uses to look at diamonds. His cart is a covered wagon, its roof sewn from the same patches as his coat, a diamond as big as a head over it, two lanterns, and inside stones on velvet; a grey mule called **Tuesday** pulls it, who wears a tiny bell.
 **Personality.** Cheerful, chatty, never pushy. Calls every item "a little something." Never mentions money first. When Lio finds a diamond in the wild, Marlo hears about it somehow: *"Saw that sparkle from three villages away."*
 **Palette.** Coat `#5A6E8C` / `#C46A3A` / `#6FAF5A` patches · Hat `#E0C27A` · Pins `#7FE0F0` · Skin `#D49070`
 **Rule.** Marlo never appears in story scenes and is never part of a quest. His cart is always in the same spot. When the gate reopens he stays anyway: *"Best customers in the valley. Well. Customer."*
 
 ### The townsfolk
-Nineteen who have no part in the story; they fill Wickhaven's streets, each with a round of their own by the hours and two lines for Lio
+Twenty-four who have no part in the story; they fill Wickhaven's streets, each with a round of their own by the hours and two lines for Lio
 (`art/src/cast/wickfolk.py`, their rounds in `folk()` of `art/src/maps/wickhaven.py`).
 
 | Who | What they do | Says |
 |---|---|---|
 | **Nell** | washes; out only in dry weather | "Sheets by morning, socks by noon." |
-| **Dora** | sells flowers | "Red ones for luck. You look like you need two." |
+| **Dora** | sells flowers: by day at her cart on the green, in the evening she waters her garden | "Red ones for luck. You look like you need two." |
 | **Bess** | keeps the Lantern Inn, day and night | "The Lantern Inn never puts its lantern out." |
-| **Lina** | tailor | "That cloak has more holes than cloak." |
+| **Lina** | tailor; the shop with the spool on its roof | "That cloak has more holes than cloak." |
 | **Greta**, **Abel** | two old ones by the fountain | "She tells it differently every time." |
 | **Ada** | keeps the chapel | "I ring for whoever is still on the road." |
 | **Wat** | carpenter; at the inn by night | "Nine wolves, I tell you!" |
 | **Corin** | miller | "Hear that wheel? That is supper." |
 | **Fenn** | fishes in the river, always | "Caught a boot yesterday. Left foot. You?" |
 | **Jory** | porter | "Uphill both ways, I tell you." |
-| **Odo** | farmer with too many cabbages | "Cabbages! I have so many cabbages." |
+| **Odo** | farmer with too many cabbages, a whole cart of them on the market | "Cabbages! I have so many cabbages." |
 | **Perrin** | brings the letters, round the whole town | "Every door in town, twice a day." |
 | **Ansel**, **Britt** | guards of the west and the east gate | "All quiet. I hate quiet." |
+| **Yarrow** | keeps the apothecary and stirs the cauldron before it | "It is meant to bubble. It is not meant to hum." |
+| **Hanne** | sells fruit on the market | "You squeeze it, you keep it, Keeper." |
+| **Tobin** | tinker; pans, jugs and kettles from his cart | "Mended it twice. It will outlive us both." |
+| **Linnet** | makes toys; her cart has a red and white parasol | "The little horse has no price. He is still thinking about it." |
+| **Tilda** | sells books over the river, by lantern light at night | "This one ends well. I looked." |
 | **Tansy**, **Robin**, **Milo**, **Poppy** | children | "Why am I always the Night?" |
 
 ### Elise *(memory)*

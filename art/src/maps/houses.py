@@ -808,21 +808,6 @@ def row_of(s, *who):
     return h.done()
 
 
-def smithy(s=0):
-    h = House(s).at(10).shed(30, 116, 50, 46, 20, BROWN, glow=True).at(0)
-    h.wall(-86, 32, 0, LOW, 'stone').gable(-86, 32, LOW, 40, 78, P.SLATE, 'cobble', beams=True)
-    h.chimney(4, 40, LOW + 44)
-    return h.windows([-64], 16).windows([-27], LOW + 7, 'small').door(-27, 'gate').windows([10], 16).done()
-
-
-def shop(s=0, c=RED, wall='ochre', w=132, stripes=RED):
-    a, b, eave = -w // 2, w // 2, LOW + TOP
-    h = House(s).wall(a, b, 0, LOW, 'cobble').wall(a - 2, b + 2, LOW, TOP, wall, True)
-    h.long_roof(a - 2, b + 2, eave, 66, 34, c, hip=30).chimney(a + 46, 26, eave + 34 + 12).dormer(w // 6, 1, eave, 66, 34, c)
-    h.windows(bays(a - 2, b + 2), LOW + 8, 'win2').windows([-w // 4 - 13, -w // 4 + 11], 8).door(w // 4 + 4)
-    return h.awning(a + 7, 10, 50, stripes, 16).done()
-
-
 def inn(s=0):
     """The Lantern Inn: the greatest house of the town but for the hall."""
     low = LOW + 10

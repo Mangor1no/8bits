@@ -88,6 +88,11 @@ PEOPLE = [
     person('Abel', M, SHORT, 'grey', 'fair', '#7a6a5a', '#d8c8a8', '#4e463e', 0, old=True),
     person('Ansel', R, SHORT, 'brown', 'fair', '#4a6288', '#e8dcc0', '#3a4052', 2, hold=npc.spear),  # the gate guards
     person('Britt', R, SHORT, 'blond', 'tan', '#4a6288', '#e8dcc0', '#3a4052', 1, hold=npc.spear),
+    person('Yarrow', E, BUN, 'black', 'dark', '#2f7a58', '#e6ecd0', skirt=True),                     # potions, and what bubbles before her door
+    person('Hanne', E, SHORT, 'sand', 'fair', '#c4633a', '#f6ecd0', skirt=True),                     # fruit, on the market
+    person('Tobin', M, SHORT, 'grey', 'tan', '#8a6a3c', '#d8b878', '#4e4440', 2),                    # the tinker
+    person('Linnet', E, LONG, 'brown', 'tan', '#c2454a', '#f8ecd2', skirt=True, height=-1),          # toys
+    person('Tilda', E, BUN, 'grey', 'pale', '#3f5f96', '#f0e2c0', skirt=True, height=-1, old=True),  # books
     person('Tansy', E, LONG, 'red', 'fair', '#d8a03a', '#f6ecd0', skirt=True, height=-4),            # the children
     person('Robin', J, SHORT, 'brown', 'tan', '#5a8a5a', '#f0e2c0', '#5a8a5a', -4),
     person('Milo', J, SHORT, 'black', 'dark', '#b8503e', '#f0e2c0', '#b8503e', -5),

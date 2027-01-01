@@ -44,7 +44,7 @@
 | **Fusing gems** (3 → 1) | Flat: 100 / 300 / 900 / 2,700 gold for Flawed / Clear / Flawless / Perfect |
 | **Training** (flat stats) | Rises per Training level; the main long-term gold sink ([`hero-builds.md`](hero-builds.md)) |
 | **Pets** | June's shop (food, treats, toys, pet gear), Hatchery upgrades, **rerolls** (stat 100 × rarity tier, trait 200 × rarity tier) |
-| **Everyday** | Herbs and ingredients at shops, Tom's bakery, Hollis's museum booth |
+| **Everyday** | Herbs and potions at Yarrow's apothecary, bread and flour at Tom's bakery, ingredients from the carts, Hollis's museum booth |
 
 **Pacing checks** (placeholders to test). Forging can fail and reset to +0 ([`items.md`](items.md#forging-1-to-15)), so these are **expected** costs, in gold × g:
 
@@ -145,7 +145,7 @@ Nothing raises diamond rates: no affix, pet, tonic or node. Chests, quests and t
 ## 3. Radiant gear (the diamond shop)
 
 ### Marlo's Glimmer Cart
-**Marlo**, a cheerful travelling peddler, parks his cart in Wickhaven's market square from Ch 1 ([`supporting-cast.md`](../characters/supporting-cast.md#marlo-the-peddler)). The same stock opens from the **Shop** tab anywhere. Marlo is a side character with no story role.
+**Marlo**, a cheerful travelling peddler, parks his cart on the green beside Wickhaven's market from Ch 1 ([`supporting-cast.md`](../characters/supporting-cast.md#marlo-the-peddler)). The same stock opens from the **Shop** tab anywhere. Marlo is a side character with no story role.
 
 - **Fixed catalog, no rotation.** Every item is always there; nothing is timed or random.
 - **What shows:** any-class and pet items from the start; a class's items once Lio has chosen that class.
