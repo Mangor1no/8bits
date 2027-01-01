@@ -35522,5 +35522,3071 @@
     "look": "One of the watch on the wall. For seventy years it let nobody in; then the gate was shut behind it, too, and nobody told it. The bow is of the wall's own thorns, and the hood is still as green as the forest behind it."
    }
   }
+ },
+ "dew-slime": {
+  "sheet": "enemies/dew-slime.png",
+  "cell": 34,
+  "anchor": [
+   17,
+   27
+  ],
+  "dirs": [
+   "right",
+   "down-right",
+   "down",
+   "down-left",
+   "left",
+   "up-left",
+   "up",
+   "up-right"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    6,
+    150
+   ],
+   "walk": [
+    8,
+    6,
+    83
+   ],
+   "attack_windup": [
+    16,
+    3,
+    125
+   ],
+   "attack": [
+    24,
+    7,
+    83
+   ],
+   "hurt": [
+    32,
+    3,
+    83
+   ],
+   "death": [
+    40,
+    7,
+    100
+   ]
+  },
+  "eyes": {
+   "idle": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "walk": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "attack_windup": [
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ]
+   ],
+   "attack": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "hurt": [
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ]
+   ]
+  },
+  "fight": {
+   "name": "Dew slime",
+   "role": "Meadow",
+   "hp": 300,
+   "game_hp": 10,
+   "speed": 46,
+   "r": 6,
+   "top": 14,
+   "rest": [
+    1100,
+    2000
+   ],
+   "ends": "mob-off",
+   "rises": "mob-dew",
+   "moves": [
+    {
+     "id": "splash",
+     "name": "Splash",
+     "far": 84,
+     "near": 0,
+     "every": [
+      0,
+      0
+     ],
+     "beats": [
+      {
+       "tell": 420,
+       "wind": "attack_windup",
+       "play": "attack",
+       "does": "leap",
+       "shape": "disc",
+       "at": "lio",
+       "r": 19,
+       "air": 400,
+       "up": 26,
+       "dmg": 10,
+       "push": 8,
+       "fx": "mob-dew",
+       "shake": 1,
+       "ms": 660
+      }
+     ],
+     "says": [
+      "it makes itself flat and wobbles; a red circle under Lio",
+      "it jumps on him and splashes: 10",
+      "one step aside, then hit it while it is still flat"
+     ]
+    }
+   ],
+   "card": {
+    "where": "Wickhaven: the meadows round the town",
+    "group": 4,
+    "look": "The dew of the morning. Some of it got up again, with what was growing there on its head: a sprig, a daisy. In blue, in rose and in lemon. It only wants its meadow for itself."
+   }
+  },
+  "looks": [
+   "enemies/dew-slime.png",
+   "enemies/dew-slime-rose.png",
+   "enemies/dew-slime-lemon.png"
+  ]
+ },
+ "goose": {
+  "sheet": "enemies/goose.png",
+  "cell": 44,
+  "anchor": [
+   22,
+   36
+  ],
+  "dirs": [
+   "right",
+   "down-right",
+   "down",
+   "down-left",
+   "left",
+   "up-left",
+   "up",
+   "up-right"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    6,
+    250
+   ],
+   "walk": [
+    8,
+    6,
+    83
+   ],
+   "charge_windup": [
+    16,
+    3,
+    167
+   ],
+   "charge": [
+    24,
+    4,
+    83
+   ],
+   "attack_windup": [
+    32,
+    2,
+    125
+   ],
+   "attack": [
+    40,
+    3,
+    83
+   ],
+   "hurt": [
+    48,
+    3,
+    83
+   ],
+   "death": [
+    56,
+    7,
+    125
+   ]
+  },
+  "eyes": {
+   "idle": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "walk": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "charge_windup": [
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ]
+   ],
+   "charge": [
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "attack_windup": [
+    [
+     [],
+     []
+    ],
+    [
+     [],
+     []
+    ],
+    [
+     [],
+     []
+    ],
+    [
+     [],
+     []
+    ],
+    [
+     [],
+     []
+    ],
+    [
+     [],
+     []
+    ],
+    [
+     [],
+     []
+    ],
+    [
+     [],
+     []
+    ]
+   ],
+   "attack": [
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ]
+   ],
+   "hurt": [
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ]
+   ]
+  },
+  "fight": {
+   "name": "Goose",
+   "role": "Meadow",
+   "hp": 460,
+   "game_hp": 16,
+   "speed": 46,
+   "r": 7,
+   "top": 27,
+   "rest": [
+    1000,
+    1900
+   ],
+   "ends": "mob-off",
+   "rises": "mob-off",
+   "lands": 64,
+   "moves": [
+    {
+     "id": "charge",
+     "name": "Mine, All of It",
+     "far": 170,
+     "near": 40,
+     "every": [
+      3000,
+      5000
+     ],
+     "beats": [
+      {
+       "tell": 620,
+       "wind": "charge_windup",
+       "play": "charge",
+       "loop": 1,
+       "does": "runs",
+       "shape": "lane",
+       "len": 170,
+       "w": 18,
+       "run": 820,
+       "dmg": 12,
+       "push": 14,
+       "trail": "mob-feathers",
+       "ms": 420,
+       "steady": 1
+      }
+     ],
+     "says": [
+      "it spreads its wings, as broad as it can, and honks; a red lane through Lio",
+      "it comes down the lane with its neck stretched out, hissing: 12",
+      "to the side of it: it needs a moment to turn round"
+     ]
+    },
+    {
+     "id": "peck",
+     "name": "Peck",
+     "far": 30,
+     "near": 0,
+     "every": [
+      0,
+      0
+     ],
+     "beats": [
+      {
+       "tell": 340,
+       "wind": "attack_windup",
+       "play": "attack",
+       "does": "strike",
+       "shape": "disc",
+       "at": 17,
+       "r": 17,
+       "go": 8,
+       "dmg": 8,
+       "push": 6,
+       "fx": "mob-peck",
+       "ms": 340
+      }
+     ],
+     "says": [
+      "its neck goes back",
+      "and comes forward: 8",
+      "any blow stops it; it will not forget it"
+     ]
+    }
+   ],
+   "card": {
+    "where": "Wickhaven: the Goose Meadow",
+    "group": 3,
+    "look": "White ones and grey ones. They guard their meadow against wolves, shadows, children and the mayor, and they have not lost yet."
+   }
+  },
+  "looks": [
+   "enemies/goose.png",
+   "enemies/goose-grey.png"
+  ]
+ },
+ "hedgehog": {
+  "sheet": "enemies/hedgehog.png",
+  "cell": 32,
+  "anchor": [
+   16,
+   25
+  ],
+  "dirs": [
+   "right",
+   "down-right",
+   "down",
+   "down-left",
+   "left",
+   "up-left",
+   "up",
+   "up-right"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    6,
+    167
+   ],
+   "walk": [
+    8,
+    6,
+    83
+   ],
+   "roll_windup": [
+    16,
+    4,
+    110
+   ],
+   "roll": [
+    24,
+    6,
+    63
+   ],
+   "hurt": [
+    32,
+    3,
+    83
+   ],
+   "death": [
+    40,
+    7,
+    125
+   ]
+  },
+  "eyes": {
+   "idle": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "walk": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "roll_windup": [
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "roll": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "hurt": [
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ]
+   ]
+  },
+  "fight": {
+   "name": "Hedgehog",
+   "role": "Meadow",
+   "hp": 380,
+   "game_hp": 13,
+   "speed": 40,
+   "r": 7,
+   "top": 12,
+   "rest": [
+    1300,
+    2300
+   ],
+   "ends": "mob-off",
+   "rises": "mob-dig",
+   "moves": [
+    {
+     "id": "roll",
+     "name": "Roll",
+     "far": 130,
+     "near": 0,
+     "every": [
+      0,
+      0
+     ],
+     "beats": [
+      {
+       "tell": 560,
+       "wind": "roll_windup",
+       "play": "roll",
+       "loop": 1,
+       "does": "runs",
+       "shape": "lane",
+       "len": 150,
+       "w": 17,
+       "run": 560,
+       "dmg": 11,
+       "push": 10,
+       "trail": "mob-dust",
+       "ms": 520,
+       "steady": 1
+      }
+     ],
+     "says": [
+      "it curls up into a ball and trembles; a red lane through Lio",
+      "it rolls down the lane: 11, and comes to rest at its end",
+      "out of the lane, and go after it: it has to uncurl first"
+     ]
+    }
+   ],
+   "card": {
+    "where": "Wickhaven: the orchard, the hedges between the fields",
+    "group": 3,
+    "look": "A snuffling ball of quills with a nose in front. It eats the beetles in the gardens, and everybody puts out milk for it. It only cannot bear to be looked at."
+   }
+  },
+  "looks": [
+   "enemies/hedgehog.png",
+   "enemies/hedgehog-dune.png"
+  ]
+ },
+ "bumblebee": {
+  "sheet": "enemies/bumblebee.png",
+  "cell": 34,
+  "anchor": [
+   17,
+   29
+  ],
+  "dirs": [
+   "right",
+   "down-right",
+   "down",
+   "down-left",
+   "left",
+   "up-left",
+   "up",
+   "up-right"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    6,
+    83
+   ],
+   "walk": [
+    8,
+    6,
+    83
+   ],
+   "attack_windup": [
+    16,
+    3,
+    125
+   ],
+   "attack": [
+    24,
+    3,
+    60
+   ],
+   "hurt": [
+    32,
+    3,
+    83
+   ],
+   "death": [
+    40,
+    7,
+    110
+   ]
+  },
+  "eyes": {
+   "idle": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "walk": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "attack_windup": [
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ]
+   ],
+   "attack": [
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ]
+   ],
+   "hurt": [
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ]
+   ]
+  },
+  "fight": {
+   "name": "Bumblebee",
+   "role": "Meadow",
+   "hp": 240,
+   "game_hp": 9,
+   "speed": 50,
+   "r": 5,
+   "top": 20,
+   "rest": [
+    900,
+    1700
+   ],
+   "ends": "mob-off",
+   "rises": "mob-off",
+   "lands": 56,
+   "moves": [
+    {
+     "id": "dart",
+     "name": "Dart",
+     "far": 112,
+     "near": 0,
+     "every": [
+      0,
+      0
+     ],
+     "beats": [
+      {
+       "tell": 430,
+       "wind": "attack_windup",
+       "play": "attack",
+       "loop": 1,
+       "does": "runs",
+       "shape": "lane",
+       "len": 128,
+       "w": 16,
+       "run": 330,
+       "dmg": 9,
+       "push": 5,
+       "trail": "mob-buzz",
+       "ms": 380
+      }
+     ],
+     "says": [
+      "it stops in the air, and its hum goes up; a red lane through Lio",
+      "down the lane it comes, sting first: 9",
+      "they come one after the other: stand aside, and swat them as they turn round"
+     ]
+    }
+   ],
+   "card": {
+    "where": "Wickhaven: the Orchard",
+    "group": 4,
+    "look": "As fat as a loaf of bread, with a coat of fur and wings that are much too small. Gold ones and rusty ones. The orchard is theirs as long as it is in bloom."
+   }
+  },
+  "looks": [
+   "enemies/bumblebee.png",
+   "enemies/bumblebee-rust.png"
+  ]
+ },
+ "radishling": {
+  "sheet": "enemies/radishling.png",
+  "cell": 36,
+  "anchor": [
+   18,
+   29
+  ],
+  "dirs": [
+   "right",
+   "down-right",
+   "down",
+   "down-left",
+   "left",
+   "up-left",
+   "up",
+   "up-right"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    6,
+    167
+   ],
+   "walk": [
+    8,
+    6,
+    83
+   ],
+   "dig": [
+    16,
+    3,
+    110
+   ],
+   "under": [
+    24,
+    4,
+    83
+   ],
+   "pop": [
+    32,
+    7,
+    83
+   ],
+   "attack_windup": [
+    40,
+    2,
+    125
+   ],
+   "attack": [
+    48,
+    3,
+    83
+   ],
+   "hurt": [
+    56,
+    3,
+    83
+   ],
+   "death": [
+    64,
+    7,
+    125
+   ]
+  },
+  "eyes": {
+   "idle": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "walk": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "dig": [
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ]
+   ],
+   "under": [
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "pop": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "attack_windup": [
+    [
+     [],
+     []
+    ],
+    [
+     [],
+     []
+    ],
+    [
+     [],
+     []
+    ],
+    [
+     [],
+     []
+    ],
+    [
+     [],
+     []
+    ],
+    [
+     [],
+     []
+    ],
+    [
+     [],
+     []
+    ],
+    [
+     [],
+     []
+    ]
+   ],
+   "attack": [
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ]
+   ],
+   "hurt": [
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ]
+   ]
+  },
+  "fight": {
+   "name": "Radishling",
+   "role": "Meadow",
+   "hp": 340,
+   "game_hp": 12,
+   "speed": 44,
+   "r": 6,
+   "top": 15,
+   "rest": [
+    1000,
+    1900
+   ],
+   "ends": "mob-off",
+   "rises": "mob-dig",
+   "moves": [
+    {
+     "id": "pop",
+     "name": "Up from Below",
+     "far": 110,
+     "near": 34,
+     "every": [
+      2600,
+      4200
+     ],
+     "beats": [
+      {
+       "tell": 330,
+       "wind": "dig",
+       "play": "under",
+       "loop": 1,
+       "does": "dive",
+       "speed": 132,
+       "ms": 1300
+      },
+      {
+       "tell": 460,
+       "wind": "under",
+       "winds": 1,
+       "play": "pop",
+       "does": "strike",
+       "shape": "disc",
+       "at": 0,
+       "r": 22,
+       "dmg": 12,
+       "push": 10,
+       "fx": "mob-clods",
+       "shake": 1,
+       "ms": 640,
+       "hidden": 1
+      }
+     ],
+     "says": [
+      "it digs itself in till only its leaves show, and they come running",
+      "up it shoots under his feet: 12",
+      "watch the leaves, step aside, and it stands there in the open"
+     ]
+    },
+    {
+     "id": "butt",
+     "name": "Butt",
+     "far": 24,
+     "near": 0,
+     "every": [
+      0,
+      0
+     ],
+     "beats": [
+      {
+       "tell": 380,
+       "wind": "attack_windup",
+       "play": "attack",
+       "does": "strike",
+       "shape": "disc",
+       "at": 13,
+       "r": 17,
+       "go": 12,
+       "dmg": 9,
+       "push": 8,
+       "fx": "mob-clods-small",
+       "ms": 420
+      }
+     ],
+     "says": [
+      "it bows, leaves first",
+      "a short run with its head: 9",
+      "any blow stops it"
+     ]
+    }
+   ],
+   "card": {
+    "where": "Wickhaven: the Turnip Field, the kitchen gardens",
+    "group": 4,
+    "look": "Left in the ground too long. One evening they had had enough, pulled themselves out by their own leaves, and have held the field ever since. Radishes, turnips and swedes; they get on well with each other."
+   }
+  },
+  "looks": [
+   "enemies/radishling.png",
+   "enemies/radishling-white.png",
+   "enemies/radishling-gold.png"
+  ]
+ },
+ "frog": {
+  "sheet": "enemies/frog.png",
+  "cell": 34,
+  "anchor": [
+   17,
+   27
+  ],
+  "dirs": [
+   "right",
+   "down-right",
+   "down",
+   "down-left",
+   "left",
+   "up-left",
+   "up",
+   "up-right"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    6,
+    167
+   ],
+   "walk": [
+    8,
+    6,
+    83
+   ],
+   "attack_windup": [
+    16,
+    3,
+    125
+   ],
+   "attack": [
+    24,
+    7,
+    83
+   ],
+   "hurt": [
+    32,
+    3,
+    83
+   ],
+   "death": [
+    40,
+    7,
+    125
+   ]
+  },
+  "eyes": {
+   "idle": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "walk": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "attack_windup": [
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ]
+   ],
+   "attack": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "hurt": [
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ]
+   ]
+  },
+  "fight": {
+   "name": "Frog",
+   "role": "Meadow",
+   "hp": 360,
+   "game_hp": 13,
+   "speed": 52,
+   "r": 7,
+   "top": 12,
+   "rest": [
+    1300,
+    2300
+   ],
+   "ends": "mob-off",
+   "rises": "mob-dew",
+   "moves": [
+    {
+     "id": "hops",
+     "name": "One More",
+     "far": 104,
+     "near": 0,
+     "every": [
+      0,
+      0
+     ],
+     "beats": [
+      {
+       "tell": 400,
+       "wind": "attack_windup",
+       "play": "attack",
+       "does": "leap",
+       "shape": "disc",
+       "at": "lio",
+       "r": 20,
+       "air": 430,
+       "up": 34,
+       "dmg": 11,
+       "push": 10,
+       "fx": "mob-splash",
+       "shake": 1,
+       "ms": 560
+      },
+      {
+       "tell": 300,
+       "wind": "attack_windup",
+       "play": "attack",
+       "does": "leap",
+       "shape": "disc",
+       "at": "lio",
+       "r": 20,
+       "air": 430,
+       "up": 34,
+       "dmg": 11,
+       "push": 10,
+       "fx": "mob-splash",
+       "shake": 1,
+       "ms": 560
+      }
+     ],
+     "says": [
+      "it makes itself small, and its throat goes up; a red circle under Lio",
+      "it lands on him with all that it has: 11, and does it again at once",
+      "after the second jump it sits there and blinks"
+     ]
+    }
+   ],
+   "card": {
+    "where": "Wickhaven: the Heron Pond, the shore of the mere",
+    "group": 3,
+    "look": "Green ones, amber ones and blue ones, as broad as they are long. At night one hears them as far as the market place. The heron has moved away."
+   }
+  },
+  "looks": [
+   "enemies/frog.png",
+   "enemies/frog-amber.png",
+   "enemies/frog-blue.png"
+  ]
+ },
+ "toadling": {
+  "sheet": "enemies/toadling.png",
+  "cell": 38,
+  "anchor": [
+   19,
+   33
+  ],
+  "dirs": [
+   "right",
+   "down-right",
+   "down",
+   "down-left",
+   "left",
+   "up-left",
+   "up",
+   "up-right"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    6,
+    250
+   ],
+   "walk": [
+    8,
+    6,
+    83
+   ],
+   "attack_windup": [
+    16,
+    3,
+    125
+   ],
+   "attack": [
+    24,
+    6,
+    83
+   ],
+   "hurt": [
+    32,
+    3,
+    83
+   ],
+   "death": [
+    40,
+    7,
+    125
+   ]
+  },
+  "eyes": {
+   "idle": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "walk": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "attack_windup": [
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ]
+   ],
+   "attack": [
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   ],
+   "hurt": [
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ],
+    [
+     [],
+     [],
+     []
+    ]
+   ]
+  },
+  "fight": {
+   "name": "Toadling",
+   "role": "Meadow",
+   "hp": 420,
+   "game_hp": 14,
+   "speed": 34,
+   "r": 7,
+   "top": 20,
+   "rest": [
+    1300,
+    2200
+   ],
+   "ends": "mob-off",
+   "rises": "mob-dig",
+   "moves": [
+    {
+     "id": "puff",
+     "name": "Puff",
+     "far": 34,
+     "near": 0,
+     "every": [
+      0,
+      0
+     ],
+     "beats": [
+      {
+       "tell": 640,
+       "wind": "attack_windup",
+       "play": "attack",
+       "does": "strike",
+       "shape": "disc",
+       "at": 0,
+       "r": 36,
+       "dmg": 11,
+       "push": 10,
+       "fx": "mob-spores",
+       "shake": 1,
+       "ms": 700,
+       "stays": {
+        "r": 30,
+        "ms": 1500,
+        "dmg": 4,
+        "fx": "mob-spores-lie"
+       }
+      }
+     ],
+     "says": [
+      "it pulls its hat down over its face and shakes; a red circle round it",
+      "up flies the hat, and a cloud of spores with it: 11",
+      "the cloud hangs there for a moment: step out, strike as it pulls the hat down"
+     ]
+    }
+   ],
+   "card": {
+    "where": "Wickhaven: the Mushroom Ring, and under every tree",
+    "group": 3,
+    "look": "A toadstool that got tired of standing. Short legs, a sleepy face, and a hat that is too big for it. Red ones, honey ones and blue ones, and nobody has ever found out who decides that."
+   }
+  },
+  "looks": [
+   "enemies/toadling.png",
+   "enemies/toadling-honey.png",
+   "enemies/toadling-sky.png"
+  ]
  }
 }

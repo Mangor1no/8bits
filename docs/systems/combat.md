@@ -225,7 +225,7 @@ Every shadow has one **archetype**. The region's look ([`villains-and-bosses.md`
 - **The shadow folk** (sixteen kinds, [`bestiary-art.md`](../characters/bestiary-art.md)) fight by moves of their own, each made of beats: it draws
   back, the ground shows red where it will strike, it strikes. Two blows within 1.3 s break a wind-up, the third braces it for 1.5 s;
   heavy and elite ones can't be broken. A blow comes down on a disc, a fan or a lane, in a row, a ring, a cross or a rain; none of them is
-  narrower than 32 px. What is red is hit, and nothing else. Some of them change what the others do: the drummer makes them faster, the
+  narrower than 32 px. What is red is hit, and nothing else. The seven small creatures round Wickhaven fight by the same rules, only gentler (9 to 12 a blow), and make off in the end. Some of them change what the others do: the drummer makes them faster, the
   powder imp takes them with it.
 - **Ailments show on the enemy:** Chill frost on the feet, Burn flames (higher with every stack), Soak drips, Static violet crackle (flashing when Charged), Rend red ticks, Venom green bubbles, Dazzle a gold halo, Mark a silver star, Taunt a red ring that points at Lio ([`hero-builds.md`](hero-builds.md#8-elements-reactions-lenses)).
 

@@ -28,11 +28,13 @@ const FOES = [
 const foeShow = { cb: null, key: '' };
 let foeCtx = null, foePick = null;
 const foeName = f => f.boss ? (BOSSES[f.id] ? BOSSES[f.id].name : f.id) : (f.id === 'elite-wolf' ? 'Elite gloom-wolf' : SHADOW_FIGHT[f.id].name.replace(/^./, c => c.toUpperCase()));
+const foeTame = kind => SHADOW_FIGHT[kind]?.arch === 'Meadow';                          // no shadow: one of the small creatures that live in the meadows (art/src/handdrawn/meadow)
 const foeHere = f => f.boss ? !!BOSSES[f.id] : !!SHADOWS[f.group[0][0]];
 function setupFoes() {
   const arcOf = f => f.boss ? Math.ceil(BOSSES[f.id].chapter / 3) : f.arc || 1, groups = [];
+  groups.push(['Creatures round the town', FOES.filter(f => foeTame(f.id)).map(f => [f.id, foeName(f), 'Creature'])]);
   for (const boss of [false, true]) for (let arc = 1; arc <= 9; arc++) {
-    const fs = FOES.filter(f => !!f.boss === boss && foeHere(f) && arcOf(f) === arc);
+    const fs = FOES.filter(f => !!f.boss === boss && foeHere(f) && arcOf(f) === arc && !foeTame(f.id));
     if (boss) fs.sort((p, q) => BOSSES[p.id].chapter - BOSSES[q.id].chapter);
     if (fs.length) groups.push([`${boss ? 'Bosses' : 'Shadows'}, arc ${arc}`,
       fs.map(f => [f.id, foeName(f), f.boss ? 'Ch ' + BOSSES[f.id].chapter : f.id === 'elite-wolf' ? 'Elite' : SHADOW_FIGHT[f.id].arch])]);
@@ -48,7 +50,7 @@ function foeCard(f) {
   const F = f.boss ? BOSSES[f.id] : SHADOW_FIGHT[f.group[0][0]];
   const hp = f.boss ? F.hp : Math.round(F.hp * (f.group[0][1] ? ELITE.hp : 1));
   const tags = f.boss ? [`Chapter ${F.chapter}`, `${hp.toLocaleString('en')} HP`, `${(F.abilities || f.moves).length} abilities`, F.party ? 'Smaller with every friend who stays' : `New phase at ${F.phase2?.at ? Math.round(F.phase2.at * 100) + '%' : 'half'} HP`, 'Stunned for 0.4 s at most, then immune for 2.5 s']
-    : [`${f.id === 'elite-wolf' ? 'Elite ' : ''}${F.arch}`, `${hp.toLocaleString('en')} HP`, `Speed ${F.speed}`, ...(F.fly ? ['Flies'] : []), ...(F.big ? ['Too big to throw'] : [])];
+    : [foeTame(f.id) ? 'No shadow: it lives here' : `${f.id === 'elite-wolf' ? 'Elite ' : ''}${F.arch}`, `${hp.toLocaleString('en')} HP`, `Speed ${F.speed}`, ...(F.fly ? ['Flies'] : []), ...(F.big ? ['Too big to throw'] : [])];
   return `<h2>${foeName(f)}</h2><div class="from">${f.where}</div><p>${about(foeName(f), f.look)}</p>` +
     `<div class="tags">${tags.map(t => `<span>${t}</span>`).join('')}</div>` +
     `<table class="moves"><thead><tr><th>Move</th><th>Tell</th><th>Hit</th><th>How to beat it</th></tr></thead><tbody>` +

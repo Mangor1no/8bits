@@ -1,5 +1,5 @@
 """Toadlings: toadstools that went for a walk. Two short feet, a sleepy face under a hat that is too big, and the whole hat is full of spores."""
-from .drawing import EYE, GAY, MS, PALE, TAU, Build, Frame, _with, ball, chain, face, facing, loft, math, ramp, ring, star, turned
+from .drawing import EYE, GAY, MS, PALE, TAU, Build, Frame, _with, chain, face, facing, loft, math, ramp, ring, star, turned
 from handdrawn.shades.skeleton import Pose
 
 LOOKS = 'red', 'honey', 'sky'                       # their hats

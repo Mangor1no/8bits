@@ -1,5 +1,5 @@
 """Frogs from the mere. One jump is never enough for them."""
-from .drawing import COAT, EYE, MS, PALE, TAU, Build, Frame, _with, ball, chain, dazed, facing, hose, loft, lying, math, near, paw, ramp, ring, rod
+from .drawing import COAT, EYE, MS, PALE, Build, _with, ball, chain, dazed, facing, hose, loft, lying, near, ramp, ring, rod
 from handdrawn.shades.skeleton import Pose
 
 LOOKS = 'green', 'amber', 'blue'

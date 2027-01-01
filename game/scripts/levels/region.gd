@@ -87,7 +87,7 @@ func _ready() -> void:
 	for r in [[-20, 0, 20, d["size"][1]], [d["size"][0], 0, 20, d["size"][1]], [0, -20, d["size"][0], 20], [0, d["size"][1], d["size"][0], 20]]:
 		block(r)
 	for g in d["grounds"]:
-		grounds.append({"name": g["name"], "at": Vector2(g["at"][0], g["at"][1]), "r": float(g["r"]), "level": int(g["level"]), "kinds": g["kinds"], "spots": g["spots"],
+		grounds.append({"name": g["name"], "at": Vector2(g["at"][0], g["at"][1]), "r": float(g["r"]), "level": int(g["level"]), "tame": g.has("tame"), "kinds": g["kinds"], "spots": g["spots"],
 			"foes": g["spots"].map(func(_s): return null), "back": g["spots"].map(func(_s): return 0), "doing": g.get("doing", []),
 			"dens": g["dens"].map(func(p): return Vector2(p[0], p[1])), "there": false, "stir": -FORGETS, "next": 0, "fell": 0, "free": 0, "quiet": 0})
 	_doors()
@@ -340,7 +340,7 @@ func _opens() -> void:
 		elif Game.now() - c[3] > STOPS:
 			c[3] = -1
 			if hunters > 0:
-				hud.tell("Not while shadows are after you", Color8(0xFF, 0xB0, 0x90), "")
+				hud.tell("Not while somebody is after you", Color8(0xFF, 0xB0, 0x90), "")
 			else:
 				c[2].call()
 
@@ -637,11 +637,12 @@ func _wake(g: Dictionary, i: int, spot: Vector2, at: Vector2, again: bool) -> Fo
 
 
 func _burns(g: Dictionary, warm: bool) -> void:
-	## A camp's fire has caught his light: it burns warm, the grass round it is green again, and what they had gathered lies there. Then the Night takes it back.
+	## A camp's fire has caught his light: it burns warm, the grass round it is green again, and what they had gathered lies there. Then the Night takes it back. (Where no shadow lives
+	## there is no such fire: there all of them are up in arms for a while, and drop what they carry.)
 	g["free"] = Game.now() + WARM if warm else 0
 	g["fell"] = 0
 	if warm:
-		hud.show_title("%s: the fire burns warm" % g["name"])
+		hud.show_title(("%s is in uproar" if g["tame"] else "%s: the fire burns warm") % g["name"])
 		meadow.frees(g)
 	else:
 		g["quiet"] = Game.now() + BREATH

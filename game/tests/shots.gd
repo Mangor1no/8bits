@@ -19,9 +19,9 @@ func region() -> void:
 	await get_tree().create_timer(3.0).timeout
 	var g: Region = get_tree().current_scene.get_child(0)
 	var n := 0
-	for q in [[Vector2(3010, 1740), 1.0, "clear"], [Vector2(2560, 1660), 1.0, "rain"], [Vector2(3600, 1640), 1.0, "clear"], [Vector2(2260, 2640), 300.0, "clear"], [Vector2(780, 570), 300.0, "storm"],
-			[Vector2(3010, 1560), 500.0, "clear"], [Vector2(2560, 1660), 500.0, "snow"], [Vector2(4464, 700), 1.0, "fog"], [Vector2(4524, 2440), 1.0, "snow"], [Vector2(3000, 2380), 300.0, "clear"],
-			[Vector2(2800, 1722), 1.0, "clear"], [Vector2(3690, 1150), 1.0, "clear"], [Vector2(3690, 1150), 500.0, "clear"], [Vector2(3000, 2470), 500.0, "clear"]]:
+	for q in [[Vector2(4960, 1140), 1.0, "clear"], [Vector2(4510, 1060), 1.0, "rain"], [Vector2(5550, 1040), 1.0, "clear"], [Vector2(4400, 2316), 300.0, "clear"], [Vector2(780, 570), 300.0, "storm"],
+			[Vector2(4960, 960), 500.0, "clear"], [Vector2(4510, 1060), 500.0, "snow"], [Vector2(1600, 1480), 1.0, "fog"], [Vector2(5150, 2672), 1.0, "snow"], [Vector2(4950, 1780), 300.0, "clear"],
+			[Vector2(4750, 1122), 1.0, "clear"], [Vector2(5640, 550), 1.0, "clear"], [Vector2(5640, 550), 500.0, "clear"], [Vector2(4950, 1870), 500.0, "clear"]]:
 		Region.went = q[1]
 		Region.asked = q[2]
 		g.hero.position = q[0]

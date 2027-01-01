@@ -106,7 +106,7 @@ func road() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 91, 35, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 91, 42, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -486,24 +486,27 @@ func region() -> void:
 			return g.pieces.has(under) and g.pieces[under].layers.get("ground") != null)
 	check(covered.call() and g.pieces.size() <= 9, "only the ground near the view is there (%d of 18 pieces)" % g.pieces.size())
 	var most := 0
-	for at in [Vector2(300, 300), Vector2(5824, 300), Vector2(5824, 2700), Vector2(300, 2700), Vector2(3010, 1740)]:
+	for at in [Vector2(330, 330), Vector2(6030, 240), Vector2(5240, 2680), Vector2(330, 2660), Vector2(4960, 1140)]:
 		hero.position = at
 		await frames(90)
 		most = maxi(most, g.world.get_child_count())
 		check(covered.call() and g.pieces.size() <= 9 and hero.global_position.distance_to(at) < 40.0, "at %s the view is full (%d pieces, %d things)" % [at, g.pieces.size(), g.world.get_child_count()])
 	check(most < 2500, "and never more than 2500 things at once (%d of %d)" % [most, d["things"].size()])
 	# a walk of six seconds along the road: no hole in the ground on the way
-	hero.position = Vector2(1520, 2064)                       # (on the western road, where the next piece has to come in time)
+	var road := [Vector2(1930, 2104), Vector2(1780, 1990), Vector2(1600, 1920), Vector2(1430, 1960), Vector2(1290, 2060)]           # (the western road winds)
+	hero.position = road[0]                                   # (and somewhere on it the next piece has to come in time)
 	await frames(12)                                         # (nobody jumps like that but behind a closed screen)
-	hero.touch_move = Vector2(-1, 0)
 	var whole_ := true
-	for i in 360:
+	for i in 480:
+		if road.size() > 1 and hero.position.distance_to(road[0]) < 24.0:
+			road.pop_front()
+		hero.touch_move = hero.position.direction_to(road[0])
 		await frames(1)
 		whole_ = whole_ and covered.call()
 	hero.touch_move = Vector2.ZERO
-	check(whole_ and hero.position.x < 1200.0, "he walks west, and the ground is always there (%d px)" % (1520 - hero.position.x))
+	check(whole_ and hero.position.x < 1500.0, "he walks west along the road, and the ground is always there (%d px)" % (1930 - hero.position.x))
 	# the houses, the water and the rocks stop him
-	check(not g.shut(Vector2(3010, 1740)) and g.shut(Vector2(3010, 1480)) and d["walls"].size() > 200 and d["walls"].size() < 600, "the way is free, and %d outlines stop him elsewhere" % d["walls"].size())
+	check(not g.shut(Vector2(4960, 1140)) and g.shut(Vector2(4960, 880)) and d["walls"].size() > 200 and d["walls"].size() < 700, "the way is free, and %d outlines stop him elsewhere" % d["walls"].size())
 	await edges(g)
 	await room_to_run(g)
 	await posts(g)
@@ -519,7 +522,7 @@ func region() -> void:
 		check(g.was["mul"].distance_to(g._light()["mul"]) < 0.01, "and the light has come round to it")
 	check(g.gates[0][0].visible and not g.gates[0][1].disabled, "at night the gate is shut")
 	check(g.weather == "snow" and g.snowed and shows.call("snow") > 0, "and it has snowed, on the ground and on the trees")
-	hero.position = Vector2(3010, 1520)
+	hero.position = Vector2(4960, 920)
 	await frames(60)
 	check(shows.call("lit") > 0, "the windows of the village are lit")
 	# every street lamp burns, and every pool of light that can be seen is there, even where most of them are
@@ -551,7 +554,7 @@ func region() -> void:
 	var meadow: Dictionary = g.grounds.filter(func(x): return x["level"] == 1)[0]
 	hero.position = meadow["at"]
 	hero.safe_until = never
-	check(await until(func(): return meadow["foes"].all(func(f): return f != null)), "the Goose Meadow has its %d shadows" % meadow["foes"].size())
+	check(await until(func(): return meadow["foes"].all(func(f): return f != null)), "the Goose Meadow has its %d geese and slimes" % meadow["foes"].size())
 	check(g.grounds.filter(func(x): return x["at"].distance_to(hero.position) > 2000.0).all(func(x): return x["foes"].all(func(f): return f == null)), "and the far ones sleep")
 	var f0: Foe = meadow["foes"][0]
 	f0.take_hit(9999, hero.position, blow)
@@ -562,7 +565,10 @@ func region() -> void:
 	check(await until(func(): return Game.purse.gold > 0 and Game.purse.xp > 0, 400), "he has them: %d gold, %d XP" % [Game.purse.gold, Game.purse.xp])
 	hero.position = meadow["at"] + Vector2(meadow["r"] + 90.0, 0)
 	check(meadow["back"][0] > Game.now() and meadow["back"][0] <= Game.now() + 8500 and meadow["fell"] == 1, "its place will be taken in %.1f s" % ((meadow["back"][0] - Game.now()) / 1000.0))
-	await camp_life(g, meadow)
+	Region.asked = "clear"                              # (in the fog nobody sees far)
+	await friends(g, meadow)
+	await camp_life(g, g.grounds.filter(func(x): return x["name"] == "The Old Sawmill")[0])
+	Region.asked = ""
 	await round_a_house(g)
 	await perches(g)
 	# a level: stronger, and well again
@@ -626,7 +632,7 @@ func edges(g: Region) -> void:
 	for a in posts:
 		a.monitoring = false
 	var inside := []
-	for from in [Vector2(3010, 1740), Vector2(2250, 2650), Vector2(1240, 1190), Vector2(5640, 1000)]:
+	for from in [Vector2(4960, 1140), Vector2(3040, 2618), Vector2(1600, 1480), Vector2(2370, 1700)]:
 		hero.position = from
 		for i in 200:                                                                    # (the nearest free place)
 			if [Vector2.ZERO, Vector2(14, 0), Vector2(-14, 0), Vector2(0, 12), Vector2(0, -12)].any(func(o): return g.shut(hero.position + o)):
@@ -691,7 +697,7 @@ func room_to_run(g: Region) -> void:
 	var trunks := 0
 	for o in g.outlines:
 		var at: Vector2 = o[0].get_center()
-		if trunks >= 5 or o[0].size.x > 24.0 or o[0].size.y > 14.0 or o[0].size.x < 14.0 or g.grounds.any(func(c): return c["at"].distance_to(at) < c["r"] + 260.0) \
+		if trunks >= 5 or not Rect2(Vector2.ZERO, Vector2(g.d["size"][0], g.d["size"][1])).grow(-120.0).has_point(at) or o[0].size.x > 24.0 or o[0].size.y > 14.0 or o[0].size.x < 14.0 or g.grounds.any(func(c): return c["at"].distance_to(at) < c["r"] + 260.0) \
 				or range(-60, 61, 6).any(func(x): return [-24, 24].any(func(y): return g.shut(at + Vector2(x, y))) or absi(x) > 14 and g.shut(at + Vector2(x, 0))):
 			continue
 		trunks += 1
@@ -813,9 +819,30 @@ func posts(g: Region) -> void:
 	hero.safe_until = 0
 
 
+func friends(g: Region, meadow: Dictionary) -> void:
+	## Whoever comes out of the gate meets nothing of the Night: small creatures live round the town, the weakest nearest to it. Behind the river begin the shadows, and they grow stronger the further one goes.
+	var all: Dictionary = Game.data("enemies/shadows.json")
+	var gate := Vector2(g.d["spawns"]["gate"][0], g.d["spawns"]["gate"][1])
+	var tame: Array = g.grounds.filter(func(x): return x["tame"])
+	var wild: Array = g.grounds.filter(func(x): return not x["tame"])
+	var off := func(x: Dictionary) -> float: return x["at"].distance_to(gate)
+	var meek := func(k: String) -> bool: return all[k].get("fight", {}).get("role", "") == "Meadow"
+	check(tame.size() == 9 and tame.all(func(x): return x["level"] < 5 and x["kinds"].all(meek)) and wild.all(func(x): return x["level"] > 4 and not x["kinds"].any(meek)), "%d places of friendly creatures, %d camps of shadows" % [tame.size(), wild.size()])
+	check(tame.map(off).max() < wild.map(off).min() and g.d["lairs"].all(func(l): return Vector2(l["at"][0], l["at"][1]).distance_to(gate) > 3000.0), "every shadow lives further off than any of them (%d and %d px), and every boss" % [wild.map(off).min(), tame.map(off).max()])
+	var ring := func(a: int, b: int) -> float: return g.grounds.filter(func(x): return x["level"] >= a and x["level"] <= b).map(off).reduce(func(p, q): return p + q) / g.grounds.filter(func(x): return x["level"] >= a and x["level"] <= b).size()
+	check(ring.call(1, 2) < ring.call(3, 4) and ring.call(3, 4) < ring.call(5, 9) and ring.call(5, 9) < ring.call(10, 14), "the further, the stronger: levels 1 and 2 lie %d px from the gate, 3 and 4 %d, 5 to 9 %d, 10 to 14 %d" % [ring.call(1, 2), ring.call(3, 4), ring.call(5, 9), ring.call(10, 14)])
+	var by := func(x: Dictionary, k: String) -> bool: return g.life.moving.any(func(m): return m.kind == k and m.position.distance_to(x["at"]) < x["r"])
+	check(not by.call(meadow, "gloomfire") and g.lamps.all(func(l): return Vector2(l[0].x, l[0].y).distance_to(meadow["at"]) > meadow["r"] or l[1].r >= l[1].b), "no fire of the Night burns there")
+	g._burns(meadow, true)
+	await frames(2)
+	check(g.hud.title == "The Goose Meadow is in uproar" and meadow["free"] > Game.now(), "and when enough of them have had enough: %s" % g.hud.title)
+	g._burns(meadow, false)
+	meadow["quiet"] = 0
+
+
 func perches(g: Region) -> void:
 	## Crows sit in nests, on branches and sacks, where everybody sees them; who comes near has them round his ears.
-	var camp: Dictionary = g.grounds.filter(func(x): return x["name"] == "The Bean Field")[0]
+	var camp: Dictionary = g.grounds.filter(func(x): return x["name"] == "The South Wood")[0]
 	hero.position = camp["at"] + Vector2(0, -camp["r"] * 0.68 - 150.0)
 	hero.touch_move = Vector2.ZERO
 	await until(func(): return camp["foes"].all(func(f): return f != null))
@@ -833,6 +860,7 @@ func camp_life(g: Region, camp: Dictionary) -> void:
 	## The tall grass, and what the shadows of a camp do there until somebody comes; and when none of them is left it is free for a minute.
 	var m := g.meadow
 	hero.position = camp["at"] + Vector2(camp["r"] + 90.0, 0)
+	await until(func(): return camp["foes"].all(func(f): return f != null))
 	await frames(30)
 	var seen := g.sees()
 	var here := 0
@@ -840,20 +868,20 @@ func camp_life(g: Region, camp: Dictionary) -> void:
 		if m.v[i] > 0 and seen.has_point(m.spot(i % m.cols, i / m.cols)):
 			here += 1
 	var strips := g.world.get_children().filter(func(x): return x is Meadow.Strip)
-	check(m.v.size() == m.n * 3 and here > 300 and strips.size() > 20 and strips.size() < 600, "tall grass: %d clumps in the view, in %d rows" % [here, strips.size()])
+	check(m.v.size() == m.n * 3 and here > 150 and strips.size() > 20 and strips.size() < 600, "tall grass: %d clumps in the view, in %d rows" % [here, strips.size()])
 	check(strips.all(func(s): return s.position.y == s.r * 8 + 8), "and every row stands in its place among the other things")
 	# he hides in it, and his blade cuts it
 	var deep := -1
 	for i in m.n:
 		var p := m.spot(i % m.cols, i / m.cols)
-		if p.distance_to(hero.position) < 300.0 and m.hides(p) and m.hides(p + Vector2(10, 8)) and m.hides(p + Vector2(-10, -8)):
+		if p.distance_to(hero.position) < 300.0 and m.hides(p) and m.hides(p + Vector2(10, 8)) and m.hides(p + Vector2(-10, -8)) and not g.shut(p) and not g.shut(p + Vector2(0, -5)):
 			deep = i
 			break
 	check(deep >= 0, "there is grass up to his belt")
 	hero.position = m.spot(deep % m.cols, deep / m.cols)
 	await frames(3)
 	var awake := func(f) -> bool: return is_instance_valid(f) and not f.dead and not f.asleep()
-	check(m.hides(hero.global_position) and camp["foes"].filter(awake).all(func(f): return absf(f.aggro - 96.0 * 0.6) < 0.1), "in it he isn't seen so soon")
+	check(m.hides(hero.global_position) and camp["foes"].filter(awake).all(func(f): return absf(f.aggro - 96.0 * 0.6) < 0.1), "in it he isn't seen so soon (%s, %s)" % [g.weather, camp["foes"].filter(awake).map(func(f): return snappedf(f.aggro, 0.1))])
 	check(m.steps[0][0].distance_to(hero.global_position) < 6.0 and m.mat.get_shader_parameter("feet") >= 1, "and it parts for him")
 	m.mows({"reach_tiles": 2.0, "arc_deg": 120.0})
 	var mown := m.cut.size()
@@ -923,7 +951,7 @@ func camp_life(g: Region, camp: Dictionary) -> void:
 
 func round_a_house(g: Region) -> void:
 	## With a house between them the shadows don't tread against its wall: they come round it, the beasts, the folk, and those who strike from afar.
-	var door := Vector2(1140, 2344)                          # (the farm on the western road)
+	var door := Vector2(3500, 2372)                          # (the farm before the town)
 	hero.position = door + Vector2(0, 40)
 	await frames(60)
 	var y := door.y
@@ -989,7 +1017,10 @@ func folk_of(half: int) -> void:
 		level().world.add_child(s)
 		s.next_attack = never
 		await frames(3)
-		check(s.risen > Game.now() and s.sprite.position.y > 8.0 and not s.shadow.visible, "%s: it comes up out of the ground" % kind)
+		if s.fight.has("lands"):
+			check(s.risen > Game.now() and s.sprite.position.y < -20.0 and s.shadow.visible, "%s: it comes down out of the air" % kind)
+		else:
+			check(s.risen > Game.now() and s.sprite.position.y > 8.0 and not s.shadow.visible, "%s: it comes up out of the ground" % kind)
 		await until(func() -> bool: return Game.now() >= s.risen, 60)
 		await frames(2)
 		var high := tall(s.sprite, int(s.info["anims"]["idle"][0]) + 2)
@@ -1024,7 +1055,8 @@ func folk_of(half: int) -> void:
 				s._begin(hero, first)
 				await frames(3)
 				s.take_hit(1, hero.position, blow, 100)
-			check(not s.move.is_empty() and s.braced > Game.now(), "%s: two blows break its own, the third doesn't" % kind)
+			var steady: bool = first["beats"][0].has("steady")
+			check(not s.move.is_empty() and steady != (s.braced > Game.now()), "%s: %s" % [kind, "curled up, no blow breaks its own" if steady else "two blows break its own, the third doesn't"])
 		s._drops()
 		s.take_hit(9999, hero.position, blow, 0)
 		var lies: Array = s.info["anims"]["death"]

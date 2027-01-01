@@ -1364,7 +1364,7 @@ DIRT = ['#3a2428', '#5e3c2c', '#86583a', '#aa764a', '#ca965e', '#e6be86']       
 ROOT = ['#3a2428', '#7a5a44', '#a88660', '#d2b084']
 
 
-def burrow(seed=0):
+def burrow(seed=0, ours=False):
     """Where hares, foxes and wolves of the Night come out: a hole dug into a bank of turf. What makes one see it: how black and how big it is, the roots that hang over it, the turf that
     overhangs them, and before it all the earth that was thrown out (spill, which lies on the ground)."""
     a, Y, X, lay = canvas(108, 60)
@@ -1418,9 +1418,10 @@ def burrow(seed=0):
             for dx, n in BLADES[int(rng.integers(4))]:
                 for j in range(n):
                     p.dot(x + dx, foot + 2 - j, TURF[2 if j < 2 else 4])
-    rag = Pad(10, 16)                                                                          # violet, as at all their doors
-    C.rag(rag, 1, 1, 7, 11, seed)
-    p.im.alpha_composite(C.ink(rag.im), (int(hx + side * 15) - 4, hy - 9))
+    if not ours:                                                                               # violet, as at all their doors (a hedgehog hangs up nothing)
+        rag = Pad(10, 16)
+        C.rag(rag, 1, 1, 7, 11, seed)
+        p.im.alpha_composite(C.ink(rag.im), (int(hx + side * 15) - 4, hy - 9))
     x0, _, x1, y1 = p.im.getbbox()                                                               # (the hole in its middle)
     half = int(max(hx - x0, x1 - hx)) + 1
     return p.im.crop((hx - half, 0, hx + half, y1)).crop((0, 8, half * 2, y1))

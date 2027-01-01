@@ -1,6 +1,7 @@
 class_name Folk
 extends Foe
-## One of the shadow folk, the people whom the Night has taken: drawn by hand and smaller than Lio (art/src/handdrawn/shades).
+## One of the shadow folk, the people whom the Night has taken: drawn by hand and smaller than Lio (art/src/handdrawn/shades). Or one of
+## the small creatures that live round the town (art/src/handdrawn/meadow): they have only had enough, and are off (`ends`).
 ## Each kind fights in its own way: `fight` in shadows.json, the same numbers that the preview page plays (combat-mobs.js, where
 ## it says what the words mean). A move is a row of beats: first it tells (its wind-up, and red on the floor where it will
 ## strike), then it does it. A blow breaks what it is about to do, but not a third time at once: then it is braced.
@@ -74,7 +75,7 @@ func _ready() -> void:
 	for a: Array in info["anims"].values():
 		if a.size() > 3:
 			kept.append(Game.tex(a[3]))
-	var shown := ["mob-burn", "mob-hit"]
+	var shown := [fight.get("ends", "mob-burn"), "mob-hit"]
 	for m: Dictionary in fight["moves"]:
 		again[m["id"]] = Game.now() + randi_range(0, int(m["every"][0]) / 2)
 		for b: Dictionary in m["beats"]:
@@ -91,7 +92,7 @@ func _ready() -> void:
 	get_parent().add_child.call_deferred(mark)
 	if aggro <= 0.0 or comes:                          # (who roams the land stands there already)
 		risen = Game.now() + RISES
-		FX.vfx(get_parent(), "mob-rise", position)
+		FX.vfx(get_parent(), fight.get("rises", "mob-rise"), position)
 		_up()
 
 
@@ -103,7 +104,10 @@ func _exit_tree() -> void:
 
 func _up() -> void:
 	var k := clampf(float(risen - 120 - Game.now()) / float(RISES - 220), 0.0, 1.0)
-	sink(k * (float(fight["top"]) + 2.0))
+	if fight.has("lands"):                             # a goose comes down out of the air,
+		sink(-k * k * float(fight["lands"]))
+		return
+	sink(k * (float(fight["top"]) + 2.0))             # all the others up out of the ground
 	shadow.visible = k < 0.5
 
 
@@ -186,7 +190,7 @@ func on_death() -> void:
 	play("death")
 	if shadow:
 		shadow.visible = false
-	FX.vfx(get_parent(), "mob-burn", global_position)
+	FX.vfx(get_parent(), fight.get("ends", "mob-burn"), global_position)
 	if fight.has("last"):
 		var keg := Keg.new()
 		keg.of(self, fight["last"])

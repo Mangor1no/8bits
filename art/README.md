@@ -48,7 +48,7 @@ grass, earth, cobbles, cliffs, stairs and banks, once in summer's colours and on
 `sprites/overworld/<id>/`: ground, snow, shadows, lit windows, puddles and the water's depth in pieces of 1024 x 960, all things on one sheet.
 `campkit.py` draws what the Night's camps are made of (banners, tents, violet fires, totems, tubs, baskets, nests, dens of straw and thorns), on the same slant, and `camps.py` lays out
 each camp as a scene of its own and says what everybody does there; its shadows come out of its *dens* (`Camp.den`, and `more` finds room for the rest of them), `clutter` strews what stands about; `Land.trod` are the lanes that feet have trodden. `grass.py` draws the tall grass and says where it stands.
-The bake stops if a camp, a chest, a lantern post, a front door, a way out or any open land can't be reached on foot (`reach`, `cut_off`), or if a chest or a post can be seen from nowhere. Before it, `Land.uncover`
+The bake stops if a camp, a chest, a lantern post, a front door, a way out or any open land can't be reached on foot (`reach`, `cut_off`; where only trees and bushes shut it off, `let_in` takes out the few at the thinnest place of that hedge first), or if a chest or a post can be seen from nowhere. Before it, `Land.uncover`
 moves what stands hidden behind something else to where one sees it, or leaves it out.
 `Land.stops` is one mask of all that stops one: water, rock faces, the foot of each thing whose type is in the table `HITBOX` in `kit.py` (a picture's type is the name of the function that drew it, `makers`, or what
 `named` calls it), and every gap that Lio doesn't fit through. It goes
@@ -103,7 +103,7 @@ committed sheets stay as they are.
 
 ## LPC (the practice orcs, in 8 directions)
 
-(The shadow folk, sixteen kinds of them, are drawn by hand: `src/handdrawn/shades`, one file a kind.) The practice orcs are built from the
+(The shadow folk, sixteen kinds of them, are drawn by hand: `src/handdrawn/shades`, one file a kind; so are the seven creatures round Wickhaven: `src/handdrawn/meadow`.) The practice orcs are built from the
 [Universal LPC Spritesheet Character Generator](https://github.com/liberatedpixelcup/Universal-LPC-Spritesheet-Character-Generator)'s
 layers. Clone it (a sparse checkout of `spritesheets/`, `sheet_definitions/` and `sources/` is enough) into the
 git-ignored `vendor/lpc/`; `python3 build.py mobs` then composes each kind from its LPC items

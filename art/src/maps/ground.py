@@ -15,7 +15,8 @@ ROCK = ['#241a26', '#42301f', '#664828', '#8c6632', '#b18640', '#d2a850', '#eecb
 SOIL = ['#4e2e2a', '#6b4232', '#83543c', '#9a6848']
 WOOD = ['#3c2430', '#6a4028', '#94602f', '#bc843e', '#dfae5c']
 LIQUID = {'ooze': ['#24423a', '#3a6a4c', '#4b8155', '#5d945c', '#84b26c', '#dcf0b0'], 'mud': ['#3c262a', '#583a30', '#6c4a38', '#7e5a42', '#a27c56', '#dcbc90'],         # its edge, under the far
-          'suds': ['#4a748e', '#6f9fb8', '#88b6c8', '#a2c8d6', '#d2e6ee', '#ffffff'], 'flood': ['#2a5163', '#35687c', '#47828f', '#5b97a3', '#86bdc0', '#d8efe8']}       # bank, deep, shallow, the sky on it, a glint
+          'suds': ['#4a748e', '#6f9fb8', '#88b6c8', '#a2c8d6', '#d2e6ee', '#ffffff'], 'flood': ['#2a5163', '#35687c', '#47828f', '#5b97a3', '#86bdc0', '#d8efe8'],
+          'dew': ['#2f6076', '#3f7f96', '#5a9fb0', '#7cbac2', '#b6dfdc', '#ffffff']}       # bank, deep, shallow, the sky on it, a glint
 
 
 GREEN, LIME, GLINT = LIGHT, '#bcc070', '#fff0c0'                          # what grows on the rocks; the bright rim of a cliff; the light on a pebble
@@ -25,7 +26,7 @@ WINTER = dict(LIGHT=['#c4d4f0', '#dbe6f8', '#ecf3fd', '#ffffff'], SHADE=['#9daad
               EARTH=['#5c5474', '#857c98', '#a9a2b8', '#c4c0d0', '#d6d6e4', '#f2f4fc'], COBBLE=['#4a4660', '#6c6a86', '#8d8da6', '#a9abc2', '#c6cadc', '#eef2fb'],
               ROCK=['#221c30', '#3c3444', '#5c5058', '#80727a', '#a89ca2', '#dce6f6', '#ffffff'], SOIL=['#5e5068', '#8c7e92', '#c0bccf', '#e4eaf6'],
               WOOD=['#3a2a3c', '#5e4642', '#8a6c5c', '#dfe8f6', '#ffffff'], GREEN=['#5a8a78', '#7eb0a0', '#c4d8ee', '#ffffff'], LIME='#ffffff', GLINT='#ffffff',
-              LIQUID={**LIQUID, 'mud': ['#4a3f58', '#64566c', '#7c6d82', '#93849a', '#b8acc0', '#f2f4fc'], **dict.fromkeys(('suds', 'flood'), ['#7088ba', '#93abd6', '#b4c8e6', '#c8d8ee', '#e4eefa', '#ffffff'])})
+              LIQUID={**LIQUID, 'mud': ['#4a3f58', '#64566c', '#7c6d82', '#93849a', '#b8acc0', '#f2f4fc'], **dict.fromkeys(('suds', 'flood', 'dew'), ['#7088ba', '#93abd6', '#b4c8e6', '#c8d8ee', '#e4eefa', '#ffffff'])})
 
 
 def rgb(h):

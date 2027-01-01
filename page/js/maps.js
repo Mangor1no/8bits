@@ -60,7 +60,7 @@ function selectMap(id) {
   const part = (title, chips) => chips.length ? `<h3>${title}</h3><div class="chips">${chips.join('')}</div>` : '';
   $('mapHead').innerHTML = mapHead(a);
   $('mapcard').innerHTML = part('Hunting grounds', huge ? d.grounds.map(q => chip(['at', q.at.join()], `${q.name} <small>level ${q.level}</small>`)) : []) + part('People', people.map(p => chip(['go', 'char:npc-' + slug(p.name)], p.name))) +
-    part('Shadows', Object.entries(kinds).map(([k, n]) => chip(['go', FOES.some(f => f.id === k) ? 'foe:' + k : 'char:shadow-' + k], titled(k) + (n > 1 ? ` x${n}` : '')))) +
+    [true, false].map(tame => part(tame ? 'Creatures' : 'Shadows', Object.entries(kinds).filter(([k]) => foeTame(k) === tame).map(([k, n]) => chip(['go', FOES.some(f => f.id === k) ? 'foe:' + k : 'char:shadow-' + k], titled(k) + (n > 1 ? ` x${n}` : ''))))).join('') +
     part('Bosses', bosses.map(k => chip(['go', BOSSES[k] ? 'foe:' + k : 'char:boss-' + k], `${window.PAGE_DATA.bosses[k].name} (Ch ${window.PAGE_DATA.bosses[k].chapter})`))) +
     (d.source ? `<p>Art: ${d.source.split(';')[0]}.</p>` : '');
   setView(VW, VH);

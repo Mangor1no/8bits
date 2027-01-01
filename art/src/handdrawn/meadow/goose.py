@@ -1,5 +1,5 @@
 """Geese. Everybody in Wickhaven knows them, and everybody goes round by the other side. They were here first."""
-from .drawing import COAT, EYE, GOLD, MS, PALE, TAU, Build, Frame, _with, ball, chain, clamp, dazed, face, facing, hose, loft, lying, math, paw, ramp, ring, rod
+from .drawing import COAT, EYE, GOLD, MS, PALE, TAU, Build, Frame, _with, chain, clamp, dazed, face, facing, hose, loft, lying, math, paw, ramp, ring, rod
 from handdrawn.shades.skeleton import Pose
 
 LOOKS = 'white', 'grey'
@@ -15,7 +15,7 @@ LOOK_AT = {0: (((-3, 1), (2, 1)), ((-4, -1), (3, -1)), (0, -2)), 1: (((-2, 1), (
 LOOKS_ = {'open': ('v', 'v'), 'cross': ('v', 'v'), 'shut': ('.', 'v'), 'hurt': ('vv', '.v'), 'dizzy': ('v.v', '.v.', 'v.v')}
 CHARGE = dict(tell=620, wind='charge_windup', play='charge', loop=1, does='runs', shape='lane', len=170, w=18, run=820, dmg=12, push=14, trail='mob-feathers', ms=420, steady=1)
 PECK = dict(tell=340, wind='attack_windup', play='attack', does='strike', shape='disc', at=17, r=17, go=8, dmg=8, push=6, fx='mob-peck', ms=340)
-FIGHT = dict(name='Goose', role='Meadow', hp=460, game_hp=16, speed=SPEED, r=7, top=27, rest=[1000, 1900], ends='mob-off', rises='mob-dig', moves=[
+FIGHT = dict(name='Goose', role='Meadow', hp=460, game_hp=16, speed=SPEED, r=7, top=27, rest=[1000, 1900], ends='mob-off', rises='mob-off', lands=64, moves=[
     dict(id='charge', name='Mine, All of It', far=170, near=40, every=[3000, 5000], beats=[CHARGE],
          says=['it spreads its wings, as broad as it can, and honks; a red lane through Lio', 'it comes down the lane with its neck stretched out, hissing: 12', 'to the side of it: it needs a moment to turn round']),
     dict(id='peck', name='Peck', far=30, near=0, every=[0, 0], beats=[PECK], says=['its neck goes back', 'and comes forward: 8', 'any blow stops it; it will not forget it'])],

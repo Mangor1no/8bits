@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2027-01-01, brought up to date with page 72.
+Note of 2027-01-01, brought up to date with page 73.
 
 ## The task
 
@@ -23,12 +23,29 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 | **70** | **Open camps, and a hitbox only for what is big by its type** | open; said while it was being made: "Don't limit them by pixel, limit them by the type of props. E.g: small rocks or the clothes hanging poles won't have hitbox, while trees and bushes will, etc", "Also don't enclose the mob camps, it's hard for player to juke around the mobs" |
 | **71** | **Your whole list of these days checked again, thing by thing, and what was still wrong in it put right** | "next map"; then, when the next one was half planned: "Pause the new map. 1. Double check Wickhaven, I think the assets are still very flat and not a top-down view. Check references from the internet then fix it 2. Need to rework the camps' placement and map layout. Put the town at the corner of the map. Low-level & friendly-looking mobs should be nearby the town, while shadow mobs & bosses should be further." |
 | **72** | **Everything on Wickhaven drawn anew, seen from 25° above** (the first of the two) | open; on my first picture of houses, seen from 45°: "Bugs. Tilted them by 45 deg is too much, maybe 25 deg is ok", with red circles where roofs lay over each other like paper and windows, a chimney and a bell were half hidden |
+| **73** | **Wickhaven laid out anew: the town in its corner, friendly creatures round it, the shadows and the bosses far off** (the second of the two) | open; on my first plan of it: "The roads layout are too rectangle. I don't like it" |
 
-**Next, page 73: the second of the two** (the layout). The town goes to the north-east corner as it is, with Mae's hill beside it. The further from it, the higher the level: geese, slimes, toadlings, radishlings, hedgehogs, bumblebees and
-frogs right outside the gate (level 1 to 4), wild beasts and the first shadows behind them (5 to 8), the shadows' own land and the three bosses in the west (9 to 14). The seven friendly creatures are drawn already
-(`art/src/handdrawn/meadow/`, their effects `mob-dew` to `mob-buzz` in `art/src/pixelfx`), but nobody meets them yet.
+**Next:** your verdict on pages 72 and 73. **Mossback Hills is paused** until you say so. What there is of it lies in `art/src/maps/mossback.py`, `mosscamps.py`, `mosskit.py` and `art/src/cast/hillfolk.py` (its 15 people are drawn); nothing of it is in the game or on the **Maps** tab.
 
-**Mossback Hills is paused** until you say so. What there is of it lies in `art/src/maps/mossback.py`, `mosscamps.py`, `mosskit.py` and `art/src/cast/hillfolk.py` (its 15 people are drawn); nothing of it is in the game or on the **Maps** tab.
+## What page 73 brings
+
+"Put the town at the corner of the map. Low-level & friendly-looking mobs should be nearby the town, while shadow mobs & bosses should be further."
+
+- **The town stands in the north-east corner**, with the cliff and the waterfall at its back, the mill brook at its side and Mae's hill next to it. Nothing of it was lost: the same 47 houses, market, gate, tower and mill. Above it, along the edge
+  of the cliff, goes a walk from where one looks down on the roofs.
+- **The further from the gate, the more dangerous.** Two rivers part the land into three strips, each with one bridge on the western road:
+  1. *Round the town, levels 1 to 4*: nine places with **seven new creatures**, none of them a shadow: geese, dew slimes, hedgehogs, bumblebees, radishlings, toadlings and frogs (two or three colours each, drawn by code like the shadow folk). A goose
+     meadow right outside the gate, the washing stones at the river, the orchard, hay, beans, turnips, the shore of the mere, a pond, a ring of toadstools. They don't die, they make off, and nothing violet is to be seen there.
+  2. *Over the first river, levels 5 to 9*: seven camps of the shadows in and round the woods, and the Gloomhound.
+  3. *Over the second, levels 10 to 14*: the five worst camps, the Thornmother in the darkest wood and the Shade Sentinel in the far corner.
+- **"The roads layout are too rectangle. I don't like it"**: every road, lane, river and cliff was drawn anew. They wind, part at slanting angles and widen where they part. Only bridges, stairs and the last steps to a door are straight.
+- **The woods are planted by the land now**: one group in each gap between ways, camps and water, as big as the gap allows, with open ground between them. Before, the pattern was a random one and fell on lanes and camps.
+- **Nothing grows in front of what somebody put there**, and a tree counts as cover now: that found a post behind a tree, spears that stuck out behind a throne like feathers, and a dozen more.
+- **Those who live in a camp no longer stand inside each other**, and the frame of every cliff winds, also where a hill bulges out to the side (there it was cut off along a straight line, which you had ruled out).
+- Measured: before something stops him he runs 205 px straight on average (215 on page 72), in the town 211 (162), in the camps 247 (249). Of 780 runs beside all that stops him one was held up with a way round close by, between two trunks at the map's western edge.
+- **A friendly place pays like a camp**: after fifty of them it is "in uproar" for half a minute, as a shadows' fire burns warm. They come twice as fast then and leave twice as much.
+- **At night a lamp burns in each field where people work**; the shadows' side stays dark.
+- To see it: **Maps** tab, or `/play/`. The creatures are also in the **Foes** tab ("Creatures round the town"), each with its moves and how to beat it.
 
 ## What page 72 brings
 
@@ -216,17 +233,16 @@ color of our grassland. I prefer the reference color, but not that exact color",
 
 ## Next
 
-1. Page 73: Wickhaven laid out anew (the town in the corner, friendly creatures near it, shadows and bosses far off).
-2. Your verdict on it, and what it asks for. Then, on your word, the other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
+1. Your verdict on the new Wickhaven (pages 72 and 73), and what it asks for. Then, on your word, the other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
    at Night, Heart of Night (without the skulls that stand there now).
-3. Then something to spend the gold on, and gear that drops (`docs/systems/drops.md`).
+2. Then something to spend the gold on, and gear that drops (`docs/systems/drops.md`).
 
 How: `art/src/maps/` (see `art/README.md`), `page/js/region.js`, `game/scripts/levels/region.gd`, `game/scripts/levels/life.gd`, `game/scripts/purse.gd`,
 `scripts/godot test region`, `scripts/godot shots region`.
 
 ## Waiting for you
 
-- A verdict on the 25° view (page 72).
+- A verdict on the 25° view (page 72) and on the new layout with its friendly creatures (page 73).
 - Words of yours on the open camps and the hitboxes (pages 70 and 71), on the houses (page 69) and on the paths, the statue, the town without its wall and the repaired camps (page 68). Of page 67 you named only the paths, the statue and the wall; the camps and the farming, the grass, the water and the colour of the land, and the
   waterfall, the lights and the woods of page 66 have no word of yours yet. When Wickhaven is right, the other regions get the same: towns that wind, life, shadows, soft
   lights, open woods, grass, real camps. First the game file has to be split

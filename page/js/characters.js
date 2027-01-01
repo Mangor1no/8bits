@@ -46,11 +46,12 @@ function buildRoster(D) {
   }));
   const shadows = Object.entries(SHADOWS).map(([k, S]) => {
     const F = SHADOW_FIGHT[k], card = FOES.find(f => f.id === k);
-    return { key: 'shadow-' + k, name: F && F.name ? titled(F.name) : titled(k), sub: F ? F.arch : 'Shadow', sheet: S.sheet, fw: S.cell, fh: S.cell,
+    return { key: 'shadow-' + k, name: F && F.name ? titled(F.name) : titled(k), sub: foeTame(k) ? 'Creature' : F ? F.arch : 'Shadow', tame: foeTame(k), sheet: S.sheet, fw: S.cell, fh: S.cell,
       ax: S.anchor[0], ay: S.anchor[1], dirs: S.dirs, front: 'down', anims: S.anims, foe: card ? k : null,
       info: card ? `${brief(card.look)} <i>Found in ${card.where}.</i>` : '' };
   });
-  add('Shadows', shadows);
+  add('Creatures round the town', shadows.filter(s => s.tame));
+  add('Shadows', shadows.filter(s => !s.tame));
   add('Practice foes', [['orc', 'Practice Orc'], ['orc-big', 'Big Orc']].map(([s, name]) => ({
     key: 'npc-' + s, name, sub: 'The temple arena', sheet: `enemies/${s}.png`, fw: ORC.cell, fh: ORC.cell, ax: ORC.ax, ay: ORC.ay,
     dirs: ORC.dirs, front: 'down', anims: Object.fromEntries(Object.entries(ORC.anims).map(([a, [b, n, ms]]) => [a, [b * 8, n, ms]])),

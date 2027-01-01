@@ -216,10 +216,43 @@ def people(folk, talkers):
     return got
 
 
-def meadows(L, grounds, lairs, woods=lambda X, Y: np.zeros(X.shape, bool), dry_=0.585):
+def groves(L, open_, seed=79, least=46, most=140, fill=(0.80, 1.0), between=(-30, 62, 82, 104)):
+    """Where the groups of trees stand: in the middle of whatever lies open between the ways, the camps and the water, each as big as its place allows; between most of them there is room to run, and
+    some grow together to a wood. `open_`: places [(x, y, rx, ry)] where none stand; `fill`: how much of its place a group takes; `between`: how far it is to the next one. Gives a field: over 0.63 a tree stands for sure, over 0.52 is the fringe with its shrubs and ferns. And the ground is a wood's ground where the trees are, nowhere else."""
+    rng, s = np.random.default_rng(L.seed + seed), 8
+    h, w = L.h // s, L.w // s
+    Y, X = np.mgrid[0:h, 0:w] * s + s / 2.0
+    space = L.room()[s // 2::s, s // 2::s][:h, :w].astype(np.float32)
+    for x, y, rx, ry in open_:
+        space = np.minimum(space, (np.hypot((X - x) / rx, (Y - y) / ry) - 1) * min(rx, ry))
+    for x, y in L.spots:
+        space = np.minimum(space, np.hypot(X - x, Y - y) - 30)
+    rag, like = noise((h, w), 5, seed), noise((h, w), 12, seed + 1)
+    field = np.zeros((h, w), np.float32)
+    n = 0
+    while n < 400:
+        score = np.minimum(space, most + 40) + like * 46
+        score[space < least - 12] = -1
+        k = int(score.argmax())
+        if score.flat[k] < 0:
+            break
+        x, y, r = float(X.flat[k]), float(Y.flat[k]), float(np.clip((space.flat[k] + 12) * rng.uniform(*fill), least, most))
+        wide, deep = (1.24, 0.90) if rng.random() < 0.7 else (1.0, 1.08)
+        e = np.hypot((X - x) / (r * wide), (Y - y) / (r * deep)) + (rag - 0.5) * 0.5
+        field = np.maximum(field, np.clip(0.63 + (1 - e) * 0.42, 0, 1))
+        space = np.minimum(space, np.hypot((X - x) / wide, (Y - y) / deep) - r - rng.choice(between))     # (the way between this one and the next)
+        n += 1
+    full = np.repeat(np.repeat(field, s, 0), s, 1)
+    full = np.pad(full, ((0, L.h - full.shape[0]), (0, L.w - full.shape[1])), mode='edge')
+    L.grove = (ndimage.gaussian_filter(full, 5) > 0.56) & ~L.water
+    print(f'  {n} groups of trees, a wood\'s ground on {L.grove.mean():.1%} of the map')
+    return field
+
+
+def meadows(L, grounds, lairs, woods=lambda X, Y: np.zeros(X.shape, bool), dry_=0.585, tame=()):
     """The tall grass, on its grid. It stands in patches, closed and with round lobes, on open ground: more of them round the camps and along the lanes, so that they lead the way.
     Each patch is of one kind: green, now and then one that bears seeds, blue-green in the deep wood; and near the shadows it has turned violet.
-    `woods`: where the deep wood is. `dry_`: the lower, the more of it bears seeds."""
+    `woods`: where the deep wood is. `dry_`: the lower, the more of it bears seeds. `tame`: the grounds where no shadow lives."""
     from maps import grass
     (cw, ch), (rows, cols) = grass.CELL, L.tall.shape
     at = lambda a: a[ch // 2:rows * ch:ch, cw // 2:cols * cw:cw]
@@ -231,11 +264,11 @@ def meadows(L, grounds, lairs, woods=lambda X, Y: np.zeros(X.shape, bool), dry_=
     big, rag, dry = noise((rows, cols), 7, 91), noise((rows, cols), 2, 92), noise((rows, cols), 24, 93)
     want = big * 0.86 + rag * 0.14 + 0.05 * np.exp(-((lane - 40) / 46) ** 2)
     near, inner = np.full((rows, cols), 9.0), np.zeros((rows, cols), bool)
-    for x, y, r in [(g[1], g[2], g[3]) for g in grounds] + [(x, y, 130) for _, x, y in lairs]:
+    for name, x, y, r in [g[:4] for g in grounds] + [(None, x, y, 130) for _, x, y in lairs]:
         e = np.hypot((X - x) / r, (Y - y) / (r * 0.68))
         inner |= e < 1.08
         want += 0.13 * np.exp(-((e - 1.30) / 0.22) ** 2)
-        near = np.minimum(near, e)
+        near = np.minimum(near, 9 if name in tame else e)
     for x, y in L.spots:                                                           # nothing stands before what one should find
         inner |= np.hypot(X - x, (Y - y) * 1.3) < 30
     round_ = np.hypot(*np.mgrid[-2:3, -2:3]) < 2.6
@@ -250,14 +283,17 @@ def meadows(L, grounds, lairs, woods=lambda X, Y: np.zeros(X.shape, bool), dry_=
     high = np.where(deep < 9, 0, np.where(rag < 0.52, 1, 2))
     kind = np.where(mean(woods(X, Y).astype(float)) > 0.5, 2, np.where(mean(dry) > dry_, 1, 0))
     own = np.concatenate([[0], np.random.default_rng(94).random(n)])[lab]
-    kind = np.where((mean(near) < 1.5) & (own < 0.42), 3, kind)                     # (some of what stands round a camp)
+    kind = np.where((mean(near) < 1.5) & (own < 0.42), 3, kind)                     # (some of what stands round a camp of theirs)
     L.tall = np.where(m, 1 + kind * 3 + high, 0).astype(np.uint8)
     print(f'  tall grass on {m.mean():.1%} of the map: {n} patches, {m.sum()} clumps, ' + ', '.join(f'{((L.tall[m] - 1) // 3 == k).sum()} {q}' for k, q in enumerate(grass.KINDS)))
 
 
-def marks(L, camp, who):
+FLAT = {'fern', 'tuft', 'twig', 'blossoms'}
+
+
+def marks(L, camp, who, tame=()):
     """What one finds along the lanes: feathers, or the marks of claws, say who lives ahead before he is seen. And at the lane's edge stand the shadows' posts, each in sight of the last, with a
-    lantern that burns at night: they lead from one to the next up to the camp. `who`: {camp: goose, crow or claw}."""
+    lantern that burns at night: they lead from one to the next up to the camp. `who`: {camp: goose, crow or claw}. No such posts where nobody of theirs lives (`tame`)."""
     from maps import campkit as C
     dark = ('#4a3a7a', '#2e2450', '#1c1634')
     goose, crow, claw = [C.feather(0), C.feather(1)], [C.feather(0, dark), C.feather(1, dark)], [C.claws()]
@@ -282,10 +318,11 @@ def marks(L, camp, who):
                 here = np.s_[max(0, int(y) - 6):int(y) + 6, max(0, int(x) - 8):int(x) + 8]
                 if not (L.water[here] | L.face[here] | L.solid[here] | L.stairs[here] | L.free_way[here]).any():         # (nor on a bridge)
                     L.stamp(im, int(x - im.width / 2), int(y - im.height / 2))
-            if count % 3 == 0:
+            if count % 3 == 0 and c.name not in tame:
                 x, y = bx + nx / n * side * 37, by + ny / n * side * 33
                 here = np.s_[max(0, int(y) - 12):int(y) + 8, max(0, int(x) - 14):int(x) + 14]
-                if not (L.water[here] | L.face[here] | L.solid[here] | L.stairs[here] | L.road[here] | L.cobble[here]).any():
+                before = any(abs(q['pos'][0] + q['im'].width / 2 - x) < q['im'].width / 2 + 11 and y - 58 < q['base'] < y + q['im'].height - 4 for q in L.props if q['what'] not in FLAT)
+                if not (L.water[here] | L.face[here] | L.solid[here] | L.stairs[here] | L.road[here] | L.cobble[here]).any() and not before:       # (it hides nothing, and nothing hides it)
                     L.put(C.post(count, True), x, y, (8, 5), lit=C.warm)
                     L.lamp(x + 7, y, 46, '#ffc070', 30, 0.45)
 

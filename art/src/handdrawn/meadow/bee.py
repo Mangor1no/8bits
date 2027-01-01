@@ -1,5 +1,5 @@
 """Bumblebees, as fat as a loaf. The orchard is theirs as long as it is in bloom, and who shakes a tree has them all about his ears."""
-from .drawing import COAT, EYE, MS, PALE, TAU, Build, Frame, _with, ball, chain, dazed, face, facing, hose, loft, lying, math, ramp, ring, rod, tones
+from .drawing import COAT, EYE, MS, PALE, TAU, Build, _with, chain, dazed, face, facing, hose, loft, lying, math, ramp, ring, rod, tones
 from handdrawn.shades.skeleton import Pose
 
 LOOKS = 'gold', 'rust'
@@ -14,7 +14,7 @@ SPEED = 50
 STAND = Pose(eyes='open')
 STAND.build = BUILD
 DART = dict(tell=430, wind='attack_windup', play='attack', loop=1, does='runs', shape='lane', len=128, w=16, run=330, dmg=9, push=5, trail='mob-buzz', ms=380)
-FIGHT = dict(name='Bumblebee', role='Meadow', hp=240, game_hp=9, speed=SPEED, r=5, top=20, rest=[900, 1700], ends='mob-off', rises='mob-dig', moves=[
+FIGHT = dict(name='Bumblebee', role='Meadow', hp=240, game_hp=9, speed=SPEED, r=5, top=20, rest=[900, 1700], ends='mob-off', rises='mob-off', lands=56, moves=[
     dict(id='dart', name='Dart', far=112, near=0, every=[0, 0], beats=[DART],
          says=['it stops in the air, and its hum goes up; a red lane through Lio', 'down the lane it comes, sting first: 9', 'they come one after the other: stand aside, and swat them as they turn round'])],
     card=dict(where='Wickhaven: the Orchard', group=4, look='As fat as a loaf of bread, with a coat of fur and wings that are much too small. Gold ones and rusty ones. The orchard is theirs as long as it is in bloom.'))

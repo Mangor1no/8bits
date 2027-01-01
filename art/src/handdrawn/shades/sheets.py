@@ -1,4 +1,4 @@
-"""The shadow folk's sheets, for the page and the game. From art/src: python3 -m handdrawn.shades.sheets [kind ...] (or build.py shades)
+"""The sheets of the shadow folk, and of the small creatures round the town (handdrawn/meadow), for the page and the game. From art/src: python3 -m handdrawn.shades.sheets [kind ...] (or build.py shades)
 
 One sheet a kind, sprites/enemies/<kind>.png: a block of eight rows for each action, one row a direction (DIRS). A second one, <kind>-2.png, where the first would be longer than phones take. Its entry in shadows.json
 says which rows, how many drawings and how long each is up, where its eyes are (they glow), and how it fights (FIGHT in the kind's own file: the page and the game read the same numbers). Not all of a kind need look alike:
@@ -19,13 +19,14 @@ BOOK = ROOT / 'enemies/shadows.json'
 KINDS = {'long-night-shade': 'soldier', 'hollow-knight': 'knight', 'ink-shade': 'inkshade', 'gloomling': 'gloomling',
          'shadow-scarecrow': 'scarecrow', 'snuffer': 'snuffer', 'net-wraith': 'fisher', 'snow-shade': 'snowman',
          'slag-imp': 'slag', 'mine-shade': 'miner', 'powder-imp': 'powder', 'dune-shade': 'dune',
-         'silent-ghost': 'ghost', 'night-drummer': 'drummer', 'page-wraith': 'reader', 'thorn-archer': 'archer'}
+         'silent-ghost': 'ghost', 'night-drummer': 'drummer', 'page-wraith': 'reader', 'thorn-archer': 'archer',
+         'dew-slime': 'meadow.slime', 'goose': 'meadow.goose', 'hedgehog': 'meadow.hedgehog', 'bumblebee': 'meadow.bee', 'radishling': 'meadow.radish', 'frog': 'meadow.frog', 'toadling': 'meadow.mushling'}
 DIRS = ['side', 'down-side', 'down', 'down-side-left', 'side-left', 'up-side-left', 'up', 'up-side']             # right, then clockwise, as everywhere
 SIDE = 4096
 
 
 def kind_of(name):
-    return importlib.import_module('handdrawn.shades.' + KINDS[name])
+    return importlib.import_module('handdrawn.' + ('' if '.' in KINDS[name] else 'shades.') + KINDS[name])
 
 
 def one(job):
@@ -42,7 +43,7 @@ def one(job):
             for part, ink, mk in layers:
                 im.paste(ink, (0, 0), mk)
                 face.paste(ink if part == 'head' else 0, (0, 0), mk)
-            out.append((act, i, im.tobytes(), eyes(face)))
+            out.append((act, i, im.tobytes(), [] if '.' in KINDS[name] else eyes(face)))        # (only the eyes of shadows glow)
             if act in getattr(kind, 'HOLDS', {}):
                 at.setdefault(act, []).append(hand(view, pose, kind.BUILD, kind.HOLDS[act]))
     return out, at
@@ -116,7 +117,7 @@ def build(names=None):
                         for i in range(n):
                             sheet.paste(cells[act, i, v, o][0].crop((x0, y0, x0 + c, y0 + c)), (i * c, (at + d) * c))
                 path = ROOT / 'enemies' / (name + (f'-{o}' if o != looks[name][0] else '') + (f'-{p + 1}' if p else '') + '.png')
-                painted(sheet.convert('P'), {**PAL, **getattr(kind, 'PAL', {})}).save(path, optimize=True, transparency=0)
+                painted(sheet.convert('P'), {**PAL, **getattr(kind, 'PAL', {}), **getattr(kind, 'PALS', {}).get(o, {})}).save(path, optimize=True, transparency=0)
         light = {act: [[[[x - x0, y - y0] for x, y in cells[act, i, v, looks[name][0]][1]] for i in range(n)] for v in DIRS] for act, (n, _) in actions.items() if act != 'death'}
         book[name] = {'sheet': f'enemies/{name}.png', 'cell': c, 'anchor': [drawing.CX - x0, drawing.GY - y0], 'dirs': ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'], 'anims': anims, 'eyes': light,
                       'fight': kind.FIGHT, **({'holds': {act: [got[name, v, looks[name][0]][1][act] for v in DIRS] for act in kind.HOLDS}} if hasattr(kind, 'HOLDS') else {}), **({'looks': [f'enemies/{name}' + (f'-{o}' if i else '') + '.png' for i, o in enumerate(looks[name])]} if looks[name][0] else {})}

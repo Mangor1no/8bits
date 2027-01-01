@@ -93,7 +93,17 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
   windows are lit. Each street lamp burns and clears a soft pool on the ground right under it, which fades out without an edge.
 - **Five weathers**: clear (seeds by day, fireflies by night), rain (puddles), snow (ground, trees and roofs white), fog
   and storm. Every weather goes with every time. Each map has its own forecast; Wickhaven's is clear, rain, snow.
-- **Hunting grounds**: Wickhaven has 21, level 1 near the gate to level 14 in the far corners, each a named camp with its own shadows. A camp is as big as the
+- **The town stands in a corner of its map, and the further from it, the more dangerous** (the user: "Put the town at the corner of the map. Low-level & friendly-looking mobs should be nearby the town, while
+  shadow mobs & bosses should be further"). Wickhaven lies in the north-east, and the land falls into three strips, parted by two rivers with one bridge each on the western road:
+  1. *Round the town* (levels 1 to 4): nine places of small creatures, no shadow among them: geese, dew slimes, hedgehogs, bumblebees, radishlings, toadlings, frogs
+     ([`bestiary-art.md`](../characters/bestiary-art.md)). A goose meadow before the gate, the washing stones, the orchard on the hill, hay, beans and turnips, the shore of the mere, a pond, a ring of mushrooms. Nothing violet: no fire of the
+     Night, no rags, no stolen lanterns. They don't die, they make off; and when Lio has had fifty of them, the whole place is in uproar for half a minute (the same rule as the fire below).
+  2. *Over the Wend* (5 to 9): the first seven camps of the shadows, in and round the woods, and the Gloomhound's lair. Britt stands guard at the bridge.
+  3. *Over the Lantern brook* (10 to 14): the five worst, the Shade Sentinel in the north-west corner and the Thornmother in the darkest wood.
+  The test measures it: every shadow lives further from the gate than any of the creatures, and each ring further out than the last.
+- **Nothing that leads through a land runs straight** (the user: "The roads layout are too rectangle. I don't like it"). Roads and lanes wind round hills, water and fields, and part at slanting angles, widening where they part; rivers turn, and are
+  broad and still in their bends; cliffs run in waves. Only a bridge, a stair and the last steps to a door are straight.
+- **Hunting grounds**: Wickhaven has 21, each a named place with those who live there. A camp is as big as the
   screen or bigger (400 to 600 px wide) and holds 16 to 24 of them, 434 on the map. **Lio comes to stay, he never has to run after them:**
   - Four to six *dens* stand round its middle: tents, burrows, caves of straw bales, thorns, open graves, slime holes. Whoever falls comes out of one of them again
     after 6 to 8.5 seconds, near Lio but never on top of him.
@@ -101,7 +111,7 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
     others go round him. Who is far off comes running. They follow him no further than 130 px past the camp's edge.
   - What stands between them and him they go round, on the shorter side (`Foe._past`); they step aside for one another, and only walls stop them.
   - Gold and light fly to him by themselves, and a mote of light mends 1 % of his health.
-  - *The fire*: every shadow that falls gives the camp's fire a little of its light (the small bar under the map). After 50 of them it burns warm: what they had gathered
+  - *The fire* (in the camps of the shadows): every shadow that falls gives the camp's fire a little of its light (the small bar under the map). After 50 of them it burns warm: what they had gathered
     lies there, the violet grass turns green, and for 30 seconds they come twice as fast and leave twice as much. Then it is quiet for 8 seconds, and the Night's fire burns again.
     It forgets its light 40 seconds after the last blow.
   - A blow in a camp costs 0.35 of what it costs in an arena, for there are three times as many. Each level is worth 12 % in strength on both sides.
@@ -123,7 +133,7 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
   - *What looks open is open.* He is 20 px broad: only a gap that he doesn't fit through is shut (under 20 px side by side, 14 one behind the other), and a wood where its crowns touch, with bushes in its gaps to
     show it. Until page 70 every gap under 46 px was shut, a wall that nobody could see. These are outlines, not boxes (`Land.stops`, `rings`).
   - *It stops him where it stands*: a foot lies under what touches the ground. A crooked tree's is under its trunk, not in the middle of its crown (the third number of its foot).
-  - *What nobody sees stops nobody* (`Land.uncover`): a thing that stands hidden behind another one moves to where one sees it, or is left out together with its foot.
+  - *What nobody sees stops nobody* (`Land.uncover`): a thing that stands hidden behind another one (a tree, a bush and the washing on its line hide it, too) moves to where one sees it, or is left out together with its foot.
   - *All land that one sees can be walked on* (`cut_off`): the bake stops if a piece of it can't be reached.
   - *He never sticks to an edge* (`Hero._glide`): along a slanted one he keeps his full pace, and round a trunk or a corner that he runs into he steps aside by himself, up to 20 px, if
     that gets him on (it reckons with sliding along whatever comes next). The region test lets him run against 70 things all over the map and fails if he stands still where there is a way round.
@@ -131,7 +141,7 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
 - **A camp is never shut in** (the user: "don't enclose the mob camps, it's hard for player to juke around the mobs"). No palisade, no hedge, no ring of stones or bales goes round it, and no wood grows at
   its rim: he runs in and out on every side. Trodden earth and the tall grass show where it is. Four to eight big things stand far apart at the rim, to run round; the middle is free. A test runs
   straight out of the middle of each camp in 24 directions.
-- **Woods** stand in groups with open land between them, wide enough to shake off whoever comes after him. A bush or a shrub grows where a wood is closed anyway, at a wall or behind a burrow, never alone in the open. A field is fenced on
+- **Woods** stand in groups with open land between them, wide enough to shake off whoever comes after him. A group grows in the middle of whatever lies open between the ways, the camps and the water, and is as big as its place allows (`lay.groves`). A bush or a shrub grows where a wood is closed anyway, at a wall or behind a burrow, never alone in the open. A field is fenced on
   two sides, so that he can run across it.
 - **Puddles that touch are one**, with one edge, and each has a reason: suds that run from the tubs to the brook, mud where boars lie, ooze where slimes well up, water among the drowned graves.
 - **Nothing lies about without a purpose.** A lantern stands or hangs where somebody needs its light or where it leads the way; none lies on the ground.
@@ -157,10 +167,10 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
 - **A lantern post and a boss's lair open for whoever stops there**, never for one who runs past and never while shadows are after him: a fight goes over such places too.
 - **Chests** fill up again every morning.
 - **The great gate of Wickhaven**, in the south, stands open by day and in the afternoon and is shut at night, when Sal talks through her
-  window. Where the road from west to east comes in and goes out there is no gate, only two stone piers with lanterns and a guard, so the way out to the hunting
+  window. Where the street leaves the town in the west there is no gate, only two stone piers with lanterns and a guard, so the way out to the hunting
   grounds is open at every hour.
-- **No wall runs round the town, the land shuts it in**: the cliff with the waterfall at its back, Mae's hill and a knoll in the west, the river through its middle, the
-  mill brook in the east (a bridge carries the road over it), and in the south two shoulders of rock. The road goes down between them through the great gate, two round
+- **No wall runs round the town, the land shuts it in**: the cliff with the waterfall at its back (along its edge goes a walk, from where one looks down on the roofs), Mae's hill and a knoll in the west, the river through its middle, the
+  mill brook in the east, and in the south two shoulders of rock. The road goes down between them through the great gate, two round
   towers with an arch as wide as the street. The next regions do the same: their towns are held by cliffs, water and woods, and what is built stands only where a road goes through.
 - **What one walks on is wide** (Lio is 20 px broad): roads between towns 100 px, paved streets 92, the lanes of a town 58, trodden lanes to the camps 50, the path to a
   door 32; bridges, stairs and gates as wide as the way they carry. Houses, lamps, benches and signposts stand beside it, never on it.

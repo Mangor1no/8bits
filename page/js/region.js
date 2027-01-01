@@ -430,6 +430,6 @@ function regionFrame(t) {
   g.restore();
   smallMap(d, small);
   // which place this is
-  const mx = cx + VW / 2, my = cy + VH / 2, here = (d.grounds || []).find(q => Math.hypot(q.at[0] - mx, (q.at[1] - my) * 1.4) < q.r + 90), text = here ? `${here.name}: hunting ground, level ${here.level}, ${here.many} shadows` : REGION_CLICK;
+  const mx = cx + VW / 2, my = cy + VH / 2, here = (d.grounds || []).find(q => Math.hypot(q.at[0] - mx, (q.at[1] - my) * 1.4) < q.r + 90), text = here ? `${here.name}: hunting ground, level ${here.level}, ${here.many} ${here.tame ? 'creatures' : 'shadows'}` : REGION_CLICK;
   if (say.textContent !== text) say.textContent = text;
 }

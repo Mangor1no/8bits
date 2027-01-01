@@ -27,7 +27,7 @@ function mbLearn() {                                 // what shadows.json says o
 const mbSheet = e => SHADOWS[e.shadow].looks?.[e.id % SHADOWS[e.shadow].looks.length] ?? SHADOWS[e.shadow].sheet;                     // not all of a kind look alike
 const mbLooks = b => [b.fx, b.what, b.trail, b.falls, b.stays?.fx, b.fast?.fx, ...(b.again ?? []).map(n => n.fx)].flat();
 function mbNeeds(e) {                                // its pictures and those of its blows, or the first of each would go by unseen
-  const S = SHADOWS[e.shadow], beats = mbF(e).moves.flatMap(m => m.beats), fx = ['mob-rise', 'mob-hit', 'mob-burn', mbF(e).last?.fx, ...beats.flatMap(mbLooks), ...(beats.some(b => b.does === 'guard') ? ['mob-clang'] : [])];
+  const S = SHADOWS[e.shadow], beats = mbF(e).moves.flatMap(m => m.beats), fx = [mbF(e).rises ?? 'mob-rise', 'mob-hit', mbF(e).ends ?? 'mob-burn', mbF(e).last?.fx, ...beats.flatMap(mbLooks), ...(beats.some(b => b.does === 'guard') ? ['mob-clang'] : [])];
   return [mbSheet(e), ...Object.values(S.anims).map(a => a[3]), ...fx.flatMap(n => Object.values(VFX[n]?.sheets ?? {}).filter(Boolean).map(FX))].filter(Boolean).map(img);
 }
 
@@ -325,7 +325,7 @@ const MB_WHEN = {};
 function mbShow(e, t) {
   const A = SHADOWS[e.shadow].anims, a = e.act, n = k => A[k][1], at = (k, ms) => Math.max(0, Math.floor(ms / A[k][2]));
   if (e.dead) return ['death', Math.min(n('death') - 1, at('death', t - e.diedAt - 60)), e.aim, Math.max(0, e.mbUp - 0.2 * Math.max(0, t - e.diedAt - 60)), 0];
-  if (t < e.rises) return ['idle', 0, e.aim, 0, Math.max(0, Math.min(1, (e.rises - 120 - t) / (MB_RISES - 220)))];
+  if (t < e.rises) { const k = Math.max(0, Math.min(1, (e.rises - 120 - t) / (MB_RISES - 220))), from = mbF(e).lands; return from ? ['walk', at('walk', t) % n('walk'), e.aim, k * k * from, 0] : ['idle', 0, e.aim, 0, k]; }          // (a goose comes down out of the air)
   if (a) {
     const b = a.b, before = a.m.beats[a.i - 1];
     if (t < a.hit) return b.wind ? [b.wind, b.winds ? at(b.wind, t - a.g0) % n(b.wind) : Math.min(n(b.wind) - 1, at(b.wind, t - a.g0)), a.ang, 0, 0] : before ? [before.play, n(before.play) - 1, a.ang, 0, 0] : ['idle', at('idle', t) % n('idle'), a.ang, 0, 0];
@@ -337,5 +337,5 @@ function mbShow(e, t) {
 }
 const MB_LIES = 900, MB_BLINKS = 480;                // ms: what it was lies there; then it blinks out
 function mbGone(e) { if (e.burst) return true; const A = SHADOWS[e.shadow].anims.death, k = cb.g - e.diedAt - 60 - A[1] * A[2] - MB_LIES; return k > MB_BLINKS || k > 0 && Math.floor(k / 60) % 2 === 0; }
-function mbFalls(e) { e.away = false; e.guardUntil = 0; if (e.burst) return; cbVfx('mob-burn', e.x, e.y, {}); if (mbF(e).last) mbLast(e, mbF(e).last); }                    // (cbKill)
-function mbRises(e, late) { e.rises = cb.g + late + MB_RISES; e.born = cb.g + late; e.nextSwing = Math.max(e.nextSwing, e.rises + 300); cbVfx('mob-rise', e.x, e.y, { delay: late }); }
+function mbFalls(e) { e.away = false; e.guardUntil = 0; if (e.burst) return; cbVfx(mbF(e).ends ?? 'mob-burn', e.x, e.y, {}); if (mbF(e).last) mbLast(e, mbF(e).last); }                    // (cbKill)
+function mbRises(e, late) { e.rises = cb.g + late + MB_RISES; e.born = cb.g + late; e.nextSwing = Math.max(e.nextSwing, e.rises + 300); cbVfx(mbF(e).rises ?? 'mob-rise', e.x, e.y, { delay: late }); }

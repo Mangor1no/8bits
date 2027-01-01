@@ -1,5 +1,5 @@
 """Dew slimes: the dew that lies on the meadows in the morning. Some of it got up, with what grew there on its head. They are round, they wobble, and they jump on whoever treads on the grass."""
-from .drawing import COAT, EYE, LEAF, MS, TAU, Build, Frame, _with, chain, clamp, face, facing, hose, loft, math, near, ramp, squashed, star, turned
+from .drawing import EYE, LEAF, MS, TAU, Build, _with, chain, face, facing, hose, loft, math, near, ramp, squashed, star, turned
 from handdrawn.shades.skeleton import Pose
 
 LOOKS = 'blue', 'rose', 'lemon'                     # three kinds of morning: a sheet for each (shades/sheets.py)

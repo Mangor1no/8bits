@@ -120,9 +120,12 @@ def sacks(seed=0):
     return trim(p.im)
 
 
-def basket(seed=0):
-    """What was meant for the market: a round basket of apples or eggs, one looks into it from above."""
-    p, cx, cy = Pad(34, 36), 16.5, 9.5
+LINEN = (('#aaa4c0', '#dcd8e8', '#ffffff'), ('#4a68a8', '#7ca0dc', '#bcd6f8'), ('#b45a80', '#e48cae', '#facada'), ('#b88a38', '#ecc460', '#fce8a4'), ('#4c7a4c', '#78a868', '#b0d494'))
+
+
+def basket(seed=0, linen=False):
+    """A round basket, one looks into it from above: apples or eggs for the market, or the washing from the lines beside it."""
+    p, cx, cy = Pad(34, 40), 16.5, 9.5 + 4 * linen
     three = APPLES if seed % 2 else EGGS
 
     def weave(t, u):
@@ -132,11 +135,26 @@ def basket(seed=0):
     p.lid(cx, cy, 14.4, STRAW[3])
     p.lid(cx, cy, 13.4, STRAW[1])
     p.lid(cx, cy + 0.6, 11.8, '#3f2620')
-    heap(p, cx, cy - 1.4, 8.8, 3.6, three, seed, 3.5, 5.6)
+    if linen:                                                                            # a sheet as it was thrown in, its folds and corners
+        dark, mid, light = LINEN[0]
+        top = (0, -2, -4, -5, -7, -8, -9, -8, -9, -10, -11, -10, -9, -7, -8, -9, -8, -6, -6, -4, -3, -1, 0)       # its upper edge, column by column: peaks, not a ball
+        for i, y0 in enumerate(top):
+            for y in range(y0, 5):
+                fold = (i * 2 + y * 3 + seed * 5) % 13
+                p.dot(cx - 11 + i, cy + y, light if y <= y0 + 1 or fold in (4, 5) else dark if fold in (0, 1) and y > y0 + 2 else mid)
+    else:
+        heap(p, cx, cy - 1.4, 8.8, 3.6, three, seed, 3.5, 5.6)
     for k in range(40):                                                                  # the near rim lies before them
         a = math.pi * k / 39
         for d, one, two in ((0, 4, 3), (1, 3, 2), (2, 1, 0)):
             p.dot(cx - 13.9 * math.cos(a), cy + 5.8 * math.sin(a) + d, STRAW[one if k % 4 < 2 else two])
+    if linen:                                                                            # and two more that hang out over it: a shirt by its sleeve, a towel
+        for (x0, wide, high, up), (dark, mid, light) in zip(((-10, 7, 13, 7), (4, 6, 10, 6)), (LINEN[1 + seed % 4], LINEN[1 + (seed + 2) % 4])):
+            for y in range(-up, high - up + 3):
+                for x in range(wide + (y < -2)):
+                    u = cx + x0 + x + (y * 0.25 if x0 > 0 else -y * 0.2)
+                    edge = math.sqrt(max(0, 1 - ((u - cx) / 13.9) ** 2)) * 5.8
+                    p.dot(u, cy + y + edge * (0.5 if y > -3 else 0.25), dark if x == wide - 1 or y == high - up + 2 else light if x == 1 or y == -up else dark if x == wide // 2 and y > 0 else mid)
     return p.ink()
 
 
@@ -842,7 +860,7 @@ def sawbench(seed=0):
     return trim(out.im)
 
 
-def boat(seed=0):
+def boat(seed=0, sail=True):
     """A fishing boat that was thrown ashore: one looks down into it, at its floor, its benches and the hole in its side; its mast has broken over it."""
     long, beam, deep = 50, 13.5, 14
     p = Pad(116, 74)
@@ -881,7 +899,7 @@ def boat(seed=0):
     m = Pad(64, 62)                                                                      # the mast lies over her side
     m.line(8, 6, 50, 42, WOOD[1], 4)
     m.line(8, 5, 50, 41, WOOD[4], 2)
-    rag(m, 9, 10, 22, 19, 1)
+    rag(m, 9, 10, 22, 19, 1, NIGHT if sail else CANVAS)
     im = m.ink()
     q.over(im, ox - 46, oy - 36, 3)
     return trim(q.im)
