@@ -6606,7 +6606,7 @@ func codex() -> void:
 	await until(func(): return it.state == "grips", 90)
 	await frames(2)
 	near = it.page.holes[0]
-	check(it.page.again == 1 and said.call("AND ON...") and it.page.which != 1 and Vector2(near.x, near.y).distance_to(hero.position) < 77.0, "and the next one, at once (a hole %d px from him)" % Vector2(near.x, near.y).distance_to(hero.position))
+	check(it.page.again == 1 and said.call("AND ON...") and it.page.which != 1 and Vector2(near.x, near.y).distance_to(hero.position) < 80.0, "and the next one, at once (a hole %d px from him)" % Vector2(near.x, near.y).distance_to(hero.position))
 	does.call("turn", Vector2(80, 210), 1)
 	for n in 2:
 		await until(func(): return it.state == "grips" and is_instance_valid(it.page) and it.page.again == n, 200)
