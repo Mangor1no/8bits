@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2027-01-01, brought up to date with page 73.
+Note of 2027-01-01, brought up to date with page 74.
 
 ## The task
 
@@ -23,11 +23,34 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 | **70** | **Open camps, and a hitbox only for what is big by its type** | open; said while it was being made: "Don't limit them by pixel, limit them by the type of props. E.g: small rocks or the clothes hanging poles won't have hitbox, while trees and bushes will, etc", "Also don't enclose the mob camps, it's hard for player to juke around the mobs" |
 | **71** | **Your whole list of these days checked again, thing by thing, and what was still wrong in it put right** | "next map"; then, when the next one was half planned: "Pause the new map. 1. Double check Wickhaven, I think the assets are still very flat and not a top-down view. Check references from the internet then fix it 2. Need to rework the camps' placement and map layout. Put the town at the corner of the map. Low-level & friendly-looking mobs should be nearby the town, while shadow mobs & bosses should be further." |
 | **72** | **Everything on Wickhaven drawn anew, seen from 25° above** (the first of the two) | open; on my first picture of houses, seen from 45°: "Bugs. Tilted them by 45 deg is too much, maybe 25 deg is ok", with red circles where roofs lay over each other like paper and windows, a chimney and a bell were half hidden |
-| **73** | **Wickhaven laid out anew: the town in its corner, friendly creatures round it, the shadows and the bosses far off** (the second of the two) | open; on my first plan of it: "The roads layout are too rectangle. I don't like it" |
+| **73** | **Wickhaven laid out anew: the town in its corner, friendly creatures round it, the shadows and the bosses far off** (the second of the two) | on my first plan of it: "The roads layout are too rectangle. I don't like it"; on the page: "1. The above section is too empty and cannot be reached 2. The section below is bugged, 2 houses are stuck together", "3. The mid section of the town (market) is too crowded, need to rearrange the props and extend the section 4. Bugged houses", "Need more stone paths within the town" |
+| **74** | **The town made roomier and paved, the land above it opened** | open; said while it was being made: "The water here is too rectangle", "Push the house back a little bit. Also use only 1 type of stone path for the whole town", "Bridge is bugged", "House bugged out on the road"; on my picture of the finished town: "I want some flowers here, along with a few carts (different variants of market) selling other stuff. Some of the houses are specified for selling stuff to the player (clothes/potions/weaponry/etc) so their looks need to be different comparing to normal houses" |
 
-**Next:** your verdict on pages 72 and 73. **Mossback Hills is paused** until you say so. What there is of it lies in `art/src/maps/mossback.py`, `mosscamps.py`, `mosskit.py` and `art/src/cast/hillfolk.py` (its 15 people are drawn); nothing of it is in the game or on the **Maps** tab.
+**Next: page 75**, your last two wishes: flower beds and carts of different kinds on the green left of the market (round 4590, 1200), and shops that one knows as shops from afar (clothes, potions, weapons and so on). **Mossback Hills is paused** until you say so. What there is of it lies in `art/src/maps/mossback.py`, `mosscamps.py`, `mosskit.py` and `art/src/cast/hillfolk.py` (its 15 people are drawn); nothing of it is in the game or on the **Maps** tab.
 
-## What page 73 brings
+## What page 74 brings
+
+Your points on the town, one by one:
+
+1. "The above section is too empty and cannot be reached": the land above the town is its **upper quarter** now. Three new stairs lead up the cliff, by the chapel, behind the hall and by the mill. Up there stand a windmill whose sails turn, with two
+   corn fields, a barn and four houses; sheep graze, a child's kite flies, and a bridge over the river above the falls leads to a fifth house, a round one. **The Cherry Hill** is a tenth place of friendly creatures: bumblebees and dew slimes, level 1.
+2. "2 houses are stuck together": every house in town was placed anew, with grass between it and the next. There are 41 instead of 47, seven of them on the cliff, so that each has room. The bake stops from now on if two stand nearer than 22 px, or if
+   one stands on a street, on a cliff or in the water, or hides a street behind it (`Land.crowded` in `kit.py`).
+3. "The market is too crowded, need to rearrange the props and extend the section": it is **1.9 times as big** and has two parts. Aldric stands by himself before the hall; the six stalls stand round the fountain by the river, each with room to walk round it.
+4. "Bugged houses": the mill is drawn anew, a high part and a low wing, and its wheel faces us and turns in the water. The house across the river stands back from the bank.
+5. "Need more stone paths within the town": stone covers **31 % of the town's ground, it was 14 %**. Streets go round behind the hall, along the south and up the cliff, lanes join them, and a stone path goes to every door.
+6. "Use only 1 type of stone path for the whole town": streets, lanes, yards, door paths and bridges are all of the same cobbles.
+7. "The water here is too rectangle": under the wheel the river has a bay with a winding bank (`Land.bay`).
+8. "Push the house back a little bit": the mill stands 18 px further from the water.
+9. "Bridge is bugged": all six bridges are drawn anew: a wall with pillars on both sides, arches over the water, and the street goes on over them.
+10. "House bugged out on the road": seven houses had a corner on a street, and my check let that pass. Now grass goes round every house, in the country too, and only the path to its door crosses it; some thirty houses were moved for that, most of them by a few px. The bake
+    stops if a street comes nearer than 8 px to a house. Where paths meet, the grass between them ends round, not in a spike (`Land.fillet`).
+
+Found on the way: on both sides of the great gate the lower street ran into a rock and went on behind it, on page 73 too. The rocks begin below the street now, and the bake stops if a street runs into rock.
+
+To see it: **Maps** tab, or `/play/`.
+
+## What page 73 brought
 
 "Put the town at the corner of the map. Low-level & friendly-looking mobs should be nearby the town, while shadow mobs & bosses should be further."
 
@@ -47,7 +70,7 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 - **At night a lamp burns in each field where people work**; the shadows' side stays dark.
 - To see it: **Maps** tab, or `/play/`. The creatures are also in the **Foes** tab ("Creatures round the town"), each with its moves and how to beat it.
 
-## What page 72 brings
+## What page 72 brought
 
 "The assets are still very flat and not a top-down view": they were. A house was a front with a roof painted above it, a barrel was seen from above and the shed next to it from the side. I compared with a pack made for just this view
 (Cainos, *Pixel Art Top Down - Village*) and with Slynyrd's Pixelblog 3 on projections. Both say the same: one slant for everything, and never mix two. So:
@@ -233,7 +256,7 @@ color of our grassland. I prefer the reference color, but not that exact color",
 
 ## Next
 
-1. Your verdict on the new Wickhaven (pages 72 and 73), and what it asks for. Then, on your word, the other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
+1. Your verdict on the town as it is now (page 74), and what it asks for. Then, on your word, the other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
    at Night, Heart of Night (without the skulls that stand there now).
 2. Then something to spend the gold on, and gear that drops (`docs/systems/drops.md`).
 
@@ -242,7 +265,7 @@ How: `art/src/maps/` (see `art/README.md`), `page/js/region.js`, `game/scripts/l
 
 ## Waiting for you
 
-- A verdict on the 25° view (page 72) and on the new layout with its friendly creatures (page 73).
+- A verdict on the 25° view (page 72), on the new layout with its friendly creatures (page 73) and on the roomier town (page 74).
 - Words of yours on the open camps and the hitboxes (pages 70 and 71), on the houses (page 69) and on the paths, the statue, the town without its wall and the repaired camps (page 68). Of page 67 you named only the paths, the statue and the wall; the camps and the farming, the grass, the water and the colour of the land, and the
   waterfall, the lights and the woods of page 66 have no word of yours yet. When Wickhaven is right, the other regions get the same: towns that wind, life, shadows, soft
   lights, open woods, grass, real camps. First the game file has to be split

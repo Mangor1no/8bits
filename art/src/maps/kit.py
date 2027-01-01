@@ -177,6 +177,7 @@ class Land:
         self.still = z()                                # ponds and lakes
         self.pads = []                                  # lily pads: [(picture, x, y)]
         self.town, self.lanes = z(), []                 # inside the walls; the lanes' lines
+        self.streets, self.paths = None, z()            # the paved streets alone, without the ways up to the doors; and such ways of earth
         self.market = None                              # the outline of the market place, if there is one: on it things may stand though it is paved
         self.tones = {}                                 # what this land has in colours of its own: {'summer' or 'winter': {name of a ramp in maps/ground.py: the ramp}}
         self.trod = z()                                 # lanes in the tall grass: trodden by those who live at their ends
@@ -263,6 +264,14 @@ class Land:
         self.still |= m
         self.flow[m] = 0
 
+    def bay(self, spots, flow=1):
+        """Here the bank bends in: round these places [(x, y, rx, ry)], which run together, with an edge that winds like every other ("The water here is too rectangle", the user, 2027-01-01).
+        The water runs out of it (`flow`, as above: to the east)."""
+        f = sum(np.exp(-1.2 * (((self.X - x) / rx) ** 2 + ((self.Y - y) / ry) ** 2)) for x, y, rx, ry in spots)
+        m = (f > math.exp(-1.2) * (1 - self.wobble * 0.34 - self.ripple * 0.10)) & ~self.water
+        self.water |= m
+        self.flow[m] = flow
+
     def hill(self, points, face=64):
         """High ground: inside this outline of straight edges. Its southern edges are a wall of rock, so high; its sides wind, and along them one sees a flank of the rock that
         swells and narrows, with an outer edge of round stones: nowhere is a hill cut off along a straight line. Where it begins, at the back, the flank is still thin.
@@ -304,7 +313,7 @@ class Land:
         self.down[box][new] = (plain / np.maximum(1, plain + foot))[new]
         ry, rx = np.nonzero(new)
         for half in (rx < w / 2, rx >= w / 2):                                    # where its flanks begin: something should stand there
-            if half.any() and ry[half].min() > 60:
+            if half.any() and ry[half].min() + y0 > 60:                             # (not those that come in from beyond the map)
                 i = np.argmin(np.where(half, ry, 9999))
                 self.starts.append((int(rx[i]) + x0, int(ry[i]) + y0, 1 if half[0] == (rx[0] < w / 2) and rx[i] < w / 2 else -1))
         self.face[box] |= rock & ~self.high[box]
@@ -550,6 +559,49 @@ class Land:
         for i in sorted(gone, reverse=True):
             del self.props[i]
 
+    def crowded(self, least=22, hides=600, grass=8):
+        """What is wrong with how the houses stand, as the user saw it on 2027-01-01 ("2 houses are stuck together", "Bugged houses", "House bugged out on the road"): two whose pictures come nearer to each other than
+        `least` px; one with less than `grass` px between its foot and a street (`self.streets`: what is paved without the ways up to the doors; roads of earth, too); one that stands or hangs over the water, or on a
+        cliff; and one that hides more than `hides` px2 of a way behind it."""
+        got, at, ways = [], [q for q in self.props if q['what'] == 'house' and 'when' not in q], (self.road | self.cobble) & ~self.soil & ~ndimage.binary_dilation(self.water, iterations=34)           # (the sand of a bank is no way)
+        seen = [np.array(q['im'])[..., 3] > 0 for q in at]
+        streets = (self.road & ~self.paths & ~self.soil & ~self.cobble & ~ndimage.binary_dilation(self.water, iterations=34)) | (self.cobble if self.streets is None else self.streets)
+        for i, (p, a) in enumerate(zip(at, seen)):
+            (x, y), (h, w) = p['pos'], a.shape
+            where = f'({x + w // 2}, {p["base"]})'
+            if p['feet']:
+                u, v, wide, deep = p['feet']
+                here = np.s_[v:v + max(6, deep - 18), u:u + wide]                     # (the way to its door ends under its front)
+                near = np.s_[max(0, v - 30):v + deep + 30, max(0, u - 30):u + wide + 30]
+                d = ndimage.distance_transform_edt(~streets[near])[min(v, 30):, min(u, 30):][:deep, :wide] if streets[near].any() else np.array([99.0])
+                if d.min() < grass:
+                    got.append(f'{where} stands ' + (f'on a street: {int((d == 0).sum())} px2' if d.min() == 0 else f'{d.min():.0f} px from a street'))
+                for what, m, most in (('a wall', self.solid, 0.02), ('a cliff', self.face, 0.02), *([] if p.get('wet') else [('the water', self.water, 0.0)])):
+                    if m[here].mean() > most:
+                        got.append(f'{where} stands on {what}: {m[here].mean():.0%}')
+            x0, x1, top, foot = max(0, x), min(self.w, x + w), max(0, y), min(self.h, y + h)
+            b = a[top - y:foot - y, x0 - x:x1 - x]
+            if not p.get('wet'):
+                low = np.s_[max(top, foot - 50):foot, x0:x1]
+                n = int((ndimage.binary_dilation(self.water[low], iterations=5) & b[-(foot - low[0].start):]).sum())
+                if n:
+                    got.append(f'{where} hangs over the water: {n} px2')
+            behind = ways[top:foot - (p['feet'][3] if p['feet'] else 0) - 20, x0:x1]                     # (round its foot there may be a yard)
+            n = int((behind & b[:behind.shape[0]]).sum())
+            if n > hides:
+                got.append(f'{where} hides a way: {n} px2')
+            for q, c in zip(at[i + 1:], seen[i + 1:]):
+                (u, v), (H, W) = q['pos'], c.shape
+                if u > x + w + least or x > u + W + least or v > y + h + least or y > v + H + least:
+                    continue
+                m = np.pad(a, least + 1)
+                far = ndimage.distance_transform_edt(~m)
+                X0, Y0, X1, Y1 = max(x - least - 1, u), max(y - least - 1, v), min(x + w + least + 1, u + W), min(y + h + least + 1, v + H)
+                d = far[Y0 - y + least + 1:Y1 - y + least + 1, X0 - x + least + 1:X1 - x + least + 1][c[Y0 - v:Y1 - v, X0 - u:X1 - u]]
+                if len(d) and d.min() < least:
+                    got.append(f'{where} and ({u + W // 2}, {q["base"]}) stand {d.min():.0f} px apart' + (f', one over the other: {int((d == 0).sum())} px2' if d.min() == 0 else ''))
+        return got
+
     def door(self, im, x, base, when, block=None, lit=None):
         """Something that is there at some times of the day only (the gate's leaves at night)."""
         self.put(im, x, base, None, lit=lit, sun=False)
@@ -596,6 +648,15 @@ class Land:
         """A paved street that winds through these points."""
         d, _ = self._far(points, wide)
         self.cobble |= d < wide / 2 + self.wobble * rough
+
+    def fillet(self, box, r=8):
+        """Where paved ways meet, the grass between them ends round, not in a spike of a few px (x0, y0, x1, y1: where)."""
+        x0, y0, x1, y1 = box
+        here = np.s_[max(0, y0):y1, max(0, x0):x1]
+        m = np.pad(self.cobble[here], r + 1, mode='edge')
+        m = ndimage.distance_transform_edt(~m) <= r                                 # closed with a disc
+        m = ndimage.distance_transform_edt(m) > r
+        self.cobble[here] |= m[r + 1:-r - 1, r + 1:-r - 1] & ~self.water[here] & ~self.face[here] & ~self.stairs[here]
 
     def pave_in(self, points):
         """A paved place: round corners through these points."""
@@ -789,7 +850,7 @@ class Land:
             im, (px, _), b = q['im'], q['pos'], q['base'] - (3 if q.get('tree') else 1)
             n = int(im.height * 0.55)
             x0, x1, y1 = max(0, px), min(w, px + im.width), min(h, b + n)
-            if x0 >= x1 or b < 0 or b >= y1 or 'when' in q or not W[b:y1, x0:x1].any():
+            if x0 >= x1 or b < 0 or b >= y1 or 'when' in q or q.get('wet') or not W[b:y1, x0:x1].any():             # (before the mill the wheel stirs the water: nothing is mirrored there)
                 continue
             a = np.asarray(im)[::-1][np.minimum(im.height - 1, (np.arange(y1 - b) / 0.55).astype(int))][:, x0 - px:x1 - px].astype(int)
             lum = a[..., 0] * 0.3 + a[..., 1] * 0.59 + a[..., 2] * 0.11
@@ -1341,6 +1402,9 @@ def bake(mid, name, land, sky, extra):
         raise SystemExit('a hill is cut off along a straight line')
     if land.nameless:                                                              # (whether it stops one is a matter of its type)
         raise SystemExit(f'{len(land.nameless)} things on the ground have no type: {land.nameless[:12]}')
+    wrong = land.crowded()
+    if wrong:
+        raise SystemExit('houses stand wrong:\n  ' + '\n  '.join(wrong))
     import time
     t0 = time.time()
     say = lambda what: print(f'  {time.time() - t0:5.1f} s  {what}', flush=True)

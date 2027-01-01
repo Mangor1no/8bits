@@ -217,6 +217,30 @@ def lily(seed=0):
     return p.im
 
 
+def cloth(seed=0):
+    """A chequered cloth spread on the grass to eat from: it lies flat, a fold runs through it, and one corner is turned back. What is left of the meal lies on it."""
+    p, red, pale = Pad(86, 46), ['#8c3a3c', '#b4504a', '#cc7060'], ['#b8a48c', '#e2d2b4', '#f4e9d0']
+    for y in range(38):
+        lean = (y - 19) * 0.16                                                    # (the near edge lies a little to the left: nobody spreads it square)
+        for x in range(74):
+            wave = 1.1 * math.sin(x * 0.21 + 0.6) + 0.7 * math.sin(x * 0.5)
+            u, v = x // 9, y // 5
+            tone_ = red if (u + v) % 2 else pale
+            k = 1 + (math.sin(x * 0.21 + 0.6) > 0.55) - (x in (0, 73) or y > 36) - (abs(x - 41 + y * 0.3) < 0.8)
+            p.dot(5 - lean + x, 3 + y + wave, tone_[max(0, min(2, k))])
+    for y in range(8):                                                            # the corner that the wind has turned back
+        for x in range(12 - int(y * 1.4)):
+            p.dot(79 - x - y * 0.4, 39 - y, pale[0] if x == 0 or y == 0 else pale[1])
+    for x, y in ((30, 16), (50, 26)):                                              # two plates, one with a slice of pie
+        p.disc(x, y, 6, 3.2, '#8a86a8')
+        p.disc(x, y - 0.7, 6, 3.0, '#f4f0f4')
+        p.disc(x, y - 0.6, 4, 1.8, '#d4cfe0')
+    for j in range(4):
+        for i in range(6 - j):
+            p.dot(48 + i, 23 + j, '#e0a860' if j < 2 else '#a8503c')
+    return p.ink()
+
+
 def turnip(i=0):
     """As it was pulled out of the ground: a white root with a rosy crown, its leaves still on it. It lies, or stands."""
     p = Pad(34, 30)

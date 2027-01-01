@@ -1006,10 +1006,24 @@ def church(s=0):
 
 
 def mill(s=0):
-    a, b = -48, 48
-    h = House(s).wall(a, b, 0, 58, 'stone').wall(a - 2, b + 2, 58, 38, 'planks')
-    h.gable(a - 2, b + 2, 96, 40, 82, BROWN, 'planks').chimney(-26, 40, 96 + 44, 'pot')
-    return h.windows([-22, 24], 58 + 8, 'win2').windows([0], 96 + 5, 'small').windows([25], 20).door(-18, 'gate').done()
+    """The mill at the river. Its high part has the door; before its low wing, on the right, the river's bank bends in, and there turns the wheel (`life.wheel`), its middle `wheel` px to the right of the mill's."""
+    h = House(s).at(12).wall(0, 74, 0, 62, 'stone').long_roof(4, 74, 62, 60, 24, BROWN)
+    h.seed = s + 1
+    h.at(0).wall(-76, 12, 0, 56, 'stone').wall(-78, 14, 56, 32, 'planks')
+    h.gable(-78, 14, 88, 38, 80, BROWN, 'planks').chimney(-58, 40, 88 + 42, 'pot')
+    h.windows([-54, -10], 56 + 5, 'win2').windows([-32], 88 + 5, 'small').windows([-8], 18).door(-38, 'gate')
+    return {**h.done(), 'wheel': 45}
+
+
+def windmill(s=0):
+    """It stands where the wind is: a white tower on a foot of stone, a walk of planks round it, a cap of shingles. Its sails are `life.sails`, their hub `hub` px over its foot."""
+    r, yc = 33, 40
+    h = House(s).round_wall(0, r + 2, yc, 0, 14, 'stone').round_wall(0, r, yc, 14, 94, 'white')
+    up = lambda x: round(S * (yc - math.sqrt(r * r - x * x)))
+    h.windows([-13, 14], 58, 'small', lift=up)
+    h.round_wall(0, r + 3, yc, 104, 7, 'planks', '#a8703c').cone(0, r, yc, 110, 34, BROWN, over=4)
+    h.at(yc - r - 2).door(0)
+    return {**h.done(), 'hub': 110}
 
 
 def keepers_tower(s=0):

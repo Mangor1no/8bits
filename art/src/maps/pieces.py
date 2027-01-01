@@ -10,7 +10,6 @@ HOME = lambda *box: alone(vendor('main-characters-home', 'PNG', 'exterior.png').
 GLASS = lambda *box: vendor('glassblowers-workshop', 'PNG', 'Exterior_house.png').crop(box)
 CHAPEL = lambda *box: vendor('chapel', 'PNG', 'Exterior.png').crop(box)
 STREET = lambda *box: vendor('chapel', 'PNG', 'Walls_street.png').crop(box)
-BRIDGE = lambda *box: vendor('bridges', 'PNG_n_Tiled', 'Bridges.png').crop(box)
 TREE = lambda n: vendor('trees', 'PNG', 'Assets_separately', 'Trees', n + '.png')
 BUSH = lambda n: vendor('bushes', 'PNG', 'Assets', n + '.png')
 ROCK = lambda n: vendor('rocks-and-stones', 'PNG', 'Objects_separately', n + '.png')
@@ -155,30 +154,92 @@ def lamp_post():
     return im
 
 
-def bridge(deck, wide=25):
-    """The pale bridge with the slate rail, its deck so long (32 n + 10: a post every 32) and at least so wide: (far rail and deck, near rail, how wide it is). The pack's is 25 wide;
-    its courses are laid again."""
-    whole, rail = BRIDGE(64, 482, 208, 527), BRIDGE(64, 458, 208, 475)
-    more = 8 * math.ceil(max(0, wide - 25) / 8)
+PARAPET, SIDE = 11, 23                                                           # px: so high are a bridge's walls over its deck, and so far down from that one sees its side, to the water
 
-    def fit(im):
-        n = Image.new('RGBA', (deck, im.height))
-        for x in range(0, deck, 32):
-            n.paste(im.crop((36, 0, 68, im.height)), (16 + x, 0))
-        n.paste(im.crop((0, 0, 16, im.height)), (0, 0))
-        n.paste(im.crop((128, 0, 144, im.height)), (deck - 16, 0))
-        return n
-    one = fit(whole)
-    deep = Image.new('RGBA', (deck, one.height + more))
-    deep.paste(one.crop((0, 0, deck, 23)), (0, 0))
-    deep.paste(one.crop((0, 23, deck, one.height)), (0, 23 + more))
-    two = one.crop((16, 15, 16 + 64, 23))                                        # two courses, twice the pattern
-    for i in range(more // 8):                                                   # each pair a little further on than the last
-        deep.paste(one.crop((0, 15, deck, 23)), (0, 23 + i * 8))
-        for x in range(16, deck - 16, 32):
-            by = (i * 11 + 5) % 32
-            deep.paste(two.crop((by, 0, by + min(32, deck - 16 - x), 8)), (x, 23 + i * 8))
-    return deep, fit(rail), 25 + more
+
+def bridge(long):
+    """A bridge of the town's own stone from west to east, seen at the slant of everything else (slant.py): (its far wall, its near wall). Behind the deck stands the far wall: its coping, and the side that
+    faces us. Before it the near one: its coping, its outer side, and below the deck the side of the bridge with its arches, down to the water. At each corner a pillar with a cap. The deck itself is
+    paved like the streets, by the ground (lay.bridge). (Until 2027-01-01 it was a flat pale plate, and of its far rail only the posts were there: "Bridge is bugged".)"""
+    from maps.slant import GREY, LINE, Pad, hash_
+    moss = ['#3f5a34', '#5c7a3c', '#7e9a50']
+
+    def wall(p, x0, y0, x1, y1, k, seed):
+        """Dressed stones in courses of 6 px, light along their upper edges."""
+        for y in range(y0, y1):
+            j, q = divmod(y - y0, 6)
+            for x in range(x0, x1):
+                u = x + (j % 2) * 8 + int(hash_(j, 1, seed) * 5)
+                n, v = divmod(u, 16)
+                own = hash_(n, j, seed)
+                t = k - (own < 0.22) + (own > 0.88) + (q == 0 and v > 0)
+                p.dot(x, y, GREY[k - 1 if q == 5 or v == 0 else min(5, t)])
+
+    def coping(p, x0, x1, y):
+        for x in range(x0, x1):
+            for q in range(5):
+                p.dot(x, y + q, GREY[3] if (x - x0) % 19 == 18 else GREY[5] if q < 4 and hash_((x - x0) // 19, 3) < 0.8 or q == 0 else GREY[4])
+            p.dot(x, y + 5, LINE)
+
+    def pillar(p, x, foot, high):
+        """14 wide; its cap stands out a little on every side."""
+        p.box(x, foot - high, x + 14, min(p.h, foot + 1), LINE)
+        for y in range(foot - high, foot):
+            for u in range(1, 13):
+                j, q = divmod(y - foot + 60, 7)
+                p.dot(x + u, y, GREY[2] if q == 6 or u == (5 if j % 2 else 8) else GREY[4] if q == 0 else GREY[3])
+        p.box(x + 1, foot - high, x + 2, foot, GREY[4])
+        p.box(x + 12, foot - high, x + 13, foot, GREY[2])
+        p.box(x - 2, foot - high - 11, x + 16, foot - high + 1, LINE)
+        p.box(x - 1, foot - high - 10, x + 15, foot - high - 3, GREY[4])
+        p.box(x - 1, foot - high - 3, x + 15, foot - high, GREY[2])
+        p.box(x + 2, foot - high - 10, x + 12, foot - high - 5, GREY[5])
+        p.box(x - 1, foot - high - 3, x + 15, foot - high - 2, GREY[3])
+    ends = (3, long - 17)
+
+    far = Pad(long, 40)
+    foot = 39
+    wall(far, 8, foot - PARAPET, long - 8, foot, 3, 5)
+    far.box(8, foot - 1, long - 8, foot, GREY[1])
+    coping(far, 8, long - 8, foot - PARAPET - 5)
+    far.box(8, foot - PARAPET - 6, long - 8, foot - PARAPET - 5, LINE)
+    for x in ends:
+        pillar(far, x, foot, PARAPET + 8)
+
+    up = 30                                                                      # rows over the edge of the deck
+    near = Pad(long, up + SIDE + 1)
+    low = up + SIDE
+    wall(near, 4, up - PARAPET + 5, long - 4, up + 5, 3, 9)
+    wall(near, 4, up + 8, long - 4, low, 2, 13)
+    near.box(4, up + 5, long - 4, up + 8, GREY[4])                                # a band of stone runs along it where the deck lies
+    near.box(4, up + 7, long - 4, up + 8, GREY[1])
+    coping(near, 4, long - 4, up - PARAPET)
+    near.box(4, up - PARAPET - 1, long - 4, up - PARAPET, LINE)
+    room = long - 44                                                             # the arches, between the two ends that stand on the banks
+    n = max(1, round(room / 62))
+    half = room / n / 2 - (4 if n > 1 else 0)
+    ring = half + 5, 18.6
+    turn = np.linspace(0, math.pi, 240)
+    along = np.concatenate([[0], np.cumsum(np.hypot(half * np.sin(turn[1:]), 14 * np.cos(turn[1:])) * (turn[1] - turn[0]))])         # how far along the arch
+    each = along[-1] / max(5, 2 * round(along[-1] / 12) + 1)                       # (an odd number of stones: one stands at the top, and holds the others)
+    for i in range(n):
+        cx = 22 + room * (i + 0.5) / n
+        for y in range(up + 8, low):
+            for x in range(4, long - 4):
+                d = math.hypot((x + 0.5 - cx) / half, (low - y - 0.5) / 14.0)
+                e = math.hypot((x + 0.5 - cx) / ring[0], (low - y - 0.5) / ring[1])
+                if d < 1:
+                    near.dot(x, y, '#15222f' if y < low - 7 else '#1c3442' if y < low - 3 else '#21404f')
+                elif e < 1:                                                      # the ring of stones that bears it
+                    s = np.interp(math.atan2((low - y - 0.5) / 14, (x + 0.5 - cx) / half), turn, along) / each
+                    near.dot(x, y, GREY[1] if s % 1 < 1.1 / each or e > 0.955 else GREY[3] if d < 1.05 else GREY[5] if int(s) == int(along[-1] / each / 2) else GREY[4])
+    for x in range(4, long - 4):                                                 # the water stands at it: moss, and a line of light
+        for q in range(3):
+            if near.im.getpixel((x, low - 1 - q))[2] > 84 and hash_(x // 3, q, 7) > 0.34 + q * 0.24:
+                near.dot(x, low - 1 - q, moss[min(2, q)])
+    for x in ends:
+        pillar(near, x, low, PARAPET + 8 + SIDE - 5)                                 # (one shaft from the water to its cap)
+    return far.im, near.im
 
 
 def lantern():

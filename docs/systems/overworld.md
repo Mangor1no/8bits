@@ -95,16 +95,16 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
   and storm. Every weather goes with every time. Each map has its own forecast; Wickhaven's is clear, rain, snow.
 - **The town stands in a corner of its map, and the further from it, the more dangerous** (the user: "Put the town at the corner of the map. Low-level & friendly-looking mobs should be nearby the town, while
   shadow mobs & bosses should be further"). Wickhaven lies in the north-east, and the land falls into three strips, parted by two rivers with one bridge each on the western road:
-  1. *Round the town* (levels 1 to 4): nine places of small creatures, no shadow among them: geese, dew slimes, hedgehogs, bumblebees, radishlings, toadlings, frogs
-     ([`bestiary-art.md`](../characters/bestiary-art.md)). A goose meadow before the gate, the washing stones, the orchard on the hill, hay, beans and turnips, the shore of the mere, a pond, a ring of mushrooms. Nothing violet: no fire of the
+  1. *Round the town* (levels 1 to 4): ten places of small creatures, no shadow among them: geese, dew slimes, hedgehogs, bumblebees, radishlings, toadlings, frogs
+     ([`bestiary-art.md`](../characters/bestiary-art.md)). A goose meadow before the gate, a hill of cherry trees with beehives above the town, the washing stones, the orchard on the hill, hay, beans and turnips, the shore of the mere, a pond, a ring of mushrooms. Nothing violet: no fire of the
      Night, no rags, no stolen lanterns. They don't die, they make off; and when Lio has had fifty of them, the whole place is in uproar for half a minute (the same rule as the fire below).
   2. *Over the Wend* (5 to 9): the first seven camps of the shadows, in and round the woods, and the Gloomhound's lair. Britt stands guard at the bridge.
   3. *Over the Lantern brook* (10 to 14): the five worst, the Shade Sentinel in the north-west corner and the Thornmother in the darkest wood.
   The test measures it: every shadow lives further from the gate than any of the creatures, and each ring further out than the last.
 - **Nothing that leads through a land runs straight** (the user: "The roads layout are too rectangle. I don't like it"). Roads and lanes wind round hills, water and fields, and part at slanting angles, widening where they part; rivers turn, and are
   broad and still in their bends; cliffs run in waves. Only a bridge, a stair and the last steps to a door are straight.
-- **Hunting grounds**: Wickhaven has 21, each a named place with those who live there. A camp is as big as the
-  screen or bigger (400 to 600 px wide) and holds 16 to 24 of them, 434 on the map. **Lio comes to stay, he never has to run after them:**
+- **Hunting grounds**: Wickhaven has 22, each a named place with those who live there. A camp is as big as the
+  screen or bigger (400 to 600 px wide) and holds 16 to 24 of them, 450 on the map. **Lio comes to stay, he never has to run after them:**
   - Four to six *dens* stand round its middle: tents, burrows, caves of straw bales, thorns, open graves, slime holes. Whoever falls comes out of one of them again
     after 6 to 8.5 seconds, near Lio but never on top of him.
   - While he fights there, six of them are after him at any time: first those who share a den with one that fights already, then the nearest. Three strike, the
@@ -169,7 +169,7 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
 - **The great gate of Wickhaven**, in the south, stands open by day and in the afternoon and is shut at night, when Sal talks through her
   window. Where the street leaves the town in the west there is no gate, only two stone piers with lanterns and a guard, so the way out to the hunting
   grounds is open at every hour.
-- **No wall runs round the town, the land shuts it in**: the cliff with the waterfall at its back (along its edge goes a walk, from where one looks down on the roofs), Mae's hill and a knoll in the west, the river through its middle, the
+- **No wall runs round the town, the land shuts it in**: the cliff with the waterfall at its back (four stairs lead up to the town's upper quarter on it, from where one looks down on the roofs), Mae's hill and a knoll in the west, the river through its middle, the
   mill brook in the east, and in the south two shoulders of rock. The road goes down between them through the great gate, two round
   towers with an arch as wide as the street. The next regions do the same: their towns are held by cliffs, water and woods, and what is built stands only where a road goes through.
 - **What one walks on is wide** (Lio is 20 px broad): roads between towns 100 px, paved streets 92, the lanes of a town 58, trodden lanes to the camps 50, the path to a
@@ -178,10 +178,17 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
   cottage stands some 120 px high, a town house 170 to 210, the inn, the hall and the chapel more: four to seven times a person. What belongs to them keeps that measure:
   signs hang over people's heads (54 px), a street lamp is nearly twice as high as a man. Barrels, benches and crates stand at the walls, not out on the grass, and the
   gardens lie between the houses. Not one door is hidden behind another house, and no house hides a street.
-- **Aldric** stands in the middle of the market place, where the street from the gate looks straight up at him: bronze, about three times as tall as a man, on three steps of
+- **Aldric** stands by himself before the town hall, where the street from the gate looks straight up at him: bronze, about three times as tall as a man, on three steps of
   stone, chin up, his cape in the wind, the lantern held out. By day a dove sits on his head; at night his lantern burns, over the whole place.
-- **The town lives.** Wickhaven itself is 2260 x 1390 px: streets that wind, 47 houses of which no two are alike, a market
-  place, a mill, a chapel on its hill, a green with a pond, gardens. Some thirty people are about by the hours: they walk their rounds, stand
+- **A town is roomy, and paved with one kind of stone** (the user: "The mid section of the town (market) is too crowded, need to rearrange the props and extend the section", "Need more stone paths within the town", "use only 1 type of stone
+  path for the whole town", "2 houses are stuck together", "too empty and cannot be reached"):
+  - Its streets, lanes, yards, bridges and the path to every door are of the same cobbles; they cover about a third of its ground. A market has room to walk round each stall.
+  - Between any two houses one sees grass (22 px at least). Grass goes round each of them, in the country too, and only the path to its door crosses it: no street, road or yard comes nearer than 8 px (the user: "House bugged out on the road").
+    None stands on a cliff or at the water's very edge, and none hides a street. The bake stops if one does (`Land.crowded`).
+  - No street runs into rock, and no land in sight of the town is bare or out of reach.
+  - Where the river widens, its bank winds there too, never along a ruler. A bridge is the street itself, carried over arches, with a wall and pillars on both sides.
+- **The town lives.** Wickhaven itself is 2260 x 1390 px, and it goes on up on the cliff behind it: streets that wind, 41 houses of which no two are alike, a market
+  place, a watermill, a windmill, a chapel on its hill, a green with a pond, gardens. Some thirty people are about by the hours: they walk their rounds, stand
   and talk, sit in front of the inn at night, stay in when it rains, and speak to Lio when he comes near (two lines each). Children run
   about the green; hens, sheep, cats, ducks and doves have places of their own, and the doves fly up. Chimneys smoke, washing hangs out in dry
   weather, the mill's wheel turns. Nobody appears or vanishes while he can see it.

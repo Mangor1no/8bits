@@ -43,13 +43,14 @@ filled by rules. **Everything is seen from 25° above**: `SLANT` in `slant.py` i
 (stalls, barrels, tables, chests, tents, tombs ...). `houses.py` draws houses of any size, to people's measure (doors 26 x 46), as solids in space: of walls, roofs, gables, wings, dormers, turrets and chimneys the nearest wins, pixel by pixel, and
 `done()` refuses a house that hides one of its own windows, doors, signs or chimneys. With it come the inn, the shop, the town hall, the chapel, the mill, the smithy and the Keeper's tower; `life.py` draws what moves (smoke, washing, bunting, flags, the wheel, animals, bubbles: `sprites/overworld/life.png`). `ground.py` paints
 grass, earth, cobbles, cliffs, stairs and banks, once in summer's colours and once in winter's; `flora.py` draws trees, bushes and stones;
-`pieces.py` cuts and recolours what comes from the packs, and builds the great gate, bridges as deep as the way over them, piers and the statue's stone; `aldric.py` draws the statue itself
+`pieces.py` cuts and recolours what comes from the packs, and builds the great gate, bridges (`bridge`: a far wall, and a near one with arches; `lay.bridge` lays the street between them), piers and the statue's stone; `aldric.py` draws the statue itself
 (with the pen, `lib/pen.py`); `kit.py` holds the land and bakes it into `sprites/overworld/<id>.json` and
 `sprites/overworld/<id>/`: ground, snow, shadows, lit windows, puddles and the water's depth in pieces of 1024 x 960, all things on one sheet.
 `campkit.py` draws what the Night's camps are made of (banners, tents, violet fires, totems, tubs, baskets, nests, dens of straw and thorns), on the same slant, and `camps.py` lays out
 each camp as a scene of its own and says what everybody does there; its shadows come out of its *dens* (`Camp.den`, and `more` finds room for the rest of them), `clutter` strews what stands about; `Land.trod` are the lanes that feet have trodden. `grass.py` draws the tall grass and says where it stands.
 The bake stops if a camp, a chest, a lantern post, a front door, a way out or any open land can't be reached on foot (`reach`, `cut_off`; where only trees and bushes shut it off, `let_in` takes out the few at the thinnest place of that hedge first), or if a chest or a post can be seen from nowhere. Before it, `Land.uncover`
-moves what stands hidden behind something else to where one sees it, or leaves it out.
+moves what stands hidden behind something else to where one sees it, or leaves it out. It stops, too, if houses stand wrong (`Land.crowded`: nearer than 22 px to each other, nearer than 8 px to a street, on a cliff or the water, or before a street), or if a street runs into rock.
+`Land.bay` widens the river in round places that run together, so that its bank winds there as everywhere else. `Land.fillet` rounds the grass off where paved ways meet.
 `Land.stops` is one mask of all that stops one: water, rock faces, the foot of each thing whose type is in the table `HITBOX` in `kit.py` (a picture's type is the name of the function that drew it, `makers`, or what
 `named` calls it), and every gap that Lio doesn't fit through. It goes
 into the json as closed outlines (`walls`; a ring inside another one is a hole). `Land.shown` holds what has to stay in sight: nothing is planted before it. `Land.pour` pours a puddle: those of a kind that touch

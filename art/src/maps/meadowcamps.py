@@ -10,7 +10,7 @@ from maps import houses as Q
 from maps import meadowkit as M
 from maps import mosskit as K
 from maps import pieces as P
-from maps.lay import BLOOM, BUSH
+from maps.lay import BLOOM, BUSH, ROSE
 
 crates, barrel, barrow, scare, LOGS = goods.crates, goods.barrel, goods.barrow, P.SCARE, camps.LOGS
 REEDS = [F.reeds(i) for i in range(6)]
@@ -60,6 +60,24 @@ def goose(c):
     c.strew([C.feather(i) for i in range(2)], 26, 0.2, 1.4)
     for i, (a, q) in enumerate(((180, 1.06), (342, 1.08), (134, 1.10), (248, 1.06), (82, 1.10))):
         flowers(c, a, q, 9, ((0, 3, 1), (3, 0, 5), (1, 3, 2))[i % 3], seed=i)
+
+
+def cherries(c):
+    """The Cherry Hill, on the cliff right over the town: cherry trees in bloom, each by itself, and under them the bees. Somebody came up here to eat in the sun, and left in a hurry."""
+    c.earth(0.60)
+    for i, (a, q) in enumerate(((200, 1.02), (247, 0.86), (297, 0.84), (342, 1.00), (158, 1.10), (24, 1.08))):
+        x, y = c.p(a, q)
+        c.L.put(ROSE[i % 2], x, y, (18, 11))['tree'] = True
+        flowers(c, a, q, 7, ((0, 3, 0), (3, 0, 2), (2, 0, 3))[i % 3], 30, 12, i)
+    for i, (a, q) in enumerate(((224, 0.84), (318, 0.82), (182, 0.66))):
+        c.den('hive', a, q, i + 5)
+    for i, (a, q, rx, ry) in enumerate(((92, 0.62, 50, 20), (8, 0.62, 44, 18), (146, 0.74, 42, 17))):                 # the dew that lies here till noon, and who lives in it
+        pool(c, a, q, rx, ry, lilies=2, reeds=0, seed=i + 2)
+        c.dens.append(tuple(int(v) for v in c.p(a, q)))
+    x, y = c.p(268, 0.70)                                                            # a cloth on the grass, and what was on it
+    c.L.stamp(M.cloth(), int(x - 43), int(y - 24))
+    for im, dx, dy in ((goods.basket(1), -34, -14), (goods.basket(0), 58, 12)):
+        c.L.put(im, x + dx, y + dy, (24, 10))
 
 
 def washing(c):
@@ -215,10 +233,10 @@ def fairies(c):
     flowers(c, 336, 1.08, 8, (5, 1, 2), seed=4)
 
 
-SCENES = {'The Goose Meadow': goose, 'The Orchard': orchard, 'The Washing Stones': washing, 'The Bean Field': beans, 'The Turnip Field': turnips, 'The Heron Pond': pond, 'The Miller\'s Field': hay, 'The Mere Shore': shore,
+SCENES = {'The Goose Meadow': goose, 'The Cherry Hill': cherries, 'The Orchard': orchard, 'The Washing Stones': washing, 'The Bean Field': beans, 'The Turnip Field': turnips, 'The Heron Pond': pond, 'The Miller\'s Field': hay, 'The Mere Shore': shore,
           'The Mushroom Ring': fairies}
 FARM, WILD = [goods.sacks, goods.basket, crates, barrel], [lambda i: LOGS[i % 3], lambda i: F.stump(40 + i % 6), lambda i: F.stone(150 + i % 8, 26, 22)]
 # what other dens a place has if there is room, and what stands about in it
-HAVE = {'The Goose Meadow': (['nest'], [lambda i: goods.basket(0), goods.sacks, barrel]), 'The Orchard': (['hive', 'hole'], [lambda i: goods.basket(1), crates, lambda i: goods.barrow(1)]), 'The Washing Stones': (['suds'], [goods.tub, lambda i: goods.basket(i, linen=True)]),
+HAVE = {'The Cherry Hill': (['hive', 'dew'], [lambda i: goods.basket(1)]), 'The Goose Meadow': (['nest'], [lambda i: goods.basket(0), goods.sacks, barrel]), 'The Orchard': (['hive', 'hole'], [lambda i: goods.basket(1), crates, lambda i: goods.barrow(1)]), 'The Washing Stones': (['suds'], [goods.tub, lambda i: goods.basket(i, linen=True)]),
         'The Bean Field': (['hive', 'toadstools'], FARM), "The Miller's Field": (['hole', 'nest'], FARM), 'The Turnip Field': (['mound', 'hole'], [*FARM, barrow]), 'The Heron Pond': (['dew'], WILD), 'The Mere Shore': (['nest', 'dew'], [crates, barrel, WILD[0]]),
         'The Mushroom Ring': (['mound', 'toadstools'], WILD)}

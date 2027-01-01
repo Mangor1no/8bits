@@ -478,7 +478,7 @@ func region() -> void:
 	var g: Region = level()
 	hero = get_tree().get_first_node_in_group("hero")
 	var d: Dictionary = g.d
-	check(d["size"][0] >= 6144 and d["size"][1] >= 2880 and g.grounds.size() == 21, "6144 x 2880 px, with %d hunting grounds" % g.grounds.size())
+	check(d["size"][0] >= 6144 and d["size"][1] >= 2880 and g.grounds.size() == 22, "6144 x 2880 px, with %d hunting grounds" % g.grounds.size())
 	var covered := func() -> bool:
 		var v := g.sees()
 		return [v.position, v.end - Vector2.ONE, Vector2(v.position.x, v.end.y - 1), Vector2(v.end.x - 1, v.position.y)].all(func(p):
@@ -592,6 +592,7 @@ func region() -> void:
 	var closed: Rect2i = ch.texture.get_image().get_region(Rect2i(0, 0, 32, 32)).get_used_rect()
 	check(ch.offset.y - 16 + closed.end.y == 0.0 and absf(ch.position.y + ch.shade.position.y - ch.rest.y) <= 3.0, "a chest stands on the ground, and its shadow lies under it")
 	var gold: int = Game.purse.gold
+	Game.opened.clear()                                  # (on his way round the houses he may have come by another one)
 	hero.position = ch.rest + Vector2(0, 14)
 	check(await until(func(): return Game.purse.gold > gold + 30 and not Game.purse.things.is_empty(), 500), "a chest holds gold and a thing (%d)" % (Game.purse.gold - gold))
 	check(Game.opened.size() == 1, "and it is empty until tomorrow")
@@ -827,7 +828,7 @@ func friends(g: Region, meadow: Dictionary) -> void:
 	var wild: Array = g.grounds.filter(func(x): return not x["tame"])
 	var off := func(x: Dictionary) -> float: return x["at"].distance_to(gate)
 	var meek := func(k: String) -> bool: return all[k].get("fight", {}).get("role", "") == "Meadow"
-	check(tame.size() == 9 and tame.all(func(x): return x["level"] < 5 and x["kinds"].all(meek)) and wild.all(func(x): return x["level"] > 4 and not x["kinds"].any(meek)), "%d places of friendly creatures, %d camps of shadows" % [tame.size(), wild.size()])
+	check(tame.size() == 10 and tame.all(func(x): return x["level"] < 5 and x["kinds"].all(meek)) and wild.all(func(x): return x["level"] > 4 and not x["kinds"].any(meek)), "%d places of friendly creatures, %d camps of shadows" % [tame.size(), wild.size()])
 	check(tame.map(off).max() < wild.map(off).min() and g.d["lairs"].all(func(l): return Vector2(l["at"][0], l["at"][1]).distance_to(gate) > 3000.0), "every shadow lives further off than any of them (%d and %d px), and every boss" % [wild.map(off).min(), tame.map(off).max()])
 	var ring := func(a: int, b: int) -> float: return g.grounds.filter(func(x): return x["level"] >= a and x["level"] <= b).map(off).reduce(func(p, q): return p + q) / g.grounds.filter(func(x): return x["level"] >= a and x["level"] <= b).size()
 	check(ring.call(1, 2) < ring.call(3, 4) and ring.call(3, 4) < ring.call(5, 9) and ring.call(5, 9) < ring.call(10, 14), "the further, the stronger: levels 1 and 2 lie %d px from the gate, 3 and 4 %d, 5 to 9 %d, 10 to 14 %d" % [ring.call(1, 2), ring.call(3, 4), ring.call(5, 9), ring.call(10, 14)])
@@ -951,7 +952,7 @@ func camp_life(g: Region, camp: Dictionary) -> void:
 
 func round_a_house(g: Region) -> void:
 	## With a house between them the shadows don't tread against its wall: they come round it, the beasts, the folk, and those who strike from afar.
-	var door := Vector2(3500, 2372)                          # (the farm before the town)
+	var door := Vector2(3500, 2388)                          # (the farm before the town)
 	hero.position = door + Vector2(0, 40)
 	await frames(60)
 	var y := door.y

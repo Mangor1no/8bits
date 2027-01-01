@@ -38,8 +38,19 @@ def sheets():
 
 
 def house(L, h, x, base):
-    """A house out in the country, with a light over its door."""
+    """A house out in the country, with a light over its door. A strip of grass goes round it: no road and no yard runs under it, only the way up to each door
+    ("House bugged out on the road", the user, 2027-01-01). What is to lie round it has to be laid before."""
     im = h['im']
+    wide, deep = im.width - 14, h['deep']
+    here = np.s_[base - deep - 26:base + 26, x - wide // 2 - 26:x + wide // 2 + 26]
+    far = np.hypot(np.maximum(0, np.abs(L.X[here] - x) - wide / 2), np.maximum(0, np.maximum(base - deep - L.Y[here], L.Y[here] - base)))
+    near = far < 13 + L.wobble[here] * 4 + L.ripple[here] * 1.5
+    L.road[here] &= ~near
+    L.trod[here] &= ~near
+    was = L.road.copy()
+    for dx in h['doors']:
+        L.way([(x + dx, base), (x + dx, base + 24)], DOOR - 4, rough=1.5)
+    L.paths |= L.road & ~was
     L.put(im, x, base, (im.width - 14, h['deep']), lit=P.PANES, what='house').update(roof=True, box=(50, 0))
     for dx, up in h['fires']:
         L.move('smoke', x + dx, base - up, foot=base + 1)
@@ -63,17 +74,16 @@ def street_lamp(L, x, y):
 
 
 def bridge(L, x, y, long, wide):
-    """A bridge from west to east, its middle at x, y, as wide as the way that runs over it: the deck lies on the ground, the near rail stands before whoever crosses."""
-    far, near, deck = P.bridge(long, wide)
-    more, x0, x1 = deck - 25, x - long // 2, x - long // 2 + long
-    top = y - 26 - more // 2
-    foot = top + more + 40
-    L.stamp(far, x0, top)
-    L.put(near, x, foot, None, sun=False)
-    L.water[top + 12:foot - 3, x0 + 4:x1 - 4] = False
-    L.free_way[top + 10:foot - 1, x0:x1] = True
-    L.road[top + 12:foot - 3, x0 + 2:x1 - 2] = True
-    L.blocks += [[x0 + 4, top + 4, long - 8, 6], [x0 + 4, foot - 2, long - 8, 6]]
+    """A bridge from west to east, its middle at x, y, as wide as the way that runs over it. Its deck is paved as the streets are; whoever crosses walks before its far wall and behind its near one."""
+    far, near = P.bridge(long)
+    x0, x1, top, foot = x - long // 2, x - long // 2 + long, y - wide // 2, y - wide // 2 + wide
+    L.put(far, x, top, None, form='flat', what='pier')
+    L.put(near, x, foot + P.SIDE, None, form=8, what='pier')
+    L.water[top - 8:foot + 6, x0 + 4:x1 - 4] = False
+    L.free_way[top - 8:foot + 6, x0:x1] = True
+    L.road[top - 8:foot + 6, x0 + 2:x1 - 2] = True
+    L.cobble[top - 8:foot + 6, x0 + 2:x1 - 2] = True
+    L.blocks += [[x0 + 3, top - 7, long - 6, 7], [x0 + 3, foot - 1, long - 6, 7]]
 
 
 def planter(i):

@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image
 
 from maps.kit import makers, out, ramped, rgb, vendor
+from maps.slant import SLANT
 
 LINE = '#33222e'
 
@@ -68,38 +69,114 @@ def smoke(n=16):
 WOOD = ['#3c2430', '#6a4028', '#94602f', '#bc843e', '#dfae5c']
 
 
+WHEEL, WHEEL_OFF = 26, 30                                                        # px: so high over the water lies the axle of the mill's wheel, and so far before the mill's wall it stands
+
+
 def wheel(n=6):
-    """The mill's wheel, seen from its side: eight spokes, sixteen paddles, wet below."""
-    got = []
+    """The mill's wheel. It hangs before the mill's low wing in a bay of the river (Land.bay) and faces us; the water under it runs out to the right, so it turns against the clock. One sees it at a slant
+    (slant.py): two rings, the far one a little higher, and between them the boards, which are broad enough to catch the water. What is under water is not seen."""
+    got, deep, w = [], 6, 84
+    cx, cy = 41.5, 42.5                                                         # the middle of the near ring
+    wall = cy - WHEEL_OFF                                                       # there the axle goes into the mill
+    water = int(cy + WHEEL)
     for f in range(n):
-        p, cx, cy = Pad(74, 76), 36.5, 36.5
-        turn = f / n * math.tau / 16
-        for i in range(16):
-            a = turn + i * math.tau / 16
+        p, t = Pad(w, water + 13), f / n
+        turn = -t * math.tau / 16
+        ring = [turn + i * math.tau / 16 for i in range(16)]
+
+        def rim(cy, tones):
+            for y in range(w):
+                for x in range(w):
+                    d = math.hypot(x - cx, y - cy)
+                    if 24.5 <= d <= 31.5 and y <= water:
+                        p.dot(x, y, tones[0] if d < 25.5 or d > 30.5 else tones[3] if d > 29 and y < cy - 8 else tones[2] if y < cy + 10 else tones[1])
+
+        def stick(x0, y0, x1, y1, c, wide):
+            for i in range(41):
+                x, y = x0 + (x1 - x0) * i / 40, y0 + (y1 - y0) * i / 40
+                for k in range(wide):
+                    u, v = (x + k, y) if abs(y1 - y0) >= abs(x1 - x0) else (x, y + k)
+                    if v <= water:
+                        p.dot(u, v, c)
+
+        def spokes(cy, tones):
+            for a in ring[::2]:
+                x, y = math.cos(a), math.sin(a)
+                stick(cx + x * 5, cy + y * 5, cx + x * 25, cy + y * 25, tones[0], 4)
+                stick(cx + x * 5, cy + y * 5, cx + x * 25, cy + y * 25, tones[2] if y < 0.3 else tones[1], 2)
+        p.box(int(cx) - 7, int(wall) - 7, int(cx) + 9, int(wall) + 7, WOOD[0])     # its bearing in the wall, and the axle that comes out of it
+        p.box(int(cx) - 6, int(wall) - 6, int(cx) + 8, int(wall) + 6, '#545a7c')
+        p.box(int(cx) - 6, int(wall) - 6, int(cx) + 8, int(wall) - 5, '#98a4bc')
+        p.box(int(cx) - 4, int(wall) - 3, int(cx) + 6, int(cy), WOOD[0])
+        p.box(int(cx) - 3, int(wall) - 2, int(cx) + 5, int(cy), WOOD[2])
+        p.box(int(cx) - 3, int(wall) - 2, int(cx) - 1, int(cy), WOOD[3])
+        rim(cy - deep, [WOOD[0], '#4e3026', '#5c3a28', '#7a4e2c'])
+        spokes(cy - deep, [WOOD[0], '#4e3026', '#5c3a28', '#5c3a28'])
+        for a in sorted(ring, key=lambda a: math.sin(a)):                         # the boards, the upper ones first: each from the near ring to the far one
             x, y = math.cos(a), math.sin(a)
-            p.line(cx + x * 27, cy + y * 27, cx + x * 35, cy + y * 35, WOOD[0], 4)
-            p.line(cx + x * 27, cy + y * 27, cx + x * 34, cy + y * 34, WOOD[4] if y < -0.3 else WOOD[3] if y < 0.5 else WOOD[2], 2)
-        for y in range(76):
-            for x in range(74):
-                d = math.hypot(x - cx, y - cy)
-                if 24.5 <= d <= 31.5:
-                    p.dot(x, y, WOOD[0] if d < 25.5 or d > 30.5 else WOOD[4] if d > 29 and y < cy - 8 else WOOD[3] if y < cy + 10 else WOOD[2])
-        for i in range(8):
-            a = turn + i * math.tau / 8
-            x, y = math.cos(a), math.sin(a)
-            p.line(cx + x * 5, cy + y * 5, cx + x * 25, cy + y * 25, WOOD[0], 4)
-            p.line(cx + x * 5, cy + y * 5, cx + x * 25, cy + y * 25, WOOD[3] if y < 0.3 else WOOD[2], 2)
+            for k, (r0, r1) in enumerate(((25, 36), (26, 35))):
+                for d in range(deep + 2 - 2 * k):
+                    q = deep - d + 1 - k
+                    stick(cx + x * r0, cy + y * r0 - q, cx + x * r1, cy + y * r1 - q, WOOD[0] if not k else WOOD[4] if y < 0.2 else WOOD[3], 3 - k)
+            stick(cx + x * 26, cy + y * 26, cx + x * 35, cy + y * 35, WOOD[0], 4)
+            stick(cx + x * 26, cy + y * 26, cx + x * 34, cy + y * 34, WOOD[3] if y < 0.5 else WOOD[2], 2)
+        rim(cy, [WOOD[0], *WOOD[2:]])
+        spokes(cy, [WOOD[0], *WOOD[2:]])
         p.disc(cx, cy, 6, 6, WOOD[0])
         p.disc(cx, cy, 4.6, 4.6, '#6f87a8')
         p.disc(cx - 1, cy - 1, 2, 2, '#b9cbe0')
-        for i in range(34):                                                      # the water that it stands in and throws up
-            q = (i * 0.618 + f / n) % 1
-            p.dot(8 + (i * 37) % 58, 70 - math.sin(q * math.pi) * (4 + i % 7), ['#e6f8fc', '#8cc8ea', '#58a4d6'][i % 3])
-        for x in range(4, 70):
-            y = 70 + (1 if math.sin(x * 0.5 + f * math.tau / n) > 0 else 0)
-            for k in range(y, 76):
-                p.dot(x, k, '#e6f8fc' if k == y else '#58a4d6' if k < y + 3 else '#3f8ac8')
+        for a in ring:                                                            # what comes up out of it drips
+            x, y = math.cos(a), math.sin(a)
+            if x > 0.2 and y > -0.3:
+                for j in range(3):
+                    p.dot(cx + x * 33 + j, min(water, cy + y * 33 + 2 + j * 2), ['#e6f8fc', '#8cc8ea', '#8cc8ea'][j])
+        for i in range(14):
+            q = (i * 0.618 + t) % 1
+            p.dot(cx + 12 + (i * 7) % 25, water - math.sin(q * math.pi) * (5 + i % 9), ['#e6f8fc', '#8cc8ea', '#58a4d6'][i % 3])
+        for x in range(w):                                                        # where it dips in the water boils up: a hump of white, thin at its ends
+            d = (x - cx - 3) / 31
+            if abs(d) < 1:
+                y = water - 1 + round(1.3 * math.sin(x * 0.8 - t * math.tau))
+                high = round((4.6 if d > 0 else 3.4) * (1 - d * d) + 0.9 * math.sin(x * 1.5 - t * math.tau))
+                for j in range(-1, high):
+                    p.dot(x, y + j, '#ffffff' if j < high - 2 else '#cdeaf4')
+        for i in range(14):                                                       # and runs off to the right in streaks that spread and fade
+            q = (i * 0.382 + t) % 1
+            x, y = cx - 10 + q * 46 + i % 3 * 3, water + 3 + ((i * 5) % 9) * (0.4 + q * 0.6)
+            for j in range(round(6 - q * 4)):
+                p.dot(x + j, y, '#ffffff' if q < 0.35 else '#cdeaf4' if q < 0.7 else '#86bdc0')
         got.append(p.im)
+    return got
+
+
+def sails(n=8):
+    """A windmill's sails: four, of canvas on a lattice, and they turn against the clock. A quarter of a turn, and they look as they did."""
+    got, c, far = [], 60, 57
+    Y, X = np.mgrid[0:c * 2, 0:c * 2] + 0.5 - c
+    col = lambda h: np.array(rgb(h))
+    for f in range(n):
+        a = np.zeros((c * 2, c * 2, 4), np.uint8)
+        whole = np.zeros((c * 2, c * 2), bool)
+        for i in range(4):
+            t = -f / n * math.tau / 4 + i * math.tau / 4 + 0.35
+            u, v = X * math.cos(t) + Y * math.sin(t), -X * math.sin(t) + Y * math.cos(t)
+            arm, cloth = (abs(v) < 1.7) & (u > 0) & (u < far), (v > -0.5) & (v < 14.5) & (u > 17) & (u < far - 1)
+            a[cloth] = (*col('#f4ead2'), 255)
+            a[cloth & (v > 10)] = (*col('#e2d0b4'), 255)
+            a[cloth & ((np.floor(u - 17) % 9 < 1.3) | (v > 13.2) | (abs(v - 7) < 0.8) | (u > far - 2.4) | (u < 18.4))] = (*col('#b07c48'), 255)
+            a[arm] = (*col(WOOD[1]), 255)
+            a[arm & (v < -0.3)] = (*col(WOOD[2]), 255)
+            whole |= arm | cloth
+        hub = np.hypot(X, Y)
+        a[hub < 6.2] = (*col(WOOD[1]), 255)
+        a[hub < 5] = (*col('#6f87a8'), 255)
+        a[np.hypot(X + 1, Y + 1.2) < 2.4] = (*col('#b9cbe0'), 255)
+        whole |= hub < 6.2
+        near = whole.copy()
+        for s, ax in ((1, 0), (-1, 0), (1, 1), (-1, 1)):
+            near |= np.roll(whole, s, ax)
+        a[near & ~whole] = (*col(LINE), 255)
+        got.append(Image.fromarray(a, 'RGBA'))
     return got
 
 
@@ -282,7 +359,7 @@ def still(kind):
 def build():
     """The sheet."""
     from maps import campkit, goods, mosskit
-    kinds = {'smoke': (smoke(), 110), 'wheel': (wheel(), 90), 'fountain': (goods.fountain(), 100), 'washing': (washing(), 120), 'washing-2': (washing(seed=1), 120), 'bunting': (bunting(), 130), 'flag': (flags(), 120), 'sparks': (sparks(), 90),
+    kinds = {'smoke': (smoke(), 110), 'wheel': (wheel(), 90), 'sails': (sails(), 110), 'fountain': (goods.fountain(), 100), 'washing': (washing(), 120), 'washing-2': (washing(seed=1), 120), 'bunting': (bunting(), 130), 'flag': (flags(), 120), 'sparks': (sparks(), 90),
              'dove': ([grid(g, DOVE) for g in DOVES[:3]], 220), 'dove-fly': ([grid(g, DOVE) for g in DOVES[3:]], 80), 'duck': ([grid(g, DUCK) for g in DUCKS], 480),
              'butterfly-blue': ([grid(g, {'r': '#9cc4ff', 'k': '#2b2230'}) for g in FLY], 110), 'butterfly-gold': ([grid(g, {'r': '#ffd268', 'k': '#2b2230'}) for g in FLY], 110),
              **{k: ([grid(CAT[i], {'o': '#33222e', 'e': '#7ac06a', 'p': '#e08a8a', **c}) for i in (0, 0, 0, 1, 0, 1, 2, 2)], 340) for k, c in CATS.items()},
@@ -300,6 +377,8 @@ def build():
         x += per * w + 1
         row = max(row, h)
     at['smoke']['foot'] = [8, 56]
+    at['sails']['foot'] = [60, 60]                                                # (its hub)
+    at['wheel']['foot'] = [42, 42 + WHEEL - WHEEL_OFF]                            # (the foot of the wall that it hangs at)
     sheet = Image.new('RGBA', (wide, y + row))
     for k, q in at.items():
         for i, f in enumerate(kinds[k][0]):
