@@ -117,8 +117,8 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
   Violet is theirs (fires, banners, rags, candles), warm light is what they stole. They have no sign of their own on the ground or on poles.
 - **The type of a thing decides whether it stops Lio, never its size** (the user: "Don't limit them by pixel, limit them by the type of props"). One table says so, `HITBOX` in `art/src/maps/kit.py`:
   - *It stops him*: water, rock faces, houses, walls, fences, wells, market stalls, the fountain, the statue; trees, bushes (the small upright shrubs too), rocks as high as a man, standing stones, ruins; and the big things in a camp
-    (tents, huts of straw, bales, stacks of wood, thorn dens, tombs, wagon, boat, towers, barricades). A type is what a thing looks like: a mushroom with a trunk is a tree, beans as high as Lio are bushes.
-  - *It doesn't*: small rocks, the poles of washing lines and flags, posts, lamps, signs, baskets, sacks, crates, barrels, carts, benches, tables, logs, stumps, gravestones, stakes, fires, burrows. He runs
+    (tents, huts of straw, bales, stacks of wood, thorn dens, burrows, tombs, wagon, boat, towers, barricades). A type is what a thing looks like: a mushroom with a trunk is a tree, beans as high as Lio are bushes.
+  - *It doesn't*: small rocks, the poles of washing lines and flags, posts, lamps, signs, baskets, sacks, crates, barrels, carts, benches, tables, logs, stumps, gravestones, stakes, fires. He runs
     through them. The bake stops if a thing has no type.
   - *What looks open is open.* He is 20 px broad: only a gap that he doesn't fit through is shut (under 20 px side by side, 14 one behind the other), and a wood where its crowns touch, with bushes in its gaps to
     show it. Until page 70 every gap under 46 px was shut, a wall that nobody could see. These are outlines, not boxes (`Land.stops`, `rings`).
@@ -135,8 +135,12 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
   two sides, so that he can run across it.
 - **Puddles that touch are one**, with one edge, and each has a reason: suds that run from the tubs to the brook, mud where boars lie, ooze where slimes well up, water among the drowned graves.
 - **Nothing lies about without a purpose.** A lantern stands or hangs where somebody needs its light or where it leads the way; none lies on the ground.
-- **Everything is seen from the same slant from above**: one looks into baskets and tubs and onto tables, woodpiles and chests, and each stands on its own shadow. Nothing that one has to find (a chest,
-  a post, a den) is hidden behind something else: the generator looks for a place where it is seen.
+- **Everything is seen from the same slant, 25° from above** (the user: "Tilted them by 45 deg is too much, maybe 25 deg is ok"). What lies flat shows 47 % of its depth (`SLANT` in `art/src/maps/slant.py`), what stands upright keeps
+  its height, the top is the lightest side. One looks onto both slopes of a roof, into baskets and tubs and onto tables, stalls and chests, and each stands on its own shadow.
+  - *Houses are solids* (`houses.py`): roofs, gables, wings, dormers and chimneys have a place in space and the nearest one wins, so two roofs meet in a valley and nothing lies over the other like paper. A house that hides part of one of its own
+    windows, doors, signs, bells or chimneys isn't built.
+  - *Two views are never mixed*: a barrel from above beside a shed from the side makes both look flat. People, animals and shadows keep their 33 to 35 px; they were drawn on this slant.
+  - Nothing that one has to find (a chest, a post, a den) is hidden behind something else: the generator looks for a place where it is seen.
 - **No road leads to a hunting ground.** What leads there instead:
   1. *Tall grass*, in closed patches on 10 % of the land, green, golden or blue-green, sways in the wind, and every crest that runs through it runs towards the nearest
      camp. Seeds drift the same way.

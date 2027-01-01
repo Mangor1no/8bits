@@ -18,14 +18,15 @@ from scipy import ndimage
 from maps import flora as F
 from maps import pieces as P
 from maps import camps
+from maps import goods
 from maps import houses as Q
 from maps import life
-from maps.kit import Land, bake, named, noise, ramped, rgb, tiled, trim, vendor
+from maps.kit import Land, bake, named, noise, trim, vendor
+from maps.lay import (BLOOM, BLOOMS, BROAD, BUSH, DARK_BUSH, DOOR, FERN, FIR, LANE, NIGHT, ROAD, ROSE, SHRUB, SLIM, STREET, TRAIL, TUFT, Room, beside, bridge, hang, hedge, hill_starts, house, marks, meadows,
+                      patch, pen, people, pier, planter, posts_, rail, street_lamp)
 
 W, H = 6144, 2880
 GATE = (3000, 2420)                                                             # the great gate, in the south
-# how wide what one walks on is: the roads from town to town, the paved streets, the lanes of the town, what feet have trodden to the camps, the path to a door. (Lio is 20 px broad)
-ROAD, STREET, LANE, TRAIL, DOOR = 100, 92, 58, 50, 32
 
 # hunting grounds: name, x, y, radius, the shadows' level, who, how many of them at once
 GROUNDS = [                                                                         # where the shadows camp: name, middle, half its width, the level of those who live there, who, how many
@@ -52,14 +53,16 @@ GROUNDS = [                                                                     
     ('The Lantern Grove', 5860, 1590, 214, 12, ['rot-treant', 'rot-stag', 'gloom-wolf'], 18),
     ('The Last Clearing', 5800, 190, 238, 14, ['rot-treant', 'thorn-archer', 'hollow-knight'], 22),
 ]
-SPOTS = [*[(2946, 1690), (3074, 2486), (2640, 730), (1590, 1980), (1290, 2210), (1100, 776), (2190, 640), (4270, 2106), (4354, 760), (5264, 1480), (5430, 2170), (5494, 640)],           # the lantern posts,
+SPOTS = [*[(3152, 1694), (3074, 2486), (2640, 730), (1590, 1980), (1290, 2210), (1100, 776), (2190, 640), (4270, 2106), (4354, 760), (5264, 1480), (5430, 2170), (5494, 640)],           # the lantern posts,
          *[(4010, 700), (2330, 260), (380, 400), (600, 396), (6090, 330), (6054, 1740), (5014, 2516), (4504, 2560), (60, 2846), (260, 1180), (2470, 250), (4310, 2690), (4090, 1120), (1950, 1090), (5984, 2600), (4844, 880),
            (5070, 96), (3950, 2412), (112, 2440)]]                              # the chests; the last three wait where a footbridge leads: beyond the brook, under the town's hill, on the western isle
+SIGNS = {'The Goose Meadow': 'goose', 'The Orchard': 'crow', 'The Bean Field': 'crow', 'The Miller\'s Field': 'crow', 'The South Wood': 'claw', 'The Old Sawmill': 'claw', 'The Boar Slope': 'claw', 'The Birch Glade': 'claw'}      # what lies along the lanes there
 LAIRS = [('gloomhound', 4824, 1780), ('thornmother', 5444, 780), ('sentinel', 1400, 230)]
 
 
 def build():
     L = Land(W, H, 27)
+    L.market = MARKET
     rng = np.random.default_rng(5)
 
     terraces(L)
@@ -75,7 +78,7 @@ def build():
     for n, x, y in LAIRS:
         L.clear(x, y, 170, 120)
 
-    who = people(sheets())
+    who = people(folk(), TALKERS)
     village(L, rng)
     mae(L)
     farms(L, rng)
@@ -86,8 +89,8 @@ def build():
                  (4674, 1600, 170, 90), (4024, 2740, 240, 90), (700, 900, 200, 60), (3524, 760, 130, 120), (4584, 250, 150, 110), (5084, 2200, 170, 90), (5964, 1000, 170, 90), (5984, 2180, 130, 120), (200, 1000, 170, 70),
                  (1250, 1300, 120, 90), (140, 2180, 120, 60), (5024, 1160, 160, 60)])
     L.shown += [(x, y, 22, 34 if i < 12 else 20) for i, (x, y) in enumerate(L.spots)]
-    meadows(L)
-    marks(L, camp)
+    meadows(L, GROUNDS, LAIRS, lambda X, Y: (X > 4544) & (Y < 1960) | (X > 5324))
+    marks(L, camp, SIGNS)
     nature(L, rng)
 
     posts, chests = L.spots[:12], L.spots[12:]
@@ -200,25 +203,7 @@ def grounds(L):
         L.spread(x, y, rx, ry, 'trod')
 
 
-def sheets():
-    import json, os
-    from maps.kit import SPRITES
-    c = json.load(open(os.path.join(SPRITES, 'npc', 'cast.json')))
-    return {p['sheet'] for p in c['companions'] + c['people']}
-
-
 # ---- the town
-
-
-def house(L, h, x, base):
-    """A house out in the country, with a light over its door."""
-    im = h['im']
-    L.put(im, x, base, (im.width - 14, 54), lit=P.PANES, what='house').update(roof=True, box=(50, 0))
-    for dx, up in h['fires']:
-        L.move('smoke', x + dx, base - up, foot=base + 1)
-    for dx in h['doors'][:1]:
-        L.lamp(x + dx, base - 2, 78, '#ffcc8c', strong=0.6)
-    L.free[base - im.height + 10:base + 14, max(0, x - im.width // 2 - 10):x + im.width // 2 + 10] = True
 
 
 WET = ['#1c1a2c', '#33293a', '#524242', '#735743', '#94724a', '#b89458', '#dcc084']                              # the cliff's stone, wet
@@ -240,187 +225,7 @@ def the_fall(L):
     L.clear(3806, foot + 40, 186, 92)
     L.clear(3812, top - 70, 170, 60)
     L.clear(3654, foot + 100, 62, 44)                                              # one can sit there for a while
-    L.put(life.bench(), 3650, foot + 116, (32, 8), form=7)
-
-
-def hill_starts(L):
-    """Where the rock of a hill's side begins, a boulder and a bush stand: it doesn't rise out of the grass as a line."""
-    for i, (x, y, side) in enumerate(L.starts):
-        L.put(F.boulder(90 + i, 38, 32), x, y + 14, (30, 10))
-        L.put(F.stone(96 + i, 22, 18), x + side * 22, y + 24, (16, 8))
-        L.put(DARK_BUSH[i % 3], x - side * 24, y + 6, (34, 13))
-
-
-def street_lamp(L, x, y):
-    """It burns at night: its glass is alight, a glow is round its head, and its pool lies on the ground right under it."""
-    L.put(P.lamp_post(), x, y, (6, 4), lit=P.LAMP_GLASS)
-    L.lamp(x, y - 2, 94, up=51)
-
-
-def bridge(L, x, y, long, wide):
-    """A bridge from west to east, its middle at x, y, as wide as the way that runs over it: the deck lies on the ground, the near rail stands before whoever crosses."""
-    far, near, deck = P.bridge(long, wide)
-    more, x0, x1 = deck - 25, x - long // 2, x - long // 2 + long
-    top = y - 26 - more // 2
-    foot = top + more + 40
-    L.stamp(far, x0, top)
-    L.put(near, x, foot, None, sun=False)
-    L.water[top + 12:foot - 3, x0 + 4:x1 - 4] = False
-    L.free_way[top + 10:foot - 1, x0:x1] = True
-    L.road[top + 12:foot - 3, x0 + 2:x1 - 2] = True
-    L.blocks += [[x0 + 4, top + 4, long - 8, 6], [x0 + 4, foot - 2, long - 8, 6]]
-
-
-def planter(i):
-    """A round tub of stone, full of flowers."""
-    tub = P.drum(26, 8, 10, ('#c3d0de', '#54342c', '#46292a'))
-    im = Image.new('RGBA', (34, 34))
-    im.alpha_composite(tub, (4, 34 - tub.height))
-    for j, (x, y) in enumerate(((11, 19), (22, 19), (16, 22))):
-        b = BLOOMS[(i * 2 + j) % 6][j % 3]
-        im.alpha_composite(b, (max(0, x - b.width // 2 + 1), y + 3 - b.height))
-    return named('planter', im)
-
-
-class Room:
-    """What stands in the town was put there by hand, but not on the streets: whoever would stand on one goes to the nearest place beside it."""
-    def __init__(self, L, box=(1560, 860, 4420, 2560)):
-        self.L, self.box = L, box
-        self.look()
-
-    def look(self):
-        L, (x0, y0, x1, y1) = self.L, self.box
-        full = (L.road | L.cobble | L.water | L.solid | L.face)[y0:y1, x0:x1]
-        self.sum = np.pad(full.astype(np.int64).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
-        self.away = ndimage.distance_transform_edt(~(L.road | L.cobble)[y0:y1, x0:x1])
-        from PIL import ImageDraw
-        market = Image.new('1', (x1 - x0, y1 - y0))
-        ImageDraw.Draw(market).polygon([(x - x0, y - y0) for x, y in L._curve(MARKET + MARKET[:1])], fill=1)
-        self.market = np.array(market)                                             # (the market place is there to be stood on)
-
-    def near(self, x, y, wide, deep, gap=3, far=200, high=0, along=False, broad=0):
-        """The place for a foot `wide` and `deep`, its middle at x and its lower edge at y, where no house stands before it, nor it before a house (`high` and `broad`: its picture). `along`: at the edge of a way."""
-        if self.market[y - deep // 2 - self.box[1], x - self.box[0]]:
-            return x, y
-        dy, dx = np.mgrid[-far:far + 1:2, -far:far + 1:2]
-        x0, y0, x1, y1 = self.box
-        X, Y = np.clip(x + dx, x0 + wide + gap, x1 - wide - gap), np.clip(y + dy, y0 + deep + 2 * gap, y1 - gap - 1)
-        dx, dy = X - x, Y - y
-        x0, y0, bx, by = X - wide // 2 - gap - x0, Y - deep - gap - y0, wide + 2 * gap, deep + 2 * gap
-        s = self.sum
-        bad = s[y0 + by, x0 + bx] - s[y0, x0 + bx] - s[y0 + by, x0] + s[y0, x0] > 0
-        for a, b, w, h in self.L.blocks + self.L.thin:
-            if abs(a + w / 2 - x) < far + 120 and abs(b + h / 2 - y) < far + 120:
-                bad |= (X - wide // 2 - gap < a + w) & (X + wide // 2 + gap > a) & (Y - deep - gap < b + h) & (Y + gap > b)
-        for p in self.L.props:
-            if p.get('roof'):
-                half = max(wide, broad) // 2
-                bad |= (X + half > p['pos'][0] - 3) & (X - half < p['pos'][0] + p['im'].width + 3) & (Y > p['pos'][1] + 6) & (Y - high < p['base'] - 4)
-        if along:
-            bad |= self.away[Y - self.box[1], X - self.box[0]] > 14
-        d = np.hypot(dx, dy * 1.2) + bad * 1e6
-        i = np.unravel_index(d.argmin(), d.shape)
-        if d[i] > 1e5:
-            print(f'    no room beside the street for what stands at ({x},{y})')
-            return None
-        return int(X[i]), int(Y[i])
-
-
-BLOOMS = [[F.blossoms(i + 10 * j, c, (5, 3, 4)[j] + i % 2) for j in range(3)] for i, c in enumerate((['#cc5f58', '#ec9a84'], ['#5e72bc', '#9cb2e2'], ['#dadae6', '#f6f4ee'], ['#d6963c', '#efc866'], ['#9c62b4', '#cf9edc'], ['#d892b0', '#f2ccda']))]
-BLOOM = [b[0] for b in BLOOMS]
-BUSH = [F.bush(i, big=b) for i, b in ((1, 1.0), (2, 0.86), (3, 1.0))]
-DARK_BUSH = [F.bush(i, F.DEEP, b) for i, b in ((4, 1.0), (5, 0.9), (6, 0.8))]
-SHRUB = [F.shrub(i) for i in (1, 2, 3)]
-BROAD = [F.broad(i, big=b) for i, b in ((1, 1.0), (2, 1.0), (3, 0.88))]
-SLIM = [F.slim(i) for i in (4, 5)]
-ROSE = [F.broad(7, F.ROSE), F.broad(8, F.ROSE, 0.9)]
-FIR = [F.fir(9), F.fir(10, tall=0.88), F.fir(11, tall=0.96)]
-NIGHT = [F.broad(12, F.DEEP), F.broad(13, F.DEEP, 0.92)]                       # the broad trees of the deep wood
-TUFT = [F.tuft(1), F.tuft(2), F.tuft(3, F.DEEP), F.tuft(4, F.DEEP)]
-FERN = [F.fern(1), F.fern(2), F.fern(3, F.LEAF)]
-
-
-def fence(*box):
-    """A piece of the pack's fence, its iron rail made of wood."""
-    a = np.array(trim(P.HOME(*box)))
-    iron = (a[..., 2] > a[..., 0]) & (a[..., 3] > 200)
-    light = a[..., :3].sum(-1)
-    for lo, hi, c in ((0, 250, '#5c3626'), (250, 420, '#9a6438'), (420, 999, '#d49a58')):
-        a[iron & (light >= lo) & (light < hi), :3] = rgb(c)
-    return named('fence', Image.fromarray(a, 'RGBA'))
-
-
-def hang(L, inside, kind, x, y, w, h, ways=False):
-    """A line between two poles, as near to (x, y) as there is room for all of it: it hides no door, and nothing stands before it. `ways`: it may cross a street."""
-    no = ~inside | L.water | L.solid | L.face | (np.zeros_like(L.road) if ways else L.road | L.cobble)
-    boxes = [(p['pos'][0], p['pos'][1], p['pos'][0] + p['im'].width, p['pos'][1] + p['im'].height) for p in L.props] + L.hung
-    best = None
-    for dy in range(-240, 241, 6):
-        for dx in range(-260, 261, 6):
-            far = math.hypot(dx, dy)
-            if best and far >= best[0]:
-                continue
-            a, b, c, e = x + dx - w // 2 - 4, y + dy - h - 4, x + dx + w // 2 + 4, y + dy + 6
-            if not no[b:e, a:c].any() and not any(p < c and r > a and q < e and t > b for p, q, r, t in boxes) and not any(abs(door - x - dx) < w // 2 + 12 and base - 6 < y + dy < base + 74 for door, base in L.homes):
-                best = far, x + dx, y + dy
-    if best is None:
-        print(f'    no room for {kind} at {x}, {y}')
-        return
-    far, x, y = best
-    if far > 40:
-        print(f'    {kind} moved {far:.0f} px, to {x}, {y}')
-    L.move(kind, x, y, dry=kind.startswith('washing'))
-    L.hung.append((x - w // 2 - 4, y - h - 4, x + w // 2 + 4, y + 6))
-    L.footing(kind, x, y, w, 4)                                                       # (one walks through under it)
-
-
-def rail(L, x0, x1, y, gap=()):
-    """A fence from west to east, with gaps where a way goes through."""
-    piece = fence(208, 16, 240, 32)
-    for x in range(x0, x1, 32):
-        if not any(a < x + 16 < b for a, b in gap):
-            L.put(piece, x + 16, y, (32, 5), form='flat')
-
-
-def posts_(L, x, y0, y1, gap=()):
-    """And one from north to south."""
-    piece = fence(169, 24, 176, 56)
-    for y in range(y0, y1, 32):
-        if not any(a < y + 16 < b for a, b in gap):
-            L.put(piece, x, y + 32, (7, 32))['box'] = (32, piece.height - 26)
-
-
-def pen(L, x0, y0, x1, y1, gate=None, wide=56):
-    """A yard with a fence all round; `gate`: the middle of the gap in its southern side."""
-    rail(L, x0, x1, y0)
-    rail(L, x0, x1, y1, [(gate - wide / 2, gate + wide / 2)] if gate else ())
-    posts_(L, x0, y0, y1)
-    posts_(L, x1, y0, y1)
-
-
-def patch(L, x, y, cols, rows, kinds, dx=17, dy=15):
-    for j in range(rows):
-        for i in range(cols):
-            L.put(kinds[(i + j * 2) % len(kinds)], x + i * dx + (j % 2) * 4, y + j * dy, None)
-
-
-def pier(L, x, y0, y1, wide=54):
-    """Planks out over the water."""
-    im = Image.new('RGBA', (wide, y1 - y0))
-    c = [rgb(q) for q in ('#3c2430', '#6a4028', '#94602f', '#bc843e', '#dfae5c')]
-    for y in range(im.height):
-        for i in range(wide):
-            q = y % 9
-            k = 4 if q == 0 else 0 if q == 8 else 3 if (i * 7 + y // 9 * 5) % 19 else 2
-            im.putpixel((i, y), (*c[0 if i in (0, wide - 1) else k], 255))
-    L.stamp(im, x - wide // 2, y0)
-    L.free_way[y0:y1, x - wide // 2 + 3:x + wide // 2 - 3] = True
-    L.solid[y0:y1, x - wide // 2:x + wide // 2] = True
-    L.water[y0:y1, x - wide // 2:x + wide // 2] = False
-    post = trim(P.HOME(208, 16, 216, 32))
-    for y in range(y0 + 20, y1 + 8, 44):
-        for s in (-1, 1):
-            L.put(post, x + s * wide / 2, min(y1 + 6, y), None)
+    L.put(goods.bench(), 3650, foot + 116, (36, 8), form=8)
 
 
 RED, STRAW, TEAL, BROWN, SLATE, MOSS, PLUM = Q.RED, Q.STRAW, Q.TEAL, Q.BROWN, P.SLATE, P.MOSS, P.PLUM
@@ -437,20 +242,20 @@ def homes():
         ('flower', Q.narrow(6, STRAW, 70, 'sage', 2, 'brick'), 3332, 1864, 'flower'), ('wing2', Q.wing(2, TEAL, 170, 'stone', 'ochre', -1, True), 3182, 2122, None), ('hut5', Q.hut(5, BROWN, 66, 'planks'), 3420, 2108, None),
         # the high street, down to the western gate
         ('narrow1', Q.narrow(1, TEAL, 74, 'cream', 3, 'cobble'), 2346, 1566, None), ('paw', Q.cot(1), 2028, 1554, 'paw'), ('wing1', Q.wing(1, RED, 158, 'cobble'), 2018, 1778, None), ('hut4', Q.hut(4, SLATE, 66, 'planks'), 1958, 1950, None),
-        ('cott1', Q.wing(12, PLUM, 164, 'cobble', 'rose'), 2292, 1892, None), ('long1', Q.long(1, MOSS, 206, 'stone', 56, 2), 2244, 2030, None),
+        ('cott1', Q.wing(12, PLUM, 164, 'cobble', 'rose'), 2292, 1892, None), ('long1', Q.long(1, MOSS, 206, 'stone', 34, 2), 2244, 2030, None),
         # about the green
         ('narrow3', Q.narrow(3, STRAW, 76, 'ochre', 2), 2554, 1894, None), ('row5', Q.row_of(5, (68, 2, 'sage', STRAW, False), (62, 3, 'cream', TEAL, True)), 2644, 1838, None), ('hut1', Q.hut(1), 2474, 2104, None),
         ('wing3', Q.wing(3, STRAW, 146, 'cobble', 'sage', -1), 2606, 2160, None), ('narrow2', Q.narrow(2, SLATE, 72, 'cream', 2), 2744, 2150, None),
         # along the rocks in the south
         ('hut3', Q.hut(3, MOSS, 62, 'grey'), 2176, 2194, None), ('cot5', Q.cot(5, STRAW, 118, 'rose', fire=-1), 2290, 2240, None), ('wing4', Q.wing(4, PLUM, 180, 'brick', 'cream', 1, True, SLATE), 2459, 2324, None),
-        ('cot3', Q.cot(3, RED, 108, 'cobble', False), 2634, 2334, None), ('barn2', Q.barn(2, STRAW, 130, 'grey'), 3534, 2122, None), ('round1', Q.round_house(1, SLATE, 72, 100), 3194, 2312, None),
+        ('cot3', Q.cot(3, RED, 108, 'cobble', False), 2634, 2334, None), ('barn2', Q.barn(2, STRAW, 130, 'grey'), 3534, 2122, None), ('round1', Q.round_house(1, SLATE, 41, 96), 3194, 2312, None),
         ('row9', Q.row_of(9, (64, 2, 'cream', RED, True), (70, 2, 'rose', SLATE, False)), 3352, 2312, None), ('cot7', Q.cot(7, MOSS, 120, 'ochre'), 3481, 2306, None),
         # by the river
         ('cott2', Q.wing(11, RED, 160, 'stone', 'cream', -1), 3539, 1824, None), ('cot8', Q.cot(8, TEAL, 108, 'cobble', False), 3518, 1962, None),
         # the upper town, under the cliff
-        ('timber1', Q.wing(13, PLUM, 150, 'planks', 'cream', 1, True), 2410, 1244, None), ('long3', Q.long(3, SLATE, 200, 'cobble', 54, 2, True), 2580, 1190, None), ('school', Q.wing(9, STRAW, 186, 'brick', 'cream', -1, True), 2802, 1170, 'book'),
-        ('round2', Q.round_house(2, TEAL, 74, 104), 2958, 1160, None), ('wing5', Q.wing(5, MOSS, 150, 'stone', 'rose'), 3098, 1194, None), ('narrow8', Q.narrow(8, PLUM, 72, 'sky', 2), 3228, 1264, None),
-        ('timber2', Q.long(5, BROWN, 180, 'planks', 56, 2, True), 3372, 1185, None), ('cot10', Q.cot(10, RED, 112, 'cream'), 3542, 1148, None), ('wing6', Q.wing(6, SLATE, 160, 'brick', 'cream', -1), 3518, 1366, None),
+        ('timber1', Q.wing(13, PLUM, 150, 'planks', 'cream', 1, True), 2410, 1244, None), ('long3', Q.long(3, SLATE, 200, 'cobble', 34, 2, True), 2580, 1190, None), ('school', Q.wing(9, STRAW, 186, 'brick', 'cream', -1, True), 2802, 1170, 'book'),
+        ('round2', Q.round_house(2, TEAL, 43, 100), 2958, 1160, None), ('wing5', Q.wing(5, MOSS, 150, 'stone', 'rose'), 3098, 1194, None), ('narrow8', Q.narrow(8, PLUM, 72, 'sky', 2), 3228, 1264, None),
+        ('timber2', Q.long(5, BROWN, 180, 'planks', 34, 2, True), 3372, 1185, None), ('cot10', Q.cot(10, RED, 112, 'cream'), 3542, 1148, None), ('wing6', Q.wing(6, SLATE, 160, 'brick', 'cream', -1), 3518, 1366, None),
         # over the river
         ('narrow9', Q.narrow(9, MOSS, 74, 'ochre', 2, 'cobble'), 3725, 1572, None), ('wing7', Q.wing(7, TEAL, 146, 'cobble', 'cream'), 3912, 1590, None), ('row12', Q.row_of(12, (62, 2, 'rose', PLUM, True), (70, 3, 'cream', RED, False)), 4016, 1864, None),
         ('cot12', Q.cot(12, BROWN, 114, 'sage', fire=-1), 3816, 1986, None), ('hut7', Q.hut(7, RED, 66), 3810, 2084, None), ('cott3', Q.wing(14, SLATE, 156, 'cobble', 'cream', -1), 3974, 2196, None),
@@ -488,13 +293,13 @@ def gates(L):
     """The great gate stands between the shoulders of rock. In the west and in the east there is none: two piers with a lantern, and somebody who looks who comes."""
     gx, gy = GATE
     L.put(P.great_gate(False), gx, gy + 2, None, lit=P.PANES, form=28)
-    L.blocks += [[gx - 108, gy - 34, 62, 36], [gx + 46, gy - 34, 62, 36]]
-    L.door(P.great_gate(), gx, gy + 2, ['night'], [gx - 50, gy - 26, 100, 26], P.PANES)
+    L.blocks += [[gx - 113, gy - 30, 66, 32], [gx + 47, gy - 30, 66, 32]]
+    L.door(P.great_gate(), gx, gy + 2, ['night'], [gx - 50, gy - 28, 100, 16], P.PANES)
     L.free[gy - 40:gy + 96, gx - 170:gx + 170] = True                              # no tree before it
     for x in (gx - 78, gx + 78):
         L.move('flag', x, gy - 15, foot=gy + 4)
     for x, y in ((1874, 2004), (1884, 2130), (4096, 1996), (4092, 2118)):
-        L.put(P.pier(), x, y, (22, 12), lit=P.LAMP_GLASS, form=12)
+        L.put(goods.pillar(P.lantern()), x, y, (27, 12), lit=P.LAMP_GLASS, form=12)
         L.lamp(x, y - 2, 92, up=52)
 
 
@@ -536,11 +341,6 @@ def streets(L):
     L.spread(2852, 2114, 40, 15)                                                   # before the sheep's gate
 
 
-def beside(L, x, y, wide, deep):
-    """The nearest place off the road, anywhere on the map."""
-    return Room(L, (max(0, x - 260), max(0, y - 240), min(L.w - 1, x + 260), min(L.h - 1, y + 240))).near(x, y, wide, deep, 2, min(110, x - 12, y - 12)) or (x, y)
-
-
 def village(L, rng):
     from PIL import ImageDraw
     inside = Image.new('1', (L.w, L.h))
@@ -554,21 +354,18 @@ def village(L, rng):
     feet, wrong = [], []
     for name, h, x, base, sign in homes():
         w, high = h['im'].size
-        foot = [x - w // 2 + 8, base - 40, w - 16, 40]
+        foot = [x - w // 2 + 8, base - h['deep'], w - 16, h['deep']]                  # (it stops one as far back as it stands)
         for q in feet:
             if foot[0] < q[0] + q[2] and q[0] < foot[0] + foot[2] and foot[1] < q[1] + q[3] and q[1] < foot[1] + foot[3]:
-                wrong.append(f'{name} ({x},{base}) stands in ({q[0] + q[2] // 2},{q[1] + 40})')
-        here = np.s_[foot[1]:foot[1] + 40, foot[0]:foot[0] + foot[2]]
+                wrong.append(f'{name} ({x},{base}) stands in ({q[0] + q[2] // 2},{q[1] + q[3]})')
+        here = np.s_[foot[1]:foot[1] + foot[3], foot[0]:foot[0] + foot[2]]
         for n, m in (('a street', L.cobble), ('a lane', L.road), ('the water', L.water), ('the wall', L.solid), ('a cliff', L.face)):
             if m[here].mean() > (0.10 if n == 'a lane' else 0.02):
                 wrong.append(f'({x},{base}) stands on {n}: {m[here].mean():.0%}')
         feet.append(foot)
     for (name, h, x, base, sign), foot in zip(homes(), feet):
         im = h['im']
-        deep = 44                                                                  # it stops one as far back as it stands, but for a street behind it
-        while deep < 72 and not (L.road | L.cobble)[base - deep - 4:base - deep, foot[0]:foot[0] + foot[2]].any():
-            deep += 2
-        L.put(im, x, base, (foot[2] + 4, deep), lit=h.get('lit', P.PANES), what='house').update(roof=True, box=(50, 0))
+        L.put(im, x, base, (foot[2] + 4, h['deep']), lit=h.get('lit', P.PANES), what='house').update(roof=True, box=(50, 0))
         for dx, up in h['fires']:
             L.move('smoke', x + dx, base - up, foot=base + 1)
         for dx in h['doors']:                                                      # a path from each door to the nearest street
@@ -598,36 +395,36 @@ def village(L, rng):
         return put(im, *p, block, **k) if p else None
     # the market: Aldric, twice as tall as a door, in the middle of it, where the street from the gate looks straight up at him; the fountain, stalls as they came, bunting
     ax, ay = 3024, 1712
-    put(P.monument(), ax, ay, (112, 38), lit=lambda a: (a[..., 0] > 236) & (a[..., 1] > 160) & (a[..., 2] < 200) & (a[..., 0].astype(int) - a[..., 2] > 55), form=60)
-    L.lamp(ax - 33, ay + 2, 128, up=130)                                           # what he holds up lights the place, and himself
-    L.lamp(ax - 26, ay - 104, 104, strong=0.72)
-    L.move('dove', ax - 3, ay - 148, foot=ay + 2, when=['day', 'afternoon'], dry=True)                                 # there is always one on his head
+    put(goods.monument(), ax, ay, (116, 54), lit=lambda a: (a[..., 0] > 236) & (a[..., 1] > 160) & (a[..., 2] < 200) & (a[..., 0].astype(int) - a[..., 2] > 55), form=60)
+    L.lamp(ax - 33, ay - 8, 128, up=142)                                           # what he holds up lights the place, and himself
+    L.lamp(ax - 26, ay - 125, 104, strong=0.72)
+    L.move('dove', ax - 3, ay - 169, foot=ay + 2, when=['day', 'afternoon'], dry=True)                                 # there is always one on his head
     for i, (dx, dy) in enumerate(((-84, 6), (84, 6), (-84, -44), (84, -44))):
-        put(planter(i), ax + dx, ay + dy, (24, 9), form=6)
-    L.move('fountain', 2876, 1690, block=(76, 28))
+        put(planter(i), ax + dx, ay + dy, (30, 13), form=10)
+    L.move('fountain', 2876, 1690, block=(75, 35))
     blue, green = ['#2c3c66', '#46609a', '#6c8cc0', '#9cbade', '#dcecf6'], ['#2e4a34', '#4a6e42', '#74985a', '#a4c07c', '#dce6b0']
     red = ['#7a2430', '#a8383c', '#cc5a4c', '#e88a6a', '#f8c8a0']
-    for x, y, c in ((3150, 1590, red), (3214, 1608, STRAW), (3258, 1660, blue), (3222, 1738, green), (3158, 1772, red), (2846, 1580, TEAL), (2934, 1802, PLUM), (3010, 1824, blue), (2790, 1606, green)):
-        put(P.stall(c), x, y, (44, 12), form=20)
+    for x, y, c in ((3144, 1590, red), (3206, 1608, STRAW), (3274, 1668, blue), (3226, 1742, green), (2852, 1580, TEAL), (2934, 1802, PLUM), (3010, 1824, blue), (2780, 1606, green)):
+        put(goods.stall(c, x // 7), x, y, (60, 24), form=24)
     lines = []
     for x, y in ((2981, 1892), (3358, 1690), (2436, 1636), (2998, 2196)):   # each string between two poles of its own, nothing before it
         lines.append(('bunting', x, y, 142, 62, True))
-    put(life.board(), 3130, 1540, (40, 8), form='flat')
-    crates, cart, coal = P.CRATES, P.CART, P.COAL
+    put(goods.board(), 3130, 1540, (40, 6), form='flat')
+    crates, cart, coal = goods.crates(), goods.barrow(1), goods.coal()
     beside_ = {name: (x, base, h['im'].width) for name, h, x, base, _ in homes()}
     for im, name, side in ((crates, 'inn', 1), (crates, 'shop', 1), (cart, 'mill', -1), (coal, 'smithy', 1), (crates, 'letter', 1), (crates, 'long1', 1), (crates, 'cot8', 1), (cart, 'cott2', 1),
                            (crates, 'wing7', -1), (crates, 'long3', -1), (crates, 'narrow9', -1), (cart, 'wing1', -1)):
         x, base, w = beside_[name]
         stand(im, x + side * (w // 2 + 12), base - 2, (int(trim(im).width * 0.8), 9), form=10)
-    for im, x, y in ((cart, 2912, 1950), (cart, 3076, 1790), (crates, 3136, 1730)):   # and on the market
+    for im, x, y in ((cart, 2912, 1950), (cart, 3076, 1790), (crates, 3166, 1778)):   # and on the market
         put(im, x, y, (int(trim(im).width * 0.8), 9), form=10)
     for x, y in ((2230, 1500), (2340, 1716), (3300, 1980), (3950, 1480), (2700, 1310)):
-        stand(P.WELL, x, y, (24, 12))
-    for x, y in ((2800, 1690), (2930, 1780), (2868, 1748), (2680, 1990), (3600, 1720), (3620, 1990), (3770, 1800), (2140, 1300), (3890, 1330), (2060, 1690), (3240, 1310), (3560, 1330)):
-        stand(life.bench(), x, y, (32, 8), form=7)
+        stand(goods.well(), x, y, (44, 20))
+    for x, y in ((2800, 1690), (2868, 1748), (2680, 1990), (3600, 1720), (3620, 1990), (3770, 1800), (2140, 1300), (3890, 1330), (2060, 1690), (3240, 1310), (3560, 1330)):
+        stand(goods.bench(), x, y, (36, 8), form=8)
     for x, y in ((2548, 1614), (2670, 1618), (2572, 1668)):                        # before the inn
-        stand(life.table(), x, y, (32, 12))
-    lamps = [(2782, 1540), (2752, 1690), (2890, 1800), (3086, 1860), (3256, 1750), (3310, 1610), (3150, 1536), (2510, 1640), (2350, 1590), (2236, 1700), (2170, 1790), (2130, 1910), (1990, 1990), (1940, 2030), (3480, 1640), (3600, 1610), (3716, 1620), (3830, 1690),
+        stand(goods.table(x), x, y, (26, 11))
+    lamps = [(2782, 1540), (2752, 1690), (2890, 1800), (3086, 1860), (3292, 1766), (3310, 1610), (3150, 1536), (2510, 1640), (2350, 1590), (2236, 1700), (2170, 1790), (2130, 1910), (1990, 1990), (1940, 2030), (3480, 1640), (3600, 1610), (3716, 1620), (3830, 1690),
              (3910, 1830), (3930, 1990), (4056, 2030), (3090, 2000), (2960, 2090), (2920, 2200), (3030, 2300), (2892, 2446), (3108, 2446), (2300, 2120), (2470, 2170), (2640, 2220), (3220, 2220), (3400, 2180), (3560, 2190), (3760, 2160),
              (2360, 1390), (2180, 1430), (2560, 1320), (2670, 1270), (2850, 1190), (2990, 1210), (3130, 1290), (3270, 1310), (3410, 1210), (3530, 1200), (3790, 1540), (3860, 1390), (4030, 1530), (2470, 1800), (2410, 1980), (3410, 1810), (3380, 1960), (2030, 1300), (2118, 1300), (2690, 1900)]
     burns = []
@@ -653,17 +450,17 @@ def village(L, rng):
                 put(crop[k], i + int(rng.integers(-1, 2)), j, (14, 9) if k == 3 else None)                     # (beans grow as high as Lio: they are bushes)
         rail(L, x - 8, x + w + 8, y + h + 16)
     pen(L, 2804, 2032, 2900, 2096, 2852, 56)                                        # sheep, in the middle of the town
-    put(life.hay(1), 2824, 2062, (32, 12), form=14)
+    put(goods.hay(1), 2824, 2062, (37, 12), form=12)
     for x, y, i in ((2770, 2340, 2), (2806, 2346, 1), (3480, 2136, 2)):
-        stand(life.hay(i), x, y, (32, 12), form=14)
-    stand(P.CART, 2740, 2330, (26, 9), form=10)
+        stand(goods.hay(i), x, y, (37, 12), form=12)
+    stand(goods.cart(1, 1), 2740, 2330, (60, 18, -14), form=18)
     for x, y in ((2350, 1296), (2370, 1306), (3600, 1250), (4060, 1720)):
-        stand(life.hive(), x, y, (16, 8))
+        stand(goods.hive(), x, y, (28, 8))
     stand(P.muted(P.APPLE), 2484, 1996, (18, 11))
     patch(L, 2530, 1998, 8, 2, BLOOM, 18, 12)
     patch(L, 3292, 1878, 5, 2, [BLOOM[0], BLOOM[5], BLOOM[2], BLOOM[3]], 15, 12)    # Dora's flowers
     for i, (x, y) in enumerate(((1884, 1150), (1916, 1142), (1898, 1190), (1874, 1204), (1880, 1240), (1914, 1236), (1908, 1098), (2208, 1236), (2240, 1230), (2220, 1196))):
-        put(P.GRAVES[i % 4], x, y, (12, 5), form=5)
+        put(goods.GRAVES[i % 4], x, y, (12, 5), form=5)
         put(BLOOM[(i * 2) % 6], x + 1, y + 9, None)
     for i, (x, y) in enumerate(((2230, 1420), (2290, 2150), (3130, 2006), (3560, 2030), (3370, 1420), (2590, 1200), (4030, 1828), (1950, 1960), (2660, 2100))):
         lines.append(('washing' if i % 2 else 'washing-2', x, y, 92, 46))
@@ -678,7 +475,7 @@ def village(L, rng):
 def against(L):
     """What stands at the houses' own walls: a bench under a window, barrels between two, a bush at the corner. (Out on the grass each of them was one more thing to run into.) The houses
     with a sign, the hall, the chapel, the mill and the barn have things of their own."""
-    barrel, ways = P.BARREL, L.road | L.cobble | L.water | L.solid | L.face
+    barrel, ways = goods.barrel(), L.road | L.cobble | L.water | L.solid | L.face
     for i, (name, h, x, base, sign) in enumerate(homes()):
         if sign or name in ('hall', 'church', 'mill', 'barn2'):
             continue
@@ -695,7 +492,7 @@ def against(L):
             return True
         far = lambda u: -min(abs(u - d) for d in h['doors'] or [0])                  # the further from a door the better
         if i % 4 in (0, 3):
-            any(at(life.bench(), u, (32, 8), 7) for u in sorted(h['sills'], key=far))
+            any(at(goods.bench(), u, (36, 8), 8) for u in sorted(h['sills'], key=far))
         if i % 4 in (1, 3):
             free = [u for u in range(-half + 14, half - 13) if all(abs(u - v) > 19 for v in h['sills'])]
             n = 0
@@ -727,6 +524,7 @@ def dress(L, rng, inside):
     for x, base in L.homes:                                                        # the way to every door
         full[base:base + 40, x - 18:x + 18] = True
     full[1800:2000, 2480:2720] = True                                              # the green stays open for the children
+    full[1230:1530, 1770:1900] = True                                              # and so does the way between the chapel's hill and Mae's
 
     def scatter(kinds, n, wide, high, block, seed, where=True):
         ys, xs = np.nonzero(~full & where)
@@ -802,9 +600,9 @@ def folk():
         still('rusk', 3000, 2316, 'up', ['Gate is shut. The side gates are watched.'], when=[EVE]),
         # the town
         p('nell', [[2230, 1438, 9000, 'up'], [*front('cot5', -60, 22), 8000, 'up'], [2230, 1516, 6000, 'up']], ['Sheets by morning, socks by noon.', 'If it rains again I shall scream.'], light, dry=True),
-        p('dora', [[*front('flower', 0, 40), 8000, 'down'], [3214, 1626, 9000, 'up'], [*front('flower'), 9000, 'down']], ['Red ones for luck. You look like you need two.', 'Flowers grow where you have been, did you know?'], light, dry=True),
+        p('dora', [[*front('flower', 0, 40), 8000, 'down'], [3206, 1626, 9000, 'up'], [*front('flower'), 9000, 'down']], ['Red ones for luck. You look like you need two.', 'Flowers grow where you have been, did you know?'], light, dry=True),
         p('bess', [[*front('inn', 34), 9000, 'down'], [2548, 1634, 5000, 'up'], [2540, 1712, 5000, 'up']], ['The Lantern Inn never puts its lantern out.', 'Sit down, Keeper. Soup is on.']),
-        p('lina', [[*front('needle'), 9000, 'down'], [3258, 1678, 11000, 'down']], ['That cloak has more holes than cloak.', 'Hold still. No? Later, then.'], light),
+        p('lina', [[*front('needle'), 9000, 'down'], [3286, 1688, 11000, 'down']], ['That cloak has more holes than cloak.', 'Hold still. No? Later, then.'], light),
         still('greta', 2788, 1708, 'right', ['I saw the last Long Night, child. I was so high.', 'Sit with me. The fountain is good company.'], when=light, dry=True),
         still('abel', 2813, 1710, 'left', ['She tells it differently every time.', 'In my day the doves were fatter.'], when=light, dry=True),
         p('ada', [[*front('church', 0, 24), 9000, 'down'], [1916, 1172, 9000, 'right'], [2210, 1270, 7000, 'up']], ['I ring for whoever is still on the road.', 'Every name on these stones had a lamp.'], light, 22),
@@ -836,22 +634,11 @@ def folk():
 TALKERS = {'greta', 'abel', 'odo', 'wat', 'jory', 'tom', 'bess'}
 
 
-def people(cast):
-    got = []
-    for c in folk():
-        who = c['sheet'].split('/')[-1][:-4]
-        assert c['sheet'] in cast, who
-        if who in TALKERS:                                                         # with company they talk, not only when Lio comes by
-            c['chats'] = True
-        got.append(c)
-    return got
-
-
 def mae(L):
     """Grandma Mae's cottage on its meadow, with its garden, its well, and the orchard beside it."""
     house(L, Q.wing(21, RED, 160, 'stone', 'cream', -1), 1502, 1660)
     pen(L, 1330, 1496, 1650, 1720, 1470, 70)
-    for im, x, y, b in ((P.WELL, 1622, 1652, (24, 12)), (P.CRATES, 1422, 1668, (20, 8)), (P.BARREL, 1574, 1668, (12, 7)), (P.SCARE, 1376, 1602, (10, 6)),
+    for im, x, y, b in ((goods.well(), 1622, 1652, (44, 20)), (goods.crates(1), 1408, 1668, (36, 9)), (goods.barrel(), 1578, 1668, (15, 8)), (P.SCARE, 1376, 1602, (10, 6)),
                         (named('stump', P.HOME(165, 635, 202, 663)), 1610, 1704, (24, 10)), (ROSE[0], 1618, 1580, (18, 11)), (BUSH[0], 1390, 1534, (20, 8)), (DARK_BUSH[2], 1352, 1544, (20, 8))):
         L.put(im, x, y, b)
     L.field(1346, 1606, 64, 80)
@@ -869,7 +656,7 @@ def mae(L):
 
 def farms(L, rng):
     """The village's fields, south-west. What grows there stands in rows; crows and scarecrows have moved in."""
-    house(L, Q.long(31, MOSS, 180, 'planks', 56, 2, True), 1140, 2320)
+    house(L, Q.long(31, MOSS, 180, 'planks', 34, 2, True), 1140, 2320)
     house(L, Q.wing(32, MOSS, 150, 'cobble', 'cream'), 560, 2250)
     L.spread(1140, 2336, 130, 34)
     L.spread(560, 2264, 112, 28)
@@ -886,7 +673,7 @@ def farms(L, rng):
                     L.put(crop[what], i + int(rng.integers(-1, 2)), j, None)
     for x, y in ((1484, 2280), (740, 2350)):                                        # (the camps have their own)
         L.put(P.SCARE, x, y, (10, 6))
-    barrel, crates, cart = P.BARREL, P.CRATES, P.CART
+    barrel, crates, cart = goods.barrel(), goods.crates(2), goods.barrow(2)
     for im, x, y in ((cart, 1262, 2330), (crates, 1026, 2326), (barrel, 1222, 2328), (crates, 662, 2254), (barrel, 488, 2258), (cart, 456, 2276)):
         L.put(im, x, y, (int(trim(im).width * 0.8), 8), form='round' if im is barrel else 10)
     for x, y in ((1038, 2374), (502, 2314), (1530, 2080), (760, 2070)):
@@ -910,7 +697,7 @@ def places(L, rng):
         im = ruin(n)
         put(im, x, y, (int(trim(im).width * 0.7), 14), form=14)
     for i in range(10):
-        put(P.GRAVES[i % 5], 1870 + (i % 5) * 30, 490 + (i // 5) * 36, (12, 5), form=5)
+        put(goods.GRAVES[i % 5], 1870 + (i % 5) * 30, 490 + (i // 5) * 36, (12, 5), form=5)
     # the high stones: they stood in a ring. Those on the near side have fallen
     for i in range(9):
         a = i / 9 * math.tau
@@ -941,103 +728,6 @@ def places(L, rng):
     for i, (x, y) in enumerate(((2920, 2540), (1840, 2120), (4264, 2120), (1520, 2000), (1150, 2140), (4430, 2040), (4880, 1980), (5174, 1610), (2160, 730), (3080, 2590))):
         put(sign[i % 2], *beside(L, x, y, 10, 6), (8, 5), form='flat')
     L.spots = [*(beside(L, x, y, 14, 8) for x, y in SPOTS[:12]), *SPOTS[12:]]          # (a lantern post stands beside the road)
-
-
-def meadows(L):
-    """The tall grass, on its grid. It stands in patches, closed and with round lobes, on open ground: more of them round the camps and along the lanes, so that they lead the way.
-    Each patch is of one kind: green, now and then one that bears seeds, blue-green in the deep wood; and near the shadows it has turned violet."""
-    from maps import grass
-    (cw, ch), (rows, cols) = grass.CELL, L.tall.shape
-    at = lambda a: a[ch // 2:rows * ch:ch, cw // 2:cols * cw:cw]
-    no = L.road | L.cobble | L.water | L.face | L.solid | L.soil | L.stairs | L.lawn | L.town
-    for x, y, w, h in L.blocks + L.thin:
-        no[max(0, y - 2):y + h + 6, max(0, x - 4):x + w + 4] = True
-    clear, lane = at(ndimage.distance_transform_edt(~no)), at(ndimage.distance_transform_edt(~L.trod))
-    X, Y = np.meshgrid(np.arange(cols) * cw + cw / 2, np.arange(rows) * ch + ch / 2)
-    big, rag, dry = noise((rows, cols), 7, 91), noise((rows, cols), 2, 92), noise((rows, cols), 24, 93)
-    want = big * 0.86 + rag * 0.14 + 0.05 * np.exp(-((lane - 40) / 46) ** 2)
-    near, inner = np.full((rows, cols), 9.0), np.zeros((rows, cols), bool)
-    for x, y, r in [(g[1], g[2], g[3]) for g in GROUNDS] + [(x, y, 130) for _, x, y in LAIRS]:
-        e = np.hypot((X - x) / r, (Y - y) / (r * 0.68))
-        inner |= e < 1.08
-        want += 0.13 * np.exp(-((e - 1.30) / 0.22) ** 2)
-        near = np.minimum(near, e)
-    for x, y in L.spots:                                                           # nothing stands before what one should find
-        inner |= np.hypot(X - x, (Y - y) * 1.3) < 30
-    round_ = np.hypot(*np.mgrid[-2:3, -2:3]) < 2.6
-    m = ndimage.binary_opening((want > 0.625) & (clear > 7) & (lane > 4) & ~inner, round_)
-    m = ndimage.binary_closing(np.pad(m, 4), round_)[4:-4, 4:-4] & (clear > 7) & (lane > 4) & ~inner
-    lab, n = ndimage.label(m)
-    m &= np.bincount(lab.ravel())[lab] > 34                                        # no crumbs of it
-    lab, n = ndimage.label(m)
-    ids = np.arange(1, n + 1)
-    mean = lambda a: np.concatenate([[0], ndimage.mean(a, lab, ids)])[lab]
-    deep = ndimage.distance_transform_edt(np.pad(m, 1), (ch, cw))[1:-1, 1:-1]
-    high = np.where(deep < 9, 0, np.where(rag < 0.52, 1, 2))
-    kind = np.where(mean(((X > 4544) & (Y < 1960) | (X > 5324)).astype(float)) > 0.5, 2, np.where(mean(dry) > 0.585, 1, 0))
-    own = np.concatenate([[0], np.random.default_rng(94).random(n)])[lab]
-    kind = np.where((mean(near) < 1.5) & (own < 0.42), 3, kind)                     # (some of what stands round a camp)
-    L.tall = np.where(m, 1 + kind * 3 + high, 0).astype(np.uint8)
-    print(f'  tall grass on {m.mean():.1%} of the map: {n} patches, {m.sum()} clumps, ' + ', '.join(f'{((L.tall[m] - 1) // 3 == k).sum()} {q}' for k, q in enumerate(grass.KINDS)))
-
-
-def marks(L, camp):
-    """What one finds along the lanes: feathers, or the marks of claws, say who lives ahead before he is seen. And at the lane's edge stand the shadows' posts, each in sight of the last, with a
-    lantern that burns at night: they lead from one to the next up to the camp."""
-    from maps import campkit as C
-    dark = ('#4a3a7a', '#2e2450', '#1c1634')
-    goose, crow, claw = [C.feather(0), C.feather(1)], [C.feather(0, dark), C.feather(1, dark)], [C.claws()]
-    who = {'The Goose Meadow': goose, 'The Orchard': crow, 'The Bean Field': crow, 'The Miller\'s Field': crow, 'The South Wood': claw, 'The Old Sawmill': claw, 'The Boar Slope': claw, 'The Birch Glade': claw}
-    count = 0
-    for line in L.lanes:
-        run = 0.0
-        for (ax, ay), (bx, by) in zip(line, line[1:]):
-            run += math.hypot(bx - ax, by - ay)
-            c = min(camp, key=lambda c: math.hypot((bx - c.x) / c.rx, (by - c.y) / c.ry))
-            e = math.hypot((bx - c.x) / c.rx, (by - c.y) / c.ry)
-            if run < (40 if e < 1.8 else 54) or not 1.15 < e < 3.4:
-                continue
-            run, count = 0.0, count + 1
-            side = 1 if count % 2 else -1
-            nx, ny = -(by - ay), bx - ax
-            n = max(1, math.hypot(nx, ny))
-            ims = who.get(c.name)
-            if ims:
-                im = ims[count // 2 % len(ims)]
-                x, y = bx + nx / n * side * 15, by + ny / n * side * 12
-                here = np.s_[max(0, int(y) - 6):int(y) + 6, max(0, int(x) - 8):int(x) + 8]
-                if not (L.water[here] | L.face[here] | L.solid[here] | L.stairs[here] | L.free_way[here]).any():         # (nor on a bridge)
-                    L.stamp(im, int(x - im.width / 2), int(y - im.height / 2))
-            if count % 3 == 0:
-                x, y = bx + nx / n * side * 37, by + ny / n * side * 33
-                here = np.s_[max(0, int(y) - 12):int(y) + 8, max(0, int(x) - 14):int(x) + 14]
-                if not (L.water[here] | L.face[here] | L.solid[here] | L.stairs[here] | L.road[here] | L.cobble[here]).any():
-                    L.put(C.post(count, True), x, y, (8, 5), lit=C.warm)
-                    L.lamp(x + 7, y, 46, '#ffc070', 30, 0.45)
-
-
-def hedge(L, taken):
-    """Bushes in the gaps that a wood is closed at: what one can't go through has to look like it."""
-    shut = L.stops() & ~(L.water | L.face | L.solid | L.free | L.road | L.trod | L.cobble)
-    for q in L.props:                                                              # what stands there fills its own place
-        if q['pos'][1] + q['im'].height > q['base'] - 2:
-            half = 15 if q.get('tree') else q['im'].width // 2
-            x = q['pos'][0] + q['im'].width // 2
-            shut[max(0, q['base'] - 14):q['base'] + 3, max(0, x - half):x + half] = False
-    ys, xs = np.nonzero(ndimage.distance_transform_edt(shut, (1.4, 1)) > 6)
-    rng, n = np.random.default_rng(L.seed + 113), 0
-    for i in rng.permutation(len(ys)):
-        x, y = int(xs[i]), int(ys[i]) + 5
-        cx, cy = x // 32, y // 32
-        if any(abs(x - a) < 27 and abs(y - b) < 17 for j in (-1, 0, 1) for k in (-1, 0, 1) for a, b in taken.get((cx + j, cy + k), ())):
-            continue
-        im = (DARK_BUSH + BUSH)[int(rng.integers(6))]
-        if L.hides(im, x, y):
-            continue
-        taken.setdefault((cx, cy), []).append((x, y))
-        L.put(im, x, y, (int(im.width * 0.86), 14))
-        n += 1
-    return n
 
 
 def nature(L, rng):

@@ -49,6 +49,8 @@ var stops := WALLS | FOES                              # what stops it. In a cam
 var girth := 8.0                                       # so much room it takes (px round it)
 var off := 0.0                                         # so far it turns off now, because something stands in its way,
 var next_look := 0                                     # and when it looks again whether that is still there
+var between := false                                   # something stands between it and him,
+var next_sees := 0                                     # and when it looks for that again
 var slept := -INF                                      # when it was last asleep,
 var calm := -INF                                       # and when it last had nobody to hunt
 var sat := -INF                                        # when it was last on its perch, or on its way up there
@@ -182,9 +184,9 @@ func _past(way: Vector2, to: Vector2) -> Vector2:
 		else:
 			var side := signf(off) if off != 0.0 else _shorter(to, wall)
 			off = -side * 0.3                          # shut in there: then back the other way
-			for i in 16:                               # (first with room before it, then through a gap)
-				var turn := side * (i % 8 + 1) * 0.3
-				if not test_move(global_transform, ahead.rotated(turn) * (1.0 if i < 8 else 0.3)):
+			for i in 20:                               # (first with room before it, then through a gap. To get past the corner of a wide house that isn't deep it must nearly turn its back on him)
+				var turn := side * (i % 10 + 1) * 0.3
+				if not test_move(global_transform, ahead.rotated(turn) * (1.0 if i < 10 else 0.3)):
 					off = turn
 					break
 	return way.rotated(off)
@@ -199,8 +201,11 @@ func _wall() -> Vector2:
 
 
 func _behind(to: Vector2) -> bool:
-	## Does what it has just walked against stand between them?
-	return _wall() != Vector2.ZERO and test_move(global_transform, to * 0.8)
+	## Does something that stops it stand between them? (A house may be so shallow that it is near him before it has walked against the wall.)
+	if Game.now() >= next_sees:
+		next_sees = Game.now() + LOOKS
+		between = test_move(global_transform, to * 0.8)
+	return between
 
 
 func _apart(hero: Hero) -> Vector2:

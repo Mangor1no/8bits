@@ -4199,6 +4199,42 @@
    "place": "ground",
    "desc": "Its smoke burns off: gold sparks, a ring over the ground, and the last of the smoke rolls away."
   },
+  "mob-buzz": {
+   "name": "Dart",
+   "frame": [
+    180,
+    174
+   ],
+   "anchor": [
+    91,
+    88
+   ],
+   "frames": 15,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.5700000000000001,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 15,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-buzz-back.png",
+    "front": "vfx/mob-buzz-front.png",
+    "light": null
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Three thin lines behind it in the air, and a little gold dust out of its coat."
+  },
   "mob-cavein": {
    "name": "Cave-in",
    "frame": [
@@ -4288,6 +4324,60 @@
    "cues": {},
    "place": "ground",
    "desc": "A blow glances off a shield: a flat star, gold sparks."
+  },
+  "mob-clods": {
+   "name": "Up from below",
+   "frame": [
+    93,
+    68
+   ],
+   "anchor": [
+    44,
+    50
+   ],
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.62,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-clods-back.png",
+    "front": "vfx/mob-clods-front.png",
+    "light": "vfx/mob-clods-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Earth and grass fly up all round it, and a ring of dust runs out."
+  },
+  "mob-clods-small": {
+   "name": "Butt",
+   "frame": [
+    45,
+    44
+   ],
+   "anchor": [
+    26,
+    35
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.5,
+   "dirs": null,
+   "cols": 13,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-clods-small-back.png",
+    "front": "vfx/mob-clods-small-front.png",
+    "light": "vfx/mob-clods-small-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A thump: a little earth, a little dust."
   },
   "mob-clong": {
    "name": "Clong",
@@ -4442,6 +4532,60 @@
    "place": "ground",
    "desc": "Sand that whirls round it from the ground up, and two bright edges in it; it flies apart in the end."
   },
+  "mob-dew": {
+   "name": "Dew",
+   "frame": [
+    47,
+    44
+   ],
+   "anchor": [
+    25,
+    28
+   ],
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.62,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-dew-back.png",
+    "front": "vfx/mob-dew-front.png",
+    "light": "vfx/mob-dew-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A slime lands: a crown of dew stands up, a ring runs out, drops fly."
+  },
+  "mob-dig": {
+   "name": "Out of its burrow",
+   "frame": [
+    57,
+    49
+   ],
+   "anchor": [
+    21,
+    33
+   ],
+   "frames": 17,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.66,
+   "dirs": null,
+   "cols": 17,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-dig-back.png",
+    "front": "vfx/mob-dig-front.png",
+    "light": "vfx/mob-dig-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Earth is thrown out of a hole, and somebody looks out of it."
+  },
   "mob-drum": {
    "name": "Drum beat",
    "frame": [
@@ -4496,6 +4640,42 @@
    "place": "ground",
    "desc": "The same, wider and harder: the ground splits round him too."
   },
+  "mob-dust": {
+   "name": "Rolling",
+   "frame": [
+    170,
+    169
+   ],
+   "anchor": [
+    85,
+    91
+   ],
+   "frames": 22,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.8600000000000001,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 22,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-dust-back.png",
+    "front": "vfx/mob-dust-front.png",
+    "light": null
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Dust rolls up behind it and lies down again, and it throws up grass and crumbs of earth."
+  },
   "mob-fast": {
    "name": "Quick step",
    "frame": [
@@ -4522,6 +4702,42 @@
    "cues": {},
    "place": "ground",
    "desc": "A small ring under its feet, and seven quick strokes of light that run up round it."
+  },
+  "mob-feathers": {
+   "name": "Goose charge",
+   "frame": [
+    199,
+    194
+   ],
+   "anchor": [
+    100,
+    102
+   ],
+   "frames": 32,
+   "fps": 24,
+   "loop": false,
+   "duration": 1.28,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 20,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/mob-feathers-back.png",
+    "front": "vfx/mob-feathers-front.png",
+    "light": null
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Feathers fly off it and come down in its wake, and dust under its feet."
   },
   "mob-fists": {
    "name": "Both fists",
@@ -4885,6 +5101,33 @@
    "place": "ground",
    "desc": "Three short scratches, white and then red."
   },
+  "mob-off": {
+   "name": "Off home",
+   "frame": [
+    62,
+    60
+   ],
+   "anchor": [
+    31,
+    38
+   ],
+   "frames": 20,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.8,
+   "dirs": null,
+   "cols": 20,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-off-back.png",
+    "front": "vfx/mob-off-front.png",
+    "light": "vfx/mob-off-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A puff, a ring of light over the grass, and a few stars that hang in the air."
+  },
   "mob-page": {
    "name": "Page, thrown",
    "frame": [
@@ -4912,6 +5155,33 @@
    "cues": {},
    "place": "ground",
    "desc": "A written page that spins flat through the air with a violet edge."
+  },
+  "mob-peck": {
+   "name": "Peck",
+   "frame": [
+    33,
+    26
+   ],
+   "anchor": [
+    17,
+    21
+   ],
+   "frames": 8,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.3,
+   "dirs": null,
+   "cols": 8,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/mob-peck-front.png",
+    "light": "vfx/mob-peck-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A short bright star and three ticks round it."
   },
   "mob-pick": {
    "name": "Pick",
@@ -5255,6 +5525,87 @@
    "cues": {},
    "place": "ground",
    "desc": "The last of it breaks: a smaller ring, powder and a few lumps."
+  },
+  "mob-splash": {
+   "name": "Splash",
+   "frame": [
+    76,
+    62
+   ],
+   "anchor": [
+    46,
+    42
+   ],
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.62,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-splash-back.png",
+    "front": "vfx/mob-splash-front.png",
+    "light": "vfx/mob-splash-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A frog lands: water stands up all round it, two rings run out, drops and grass fly."
+  },
+  "mob-spores": {
+   "name": "Puff",
+   "frame": [
+    74,
+    53
+   ],
+   "anchor": [
+    37,
+    32
+   ],
+   "frames": 19,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.74,
+   "dirs": null,
+   "cols": 19,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-spores-back.png",
+    "front": "vfx/mob-spores-front.png",
+    "light": "vfx/mob-spores-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Golden spores roll out all round it, low over the ground, and glitter."
+  },
+  "mob-spores-lie": {
+   "name": "Spores that hang",
+   "frame": [
+    53,
+    40
+   ],
+   "anchor": [
+    29,
+    26
+   ],
+   "frames": 20,
+   "fps": 12,
+   "loop": false,
+   "duration": 1.6,
+   "dirs": null,
+   "cols": 20,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/mob-spores-lie-back.png",
+    "front": "vfx/mob-spores-lie-front.png",
+    "light": null
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A thin golden cloud, low over the grass: it drifts, glitters, and settles."
   },
   "mob-sticks": {
    "name": "Both sticks",

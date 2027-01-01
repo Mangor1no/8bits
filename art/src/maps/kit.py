@@ -58,11 +58,12 @@ def trim(im):
 # a thing looks like: a mushroom with a trunk is a tree, a bale is a bale whether it lies alone or in a stack, beans as high as Lio are bushes, a barricade is a wall.
 HITBOX = {'house', 'wall', 'gate', 'fence', 'well', 'stall', 'monument', 'fountain', 'pier',               # what people built
           'tree', 'bush', 'boulder', 'menhir', 'ruin',                                                      # what grows, and rock as high as a man
-          'tent', 'straw', 'thorns', 'tomb', 'mine', 'altar', 'charred', 'watchtower', 'sawbench', 'woodpile', 'wagon', 'boat', 'hay', 'haystack'}       # and the big things in the camps
-ROUND = {'tree', 'bush', 'boulder', 'menhir', 'well', 'fountain', 'thorns', 'hay', 'haystack'}               # these have a round foot: one glides along it
+          'hearth', 'shrine', 'idol', 'shell', 'bramble',                                                   # the beastkin's carved posts, the stone shells of their dead; and Bramble, who is as big as a hill
+          'tent', 'straw', 'thorns', 'tomb', 'mine', 'altar', 'charred', 'watchtower', 'sawbench', 'woodpile', 'wagon', 'boat', 'hay', 'haystack', 'kiln', 'trunk', 'den', 'burrow', 'feast'}       # and the big things in the camps
+ROUND = {'tree', 'bush', 'boulder', 'menhir', 'well', 'fountain', 'thorns', 'hay', 'haystack', 'hearth', 'idol', 'shell', 'kiln'}               # these have a round foot: one glides along it
 PLANTS = {'tree', 'bush', 'fern', 'tuft', 'twig', 'blossoms', 'reeds', 'mushroom', None}                      # behind these a thing may stand: that is a wood (None: a crop, a rail)
 NATURE = {'stone', 'boulder', 'stump', 'log', 'rubble'}                                                       # nobody put these there
-LOOSE = NATURE | {'basket', 'barrel', 'crates', 'sacks', 'stake', 'bench', 'table', 'tub', 'rack', 'spikes', 'cart', 'coal', 'cage', 'post', 'lamp_post', 'planter', 'pot', 'drum', 'board', 'hive', 'well'}   # what can be moved
+LOOSE = NATURE | {'basket', 'barrel', 'crates', 'sacks', 'stake', 'bench', 'table', 'tub', 'rack', 'spikes', 'cart', 'coal', 'cage', 'post', 'lamp_post', 'planter', 'pot', 'drum', 'board', 'hive', 'well', 'candle'}   # what can be moved
 
 
 def makers(space, **types_):
@@ -176,6 +177,8 @@ class Land:
         self.still = z()                                # ponds and lakes
         self.pads = []                                  # lily pads: [(picture, x, y)]
         self.town, self.lanes = z(), []                 # inside the walls; the lanes' lines
+        self.market = None                              # the outline of the market place, if there is one: on it things may stand though it is paved
+        self.tones = {}                                 # what this land has in colours of its own: {'summer' or 'winter': {name of a ramp in maps/ground.py: the ramp}}
         self.trod = z()                                 # lanes in the tall grass: trodden by those who live at their ends
         self.tall = np.zeros((h // 8, w // 12), np.uint8)   # the tall grass, for every 12 x 8 px (maps/grass.py)
         self.face = z()                                 # the rock faces of the high ground,
@@ -596,7 +599,7 @@ class Land:
 
     def paint(self, snow=False):
         from maps import ground
-        im = ground.paint(self, ground.WINTER if snow else ground.SUMMER)
+        im = ground.paint(self, {**(ground.WINTER if snow else ground.SUMMER), **self.tones.get('winter' if snow else 'summer', {})})
         for s, x, y in self.stamps:
             im.alpha_composite(self.snow_prop(s, x) if snow and s.height > 20 else s, (max(0, x), max(0, y)), (max(0, -x), max(0, -y)))
         return im

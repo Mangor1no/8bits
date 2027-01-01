@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2027-01-01, brought up to date with page 71.
+Note of 2027-01-01, brought up to date with page 72.
 
 ## The task
 
@@ -21,9 +21,35 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 | **68** | Wide paths, Aldric's statue drawn anew, a town held by its land instead of a wall; and your list of bugs | "The scale of the houses and the NPCs are not making any sense, the houses are too small" (said while it was being made) |
 | **69** | **Houses at the people's measure, and the town laid out anew for them** (`b846ac54`, web build `08ff33b1`); after it, in the game: shadows find the way round a house | "Too many mini obstackles around the map, affecting the movement of the player. We want to guide them, but also want to let them explore/juke the mobs around when fighting" |
 | **70** | **Open camps, and a hitbox only for what is big by its type** | open; said while it was being made: "Don't limit them by pixel, limit them by the type of props. E.g: small rocks or the clothes hanging poles won't have hitbox, while trees and bushes will, etc", "Also don't enclose the mob camps, it's hard for player to juke around the mobs" |
-| **71** | **Your whole list of these days checked again, thing by thing, and what was still wrong in it put right** | open; asked for with "Double check my list above" |
+| **71** | **Your whole list of these days checked again, thing by thing, and what was still wrong in it put right** | "next map"; then, when the next one was half planned: "Pause the new map. 1. Double check Wickhaven, I think the assets are still very flat and not a top-down view. Check references from the internet then fix it 2. Need to rework the camps' placement and map layout. Put the town at the corner of the map. Low-level & friendly-looking mobs should be nearby the town, while shadow mobs & bosses should be further." |
+| **72** | **Everything on Wickhaven drawn anew, seen from 25° above** (the first of the two) | open; on my first picture of houses, seen from 45°: "Bugs. Tilted them by 45 deg is too much, maybe 25 deg is ok", with red circles where roofs lay over each other like paper and windows, a chimney and a bell were half hidden |
 
-## What page 71 brings
+**Next, page 73: the second of the two** (the layout). The town goes to the north-east corner as it is, with Mae's hill beside it. The further from it, the higher the level: geese, slimes, toadlings, radishlings, hedgehogs, bumblebees and
+frogs right outside the gate (level 1 to 4), wild beasts and the first shadows behind them (5 to 8), the shadows' own land and the three bosses in the west (9 to 14). The seven friendly creatures are drawn already
+(`art/src/handdrawn/meadow/`, their effects `mob-dew` to `mob-buzz` in `art/src/pixelfx`), but nobody meets them yet.
+
+**Mossback Hills is paused** until you say so. What there is of it lies in `art/src/maps/mossback.py`, `mosscamps.py`, `mosskit.py` and `art/src/cast/hillfolk.py` (its 15 people are drawn); nothing of it is in the game or on the **Maps** tab.
+
+## What page 72 brings
+
+"The assets are still very flat and not a top-down view": they were. A house was a front with a roof painted above it, a barrel was seen from above and the shed next to it from the side. I compared with a pack made for just this view
+(Cainos, *Pixel Art Top Down - Village*) and with Slynyrd's Pixelblog 3 on projections. Both say the same: one slant for everything, and never mix two. So:
+
+- **One slant for everything: 25° from above**, as you said. What lies flat shows 47 % of its depth, what stands upright keeps its height, tops are lightest and fronts darker. It is one number (`SLANT` in `art/src/maps/slant.py`), and
+  every drawing takes it from there.
+- **Houses are solids now, not pictures laid over each other** (`art/src/maps/houses.py`): each roof, wing, gable, dormer, turret and chimney has a place in space, and for every pixel the nearest one wins. So two roofs meet in a
+  valley, as roofs do, a chimney comes out of the slope it stands on, and eaves throw a shade on the wall. One sees the whole roof from above, both slopes, the left one lighter.
+- **Nothing is half hidden.** Each house counts how much one sees of every window, door, sign, bell and chimney, and isn't built if something covers one. All 51 pass.
+- **The great gate, the Keeper's tower, the mill, the statue's steps, the fountain and the well** stand on the same slant: round things are ellipses of one shape.
+- **All props are drawn anew** (`art/src/maps/goods.py`): stalls with a roof and a counter one looks onto, barrels, crates, baskets, sacks, tables, benches, carts, chests, fences, beehives, woodpiles, haystacks, tubs, signposts, lamps. And all
+  that stands in the 21 camps: tents, dens, fires, tombs, drums, racks, cages, the sawmill, the quarry, the wreck.
+- People, animals and the ground stay as they were: they were drawn on this slant already.
+- In the market five things overlapped; each has room of its own now.
+- Seen from 25° a house is less deep than before, and that showed a bug in the game: shadows right in front of one waited for their turn there, and an archer shot at Lio through it. Now they look whether something stands in
+  between and come round it (`_behind`, `_past` in `game/scripts/actors/foe.gd`; the region test lets four kinds do it).
+- To see it: **Maps** tab, or `/play/`.
+
+## What page 71 brought
 
 "Double check my list above": every point you named on this map since 2026-12-30 was held against the published map, with a measurement or a sheet of pictures of every single case (all chests, ducks, crows, baskets,
 bales, lanterns, puddles, flags, people, all 6,641 things with their hitboxes). Most of it held. This did not:
@@ -190,8 +216,8 @@ color of our grassland. I prefer the reference color, but not that exact color",
 
 ## Next
 
-1. Your verdict on page 71, and what it asks for.
-2. The other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
+1. Page 73: Wickhaven laid out anew (the town in the corner, friendly creatures near it, shadows and bosses far off).
+2. Your verdict on it, and what it asks for. Then, on your word, the other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
    at Night, Heart of Night (without the skulls that stand there now).
 3. Then something to spend the gold on, and gear that drops (`docs/systems/drops.md`).
 
@@ -200,7 +226,8 @@ How: `art/src/maps/` (see `art/README.md`), `page/js/region.js`, `game/scripts/l
 
 ## Waiting for you
 
-- A verdict on the open camps and the hitboxes (pages 70 and 71), on the houses (page 69) and on the paths, the statue, the town without its wall and the repaired camps (page 68). Of page 67 you named only the paths, the statue and the wall; the camps and the farming, the grass, the water and the colour of the land, and the
+- A verdict on the 25° view (page 72).
+- Words of yours on the open camps and the hitboxes (pages 70 and 71), on the houses (page 69) and on the paths, the statue, the town without its wall and the repaired camps (page 68). Of page 67 you named only the paths, the statue and the wall; the camps and the farming, the grass, the water and the colour of the land, and the
   waterfall, the lights and the woods of page 66 have no word of yours yet. When Wickhaven is right, the other regions get the same: towns that wind, life, shadows, soft
   lights, open woods, grass, real camps. First the game file has to be split
   by region (GitHub takes no file over 100 MB; it has 56 MB with one map, and each map is about 9 MB).

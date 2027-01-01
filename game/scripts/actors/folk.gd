@@ -297,15 +297,18 @@ func _hunts(hero: Hero, to: Vector2) -> void:
 	var d := far(to)
 	var mine := _turn_is_mine(to)
 	aim = to.angle()
-	if mine and t >= next_attack and t >= next_of_all:
+	var behind := _behind(to)                          # (then it comes round that first: nobody strikes through a house)
+	if mine and not behind and t >= next_attack and t >= next_of_all:
 		for m: Dictionary in fight["moves"]:
 			if t >= int(again[m["id"]]) and d <= float(m["far"]) and d >= float(m.get("near", 0)):
 				_begin(hero, m)
 				return
 	var v := float(stats["speed"]) * _quick() * (1.5 if aggro > 0.0 and d > FAR_OFF else 1.0)
 	var goal := hero.global_position
-	var waits := d <= float(fight["keep"][1]) if fight.has("keep") else not mine and d < NEAR and off == 0.0 and not _behind(to)
-	if fight.has("keep"):                              # who fights from afar keeps so far from him, and goes round him meanwhile
+	var waits := not behind and (d <= float(fight["keep"][1]) if fight.has("keep") else not mine and d < NEAR and off == 0.0)
+	if behind:
+		pass
+	elif fight.has("keep"):                            # who fights from afar keeps so far from him, and goes round him meanwhile
 		var near := float(fight["keep"][0])
 		var most := float(fight["keep"][1])
 		if d < near:

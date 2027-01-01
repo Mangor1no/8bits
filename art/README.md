@@ -39,13 +39,14 @@ frame and icons, the potion bottle, the sprite-stacked boat, laundry, the spider
 
 **The huge maps** (`scripts/art maps`, `src/builders/map_assets.py`, `src/maps/`; about 60 s a map): `wickhaven.py` is the plan of one region:
 terraces, water, ways, houses, fields, landmarks and everybody's round are placed by hand; the woods between them and the green in town are
-filled by rules. `houses.py` draws houses of any size, to people's measure (doors 26 x 46): walls, frames, knee braces, roofs, gables, wings, turrets, windows, doors, chimneys and
-their own shadows, and with them the inn, the shop, the town hall, the chapel, the mill, the smithy and the Keeper's tower; `life.py` draws what moves (smoke, washing, bunting, flags, the wheel, animals, bubbles: `sprites/overworld/life.png`). `ground.py` paints
+filled by rules. **Everything is seen from 25° above**: `SLANT` in `slant.py` is the one number for it, with the pen that draws a thing as boxes, cylinders and lids on that slant; `goods.py` holds all that people or shadows made
+(stalls, barrels, tables, chests, tents, tombs ...). `houses.py` draws houses of any size, to people's measure (doors 26 x 46), as solids in space: of walls, roofs, gables, wings, dormers, turrets and chimneys the nearest wins, pixel by pixel, and
+`done()` refuses a house that hides one of its own windows, doors, signs or chimneys. With it come the inn, the shop, the town hall, the chapel, the mill, the smithy and the Keeper's tower; `life.py` draws what moves (smoke, washing, bunting, flags, the wheel, animals, bubbles: `sprites/overworld/life.png`). `ground.py` paints
 grass, earth, cobbles, cliffs, stairs and banks, once in summer's colours and once in winter's; `flora.py` draws trees, bushes and stones;
 `pieces.py` cuts and recolours what comes from the packs, and builds the great gate, bridges as deep as the way over them, piers and the statue's stone; `aldric.py` draws the statue itself
 (with the pen, `lib/pen.py`); `kit.py` holds the land and bakes it into `sprites/overworld/<id>.json` and
 `sprites/overworld/<id>/`: ground, snow, shadows, lit windows, puddles and the water's depth in pieces of 1024 x 960, all things on one sheet.
-`campkit.py` draws what the Night's camps are made of (banners, tents, violet fires, totems, tubs, baskets, nests, dens of straw and thorns), all from the same slant from above, and `camps.py` lays out
+`campkit.py` draws what the Night's camps are made of (banners, tents, violet fires, totems, tubs, baskets, nests, dens of straw and thorns), on the same slant, and `camps.py` lays out
 each camp as a scene of its own and says what everybody does there; its shadows come out of its *dens* (`Camp.den`, and `more` finds room for the rest of them), `clutter` strews what stands about; `Land.trod` are the lanes that feet have trodden. `grass.py` draws the tall grass and says where it stands.
 The bake stops if a camp, a chest, a lantern post, a front door, a way out or any open land can't be reached on foot (`reach`, `cut_off`), or if a chest or a post can be seen from nowhere. Before it, `Land.uncover`
 moves what stands hidden behind something else to where one sees it, or leaves it out.

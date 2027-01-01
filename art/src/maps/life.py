@@ -8,7 +8,7 @@ import math
 import numpy as np
 from PIL import Image
 
-from maps.kit import makers, out, ramped, rgb, trim, vendor
+from maps.kit import makers, out, ramped, rgb, vendor
 
 LINE = '#33222e'
 
@@ -104,45 +104,6 @@ def wheel(n=6):
 
 
 STONE = ['#1e2132', '#4d607e', '#7d95b2', '#a9bed4', '#d2dfec']
-
-
-def fountain(n=8):
-    got = []
-    for f in range(n):
-        p = Pad(78, 66)
-        p.disc(38.5, 48, 38, 17, STONE[0])
-        p.disc(38.5, 49, 37, 15.5, STONE[1])
-        p.disc(38.5, 45, 37, 15.5, STONE[2])
-        p.disc(38.5, 44, 36, 14.6, STONE[3])
-        p.disc(38.5, 45, 32, 12, STONE[0])
-        p.disc(38.5, 45.5, 31, 11.2, '#3f8ac8')
-        p.disc(38.5, 47, 24, 7.5, '#58a4d6')
-        for k in range(2):                                                       # rings that run out
-            r = 8 + ((f / n + k / 2) % 1) * 22
-            for i in range(80):
-                a = i / 80 * math.tau
-                if (i + k * 3) % 5:
-                    p.dot(38.5 + math.cos(a) * r, 46 + math.sin(a) * r * 0.36, '#8cc8ea')
-        for x in range(32, 46):                                                  # the pillar and its bowl
-            c = STONE[0] if x in (32, 45) else STONE[4] if x < 35 else STONE[3] if x < 39 else STONE[2] if x < 42 else STONE[1]
-            for y in range(26, 47):
-                p.dot(x, y, c)
-        p.disc(38.5, 24, 16, 6, STONE[0])
-        p.disc(38.5, 23, 15, 5, STONE[3])
-        p.disc(38.5, 22.6, 12.5, 3.4, '#8cc8ea')
-        for i in range(9):                                                       # what leaps up and falls: eight streams, each a row of drops
-            a = i / 8 * math.tau
-            for k in range(7):
-                t = ((f / n) + k) / 7
-                if i == 8:
-                    p.dot(38 + (k % 2), 22 - 14 * math.sin(t * math.pi), '#ffffff' if k % 2 else '#e6f8fc')
-                    continue
-                r, h = 6 + t * 20, 10 * math.sin(min(1, t * 1.4) * math.pi) if t < 0.72 else 0
-                y = 21 + t * t * 26 - h + math.sin(a) * r * 0.36
-                p.dot(38.5 + math.cos(a) * r, y, '#ffffff' if (k + i) % 3 == 0 else '#d6eef8')
-                p.dot(38.5 + math.cos(a) * r, y + 1, '#a8d8f0')
-        got.append(p.im)
-    return got
 
 
 def washing(n=8, seed=0):
@@ -309,23 +270,24 @@ CASTS = {'fountain': 'round', 'washing': 'flat', 'washing-2': 'flat', 'bunting':
 @functools.lru_cache(None)
 def still(kind):
     """One drawing of it, its foot, and what body it has: for its shadow."""
-    im = {'fountain': fountain, 'washing': washing, 'washing-2': lambda n: washing(n, 1), 'bunting': bunting}[kind](1)[0]
+    from maps import goods
+    im = {'fountain': goods.fountain, 'washing': washing, 'washing-2': lambda n: washing(n, 1), 'bunting': bunting}[kind](1)[0]
     if kind == 'fountain':                                                       # (its water throws none)
         a = np.array(im)
-        a[:17] = 0
+        a[:20] = 0
         im = Image.fromarray(a, 'RGBA').copy()
     return im, (im.width // 2, im.getbbox()[3]), CASTS[kind]
 
 
 def build():
     """The sheet."""
-    from maps import campkit
-    kinds = {'smoke': (smoke(), 110), 'wheel': (wheel(), 90), 'fountain': (fountain(), 100), 'washing': (washing(), 120), 'washing-2': (washing(seed=1), 120), 'bunting': (bunting(), 130), 'flag': (flags(), 120), 'sparks': (sparks(), 90),
+    from maps import campkit, goods, mosskit
+    kinds = {'smoke': (smoke(), 110), 'wheel': (wheel(), 90), 'fountain': (goods.fountain(), 100), 'washing': (washing(), 120), 'washing-2': (washing(seed=1), 120), 'bunting': (bunting(), 130), 'flag': (flags(), 120), 'sparks': (sparks(), 90),
              'dove': ([grid(g, DOVE) for g in DOVES[:3]], 220), 'dove-fly': ([grid(g, DOVE) for g in DOVES[3:]], 80), 'duck': ([grid(g, DUCK) for g in DUCKS], 480),
              'butterfly-blue': ([grid(g, {'r': '#9cc4ff', 'k': '#2b2230'}) for g in FLY], 110), 'butterfly-gold': ([grid(g, {'r': '#ffd268', 'k': '#2b2230'}) for g in FLY], 110),
              **{k: ([grid(CAT[i], {'o': '#33222e', 'e': '#7ac06a', 'p': '#e08a8a', **c}) for i in (0, 0, 0, 1, 0, 1, 2, 2)], 340) for k, c in CATS.items()},
              **{k: (v, 110 if k.endswith('walk') else 190) for k, v in beasts().items()}, **{k: (v, 1000) for k, v in bubbles().items()},
-             **{k: (f(), ms) for k, (f, ms) in campkit.SHEETS.items()}}
+             **{k: (f(), ms) for k, (f, ms) in {**campkit.SHEETS, **mosskit.SHEETS, 'gloomfire': (goods.fire, 90), 'campfire': (lambda: goods.fire(8, True), 90)}.items()}}
     wide, x, y, row, at = 1024, 0, 0, 0, {}
     for k in sorted(kinds, key=lambda k: -kinds[k][0][0].height):
         fr, ms = kinds[k]
@@ -372,118 +334,7 @@ def sign(icon):
     return p.im
 
 
-def bench():
-    p = Pad(34, 17)
-    p.box(0, 0, 34, 6, LINE)
-    p.box(1, 1, 33, 3, WOOD[4])
-    p.box(1, 3, 33, 5, WOOD[2])
-    p.box(0, 8, 34, 14, LINE)
-    p.box(1, 9, 33, 11, WOOD[4])
-    p.box(1, 11, 33, 13, WOOD[3])
-    for x in (3, 28):
-        p.box(x, 5, x + 3, 9, LINE)
-        p.box(x, 13, x + 3, 17, LINE)
-    return p.im
-
-
-def table():
-    p = Pad(40, 28)
-    p.disc(19.5, 11, 19, 10.5, LINE)
-    p.disc(19.5, 11, 18, 9.5, WOOD[2])
-    p.disc(19.5, 9.5, 18, 8.5, WOOD[4])
-    p.disc(19.5, 10, 15, 6.5, WOOD[3])
-    p.box(17, 20, 23, 28, LINE)
-    p.box(18, 20, 21, 27, WOOD[2])
-    for x, y in ((11, 5), (25, 8)):
-        p.im.alpha_composite(grid(['.www..', 'oyyyo.', 'oyyyoo', 'oyyyo.', '.ooo..'], {'w': '#fff6e4', 'y': '#e8b04b', 'o': LINE}), (x, y))
-    p.im.alpha_composite(grid(['.yyyy.', 'yydydy', 'dddddd'], INK), (16, 12))
-    return p.im
-
-
-def board():
-    """The notice board on the square."""
-    p = Pad(46, 40)
-    for x in (4, 39):
-        p.box(x - 1, 6, x + 4, 40, LINE)
-        p.box(x, 7, x + 3, 39, WOOD[3])
-    p.box(0, 0, 46, 5, LINE)
-    p.box(1, 1, 45, 4, '#a8383c')
-    p.box(1, 1, 45, 2, '#e88a6a')
-    p.box(1, 6, 45, 28, LINE)
-    p.box(2, 7, 44, 27, WOOD[2])
-    for x, y, w, h, c in ((5, 9, 10, 12, '#fff6e4'), (17, 10, 12, 8, '#f0dcae'), (31, 9, 9, 13, '#fff6e4'), (18, 20, 9, 6, '#dcecf6')):
-        p.box(x, y, x + w, y + h, c)
-        for k in range(y + 3, y + h - 1, 2):
-            p.box(x + 2, k, x + w - 2, k + 1, '#a08a90')
-        p.dot(x + w // 2, y + 1, '#d0524a')
-    return p.im
-
-
-def hive():
-    p = Pad(20, 24)
-    p.box(1, 18, 19, 24, LINE)
-    p.box(2, 19, 18, 21, WOOD[3])
-    for y in range(1, 19):
-        half = 8.5 * math.sqrt(max(0, 1 - ((19 - y) / 19) ** 2)) + 0.5
-        for x in range(int(10 - half), int(10 + half)):
-            edge = x in (int(10 - half), int(10 + half) - 1) or y == 1
-            p.dot(x, y, LINE if edge else '#b8842e' if y % 4 == 0 else '#f0d27a' if x < 9 else '#dcae4c')
-    p.box(8, 13, 12, 17, LINE)
-    return p.im
-
-
-def flowerbox(seed=0):
-    cols = [('#d0524a', '#ffb0a0'), ('#f2c84e', '#fff0b0'), ('#e09ac0', '#ffe0ee')][seed % 3]
-    p = Pad(26, 14)
-    p.box(0, 7, 26, 14, LINE)
-    p.box(1, 8, 25, 10, WOOD[4])
-    p.box(1, 10, 25, 13, WOOD[2])
-    for i in range(24):
-        p.dot(1 + i, 6 - (i * 7 % 3), '#4c7a3a')
-        p.dot(1 + i, 6, '#74985a')
-    for i in range(7):
-        x, y = 2 + i * 3 + i % 2, 3 + (i * 5) % 3
-        p.box(x, y - 1, x + 2, y + 1, cols[0])
-        p.dot(x, y - 1, cols[1])
-    return p.im
-
-
 HAY = ['#7a4e24', '#a8742c', '#c99538', '#e0b44e', '#f0cf6c', '#fae59a']
-
-
-def hay(seed=0, wide=36):
-    """A bale of straw: its top in the light, strands along it, two cords that cut into it, and loose ends."""
-    r = np.random.default_rng(900 + seed)
-    p, high, top = Pad(wide + 8, 30), 25, 8
-    cords = (4 + round(wide * 0.26) + seed % 2, 4 + round(wide * 0.70) - seed % 3 // 2)
-    for y in range(high):
-        x, end = 0, 0
-        while x < wide:                                                              # each row is laid in strands
-            tone, end = int(r.choice([-1, 0, 0, 0, 1])), x + int(r.integers(3, 10))
-            while x < min(end, wide):
-                u, v = x + 4, y + 2
-                dent = any(abs(u - c) <= 1 for c in cords)
-                edge = min(x, wide - 1 - x)
-                x += 1
-                if edge == 0 and (y < 2 or y > high - 2) or edge == 1 and y == 0 or dent and y == 0:
-                    continue
-                if y < top:
-                    k = 4 + (tone > 0 or y == 1) - (tone < 0)
-                else:
-                    k = 3 + (tone if tone < 0 or y < top + 9 else 0) - (y > top + 10) - (y == high - 1) + (y == top) * 2
-                k -= (x > wide - 3) + (u - 1 in cords)
-                p.dot(u, v, HAY[max(0, min(5, k))])
-        for c in cords:
-            if y:
-                p.dot(c, y + 2, '#8c4a30' if y >= top else '#b06a40')
-    for k in range(5):                                                               # what has come loose
-        u, v = int(r.integers(5, wide)), int(r.choice([2, high + 1]))
-        p.line(u, v, u + int(r.choice([-3, 3])), v + (-1 if v == 2 else 1), HAY[3 if k % 2 else 4])
-    a = np.pad(np.array(p.im), ((1, 1), (1, 1), (0, 0)))
-    s = a[..., 3] > 0
-    near = np.roll(s, 1, 0) | np.roll(s, -1, 0) | np.roll(s, 1, 1) | np.roll(s, -1, 1)
-    a[near & ~s] = (*rgb('#43281f'), 255)
-    return trim(Image.fromarray(a, 'RGBA').copy())
 
 
 makers(globals())

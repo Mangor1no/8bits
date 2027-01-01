@@ -1,8 +1,14 @@
 """Houses of any size and shape. The packs have four; a town of four shapes looks as if one builder had put it up in a week. So each one here is put together
 out of parts: walls of stone, cobble, planks or plaster on timber, roofs along the street or with the gable to it, wings, dormers, sheds, thatch, doors, windows and chimneys.
-**They are built for the people who live in them**, who are 33 to 35 px tall: a door is 46 high, a ground floor LOW, every floor over it UP. The sun stands high behind them: eaves,
-chimneys, dormers and wings throw their shadow straight down on what lies under them, in soft steps (`SOFT`), and the left and the right of a house are lit alike. Nothing is
-scaled: every tile, plank and window has the same size on a hut as on the inn."""
+**They are built for the people who live in them**, who are 33 to 35 px tall: a door is 45 high, a ground floor LOW, every floor over it UP. Nothing is scaled: every tile, plank and window has
+the same size on a hut as on the inn.
+
+**Each part is a solid with a place in space** (x to the right, y back from the front wall, z up), and the picture is what one sees of them from `SLANT` (25 degrees, maps/slant.py): a point is drawn
+at z + SLANT * y over the ground line, and of two things in one pixel the nearer one is seen (`House.near`). So roofs meet in valleys, a chimney comes out of the slope it stands on and a dormer runs back
+into the roof, without anybody having to draw it. (Laid over each other like paper they met in upright cuts, and hid half of their neighbours' windows and chimneys.) **Nothing is half hidden**:
+`done` counts what is seen of each window, door, bell, sign and chimney, and refuses a house that covers one.
+
+The sun stands high behind them: eaves, chimneys and dormers throw their shade down on what lies under them, in soft steps (`SOFT`); of two slopes the left one has more light."""
 import functools
 import math
 
@@ -10,10 +16,12 @@ import numpy as np
 from PIL import Image
 
 from maps import pieces as P
-from maps.kit import ramped, rgb, tiled, trim, vendor
+from maps.kit import rgb
+from maps.slant import SLANT
 
 W, H, MID, GROUND = 540, 470, 270, 446
-LOW, UP = 50, 40                                                                 # px: how high the rooms are, below and above
+LOW, UP = 52, 37                                                                 # px: how high the rooms are, below and above
+COT, TOP = 62, 42                                                                # and where a roof comes down in front of them: its eaves hide the uppermost 11 px of a wall
 RED = ['#4e1228', '#7c1c2c', '#a83030', '#cc4c36', '#ea7e5c']
 STRAW = ['#5a3a26', '#86582e', '#b07c3a', '#d2a24e', '#ecca7c']
 TEAL = ['#1e3a44', '#2c5660', '#3f7a80', '#5f9e9c', '#92c6ba']
@@ -44,31 +52,6 @@ def _picture(w, h):
     def lay(m, c):
         a[m] = (*(rgb(c) if isinstance(c, str) else c), 255)
     return a, y, x, lay
-
-
-def chimney_stack(ramp):
-    """A chimney seen from a little above: a cap of stone with the flue in it, and the courses of its front. As everywhere on a house there is no black line round it:
-    it ends in its own darker tone. 24 x 32."""
-    R = [rgb(c) for c in ramp]
-    a, y, x, lay = _picture(24, 32)
-
-    def box(x0, y0, x1, y1, c):
-        a[y0:y1, x0:x1] = (*c, 255)
-    box(0, 0, 24, 9, R[3])                                                       # the cap: its top, with the light along both rims,
-    box(1, 0, 23, 1, R[4])
-    box(1, 5, 23, 6, R[4])
-    box(5, 1, 19, 5, R[0])                                                       # the flue,
-    box(6, 1, 18, 2, tuple(int(v * 0.62) for v in R[0]))
-    box(0, 6, 24, 9, R[2])                                                       # and its front
-    box(0, 1, 1, 9, R[1])
-    box(23, 1, 24, 9, R[1])
-    for y in range(9, 32):
-        row, v = (y - 10) // 5, (y - 10) % 5
-        for x in range(2, 22):
-            u = (x + row % 2 * 4) % 8
-            k = 0 if y == 9 else 1 if x in (2, 21) or v == 4 or u == 0 else 3 if v == 0 and u < 6 else 2
-            a[y, x] = (*R[k], 255)
-    return Image.fromarray(a, 'RGBA')
 
 
 def window(w, h, arch=0, cols=2, bar=0.5, wood=FRAME):
@@ -105,11 +88,11 @@ def window(w, h, arch=0, cols=2, bar=0.5, wood=FRAME):
     return Image.fromarray(a, 'RGBA')
 
 
-def door(w=26, h=46, arch=7, leaf=LEAVES[0], double=False, stone=None, steps=1, glass=True):
-    """A door that people walk upright through: planks, two bands of iron, a handle, a pane to look out by, and what one steps on. `stone`: the arch round it is of stone, not of wood."""
+def door(w=26, h=45, arch=7, leaf=LEAVES[0], double=False, stone=None, glass=True):
+    """A door that people walk upright through: planks, two bands of iron, a handle, a pane to look out by. `stone`: the arch round it is of stone, not of wood."""
     rim = 7 if stone else 3
-    a, y, x, lay = _picture(w + 2 * steps, h)
-    foot, u = h - 3 * steps, x + 0.5 - w / 2 - steps
+    a, y, x, lay = _picture(w, h)
+    foot, u = h, x + 0.5 - w / 2
 
     def shape(g):
         half, top = w / 2 - rim + g, rim - g
@@ -161,12 +144,6 @@ def door(w=26, h=46, arch=7, leaf=LEAVES[0], double=False, stone=None, steps=1, 
         lay((abs(u - c) < 1.1) & (y >= hy) & (y < hy + 4), '#e8b84a')
         lay((abs(u - c) < 1.1) & (y == hy), '#fff0a8')
         lay((abs(u - c) < 1.1) & (y == hy + 4), leaf[0])
-    for i in range(steps):
-        wide = w / 2 + i - (0 if stone else 1)
-        m = (abs(u) < wide) & (y >= foot + i * 3) & (y < foot + i * 3 + 3)
-        lay(m, '#cdb49c')
-        lay(m & (y == foot + i * 3), '#f6e6c8')
-        lay(m & (y == foot + i * 3 + 2), '#8a6e68')
     return Image.fromarray(a, 'RGBA')
 
 
@@ -174,17 +151,18 @@ BLUE = ['#4a4878', '#6a66a4', '#7a78b8', '#8c8ccc', '#b4b6e4']                  
 SAND = ['#8a7a80', '#c4b4ac', '#d8cabe', '#e8dccc', '#fbf6ea']
 
 
+CHIMNEY = {'pot': ['#454f6c', '#5a6884', '#73839d', '#93a4ba', '#c0ccd9'], 'brick': ['#62333a', '#82463e', '#a45e46', '#c58058', '#e6b284'], 'stack': ['#4c3c44', '#645052', '#816a64', '#a08877', '#c8b096']}
+
+
 @functools.lru_cache(None)
 def parts():
-    return {'win': window(20, 25), 'win2': window(18, 21), 'arch': window(18, 28, 9), 'small': window(14, 20, 7), 'slit': window(10, 24, 5, 1),
-            'pot': chimney_stack(['#454f6c', '#5a6884', '#73839d', '#93a4ba', '#c0ccd9']), 'brick': chimney_stack(['#62333a', '#82463e', '#a45e46', '#c58058', '#e6b284']),
-            'stack': chimney_stack(['#4c3c44', '#645052', '#816a64', '#a08877', '#c8b096'])}
+    return {'win': window(20, 25), 'win2': window(18, 21), 'arch': window(18, 28, 9), 'small': window(14, 19, 7), 'attic': window(14, 16, 5), 'slit': window(10, 24, 5, 1)}
 
 
 @functools.lru_cache(None)
 def doors(kind, c):
     leaf = LEAVES[c % len(LEAVES)]
-    return door(leaf=leaf) if kind == 'door' else door(34, 46, 6, leaf, True) if kind == 'gate' else door(44, 60, 14, leaf, True, BLUE if kind == 'hall' else SAND, 3)
+    return door(leaf=leaf) if kind == 'door' else door(34, 45, 6, leaf, True) if kind == 'gate' else door(44, 54, 14, leaf, True, BLUE if kind == 'hall' else SAND)
 
 
 # ---- what things are made of: a colour for each pixel of (h, w)
@@ -283,295 +261,413 @@ def stuff(kind, w=540, h=160):
     return im
 
 
+S = SLANT
+FAR = 1e9
+STRICT = True                                                                    # no house may hide half a window
+
+
 class House:
     def __init__(self, seed=0):
         self.a = np.zeros((H, W, 4))
         self.seed, self.fires, self.ways, self.sills = seed, [], [], []
+        self.near = np.full((H, W), FAR)                                         # how far back lies what one sees in each pixel,
+        self.part, self.kinds = np.zeros((H, W), int), [' ']                     # which part of the house it is: 'w' a wall, 'r' a roof, 'f' a floor,
+        self.own, self.whole = np.zeros((H, W), int), []                         # and which window, door or sign: those must be seen whole
         self.tiled = np.zeros((H, W), bool)                                      # what of it is roof: there snow lies
+        self.back, self.deep, self.now = 0, 0, 0                                 # px: how far back the wall stands that is worked at; how deep the house is; the part in hand
         self.Y, self.X = np.mgrid[0:H, 0:W]
+        self.U, self.V = self.X + 0.5 - MID, GROUND - self.Y - 0.5               # px to the right of its middle, and over the line on which it stands
 
-    def _lay(self, mask, colour):
-        self.a[mask, :3] = colour[mask] if getattr(colour, 'ndim', 0) == 3 else np.array(rgb(colour), float)
-        self.a[mask, 3] = 255
-        self.tiled[mask] = False
+    # ---- how anything gets into the picture
+    def _put(self, mask, colour, depth, kind=None, roof=False):
+        """What lies nearer than all that is there already is seen. `kind`: it is a new part of the house."""
+        if kind:
+            self.kinds.append(kind)
+            self.now = len(self.kinds) - 1
+        depth = np.broadcast_to(depth, mask.shape)
+        m = mask & (depth <= self.near + 1e-6)
+        self.a[m, :3] = np.clip(colour[m], 0, 255) if getattr(colour, 'ndim', 0) == 3 else np.array(rgb(colour), float)
+        self.a[m, 3] = 255
+        self.near[m], self.part[m], self.tiled[m], self.own[m] = depth[m], self.now, roof, 0
+        return m
 
-    def _roof(self, mask, colour):
-        self._lay(mask, colour)
-        self.tiled[mask] = True
-
-    def _box(self, x0, y0, x1, y1, c):
-        self._lay((self.X >= x0) & (self.X < x1) & (self.Y >= y0) & (self.Y < y1), c)
+    def _paint(self, mask, colour):
+        """On the part in hand only."""
+        m = mask & (self.part == self.now)
+        self.a[m, :3] = colour[m] if getattr(colour, 'ndim', 0) == 3 else np.array(rgb(colour), float)
 
     def _dim(self, mask, k):
         k = soft(k)
         here = mask & (self.a[..., 3] > 0)
-        here[here] = ~STAINED(self.a[here])                                          # (only there: to look through the whole house for each shadow took a minute)
-        self.a[here, :3] *= np.array([k, k * 0.98, min(1, k + 0.06)])
+        here[here] = ~STAINED(self.a[here])                                      # (glass keeps its colours, or it would not burn at night)
+        self.a[here, :3] = np.minimum(255, self.a[here, :3] * np.array([k, k * 0.98, min(1, k + 0.06) if k < 1 else k]))
 
-    def shadow(self, body, far, k=0.62):
-        """What `body` (a mask) throws on all that is drawn already: so far down."""
-        m = np.zeros_like(body)
-        for i in range(1, far + 1):
-            m |= np.roll(body, i, 0)
-        self._dim(m & ~body, k)
-
-    def over(self, h, far=8):
-        """Another part of the house, in front of this one: its shadow first."""
-        on = h.a[..., 3] > 0
-        self.shadow(on, far)
-        self._dim(np.any([np.roll(on, i, 1) for i in (-2, -1, 1, 2)], 0) & ~on, 0.78)
-        self.a[on] = h.a[on]
-        self.tiled[on] = h.tiled[on]
-        self.fires += h.fires
-        self.ways += h.ways
-        self.sills += h.sills
+    def at(self, back):
+        """What comes now stands so far back."""
+        self.back = back
         return self
 
-    def pic(self, im, x, y, far=0):
+    def solid(self, x0, x1, y0, y1, z0, z1, front, top, edge=None, kind='w', flat='f'):
+        """A block: its front at y0, its top at z1. `edge`: a line of light where they meet. `flat`: 's', a step: the house's own shade doesn't darken it."""
+        x = (self.U > x0) & (self.U < x1)
+        z = self.V - S * y0
+        self._put(x & (z > z0) & (z < z1), front, y0, kind)
+        y = (self.V - z1) / S
+        self._put(x & (y >= y0) & (y <= y1), top, y, flat)
+        if edge:
+            self._put(x & (abs(z - z1 + 0.5) < 0.5), edge, y0 - 0.1)
+        self.deep = max(self.deep, y1)
+        return self
+
+    def pic(self, im, x0, up, name='', back=0.0):
+        """A picture on the wall in hand: its left edge at x0, its lower edge `up` over the ground that the wall stands on."""
         im = np.array(im.convert('RGBA'), float)
         h, w = im.shape[:2]
-        x, y = int(x), int(y)
-        on = im[..., 3] > 128
-        if far:
-            body = np.zeros((H, W), bool)
-            body[y:y + h, x:x + w] = on
-            self.shadow(body, far, 0.66)
-        self.a[y:y + h, x:x + w][on] = im[on]
+        x, y = int(MID + x0), int(GROUND - round(S * self.back) - up - h)
+        on, s = im[..., 3] > 128, np.s_[y:y + h, x:x + w]
+        m = on & (self.back - back <= self.near[s] + 1e-6)
+        self.a[s][m] = im[m]
+        self.near[s][m] = self.back - back
+        self.whole.append((name, int(on.sum())))
+        self.own[s][m] = len(self.whole)
+        self.part[s][m] = self.now
+        self.tiled[s][m] = False
+        return self
 
     # ---- walls
-    def wall(self, x0, x1, foot, high, kind, beams=False, plinth=True):
-        x0, x1, y1, y0 = x0 + MID, x1 + MID, GROUND + foot, GROUND + foot - high
-        m = (self.X >= x0) & (self.X < x1) & (self.Y >= y0) & (self.Y < y1)
-        self._lay(m, self._tex(kind, x0, y1))
+    def wall(self, x0, x1, up, high, kind, beams=False, plinth=None):
+        z = self.V - round(S * self.back)
+        m = (self.U > x0) & (self.U < x1) & (z > up) & (z < up + high)
+        self._put(m, self._tex(kind, x0 + MID, GROUND - round(S * self.back) - up), self.back, 'w')
         if beams:
-            self.frame(x0, x1, y0, y1)
-        self._dim(m & ((self.X < x0 + 4) | (self.X >= x1 - 4)), 0.86)                # its corners
-        self._dim(m & (self.Y >= y1 - 12), 0.90)
-        self._dim(m & (self.Y < y0 + 12), 0.80)                                      # under the eaves
-        self._dim(m & (self.Y < y0 + 7), 0.66)
-        if plinth:
-            self._box(x0 - 1, y1 - 6, x1 + 1, y1, '#cdb49c')
-            self._box(x0 - 1, y1 - 6, x1 + 1, y1 - 3, '#f6e6c8')
-            for x in range(x0 + 11, x1, 23):
-                self._box(x, y1 - 6, x + 1, y1, '#8a6e68')
+            self.frame(x0, x1, up, up + high)
+        mine = m & (self.part == self.now)
+        self._dim(mine & ((self.U < x0 + 4) | (self.U > x1 - 4)), 0.86)              # its corners
+        self._dim(mine & (z < up + 12), 0.90)
+        if up == 0 if plinth is None else plinth:
+            foot = (self.U > x0 - 1) & (self.U < x1 + 1) & (z > 0)
+            self._put(foot & (z < 6), '#cdb49c', self.back - 1, 'w')
+            self._paint(foot & (z < 6) & (z > 4), '#f6e6c8')
+            self._paint(foot & (z < 6) & ((self.X - int(x0 + MID)) % 23 == 11), '#8a6e68')
         return self
 
     def _tex(self, kind, x0, y1):
         t = stuff(kind)
-        return t[(self.Y - y1) % t.shape[0], (self.X - x0 + self.seed * 31) % t.shape[1]]
+        return t[(self.Y - int(y1)) % t.shape[0], (self.X - int(x0) + self.seed * 31) % t.shape[1]]
 
-    def frame(self, x0, x1, y0, y1, step=36):
+    def frame(self, x0, x1, z0, z1, step=36):
         """Timber on plaster: posts, a rail, a brace at each end."""
-        def beam(m):
-            self._lay(m, '#7a4a2c')
-        inside = (self.X >= x0) & (self.X < x1) & (self.Y >= y0) & (self.Y < y1)
+        z, x = self.V - round(S * self.back), self.U
+        inside = (x > x0) & (x < x1) & (z > z0) & (z < z1)
+
+        def beam(m, lit, low):
+            self._paint(inside & m, '#7a4a2c')
+            self._paint(inside & lit, '#a8703c')
+            self._paint(inside & low, '#5c3424')
         n = max(2, round((x1 - x0) / step))
         for i in range(n + 1):
-            x = round(x0 + (x1 - 4 - x0) * i / n)
-            beam(inside & (self.X >= x) & (self.X < x + 4))
-            self._lay(inside & (self.X == x + 3), '#5c3424')
-            self._lay(inside & (self.X == x), '#a8703c')
-        for y in (y0, y1 - 4):
-            beam(inside & (self.Y >= y) & (self.Y < y + 4))
-            self._lay(inside & (self.Y == y + 3), '#5c3424')
-            self._lay(inside & (self.Y == y), '#a8703c')
-        for s, x in ((1, x0 + 3), (-1, x1 - 4)):                                 # a brace in both its upper corners, beside the windows
-            q = (self.X - x) * s + (self.Y - y0 - 3)
-            beam(inside & (abs(q - 13) < 1.9) & ((self.X - x) * s >= 0) & (self.Y >= y0 + 3))
+            a = round(x0 + (x1 - 4 - x0) * i / n)
+            beam((x > a) & (x < a + 4), (x > a) & (x < a + 1), (x > a + 3) & (x < a + 4))
+        for b in (z0, z1 - 4):
+            beam((z > b) & (z < b + 4), (z > b + 3) & (z < b + 4), (z > b) & (z < b + 1))
+        for s, a in ((1, x0 + 3), (-1, x1 - 3)):                                 # a brace in both its upper corners, beside the windows
+            q = (x - a) * s + (z1 - 3 - z)
+            self._paint(inside & (abs(q - 13) < 1.9) & ((x - a) * s >= 0) & (z <= z1 - 3), '#7a4a2c')
 
     # ---- roofs
-    def long_roof(self, x0, x1, eave, high, ramp, hip=0, over=7, thatch=False):
-        """A roof along the street: we see its one side. `eave`: how high over the ground its lower edge is; `hip`: how far its ends lean in."""
-        x0, x1, y1 = x0 + MID - over, x1 + MID + over, GROUND - eave
-        y0 = y1 - high
-        t = np.clip((y1 - self.Y) / high, 0, 1)
-        lean = hip * t + (over * 0.4) * t
-        edge = np.where(((self.X - x0) % 6 < 5), 1, 0) if not thatch else (2 * _hash(self.X, 3, self.seed)).astype(int) + (np.sin(self.X * 0.33) > 0.2)
-        m = (self.X >= x0 + lean) & (self.X < x1 - lean) & (self.Y >= y0) & (self.Y < y1 + edge)
-        self._roof(m, straw(self.Y - y0, self.X, self.seed) if thatch else tiles(ramp, self.Y - y0, self.X, self.seed))
-        self._dim(m & (t > 0.72), 1.10)                                              # bright at the ridge, darker towards the eaves
-        self._dim(m & (t < 0.42), 0.88)
-        self._dim(m & (t < 0.18), 0.86)
-        self._dim(m & (self.Y >= y1 - 2), 0.60)
-        self._dim(m & ((self.X > x1 - lean - 3) | (self.X < x0 + lean + 2)), 0.86)
-        ridge = STRAW if thatch else ramp
-        a, b = x0 + hip + 2, x1 - hip - 2
-        for i, c in enumerate((ridge[4], ridge[3], ridge[2], ridge[1])):
-            self._box(a, y0 - 3 + i, b, y0 - 2 + i, c)
-        for x in range(int(a) + 9, int(b), 15):
-            self._box(x, y0 - 3, x + 1, y0 + 1, ridge[1])
+    def _skin(self, d, t, ramp, thatch, light, seed=0):
+        """Tiles or thatch: `d` px down from the ridge, `t` px along it."""
+        d, t = np.floor(np.clip(d, -99, 999)), np.floor(np.clip(t, -999, 1999))
+        return (straw(d, t, self.seed + seed) if thatch else tiles(ramp, d, t, self.seed + seed)) * np.broadcast_to(light, d.shape)[..., None]
+
+    def _edge(self, mask, z, depth, thatch):
+        """The edge of a roof, which looks at us: a board, or a hand's breadth of straw. `z`: px under the tiles."""
+        if thatch:
+            n = _hash(self.X, 5, self.seed)
+            self._put(mask & (z > 0) & (z < 5.5 + 1.6 * n), straw(z * 3 + 40, self.X, self.seed + 2) * 0.74, depth, None, True)
+        else:
+            self._put(mask & (z > 0) & (z < 4), '#6a3c28', depth)
+            self._paint(mask & (z > 0) & (z < 1.01), '#b0763c')
+            self._paint(mask & (z > 3) & (z < 4), '#3e2226')
+
+    def long_roof(self, x0, x1, eave, deep, rise, ramp, hip=0, over=6, thatch=False):
+        """A roof along the street, over a house that is `deep`: its ridge runs from west to east, `rise` over the eaves. `hip`: its ends are not gables but fall to the sides as well, so far in."""
+        U, V, y0 = self.U, self.V, self.back
+        p, a, b, yr, zr = rise / (deep / 2), x0 - over, x1 + over, y0 + deep / 2, eave + rise
+        low, front, rear = eave - p * over, y0 - over, y0 + deep + over              # where its edge runs
+        top, foot = zr + S * yr, low + S * front                                    # where one sees its ridge, and its edge
+        y = front + (V - foot) / (p + S)
+        z = low + p * (y - front)
+        edge = np.minimum(U - a, b - U)
+        near = (edge > 0) & (y >= front) & (y <= yr)
+        t = np.clip((V - foot) / (top - foot), 0, 1)                                # light at the ridge, darker towards the eaves
+        light = np.where(t > 0.72, 1.07, np.where(t < 0.24, 0.90, 1.0))
+        ends = None
+        if hip:
+            q = (zr - low) / (hip + over)
+            near &= z <= low + q * edge
+            zs = low + q * edge
+            ys = (V - zs) / S
+            ends = (edge > 0) & (zs <= zr) & (ys >= front + (zs - low) / p) & (ys <= rear - (zs - low) / p)
+        self._put(near, self._skin(top - V, self.X, ramp, thatch, light), y, 'r', True)
+        if ends is not None:
+            self._put(ends, self._skin(hip + over - edge, self.Y, ramp, thatch, np.where(U < (a + b) / 2, 1.10, 0.76), 2), ys, None, True)
+        self._edge((U > a) & (U < b), foot - V, front, thatch)                         # its edge
+        if not thatch:
+            self._put((U > a) & (U < b) & (V > foot - 1.5) & (V < foot + 0.5) & ((self.X - int(a + MID)) % 6 < 5), rgb_of(ramp[1]), front - 0.1, None, True)
+        cap, inner = STRAW if thatch else ramp, edge > (hip + over if hip else 0)
+        self._put(inner & (V > top - 1) & (V < top + 2), cap[4], yr - 1, None, True)      # the ridge, and what it throws
+        self._put(inner & (V > top - 1) & (V < top + 2) & ((self.X - int(a + MID)) % 9 == 4), cap[2], yr - 1, None, True)
+        self._put(inner & (V > top - 3) & (V < top - 1), cap[1], yr - 1, None, True)
+        if hip:                                                                  # the ridges that run down to its corners
+            along = edge / (hip + over)
+            for v0, k in ((foot, 4), (low + S * rear, 3)):
+                m = (edge > 0) & (along < 1) & (abs(V - v0 - (top - v0) * along) < (1.5 if (top - v0) / (hip + over) > 0.8 else 1.1))
+                self._put(m & (near | ends), cap[k], np.where(near, y, ys) - 1, None, True)
+        else:                                                                    # a board along each end
+            for m, c in ((U < a + 1, '#b0763c'), ((U > a + 1) & (U < a + 3), '#7a4a2c'), ((U > b - 3) & (U < b - 1), '#6a3c28'), (U > b - 1, '#4e2c24')):
+                self._put((edge > 0) & m & (V > foot - 3) & (V < top + 1), STRAW[1] if thatch else c, np.minimum(y, yr) - 1)
+        self.deep = max(self.deep, y0 + deep)
         return self
 
-    def gable(self, x0, x1, eave, slope, deep, ramp, kind='cream', over=7, foot=0, thatch=False, beams=False, peak=None):
-        """A house with its gable to the street: the wall runs up to a point, and both sides of the roof run back from it. `deep`: how far."""
-        a, b, y = x0 + MID, x1 + MID, GROUND + foot - eave
-        mid = (a + b) / 2
-        up = lambda x: y - slope * ((b - a) / 2 + over) + slope * abs(x + 0.5 - mid)          # the front edge of the roof
-        rake = up(self.X)
-        sag = np.where(abs(self.X + 0.5 - mid) > (b - a) / 2 - 3, 0, 0)
-        roof = (abs(self.X + 0.5 - mid) < (b - a) / 2 + over) & (self.Y >= rake - deep + sag) & (self.Y < rake + 3)
-        ty = np.floor(self.Y - rake + deep + 200)
-        self._roof(roof, straw(ty, self.X, self.seed) if thatch else tiles(ramp, ty, self.X, self.seed))
-        down = abs(self.X + 0.5 - mid) / ((b - a) / 2 + over)
-        self._dim(roof & (down < 0.36), 1.10)                                        # bright at the ridge, darker towards the eaves, on both sides
-        self._dim(roof & (down > 0.58), 0.84)
-        self._dim(roof & (down > 0.82), 0.82)
-        self._dim(roof & (self.Y > rake - 4), 0.80)
-        wall = (self.X >= a) & (self.X < b) & (self.Y >= rake + 3) & (self.Y < y)
-        self._lay(wall, self._tex(kind, a, int(y)))
+    def gable(self, x0, x1, eave, rise, deep, ramp, kind='cream', over=6, front=6, rear=4, thatch=False, beams=False):
+        """A house with its gable to the street: its wall runs up to a point, and from there its ridge runs back."""
+        U, V, y0 = self.U, self.V, self.back
+        mid, half = (x0 + x1) / 2, (x1 - x0) / 2
+        p, d = rise / half, abs(U - mid)
+        z = eave + rise - p * d
+        zw = V - round(S * y0)
+        wall = (d < half) & (zw > eave) & (zw < z)
+        self._put(wall, self._tex(kind, x0 + MID, GROUND - round(S * y0) - eave), y0, 'w')
         if beams:
-            m = wall & ((abs(self.X + 0.5 - mid) < 2.1) | (self.Y >= y - 4) | (abs(self.Y - (y - slope * (b - a) / 4)) < 2))
-            self._lay(m, '#7a4a2c')
-        self._dim(wall & (self.Y < rake + 17), 0.82)                                 # the roof stands out over the gable
-        self._dim(wall & (self.Y < rake + 11), 0.66)
-        board = (abs(self.X + 0.5 - mid) < (b - a) / 2 + over) & (self.Y >= rake) & (self.Y < rake + 5)       # the boards along its edge
-        self._lay(board, '#6a3c28')
-        self._lay(board & (self.Y < rake + 2), '#b0763c')
-        top = int(up(mid) - deep)                                                 # the ridge
-        c = STRAW if thatch else WOOD
-        self._box(mid - 2, top, mid + 2, up(mid), c[3])
-        self._box(mid + 1, top, mid + 2, up(mid), c[2])
+            self._paint(wall & ((d < 2.1) | (zw < eave + 4) | (abs(zw - eave - rise * 0.5) < 2)), '#7a4a2c')
+            self._paint(wall & ((zw > eave + 3) & (zw < eave + 4) | (abs(zw - eave - rise * 0.5 - 1.5) < 0.5) | (U > mid - 2.1) & (U < mid - 1)), '#a8703c')
+        y = (V - z) / S
+        roof = (d < half + over) & (y >= y0 - front) & (y < y0 + deep + rear)
+        light = np.where(U < mid, 1.10, 0.77) * np.where(d < half * 0.3, 1.05, 1.0) * np.where(d > half + over - 2, 0.74, 1.0)
+        self._put(roof, self._skin(d, V, ramp, thatch, light), y, 'r', True)
+        v = V - S * (y0 - front)
+        self._edge(d < half + over, z - v, y0 - front - 0.1, thatch)                       # the boards along its edge
+        cap = STRAW if thatch else ramp                                          # the ridge: a row of its own tiles, over both slopes
+        for i, k in zip(range(-3, 3), (3, 4, 4, 3, 2, 1)):
+            m = (self.X == int(mid + MID) + i) & (V > eave + rise + S * (y0 - front) - 2) & (V < eave + rise + S * (y0 + deep + rear) + 1)
+            self._put(m, cap[k], np.minimum(y, y0 - front + (V - eave - rise - S * (y0 - front)) / S) - 1, None, True)
+            self._put(m & ((self.Y - 3) % 9 == 8), cap[max(0, k - 2)], np.minimum(y, y0 - front + (V - eave - rise - S * (y0 - front)) / S) - 1, None, True)
+        self.deep = max(self.deep, y0 + deep)
         return self
 
-    def cone(self, x, wide, eave, high, ramp):
-        """A round roof, to a point."""
-        x += MID
-        y1 = GROUND - eave
-        t = np.clip((y1 - self.Y) / high, 0, 1)
-        half = (wide / 2 + 7) * (1 - t) ** 0.86
-        u = (self.X + 0.5 - x) / np.maximum(1, half)
-        curve = np.sqrt(np.clip(1 - u * u, 0, 1)) * 5
-        m = (abs(u) < 1) & (self.Y >= y1 - high) & (self.Y < y1 + curve)
-        self._roof(m, tiles(ramp, np.floor(self.Y - curve + 400), np.floor(np.arcsin(np.clip(u, -1, 1)) * wide * 0.5 + 300), self.seed))
-        self._dim(m & (abs(u) > 0.5), 0.84)
-        self._dim(m & (abs(u) > 0.8), 0.80)
-        for y, half in ((-13, 1), (-12, 2), (-11, 2), (-10, 2), (-9, 1), (-8, 1), (-7, 1), (-6, 1), (-5, 1), (-4, 1), (-3, 1), (-2, 1), (-1, 1), (0, 1), (1, 1)):      # a ball on a rod
-            self._box(x - half, y1 - high + y, x + half, y1 - high + y + 1, '#d9a441')
-            self._box(x - half, y1 - high + y, x - half + 1, y1 - high + y + 1, '#ffe08a')
+    def cone(self, x, r, yc, low, high, ramp, over=7):
+        """A round roof over a wall of the radius `r`, whose middle lies at (x, yc): its edge `low` over the ground, its tip `high` over that."""
+        R, U, V = r + over, self.U - x, self.V
+        k = high / R
+        q = low + high + S * yc - V
+        root = (q * k) ** 2 - (k * k - S * S) * (q * q + (S * U) ** 2)
+        rho = np.where((root >= 0) & (q > 0), (q * k - np.sqrt(np.maximum(0, root))) / (k * k - S * S), FAR)     # how far from its middle, on the slope that we see
+        m = rho <= R
+        y = yc - (q - k * np.minimum(rho, R)) / S
+        turn = np.arccos(np.clip(U / np.maximum(rho, 0.5), -1, 1))                  # round it: 0 at its right, pi at its left
+        row = np.floor(rho * (k + S) / 5)
+        light = np.where(turn > 1.9, 1.10, np.where(turn < 0.7, 0.70, np.where(turn < 1.25, 0.84, 1.0))) * np.where(rho > R - 1.8, 0.76, 1.0)
+        self._put(m, self._skin(rho * (k + S), np.floor(turn * np.maximum(row, 1) * 5 / (k + S) + 300), ramp, False, light), y, 'r', True)
+        rim = yc - np.sqrt(np.maximum(0, R * R - U * U))
+        z = V - S * rim
+        self._put((abs(U) < R) & (z > low - 3) & (z < low + 0.5), '#4e2c24', rim - 0.1)
+        self.finial(x, yc, low + high)
         return self
 
-    def round_wall(self, x, wide, high, kind):
-        x += MID
-        u = (self.X + 0.5 - x) / (wide / 2)
-        curve = np.sqrt(np.clip(1 - u * u, 0, 1)) * 5
-        m = (abs(u) < 1) & (self.Y >= GROUND - high) & (self.Y < GROUND - 5 + curve)
+    def finial(self, x, yc, z):
+        """A ball on a rod."""
+        v, u = self.V - z - S * yc, self.U - x
+        for h, half in ((0, 1), (1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1), (7, 1), (8, 2), (9, 2), (10, 2), (11, 1)):
+            self._put((abs(u) < half) & (v > h - 1) & (v < h), '#d9a441', yc - 2)
+            self._put((u > -half) & (u < -half + 1) & (v > h - 1) & (v < h), '#ffe08a', yc - 2)
+        return self
+
+    def round_wall(self, x, r, yc, up, high, kind, top=None, light=1.0):
+        """The wall of something round, its middle at (x, yc); its foot is an arc, for one sees the ground from above. `top`: the colour of the floor on it."""
+        U = self.U - x
+        u = U / r
+        bow = np.sqrt(np.clip(1 - u * u, 0, 1)) * r
+        z = self.V - S * (yc - bow)
         t = stuff(kind)
-        self._lay(m, t[np.floor(GROUND - self.Y + curve).astype(int) % t.shape[0], np.floor(np.arcsin(np.clip(u, -1, 1)) * wide * 0.5 + 100).astype(int) % t.shape[1]])
-        for q, k in ((0.5, 0.9), (0.74, 0.84), (0.9, 0.8)):
-            self._dim(m & (abs(u) > q), k)
-        self._dim(m & (self.Y < GROUND - high + 8), 0.74)
+        k = np.where((u < -0.3) & (u > -0.8), 1.05, np.where(u > 0.88, 0.72, np.where(u > 0.66, 0.80, np.where((u > 0.35) | (u < -0.92), 0.92, 1.0)))) * light
+        tex = t[(np.floor(400 * t.shape[0] - z)).astype(int) % t.shape[0], np.floor(np.arcsin(np.clip(u, -1, 1)) * r + 400).astype(int) % t.shape[1]] * k[..., None]
+        self._put((abs(u) < 1) & (z > up) & (z < up + high), tex, yc - bow, 'w')
+        wall = self.now
+        if top:
+            y = (self.V - up - high) / S
+            self._put(U ** 2 + (y - yc) ** 2 < r * r, top, y, 'f')
+        self.now = wall
+        self.deep = max(self.deep, yc + r)
         return self
 
     # ---- what is in the walls and on the roofs
-    def windows(self, xs, up, kind='win', flowers=False):
+    def windows(self, xs, up, kind='win', flowers=False, lift=lambda x: 0):
         im = parts()[kind]
         for x in xs:
-            x = int(x)
-            self.pic(im, MID + x - im.width // 2, GROUND - up - im.height, 2)
-            if up < 24:
-                self.sills.append(x)
-            if flowers:
-                y = GROUND - up - 1
-                self._box(MID + x - 11, y, MID + x + 11, y + 5, '#6a4028')
-                self._box(MID + x - 11, y, MID + x + 11, y + 1, '#a8703c')
+            x, one = int(x), im
+            if flowers:                                                          # a box of flowers under it
+                one = Image.new('RGBA', (22, im.height + 5))
+                one.paste(im, (11 - im.width // 2, 0))
+                h = im.height
+                one.paste((*rgb('#6a4028'), 255), (0, h, 22, h + 5))
+                one.paste((*rgb('#a8703c'), 255), (0, h, 22, h + 1))
                 for i in range(10):
-                    self._box(MID + x - 10 + i * 2, y - 3 + i % 2 * 2, MID + x - 8 + i * 2, y - 1 + i % 2 * 2, ('#4c7a3a', '#e85a5a', '#4c7a3a', '#ffd060', '#6a9a4a')[(i + self.seed) % 5])
+                    one.paste((*rgb(('#4c7a3a', '#e85a5a', '#4c7a3a', '#ffd060', '#6a9a4a')[(i + self.seed) % 5]), 255), (1 + i * 2, h - 2 + i % 2 * 2, 3 + i * 2, h + i % 2 * 2))
+            self.pic(one, x - one.width // 2, up - 5 * bool(flowers) + lift(x), f'window at {x}, {up}')
+            if up < 24 and not self.back:
+                self.sills.append(x)
         return self
 
-    def door(self, x, kind='door', foot=0, c=None):
-        im, x = doors(kind, self.seed if c is None else c), int(x)
-        self.pic(im, MID + x - im.width // 2, GROUND + foot - im.height + (3 if kind == 'hall' else 0))
+    def door(self, x, kind='door', c=None, n=0, out=0):
+        """A door, and what one steps on before it: `n` steps, which begin `out` px before the wall."""
+        im, x, back, wall = doors(kind, self.seed if c is None else c), int(x), self.back, self.now
+        n, half = n or (2 if kind in ('hall', 'great') else 1), im.width / 2
+        wall = self.part[int(GROUND - round(S * back) - 3 * n - 20), int(MID + x)]
+        for i in range(n):
+            w = half + 2 + 4 * (n - 1 - i) - (kind in ('door', 'gate'))
+            self.solid(x - w, x + w, back - out - 7 * (n - i), back, 3 * i, 3 * i + 3, '#a88c80', '#dcc8b0', '#f6e6c8', flat='s')
+        self.now = wall                                                          # (the door is the wall's, not its step's)
+        self.pic(im, x - im.width // 2, 3 * n, f'door at {x}', 1.5)
         self.ways.append(x)
         return self
 
     def shutters(self, xs, up, c='#4c7a5a'):
+        z = self.V - round(S * self.back)
         for x in xs:
             for s in (-15, 10):
-                self._box(MID + x + s, GROUND - up - 22, MID + x + s + 5, GROUND - up - 1, c)
-                for y in range(GROUND - up - 20, GROUND - up - 2, 3):
-                    self._box(MID + x + s + 1, y, MID + x + s + 4, y + 1, '#2f5542')
+                here = (self.U > x + s) & (self.U < x + s + 5) & (z > up + 1) & (z < up + 22)
+                self._paint(here, c)
+                self._paint(here & (self.U > x + s + 1) & (self.U < x + s + 4) & (np.floor(z) % 3 == 0), '#2f5542')
         return self
 
     def barn_door(self, x, wide, high):
-        x += MID
-        self._box(x - wide // 2 - 3, GROUND - high - 3, x + wide // 2 + 3, GROUND, '#e8d4a8')
-        m = (abs(self.X + 0.5 - x) < wide / 2) & (self.Y >= GROUND - high) & (self.Y < GROUND)
-        self._lay(m, self._tex('planks', x, GROUND))
+        z = self.V - round(S * self.back)
+        self._put((abs(self.U - x) < wide / 2 + 3) & (z > 0) & (z < high + 3), '#e8d4a8', self.back - 0.3)
+        m = (abs(self.U - x) < wide / 2) & (z > 0) & (z < high)
+        self._put(m, self._tex('planks', x + MID, GROUND), self.back - 0.3)
         for s in (-1, 1):
-            q = (self.X + 0.5 - x) * s / (wide / 2)
-            t = (GROUND - self.Y) / high
-            self._lay(m & (q > 0) & ((abs(q - t) < 0.12) | (abs(q - 1 + t) < 0.12) | (q > 0.86) | (t < 0.08) | (t > 0.92)), '#e8d4a8')
-        self._box(x - 1, GROUND - high, x + 1, GROUND, '#4a2a28')
-        self.ways.append(x - MID)
+            q, t = (self.U - x) * s / (wide / 2), z / high
+            self._paint(m & (q > 0) & ((abs(q - t) < 0.12) | (abs(q - 1 + t) < 0.12) | (q > 0.86) | (t < 0.08) | (t > 0.92)), '#e8d4a8')
+        self._paint(m & (abs(self.U - x) < 1), '#4a2a28')
+        self.ways.append(x)
         return self
 
-    def chimney(self, x, up, kind='pot', fire=True, behind=False):
-        im = parts()['brick' if kind == 'pot' and (self.seed + x) % 3 == 0 else kind]
-        y = GROUND - up
-        if behind:
-            keep = self.a.copy()
-        self.pic(im, MID + x - im.width // 2, y, 8)
-        if behind:
-            on = keep[..., 3] > 0
-            self.a[on] = keep[on]
+    def chimney(self, x, y, top, kind='pot', fire=True, wide=16, deep=13):
+        """It comes out of the roof `y` behind the wall in hand, and ends `top` over the ground. What of it is below the slope, is inside the house."""
+        R = [np.array(rgb(c), float) for c in CHIMNEY['brick' if kind == 'pot' and (self.seed + int(x)) % 3 == 0 else kind]]
+        y, u = self.back + y, self.U - x
+        z = self.V - S * y
+        row, col = np.floor((top - z) / 5).astype(int), np.floor(u + 400).astype(int)
+        v, h = np.floor(top - z).astype(int) % 5, (col + row % 2 * 4) % 8
+        k = np.where((v == 4) | (h == 0), 1, np.where((v == 0) & (h < 6), 3, 2))
+        k = np.where((u < -wide / 2 + 1) | (u > wide / 2 - 1), 1, k)
+        k = np.where(z > top - 6, 0, k)                                            # (the shade of its cap)
+        got = self._put((abs(u) < wide / 2) & (z > 0) & (z < top - 4), np.array(R)[k], y, 'w')
+        cap, z, lid = abs(u) < wide / 2 + 2, self.V - S * (y - 2), (self.V - top) / S
+        want = cap & (z > top - 4) & (z < top)
+        got |= self._put(want, CHIMNEY_TONE(R, 2), y - 2)
+        flat = cap & (lid >= y - 2) & (lid < y + deep)
+        got |= self._put(flat, CHIMNEY_TONE(R, 3), np.maximum(lid, y - 2), 'f')
+        rim = flat & ((z < top + 1) | (lid > y + deep - 2.2))
+        self._put(rim, CHIMNEY_TONE(R, 4), np.maximum(lid, y - 2))
+        hole = flat & (abs(u) < wide / 2 - 2.5) & (lid > y + 0.6) & (lid < y + deep - 3.4)
+        self._put(hole, CHIMNEY_TONE(R, 0, 0.66), np.maximum(lid, y - 2))
+        self.whole.append((f'chimney at {x}', int((got | want | flat).sum())))
+        self.own[got & (self.near <= y + deep)] = len(self.whole)
+        self.deep = max(self.deep, y + deep)
         if fire:
-            self.fires.append((x, up - 6))
+            self.fires.append((x, int(top + S * (y + deep / 2))))
         return self
 
-    def dormer(self, x, up, ramp, wide=36):
-        """A small window house on a roof."""
-        h = House(self.seed + 3)
-        h.wall(x - wide // 2 + 4, x + wide // 2 - 4, -up, 25, 'cream', plinth=False)
-        h.gable(x - wide // 2 + 4, x + wide // 2 - 4, 23, 0.7, 12, ramp, foot=-up, over=5)
-        return self.over(h, 9).windows([x], up + 2, 'win2')
+    def dormer(self, x, y, eave, deep, rise, ramp, wide=22, kind='attic', wall='cream'):
+        """A small window house on a roof along the street (`eave`, `deep` and `rise` are the roof's): its front `y` behind the wall, its own roof runs back into the great one."""
+        keep, slope = self.back, rise / (deep / 2)
+        im = parts()[kind]
+        sill = math.ceil(eave + slope * y) + 2
+        high = im.height + 3
+        self.at(keep + y)
+        self.wall(x - wide / 2, x + wide / 2, sill - 4, high + 4, wall, plinth=False)
+        self.gable(x - wide / 2, x + wide / 2, sill + high, wide * 0.30, deep / 2 - y - 2, ramp, wall, over=3, front=3, rear=0)
+        self.windows([x], sill, kind)
+        self.at(keep)
+        return self
 
     def awning(self, x0, x1, up, ramp, deep=18):
-        x0, x1, y = x0 + MID, x1 + MID, GROUND - up
+        """Cloth over a shop's window: one looks down on it."""
+        z = self.V - round(S * self.back)
         for i in range(deep):
-            for x in range(x0 - i // 5, x1 + i // 5):
-                on = ((x - x0) // 8) % 2 == 0
-                c = ramp[3] if on else '#f6ecd8'
-                if i < 2:
-                    c = ramp[4] if on else '#ffffff'
-                if i > deep - 4:
-                    c = ramp[2] if on else '#d8c8c0'
-                    if i == deep - 1 and (x - x0) % 8 in (0, 7):
-                        continue
-                self.a[y + i, x] = (*rgb(c), 255)
-        m = (self.X >= x0) & (self.X < x1) & (self.Y >= y + deep) & (self.Y < y + deep + 7)
-        self._dim(m, 0.72)
+            a, b = x0 - i // 7, x1 + i // 7
+            here = (z > up - i - 1) & (z < up - i) & (self.U > a) & (self.U < b)
+            on = (np.floor(self.U - x0).astype(int) // 8) % 2 == 0
+            hang, n = i > deep - 7, np.floor(self.U - x0).astype(int) % 8
+            if i >= deep - 2:
+                here &= ~np.isin(n, (0, 7) if i == deep - 2 else (0, 1, 6, 7))
+            one, two = (ramp[4], '#ffffff') if i < 3 or i == deep - 6 else (ramp[2], '#d8c8c0') if hang else (ramp[3], '#f6ecd8')
+            self._put(here & on, one, self.back - 1 - i * 0.6)
+            self._put(here & ~on, two, self.back - 1 - i * 0.6)
         return self
 
-    def shed(self, x0, x1, eave, high, ramp, glow=False, posts=True):
-        """A roof on posts, leaning on the house: open in front."""
-        a, b = x0 + MID, x1 + MID
-        self._box(a + 2, GROUND - eave, b - 2, GROUND - 7, '#3a2430')
-        if glow:                                                                 # a forge
-            self._box(a + 11, GROUND - 29, a + 43, GROUND - 7, '#5a4a54')
-            self._box(a + 9, GROUND - 31, a + 45, GROUND - 26, '#8a7680')
-            self._box(a + 9, GROUND - 31, a + 45, GROUND - 30, '#b4a0a6')
-            self._box(a + 16, GROUND - 23, a + 38, GROUND - 9, '#e8602c')
-            self._box(a + 19, GROUND - 19, a + 35, GROUND - 9, '#ffb040')
-            self._box(a + 23, GROUND - 15, a + 31, GROUND - 9, '#fff2b0')
-        self.long_roof(x0, x1, eave, high, ramp, over=4)
-        if posts:
-            for x in (a, (a + b) // 2 - 2, b - 5):
-                self._box(x, GROUND - eave, x + 5, GROUND, '#6a4028')
-                self._box(x, GROUND - eave, x + 1, GROUND, '#bc843e')
+    def shed(self, x0, x1, deep, eave, rise, ramp, glow=False):
+        """A roof on posts, leaning on the house: open in front, so that one sees its floor and its back wall."""
+        y0 = self.back
+        self.solid(x0 + 2, x1 - 2, y0, y0 + deep, -1, 0.5, '#4c3234', '#6a4a3c', kind='f')
+        self.at(y0 + deep)
+        self.wall(x0 + 2, x1 - 2, 0, eave, 'planks', plinth=False)
+        self._dim(self.part == self.now, 0.30)
+        self.at(y0)
+        if glow:                                                                 # a forge: its hearth with the fire in it, an anvil on its block
+            self.solid(x0 + 7, x0 + 39, y0 + 6, y0 + 34, 0, 13, '#6a5862', '#8a7680', '#b4a0a6')
+            for a, b, c in ((4, 4, '#3c2024'), (6, 6, '#e8602c'), (8, 9, '#ffb040'), (12, 12, '#fff2b0')):
+                y = (self.V - 13) / S
+                self._put((self.U > x0 + 7 + a) & (self.U < x0 + 39 - a) & (y > y0 + 6 + b) & (y < y0 + 34 - b), c, y - 0.1)
+            self.solid(x0 + 56, x0 + 66, y0 + 9, y0 + 17, 0, 9, '#7e4e2c', '#94602f')
+            self.solid(x0 + 51, x0 + 71, y0 + 7, y0 + 18, 9, 14, '#8490ac', '#b0bccc', '#dce4ee')
+        self.long_roof(x0, x1, eave, deep, rise, ramp, over=4)
+        for x in (x0, (x0 + x1) // 2 - 2, x1 - 5):
+            self.solid(x, x + 5, y0, y0 + 5, 0, eave - 1, '#7e4e2c', '#94602f')
+            self._put((self.U > x) & (self.U < x + 1) & (self.V - S * y0 > 0) & (self.V - S * y0 < eave - 3), '#bc843e', y0 - 0.1)
         return self
+
+    # ---- and the light on all of it
+    def _light(self):
+        """What stands out throws its shade straight down: eaves on the wall under them, chimneys and dormers on the slope before them. Where a part ends before another lies a darker line, and one
+        in every valley between two roofs."""
+        near, part = self.near, self.part
+        kind = np.array([{' ': 0, 'w': 1, 'r': 2, 'f': 3, 's': -1}[k] for k in self.kinds])[part]
+        on, shade = near < FAR, np.zeros((H, W), int)
+        for i in range(1, 12):
+            q, k = np.full((H, W), FAR), np.zeros((H, W), int)                       # what one sees i px higher up
+            q[i:], k[i:] = near[:-i], kind[:-i]
+            over = on & (q < near - 3.2)
+            stands = on & (k == 1) & (kind >= 2) & (q < FAR) & (q >= near - 1) & (i < 9)
+            shade = np.where((shade == 0) & (over | stands), i, shade)
+        self._dim((shade > 0) & (shade < 7), 0.64)
+        self._dim(shade >= 7, 0.82)
+        ends, joins = np.zeros((H, W), bool), np.zeros((H, W), bool)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            q, n, k = np.roll(near, (dy, dx), (0, 1)), np.roll(part, (dy, dx), (0, 1)), np.roll(kind, (dy, dx), (0, 1))
+            ends |= on & (q < near - 5)
+            joins |= on & (n != part) & (abs(q - near) <= 5) & (kind == 2) & ((k == 2) | (k == 1))
+        self._dim(ends, 0.52)
+        self._dim(joins & ~ends, 0.58)
 
     def done(self):
         """Its picture with a dark line round it, and where its fires, doors and middle are."""
+        for i, (name, n) in enumerate(self.whole):
+            seen = int((self.own == i + 1).sum())
+            if seen < n:
+                wrong = f'house {self.seed}: {n - seen} of {n} px of the {name} are hidden'
+                assert not STRICT, wrong
+                print('   ', wrong)
+        self._light()
         a = self.a
         on = a[..., 3] > 0
-        out = np.zeros_like(on)
+        edge, near = np.zeros_like(on), np.zeros((H, W, 3))
         for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-            out |= np.roll(on, (dy, dx), (0, 1))
-        edge = out & ~on
-        near = np.zeros((H, W, 3))
-        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-            m = np.roll(on, (dy, dx), (0, 1)) & edge
+            m = np.roll(on, (dy, dx), (0, 1)) & ~on
             near[m] = np.roll(a[..., :3], (dy, dx), (0, 1))[m]
+            edge |= m
         a[edge, :3] = near[edge] * 0.25 + np.array([26, 10, 24])
         a[edge, 3] = 255
         im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
@@ -579,7 +675,13 @@ class House:
         off = MID - (x0 + x1) / 2
         im = im.crop((x0, y0, x1, y1))
         im.roofs = self.tiled[y0:y1, x0:x1]
-        return {'im': im, 'fires': [(x + off, up) for x, up in self.fires], 'doors': [x + off for x in self.ways], 'sills': [x + off for x in self.sills], 'off': off}
+        low = y1 - 1 - GROUND                                                    # (its steps lie before the line on which its wall stands)
+        return {'im': im, 'fires': [(x + off, up + low) for x, up in self.fires], 'doors': [x + off for x in self.ways], 'sills': [x + off for x in self.sills], 'off': off,
+                'deep': int(S * self.deep) + low}
+
+
+rgb_of = lambda c: c
+CHIMNEY_TONE = lambda R, k, f=1.0: '#%02x%02x%02x' % tuple(int(v * f) for v in R[k])
 
 
 # ---- the houses of a town
@@ -590,84 +692,94 @@ def bays(a, b):
     return [a + (b - a) * (i + 0.5) / n for i in range(n)]
 
 
-def hut(s=0, c=STRAW, w=66, wall='cobble'):
+def hut(s=0, c=STRAW, w=68, wall='cobble'):
     """One room and a door."""
-    return House(s).wall(-w // 2, w // 2, 0, 36, wall).gable(-w // 2, w // 2, 36, 0.85, 28, c, wall if wall != 'cobble' else 'planks', thatch=c is STRAW).door(0).done()
+    a, b = -w // 2, w // 2
+    return House(s).wall(a, b, 0, 46, wall).gable(a, b, 46, 27, 50, c, wall if wall != 'cobble' else 'planks', thatch=c is STRAW).door(0).done()
 
 
-def cot(s=0, c=STRAW, w=118, wall='cream', beams=True, high=50, fire=1):
-    """Low and broad, its roof pulled down over its ears."""
-    h = House(s).wall(-w // 2, w // 2, 0, LOW + 2, wall, beams)
-    h.chimney(fire * (w // 2 - 26), LOW + high + 21)
-    h.long_roof(-w // 2, w // 2, LOW, high, c, hip=16, over=9, thatch=c is STRAW)
-    b = bays(-w // 2, w // 2)
-    d = b[0] if fire > 0 else b[-1]
-    return h.windows([x for x in b if x != d], 13, 'win2').door(d).done()
+def cot(s=0, c=STRAW, w=122, wall='cream', beams=True, rise=33, fire=1):
+    """Low and broad, its roof pulled down over its ears on all four sides."""
+    a, b = -w // 2, w // 2
+    eave = COT + 3 * (c is STRAW)                                                # (straw hangs lower)
+    h = House(s).wall(a, b, 0, eave, wall, beams).long_roof(a, b, eave, 62, rise, c, hip=30, over=6, thatch=c is STRAW)
+    h.chimney(fire * (w // 2 - 42), 24, eave + rise + 11)
+    q = bays(a, b)
+    d = q[0] if fire > 0 else q[-1]
+    return h.windows([x for x in q if x != d], 14, 'win2').door(d).done()
 
 
-def narrow(s=0, c=RED, w=74, wall='rose', storeys=3, below='stone'):
+def narrow(s=0, c=RED, w=76, wall='rose', storeys=3, below='stone'):
     """A town house: one room wide, and up."""
-    a, b, top = -w // 2, w // 2, LOW
+    a, b, top = -w // 2, w // 2, LOW + UP * (storeys - 1)
     h = House(s).wall(a, b, 0, LOW, below)
     for i in range(storeys - 1):
-        h.wall(a - 2, b + 2, -top, UP, wall, True, plinth=False)
-        top += UP
-    h.chimney(b - 13, top + 72, 'stack')
-    h.gable(a - 2, b + 2, top, 0.95, 34, c, wall, over=6, beams=True)
+        h.wall(a - 2, b + 2, LOW + UP * i, UP, wall, True)
+    h.gable(a - 2, b + 2, top, 30, 66, c, wall, beams=True)
+    h.chimney((b - 17) * (1 if s % 2 else -1), 34, top + 36, 'stack')
     for i in range(storeys - 1):
-        h.windows(bays(a - 2, b + 2), LOW + 8 + UP * i, 'win', flowers=(i + s) % 2 == 0)
-    return h.windows([w // 4 + 1], 14).door(-w // 4 + 2).done()
+        h.windows(bays(a - 2, b + 2), LOW + 8 + UP * i, 'win2', flowers=(i + s) % 2 == 0)
+    return h.windows([w // 4 + 1], 16).door(-w // 4 + 2).done()
 
 
-def long(s=0, c=P.MOSS, w=226, wall='stone', high=58, dormers=3, two=False):
+def long(s=0, c=P.MOSS, w=226, wall='stone', rise=34, dormers=3, two=False):
     """A long house along the street."""
-    a, b, base = -w // 2, w // 2, LOW + UP * two
-    h = House(s).wall(a, b, 0, LOW + 1, wall)
+    a, b, eave = -w // 2, w // 2, LOW + TOP if two else COT
+    h = House(s).wall(a, b, 0, LOW if two else COT, wall)
     if two:
-        h.wall(a - 2, b + 2, -LOW, UP, 'cream', True, plinth=False)
-    h.chimney(a + 34, base + high + 20).chimney(b - 42, base + high + 20, 'pot', fire=not two)
-    h.long_roof(a, b, base - 2, high, c, hip=14 if two else 0)
-    for i in range(dormers):
-        h.dormer(round(-w / 2 + w * (i + 1) / (dormers + 1)), base + 9, c)
+        h.wall(a - 2, b + 2, LOW, TOP, 'cream', True)
+    h.long_roof(a, b, eave, 66, rise, c, hip=28 if s % 2 else 0)
+    xs = [round(-w / 2 + w * (i + 1) / (dormers + 1)) for i in range(dormers)]
+    for x in xs:
+        h.dormer(x, 1, eave, 66, rise, c)
+    room = 42 if s % 2 else 18
+    free = [x for x in range(a + room, b - room + 1) if all(abs(x - q) > 27 for q in xs)]   # a chimney stands between two dormers, or at the end
+    one, two_ = min(free, key=lambda x: abs(x - a - 50)), min(free, key=lambda x: abs(x - b + 50))
+    h.chimney(one, 26, eave + rise + 12)
+    if two_ - one > 40:                                                          # (a short one has room for one only)
+        h.chimney(two_, 26, eave + rise + 12, fire=not two)
     if two:
-        h.windows(bays(a - 2, b + 2), LOW + 8, 'win')
+        h.windows(bays(a - 2, b + 2), LOW + 8, 'win2')
     d = -w // 6
-    return h.windows([x for x in range(a + 22, b - 12, 36) if abs(x - d) > 27 and abs(x + d) > 30], 14, 'win').door(d).door(-d, 'gate').done()
+    return h.windows([x for x in range(a + 22, b - 12, 36) if abs(x - d) > 27 and abs(x + d) > 31], 16, 'win').door(d).door(-d, 'gate').done()
 
 
-def wing(s=0, c=RED, w=158, wall='cobble', upper='cream', side=1, tall=False, c2=None):
+def wing(s=0, c=RED, w=164, wall='cobble', upper='cream', side=1, tall=False, c2=None):
     """Two houses that grew together: a long one, and one with its gable to the street that stands a little further out."""
     a, b, t = -w // 2, w // 2, UP * bool(tall)
-    h = House(s).wall(a, b, -10, LOW + t, wall)
-    h.chimney(-side * (w // 2 - 28), LOW + 8 + t + 52 + 20)
-    h.long_roof(a, b, LOW + 8 + t, 52, c2 or c, hip=0)
-    g0, g1 = (b - 76, b + 5) if side > 0 else (a - 5, a + 76)
-    far = [x for x in range(a + 21, b - 11, 34) if (x < g0 - 13 if side > 0 else x > g1 + 13)]
-    h.windows(far, 24, 'win2')
+    g0, g1 = (b - 82, b + 4) if side > 0 else (a - 4, a + 82)
+    eave, m = COT + t, (g0 + g1) // 2
+    x0, x1 = (a, m - 6) if side > 0 else (m + 6, b)                                # (it runs on under the other's ridge)
+    h = House(s).at(14).wall(x0, x1, 0, eave, wall).long_roof(x0, x1, eave, 62, 30, c2 or c)
+    h.chimney(-side * (w // 2 - 24), 24, eave + 30 + 12)
+    far = [x for x in range(a + 20, b - 10, 33) if (x < g0 - 18 if side > 0 else x > g1 + 18)]
+    h.windows(far, 16, 'win2')
     if tall:
-        h.windows(far, LOW + 14, 'win2')
+        h.windows(far, 16 + UP, 'win2')
     k = 2 * bool(tall)
-    g = House(s + 1).wall(g0, g1, 0, LOW, wall)
+    h.seed = s + 1
+    h.at(0).wall(g0, g1, 0, LOW, wall)
     if tall:
-        g.wall(g0 - k, g1 + k, -LOW, UP, upper, True, plinth=False)
-    g.gable(g0 - k, g1 + k, LOW + t, 0.9, 44, c, upper, beams=not tall)
-    h.over(g, 12)
-    m = (g0 + g1) // 2
-    h.windows([m], LOW + t + 5, 'arch')
+        h.wall(g0 - k, g1 + k, LOW, UP, upper, True)
+    h.gable(g0 - k, g1 + k, LOW + t, 40, 72, c, upper, beams=not tall)
     if tall:
-        h.windows(bays(g0 - 2, g1 + 2), LOW + 8, 'win', flowers=s % 2 == 0)
-    return h.windows([m + side * 19], 14, 'win').door(m - side * 18).done()
+        h.windows(bays(g0 - 2, g1 + 2), LOW + 8, 'win2', flowers=s % 2 == 0)
+    else:
+        h.windows([m], LOW + 5, 'small')
+    return h.windows([m + side * 21], 16, 'win').door(m - side * 19).done()
 
 
 def barn(s=0, c=BROWN, w=146, wall='red'):
     a, b = -w // 2, w // 2
-    h = House(s).wall(a, b, 0, 58, wall, plinth=False).gable(a, b, 58, 0.62, 56, c, wall, over=8)
-    return h.barn_door(0, 60, 52).windows([0], 64, 'arch').windows([a + 21, b - 21], 20, 'win2').done()
+    h = House(s).wall(a, b, 0, 58, wall, plinth=False).gable(a, b, 58, 42, 92, c, wall, over=8)
+    return h.barn_door(0, 60, 50).windows([0], 64, 'small').windows([a + 21, b - 21], 20, 'win2').done()
 
 
-def round_house(s=0, c=TEAL, w=74, high=106):
-    h = House(s).round_wall(0, w, high, 'white').cone(0, w, high - 5, 80, c)
-    return h.windows([-16, 17], 62, 'arch').door(0).done()
+def round_house(s=0, c=TEAL, r=40, high=98):
+    """A round one under a pointed roof."""
+    h = House(s).round_wall(0, r, r, 0, high, 'white').cone(0, r, r, high - 10, 72, c, over=8)
+    up = lambda x: round(S * (r - math.sqrt(r * r - x * x)))
+    return h.windows([-15, 16], 50, 'arch', lift=up).door(0).done()
 
 
 def row_of(s, *who):
@@ -675,56 +787,56 @@ def row_of(s, *who):
     h = House(s)
     x = -sum(w for w, *_ in who) // 2
     for i, (w, n, wall, c, g) in enumerate(who):
-        a, b, top = x, x + w, LOW + UP * (n - 1)
+        a, b = x, x + w
+        eave = LOW + UP * (n - 2) + (UP if g else TOP)
         h.seed = s + i
-        if g:
-            h.gable(a, b, top, 0.9, 32, c, wall, over=3, beams=True)
-        else:
-            h.chimney(b - 17, top + 64, 'stack')
-            h.long_roof(a, b, top - 1, 45, c, over=3)
-        for k in range(1, n):
-            h.wall(a, b, -LOW - UP * (k - 1), UP, wall, True, plinth=False)
-            h.windows(bays(a, b), LOW + 8 + UP * (k - 1), 'win', flowers=(i + k) % 2 == 0)
         h.wall(a, b, 0, LOW, ('stone', 'cobble', 'brick')[(i + s) % 3])
-        d, q = (a + 20, b - 17) if i % 2 else (b - 20, a + 17)
+        for k in range(1, n):
+            h.wall(a, b, LOW + UP * (k - 1), UP if k < n - 1 or g else TOP, wall, True)
+        if g:
+            h.gable(a, b, eave, 26, 64, c, wall, over=3, beams=True)
+        else:
+            h.long_roof(a, b, eave, 64, 30, c, over=3)
+            h.chimney(a + w // 2, 24, eave + 30 + 11, 'stack')
+        for k in range(1, n):
+            h.windows(bays(a, b), LOW + 8 + UP * (k - 1), 'win2', flowers=(i + k) % 2 == 0)
+        d, q = (a + 20, b - 18) if i % 2 else (b - 20, a + 18)
         h.door(d)
         if w >= 62:
-            h.windows([q], 14)
+            h.windows([q], 16)
         x += w
     return h.done()
 
 
 def smithy(s=0):
-    back = House(s + 1).shed(26, 116, 46, 32, BROWN, glow=True)
-    h = House(s).wall(-86, 32, 0, LOW, 'stone')
-    h.chimney(8, LOW + 86, 'pot')
-    h.gable(-86, 32, LOW, 0.78, 44, P.SLATE, 'cobble', beams=True)
-    h.windows([-62], 15).windows([-27], LOW + 9, 'arch').door(-27, 'gate').windows([8], 15)
-    return back.over(h, 10).done()
+    h = House(s).at(10).shed(30, 116, 50, 46, 20, BROWN, glow=True).at(0)
+    h.wall(-86, 32, 0, LOW, 'stone').gable(-86, 32, LOW, 40, 78, P.SLATE, 'cobble', beams=True)
+    h.chimney(4, 40, LOW + 44)
+    return h.windows([-64], 16).windows([-27], LOW + 7, 'small').door(-27, 'gate').windows([10], 16).done()
 
 
-def shop(s=0, c=RED, wall='ochre', w=128, stripes=RED):
-    a, b = -w // 2, w // 2
-    h = House(s).wall(a, b, 0, LOW, 'cobble').wall(a - 2, b + 2, -LOW, UP, wall, True, plinth=False)
-    h.chimney(a + 24, LOW + UP + 72).long_roof(a - 2, b + 2, LOW + UP - 2, 52, c, hip=10).dormer(w // 5, LOW + UP + 9, c)
-    h.windows(bays(a - 2, b + 2), LOW + 8).windows([-w // 4 - 14, -w // 4 + 10], 9).door(w // 4 + 2)
-    return h.awning(a + 5, 8, 47, stripes).done()
+def shop(s=0, c=RED, wall='ochre', w=132, stripes=RED):
+    a, b, eave = -w // 2, w // 2, LOW + TOP
+    h = House(s).wall(a, b, 0, LOW, 'cobble').wall(a - 2, b + 2, LOW, TOP, wall, True)
+    h.long_roof(a - 2, b + 2, eave, 66, 34, c, hip=30).chimney(a + 46, 26, eave + 34 + 12).dormer(w // 6, 1, eave, 66, 34, c)
+    h.windows(bays(a - 2, b + 2), LOW + 8, 'win2').windows([-w // 4 - 13, -w // 4 + 11], 8).door(w // 4 + 4)
+    return h.awning(a + 7, 10, 50, stripes, 16).done()
 
 
 def inn(s=0):
     """The Lantern Inn: the greatest house of the town but for the hall."""
-    h = House(s).wall(-138, 70, 0, LOW, 'cobble').wall(-140, 72, -LOW, UP, 'cream', True, plinth=False)
-    h.chimney(-114, LOW + UP + 82).chimney(24, LOW + UP + 82)
-    h.long_roof(-140, 72, LOW + UP - 2, 62, TEAL, hip=0)
-    for x in (-106, -52, 2):
-        h.dormer(x, LOW + UP + 9, TEAL)
-    g = House(s + 1).wall(46, 138, 0, LOW, 'cobble').wall(44, 140, -LOW, UP, 'cream', True, plinth=False)
-    g.gable(44, 140, LOW + UP, 0.84, 50, TEAL, 'cream', beams=True)
-    h.over(g, 12)
-    up = [x for x in bays(-140, 72) if x < 30]
-    h.windows(up, LOW + 8, 'win', flowers=True).windows(bays(44, 140), LOW + 8).windows([82, 102], LOW + UP + 6, 'small')
-    h.windows([-122, -87, 12], 15).windows([116], 15).door(-38, 'hall').door(76, 'gate')
-    return h.done()
+    low = LOW + 10
+    eave = low + TOP
+    h = House(s).at(10).wall(-140, 66, 0, low, 'cobble').wall(-142, 66, low, TOP, 'cream', True)
+    h.long_roof(-142, 87, eave, 70, 36, TEAL)
+    for x in (-94, -54, -14):
+        h.dormer(x, 1, eave, 70, 36, TEAL)
+    h.chimney(-124, 28, eave + 48).chimney(16, 28, eave + 48)
+    h.windows([x for x in bays(-142, 66) if x < 26], low + 8, 'win2', flowers=True).windows([-122, -87, 8], 18).door(-38, 'hall')
+    h.seed = s + 1
+    h.at(0).wall(44, 142, 0, low, 'cobble').wall(42, 144, low, UP, 'cream', True)
+    h.gable(42, 144, low + UP, 41, 82, TEAL, 'cream', beams=True)
+    return h.windows(bays(42, 144), low + 8, 'win2').windows([93], low + UP + 6, 'small').windows([120], 18).door(74, 'gate').done()
 
 
 FONT = {'T': ['#####', '  #  ', '  #  ', '  #  ', '  #  ', '  #  ', '  #  '], 'O': [' ### ', '#   #', '#   #', '#   #', '#   #', '#   #', ' ### '], 'W': ['#   #', '#   #', '#   #', '# # #', '# # #', '## ##', '#   #'],
@@ -771,43 +883,46 @@ def banner(c=RED):
     return Image.fromarray(a, 'RGBA')
 
 
-def turret(h, x, up, wide, high, ramp, roof=40):
-    """A little tower on a roof, open on its sides, with a bell in it."""
-    a, b, y1, y0 = MID + x - wide // 2, MID + x + wide // 2, GROUND - up, GROUND - up - high
-    h._box(a, y0, b, y1, '#3a2a3c')
-    h._box(a, y1 - 7, b, y1, '#8ea6c2')
-    h._box(a, y1 - 7, b, y1 - 5, '#c4d2e4')
-    for q in (a, b - 5):
-        h._box(q, y0, q + 5, y1, '#8ea6c2')
-        h._box(q, y0, q + 1, y1, '#c4d2e4')
-        h._box(q + 4, y0, q + 5, y1, '#54698a')
-    m, y = (a + b) // 2, y1 - 13                                                  # the bell, on its beam
-    h._box(a + 5, y0 + 5, b - 5, y0 + 7, '#6a4028')
-    for i, half in enumerate((6, 6, 5, 5, 4, 4, 4, 3, 2)):
-        h._box(m - half, y - i, m + half, y - i + 1, '#c8923a' if i else '#8a5c2a')
-        h._box(m - half + 1, y - i, m - half + 3, y - i + 1, '#ffd86a' if i else '#c8923a')
-    h._box(m - 1, y + 1, m + 1, y + 3, '#5c3a2a')
-    return h.cone(x, wide + 4, up + high - 2, roof, ramp)
+def turret(h, x, y, up, high, ramp):
+    """A little tower on a ridge, open on its sides, with a bell in it. `y`: how far back; `up`: how high its floor is."""
+    a, yy, xx, lay = _picture(28, high)
+    lay(yy >= 0, '#3a2a3c')
+    for q in (0, 23):
+        lay((xx >= q) & (xx < q + 5), '#8ea6c2')
+        lay(xx == q, '#c4d2e4')
+        lay(xx == q + 4, '#54698a')
+    lay(yy >= high - 5, '#8ea6c2')
+    lay(yy == high - 5, '#c4d2e4')
+    for i, half in enumerate((6, 6, 5, 5, 4, 4, 3)):                             # the bell
+        lay((abs(xx + 0.5 - 14) < half) & (yy == high - 9 - i), '#c8923a' if i else '#8a5c2a')
+        lay((xx + 0.5 - 14 > -half) & (xx + 0.5 - 14 < 2 - half) & (yy == high - 9 - i), '#ffd86a' if i else '#c8923a')
+    lay((abs(xx + 0.5 - 14) < 1) & (yy >= high - 8) & (yy < high - 6), '#5c3a2a')
+    keep = h.back
+    h.at(y).wall(x - 14, x + 14, up - 16, high + 16, 'stone', plinth=False)
+    h.pic(Image.fromarray(a, 'RGBA'), x - 14, up, 'bell')
+    h.wall(x - 14, x + 14, up + high, 12, 'stone', plinth=False)
+    h.long_roof(x - 14, x + 14, up + high + 11, 28, 28, ramp, hip=14, over=3).finial(x, y + 14, up + high + 39)
+    return h.at(keep)
 
 
 def hall(s=0):
-    """The town hall: in the middle the old one, of sandstone and timber, with a bell over its ridge, its name over the door and two banners; on both sides the wings that later mayors gave it."""
-    h = House(s).wall(-150, 150, -14, LOW + 2, 'white')
-    h.chimney(-126, LOW + 86, fire=False).chimney(126, LOW + 86)
-    h.long_roof(-150, 150, LOW + 14, 54, RED, hip=18).dormer(-104, LOW + 24, RED).dormer(104, LOW + 24, RED)
-    h.windows([-132, -100, 100, 132], 30, 'arch')
-    g = House(s + 1)
-    turret(g, 0, 190, 32, 32, RED, 34)
-    g.wall(-64, 64, 0, 64, 'brick').wall(-66, 66, -64, UP + 2, 'cream', True, plinth=False)
-    g.gable(-66, 66, 64 + UP + 2, 0.72, 34, RED, 'cream', beams=True)
-    h.over(g, 12)
-    h.windows([-16, 16], 64 + 8, 'arch').windows([-44, 44], 20, 'arch').windows([-9, 9], 64 + UP + 8, 'small')
-    for x in (-50, 50):
-        h.pic(banner(), MID + x - 8, GROUND - 64 - 38, 2)
-    h.door(0, 'hall')
+    """The town hall: in the middle the old one, of sandstone and timber, with a bell on its ridge, its name over the door and two banners; on both sides the wings that later mayors gave it."""
+    h = House(s).at(18).wall(-154, 154, 0, COT, 'white').long_roof(-154, 154, COT, 66, 34, RED, hip=30)
+    for x in (-110, 110):
+        h.dormer(x, 1, COT, 66, 34, RED)
+    h.chimney(-85, 26, COT + 46, fire=False).chimney(85, 26, COT + 46)
+    h.windows([-134, -98, 98, 134], 16, 'arch')
+    h.seed = s + 1
+    top = 64 + 50
+    h.at(0).wall(-66, 66, 0, 64, 'brick').wall(-68, 68, 64, 50, 'cream', True)
+    h.gable(-68, 68, top, 46, 96, RED, 'cream', beams=True)
+    turret(h, 0, 30, top + 46 + 6, 20, RED)
+    h.windows([-45, 45], 18, 'arch').windows([-10, 10], top + 6, 'small')
+    for x in (-51, 51):
+        h.pic(banner(), x - 8, 74, 'banner', 1)
+    h.windows([-20, 20], 87, 'win2').door(0, 'hall')
     b = board('TOWN', 'HALL')
-    h.pic(b, MID - b.width // 2, GROUND - 76, 3)
-    return h.done()
+    return h.pic(b, -b.width // 2, 62, 'sign', 2).done()
 
 
 GLASS = {'deep': '#3448b8', 'blue': '#4a78e0', 'sky': '#8cc8ff', 'violet': '#8a4ac8', 'red': '#d04a50', 'gold': '#ffc850', 'pale': '#fff0b0'}
@@ -859,88 +974,93 @@ def bell(h, x, up):
         lay((u > -half) & (u < -half + 2) & (y == 13 + i), '#ffd86a')
     lay((abs(u) < 1) & (y >= 23) & (y < 26), '#5c3a2a')
     lay(y >= 34, '#fbf6ea')
-    h.pic(Image.fromarray(a, 'RGBA'), MID + x - 12, GROUND - up - 36, 2)
+    h.pic(Image.fromarray(a, 'RGBA'), x - 12, up, 'bell')
 
 
 def church(s=0):
     """The chapel of the first Keeper, of white stone: a high nave with its great window, an aisle on either side, and the bell tower that was built a hundred years later, on one side only."""
-    h = House(s).wall(-78, 92, -12, 56, 'white').long_roof(-78, 92, 66, 34, RED, hip=10)
-    h.windows([72], 28, 'arch')
-    t = House(s + 1)
-    t.cone(-72, 44, 168, 74, RED)
-    t.wall(-93, -51, -4, 168, 'white')
-    for up in (60, 118, 164):                                                    # a band of stone round each floor
-        t._box(MID - 95, GROUND - up - 4, MID - 49, GROUND - up, '#fbf6ea')
-        t._box(MID - 95, GROUND - up, MID - 49, GROUND - up + 1, '#a89aa2')
-    h.over(t, 10)
-    n = House(s + 2).wall(-46, 54, 0, 108, 'white')
-    n.gable(-46, 54, 108, 1.06, 46, RED, 'white', over=8)
-    for x in (-46, 48):                                                          # its buttresses
-        n._box(MID + x - 4, GROUND - 92, MID + x + 10, GROUND, '#e6dbd2')
-        n._box(MID + x - 4, GROUND - 92, MID + x - 2, GROUND, '#fbf6ea')
-        n._box(MID + x + 7, GROUND - 92, MID + x + 10, GROUND, '#c0b2ae')
-        for up, wide in ((92, 1), (50, 2)):
-            n._box(MID + x - 4 - wide, GROUND - up, MID + x + 10 + wide, GROUND - up + 3, '#fbf6ea')
-            n._box(MID + x - 4 - wide, GROUND - up + 3, MID + x + 10 + wide, GROUND - up + 4, '#a89aa2')
-        n._box(MID + x - 6, GROUND - 7, MID + x + 12, GROUND, '#cdbfb4')
-        n._box(MID + x - 6, GROUND - 7, MID + x + 12, GROUND - 5, '#fbf6ea')
-    h.over(n, 12)
-    g = stained(46, 70)
-    h.pic(g, MID + 4 - g.width // 2, GROUND - 72 - g.height, 3)
-    bell(h, -72, 124)
-    h.windows([-72], 74, 'slit').windows([-72], 18, 'slit')
-    h.door(4, 'great')
+    pale, face, low = '#fbf6ea', '#e6dbd2', '#c0b2ae'
+    h = House(s).at(30).wall(-92, 104, 0, COT, 'white').long_roof(-92, 104, COT, 60, 32, RED, hip=28)
+    h.windows([83], 16, 'arch')
+    h.seed = s + 2                                                               # the nave
+    h.at(0).wall(-44, 60, 0, 82, 'white').gable(-44, 60, 82, 50, 104, RED, 'white', over=7)
+    for x in (-44, 50):                                                          # its buttresses: each step of them has a top that one sees
+        for wide, y0, z1 in ((12, -9, 34), (10, -6, 68)):
+            h.solid(x + 5 - wide / 2, x + 5 + wide / 2, y0, 0, 0, z1, face, pale, pale)
+            h._paint((h.U > x + 2 + wide / 2), low)
+    h.now = h.part[GROUND - 40, MID + 30]
+    g = stained(42, 58)
+    h.pic(g, 8 - g.width // 2, 64, 'great window', 0.3)
+    h.door(8, 'great')
+    h.seed = s + 1                                                               # the tower
+    h.at(-4).wall(-104, -58, 0, 140, 'white')
+    for up in (48, 85, 128):                                                     # a band of stone round each floor
+        h.solid(-106, -56, -6, -4, up, up + 4, face, pale, pale)
+    h.at(-4).long_roof(-104, -58, 141, 46, 60, RED, hip=23, over=3).finial(-81, 19, 201)
+    h.now = h.part[GROUND - 112, MID - 101]
+    bell(h, -81, 90)
+    h.windows([-81], 58, 'slit').windows([-81], 18, 'slit')
     out = h.done()
     out['lit'] = STAINED
     return out
 
 
 def mill(s=0):
-    a, b = -46, 46
-    h = House(s).wall(a, b, 0, 62, 'stone').wall(a - 2, b + 2, -62, UP, 'planks', plinth=False)
-    h.chimney(-28, 62 + UP + 70, 'pot').gable(a - 2, b + 2, 62 + UP, 0.95, 34, BROWN, 'planks', over=7)
-    return h.windows([-20, 22], 62 + 8).windows([0], 62 + UP + 8, 'arch').windows([24], 22).door(-17, 'gate').done()
+    a, b = -48, 48
+    h = House(s).wall(a, b, 0, 58, 'stone').wall(a - 2, b + 2, 58, 38, 'planks')
+    h.gable(a - 2, b + 2, 96, 40, 82, BROWN, 'planks').chimney(-26, 40, 96 + 44, 'pot')
+    return h.windows([-22, 24], 58 + 8, 'win2').windows([0], 96 + 5, 'small').windows([25], 20).door(-18, 'gate').done()
 
 
 def keepers_tower(s=0):
     """The Keeper's Tower: round, of the wall's own stone, a gallery, and over it the lamp room with the Great Lantern. A door as for anybody else."""
-    h = House(s).round_wall(0, 86, 160, 'stone')
-    for wide, high, up in ((96, 13, 0), (92, 7, 156)):
-        r = House(s + 1).round_wall(0, wide, high, 'stone')
-        on = r.a[..., 3] > 0
-        lit = np.clip(r.a[..., :3] * 1.22 + 30, 0, 255)
-        lit[on & ~np.roll(on, 2, 0)] = rgb('#b9cbe0')
-        h.a[:H - up][on[up:]] = np.dstack([lit, np.full(on.shape, 255.)])[up:][on[up:]]
-    y0, dark, rim, pale = GROUND - 163, '#1e2132', '#6f87a8', '#b9cbe0'
-    for x in range(MID - 48, MID + 48, 12):                                       # what bears the gallery
-        h._box(x + 2, y0 - 2, x + 8, y0 + 5, '#54698a')
-        h._box(x + 2, y0 - 2, x + 3, y0 + 5, rim)
-    h._box(MID - 56, y0 - 10, MID + 56, y0, rim)
-    h._box(MID - 56, y0 - 10, MID + 56, y0 - 7, pale)
-    h._box(MID - 56, y0 - 1, MID + 56, y0, '#39445c')
-    room, top = y0 - 10, y0 - 10 - 44
-    h._box(MID - 34, top, MID + 34, room, '#7388b8')                               # the lamp room: panes between bars of iron
-    h._box(MID - 34, top, MID - 12, room, '#8fa6d0')
-    h._box(MID + 14, top, MID + 34, room, '#5a6c9c')
-    for i, half in enumerate((4, 6, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 8, 6, 5)):    # the Great Lantern, as big as a man
-        h._box(MID - half, top + 14 + i, MID + half, top + 15 + i, '#ffd268' if 1 < i < 16 else '#8a6434')
-    h._box(MID - 4, top + 18, MID + 4, top + 28, '#fff6cf')
-    h._box(MID - 1, top, MID + 1, top + 14, '#8a6434')
-    for x in (-34, -20, -7, 5, 18, 32):
-        h._box(MID + x, top, MID + x + 2, room, dark)
-    h._box(MID - 34, top + 21, MID + 34, top + 22, dark)
-    for x in range(MID - 54, MID + 55, 9):                                        # the rail, as high as one's belt
-        h._box(x, room - 15, x + 2, room, '#2f3a54')
-    h._box(MID - 56, room - 17, MID + 56, room - 14, '#4d607e')
-    h._box(MID - 56, room - 17, MID + 56, room - 16, pale)
-    h.cone(0, 76, GROUND - top + 1, 58, RED)
-    h.windows([-20], 62, 'slit').windows([16], 92, 'slit').windows([-10], 120, 'slit').door(0, 'great')
+    dark, rim, pale, r, yc = '#1e2132', '#6f87a8', '#b9cbe0', 44, 52
+    h = House(s).round_wall(0, 52, yc, 0, 8, 'stone', '#9fb2cb', 1.16).round_wall(0, r, yc, 8, 150, 'stone')
+    wall = h.now
+    top = 158
+    h.round_wall(0, 58, yc, top - 9, 9, 'stone', '#9fb2cb', 1.1)                         # the gallery: one sees its floor
+    U, V = h.U, h.V
+    y = (V - top) / S
+    rho, a = np.hypot(U, y - yc), np.arctan2(y - yc, U)
+    floor = (rho < 58) & (h.near > y - 1) & (h.near < y + 1)
+    h.a[floor & (np.floor(a * 14 / math.pi) % 2 == 0)] *= (0.94, 0.94, 0.96, 1)          # its slabs
+    u = U / 31                                                                  # the lamp room: panes between bars of iron
+    bow = yc - np.sqrt(np.clip(1 - u * u, 0, 1)) * 31
+    z = V - S * bow - top
+    room = (abs(u) < 1) & (z > 0) & (z < 54)
+    h._put(room, '#7388b8', bow, 'w')
+    h._paint(room & (u < -0.3), '#8fa6d0')
+    h._paint(room & (u > 0.45), '#5a6c9c')
+    v = V - S * (yc - 31) - top - 11                                                    # the Great Lantern, as big as a man
+    for i, half in enumerate((5, 6, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 8, 6, 4)):
+        h._paint(room & (abs(U) < half) & (v > i) & (v < i + 1), '#ffd268' if 1 < i < 16 else '#8a6434')
+    h._paint(room & (abs(U) < 4) & (v > 4) & (v < 14), '#fff6cf')
+    h._paint(room & (abs(U) < 1) & (v > 18), '#8a6434')
+    for q in (-0.97, -0.8, -0.5, -0.17, 0.17, 0.5, 0.8, 0.97):
+        h._paint(room & (abs(u - q) < 0.035), dark)
+    h._paint(room & (abs(z - 31) < 0.6), dark)
+    h._paint(room & (z < 5), rim)
+    h._paint(room & (z < 5) & (z > 4), pale)
+    h.cone(0, 31, yc, top + 46, 56, RED, over=9)
+    for i in range(150):                                                        # the rail round the gallery: half of it lies behind the lamp room
+        t = math.tau * i / 150
+        x, q = math.cos(t) * 56, yc + math.sin(t) * 56
+        up = top + S * q
+        h._put((abs(U - x) < 1.6) & (V > up + 13) & (V < up + 16), '#4d607e', q)
+        h._put((abs(U - x) < 1.6) & (V > up + 15) & (V < up + 16), pale, q - 0.1)
+        if i % 10 == 5:
+            h._put((abs(U - x) < 1) & (V > up) & (V < up + 13), '#2f3a54', q)
+    h.now = wall
+    h.at(yc - r)
+    lift = lambda x: round(S * (r - math.sqrt(r * r - x * x)))
+    h.windows([-20], 70, 'slit', lift=lift).windows([18], 92, 'slit', lift=lift).windows([-8], 116, 'slit', lift=lift)
+    h.door(0, 'great', n=3, out=8)
     return h.done()
 
 
 def sheet():
     """Every one of them, to look at."""
-    return [hut(1), hut(2, P.SLATE, 66, 'planks'), hut(3, P.MOSS, 62, 'grey'), cot(1), cot(2, P.PLUM, 130, 'sky', fire=-1), cot(3, RED, 108, 'cobble', False), narrow(1), narrow(2, P.SLATE, 72, 'cream', 2), narrow(3, TEAL, 80, 'ochre', 3, 'brick'),
-            long(1), long(2, RED, 200, 'cobble', 56, 2, True), wing(1), wing(2, TEAL, 170, 'stone', 'ochre', -1, True), wing(3, STRAW, 146, 'cobble', 'sage', -1), wing(4, P.PLUM, 180, 'brick', 'cream', 1, True, P.SLATE), barn(1), barn(2, STRAW, 130, 'grey'), round_house(1),
+    return [hut(1), hut(2, P.SLATE, 68, 'planks'), hut(3, P.MOSS, 66, 'grey'), cot(1), cot(2, P.PLUM, 132, 'sky', fire=-1), cot(3, RED, 118, 'cobble', False), narrow(1), narrow(2, P.SLATE, 72, 'cream', 2), narrow(3, TEAL, 80, 'ochre', 3, 'brick'),
+            long(1), long(2, RED, 204, 'cobble', 34, 2, True), wing(1), wing(2, TEAL, 170, 'stone', 'ochre', -1, True), wing(3, STRAW, 156, 'cobble', 'sage', -1), wing(4, P.PLUM, 180, 'brick', 'cream', 1, True, P.SLATE), barn(1), barn(2, STRAW, 130, 'grey'), round_house(1),
             row_of(1, (64, 3, 'rose', RED, True), (52, 2, 'cream', P.MOSS, False), (72, 3, 'sky', P.SLATE, True), (52, 2, 'ochre', P.PLUM, False)), row_of(5, (68, 2, 'sage', STRAW, False), (62, 3, 'cream', TEAL, True)),
-            smithy(1), shop(1), shop(2, P.SLATE, 'rose', 142, TEAL), inn(1), hall(1), church(1), mill(1), keepers_tower(1)]
+            smithy(1), shop(1), shop(2, P.SLATE, 'rose', 146, TEAL), inn(1), hall(1), church(1), mill(1), keepers_tower(1)]

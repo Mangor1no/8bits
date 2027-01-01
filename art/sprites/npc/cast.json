@@ -1793,6 +1793,546 @@
    }
   },
   {
+   "name": "Bracken",
+   "region": "mossback",
+   "sheet": "npc/mossback/bracken.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Senna",
+   "region": "mossback",
+   "sheet": "npc/mossback/senna.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Nettle",
+   "region": "mossback",
+   "sheet": "npc/mossback/nettle.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Tarn",
+   "region": "mossback",
+   "sheet": "npc/mossback/tarn.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Sorrel",
+   "region": "mossback",
+   "sheet": "npc/mossback/sorrel.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Juniper",
+   "region": "mossback",
+   "sheet": "npc/mossback/juniper.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Dart",
+   "region": "mossback",
+   "sheet": "npc/mossback/dart.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Wink",
+   "region": "mossback",
+   "sheet": "npc/mossback/wink.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Burr",
+   "region": "mossback",
+   "sheet": "npc/mossback/burr.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Hazel",
+   "region": "mossback",
+   "sheet": "npc/mossback/hazel.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Bumble",
+   "region": "mossback",
+   "sheet": "npc/mossback/bumble.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Mallow",
+   "region": "mossback",
+   "sheet": "npc/mossback/mallow.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Pebble",
+   "region": "mossback",
+   "sheet": "npc/mossback/pebble.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Fennel",
+   "region": "mossback",
+   "sheet": "npc/mossback/fennel.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Garrow",
+   "region": "mossback",
+   "sheet": "npc/mossback/garrow.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
    "name": "Truffle",
    "region": "mossback",
    "sheet": "npc/mossback/truffle.png",
