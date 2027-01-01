@@ -1024,7 +1024,7 @@ def react_props():
     data = {'post': {'sheet': 'overworld/lamp-post.png', 'swing': 'overworld/lamp-swing.png', 'cell': 24,
                      'hook': [hook[0], hook[1]], 'size': [w, h]},
             'chest': {'sheet': 'overworld/chest.png', 'cell': 32, 'frames': 5},
-            'rooster': {'sheet': 'overworld/rooster.png', 'cell': 32, 'idle': 0, 'walk': 4, 'dirs': ['down', 'up', 'right', 'left']}}
+            'rooster': {'sheet': 'overworld/rooster.png', 'cell': 32, 'idle': 0, 'walk': 4, 'dirs': ['down', 'up', 'left', 'right']}}
     with open(out('sprites', 'overworld', 'react.json'), 'w') as f:
         json.dump(data, f, indent=1)
     return data

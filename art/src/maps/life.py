@@ -72,16 +72,17 @@ WOOD = ['#3c2430', '#6a4028', '#94602f', '#bc843e', '#dfae5c']
 WHEEL, WHEEL_OFF = 26, 30                                                        # px: so high over the water lies the axle of the mill's wheel, and so far before the mill's wall it stands
 
 
-def wheel(n=6):
+def wheel(n=12):
     """The mill's wheel. It hangs before the mill's low wing in a bay of the river (Land.bay) and faces us; the water under it runs out to the right, so it turns against the clock. One sees it at a slant
-    (slant.py): two rings, the far one a little higher, and between them the boards, which are broad enough to catch the water. What is under water is not seen."""
+    (slant.py): two rings, the far one a little higher, and between them the boards, which are broad enough to catch the water. What is under water is not seen. It has sixteen boards, but eight spokes: the last
+    drawing has to lead on to the first for the spokes, too, or they jump back to and fro ("the wheel is not circle around")."""
     got, deep, w = [], 6, 84
     cx, cy = 41.5, 42.5                                                         # the middle of the near ring
     wall = cy - WHEEL_OFF                                                       # there the axle goes into the mill
     water = int(cy + WHEEL)
     for f in range(n):
         p, t = Pad(w, water + 13), f / n
-        turn = -t * math.tau / 16
+        turn = -t * math.tau / 8
         ring = [turn + i * math.tau / 16 for i in range(16)]
 
         def rim(cy, tones):
@@ -108,8 +109,8 @@ def wheel(n=6):
         p.box(int(cx) - 6, int(wall) - 6, int(cx) + 8, int(wall) + 6, '#545a7c')
         p.box(int(cx) - 6, int(wall) - 6, int(cx) + 8, int(wall) - 5, '#98a4bc')
         p.box(int(cx) - 4, int(wall) - 3, int(cx) + 6, int(cy), WOOD[0])
-        p.box(int(cx) - 3, int(wall) - 2, int(cx) + 5, int(cy), WOOD[2])
-        p.box(int(cx) - 3, int(wall) - 2, int(cx) - 1, int(cy), WOOD[3])
+        p.box(int(cx) - 3, int(wall) - 2, int(cx) + 5, int(cy), '#454b6c')         # (of iron: a brown one is a spoke that stands still)
+        p.box(int(cx) - 2, int(wall) - 2, int(cx) + 1, int(cy), '#7480a4')
         rim(cy - deep, [WOOD[0], '#4e3026', '#5c3a28', '#7a4e2c'])
         spokes(cy - deep, [WOOD[0], '#4e3026', '#5c3a28', '#5c3a28'])
         for a in sorted(ring, key=lambda a: math.sin(a)):                         # the boards, the upper ones first: each from the near ring to the far one
@@ -131,17 +132,17 @@ def wheel(n=6):
                 for j in range(3):
                     p.dot(cx + x * 33 + j, min(water, cy + y * 33 + 2 + j * 2), ['#e6f8fc', '#8cc8ea', '#8cc8ea'][j])
         for i in range(14):
-            q = (i * 0.618 + t) % 1
+            q = (i * 0.618 + 2 * t) % 1
             p.dot(cx + 12 + (i * 7) % 25, water - math.sin(q * math.pi) * (5 + i % 9), ['#e6f8fc', '#8cc8ea', '#58a4d6'][i % 3])
         for x in range(w):                                                        # where it dips in the water boils up: a hump of white, thin at its ends
             d = (x - cx - 3) / 31
             if abs(d) < 1:
-                y = water - 1 + round(1.3 * math.sin(x * 0.8 - t * math.tau))
-                high = round((4.6 if d > 0 else 3.4) * (1 - d * d) + 0.9 * math.sin(x * 1.5 - t * math.tau))
+                y = water - 1 + round(1.3 * math.sin(x * 0.8 - 2 * t * math.tau))
+                high = round((4.6 if d > 0 else 3.4) * (1 - d * d) + 0.9 * math.sin(x * 1.5 - 2 * t * math.tau))
                 for j in range(-1, high):
                     p.dot(x, y + j, '#ffffff' if j < high - 2 else '#cdeaf4')
         for i in range(14):                                                       # and runs off to the right in streaks that spread and fade
-            q = (i * 0.382 + t) % 1
+            q = (i * 0.382 + 2 * t) % 1
             x, y = cx - 10 + q * 46 + i % 3 * 3, water + 3 + ((i * 5) % 9) * (0.4 + q * 0.6)
             for j in range(round(6 - q * 4)):
                 p.dot(x + j, y, '#ffffff' if q < 0.35 else '#cdeaf4' if q < 0.7 else '#86bdc0')
@@ -363,6 +364,9 @@ def beasts():
     hen = ramped(bird, ['#7a4a34', '#b07a50', '#d8ac7c', '#f0d8b0', '#fff4e0'], lambda h, s, l: (s < 0.35) | (h > 20) & (h < 200))
     for k, im in (('rooster', bird), ('hen', hen)):
         got[k], got[k + '-walk'] = (row(im, react[a] + r, 32, n) for a in ('idle', 'walk'))
+        a = np.array(got[k + '-walk'][0]).astype(int)                             # (its comb is over its beak: with the rows named the wrong way round they all walked backward)
+        red = (a[..., 3] > 0) & (a[..., 0] > 170) & (a[..., 1] < 80)
+        assert np.nonzero(red)[1].mean() > np.nonzero(a[..., 3])[1].mean() + 2, f'the {k} looks to the left'
     return {k: [f for f in v if f.getbbox()] for k, v in got.items()}
 
 

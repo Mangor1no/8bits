@@ -606,7 +606,7 @@ class Critter extends Node2D:
 					v = to.normalized() * 30.0
 		position += v * dt
 		if v.length() > 1:
-			dir = 2 if v.x > 0 and absf(v.x) > absf(v.y) else 3 if absf(v.x) > absf(v.y) else 0 if v.y > 0 else 1
+			dir = info["dirs"].find(("right" if v.x > 0 else "left") if absf(v.x) > absf(v.y) else "down" if v.y > 0 else "up")
 		var row: int = (int(info["walk"]) if v.length() > 1 else int(info["idle"])) + dir
 		sprite.frame = row * sprite.hframes + (t / (100 if v.length() > 1 else 160)) % sprite.hframes
 		sprite.position = sprite.position.round()

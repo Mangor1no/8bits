@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2027-01-01, brought up to date with page 75.
+Note of 2027-01-01 (late in the evening), brought up to date with page 76.
 
 ## The task
 
@@ -25,9 +25,23 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 | **72** | **Everything on Wickhaven drawn anew, seen from 25° above** (the first of the two) | open; on my first picture of houses, seen from 45°: "Bugs. Tilted them by 45 deg is too much, maybe 25 deg is ok", with red circles where roofs lay over each other like paper and windows, a chimney and a bell were half hidden |
 | **73** | **Wickhaven laid out anew: the town in its corner, friendly creatures round it, the shadows and the bosses far off** (the second of the two) | on my first plan of it: "The roads layout are too rectangle. I don't like it"; on the page: "1. The above section is too empty and cannot be reached 2. The section below is bugged, 2 houses are stuck together", "3. The mid section of the town (market) is too crowded, need to rearrange the props and extend the section 4. Bugged houses", "Need more stone paths within the town" |
 | **74** | **The town made roomier and paved, the land above it opened** | open; said while it was being made: "The water here is too rectangle", "Push the house back a little bit. Also use only 1 type of stone path for the whole town", "Bridge is bugged", "House bugged out on the road"; on my picture of the finished town: "I want some flowers here, along with a few carts (different variants of market) selling other stuff. Some of the houses are specified for selling stuff to the player (clothes/potions/weaponry/etc) so their looks need to be different comparing to normal houses" |
-| **75** | **Flowers and carts on the green, and shops that one knows as shops from afar** | open |
+| **75** | **Flowers and carts on the green, and shops that one knows as shops from afar** | "Continue with mossback hill. Also need to update the visual of thorn boar, dusk hare, rot stag, dusk fox, fox wolf, rot treant,"; "Btw the chickens are walking backward in wickhaven, need fix too"; "Bug in potion house window , the wheel is not circle around (the center part animation got only 2 frames)" |
+| **76** | Those three bugs in Wickhaven | open |
 
-**Mossback Hills is paused** until you say so. What there is of it lies in `art/src/maps/mossback.py`, `mosscamps.py`, `mosskit.py` and `art/src/cast/hillfolk.py` (its 15 people are drawn); nothing of it is in the game or on the **Maps** tab.
+## What comes now
+
+1. **Seven beasts drawn anew** ("thorn boar, dusk hare, rot stag, dusk fox, fox wolf, rot treant"; there is no fox wolf, so both wolves, the frost wolf and the gloom wolf, which was a violet fox): `art/src/handdrawn/beasts/`, one skeleton on four legs
+   for six of them, the walking tree for itself, each with blows of its own, in all eight directions. The thorn boar is the first. Said of its first draft: "The foots are not connected to the body" (since then the legs grow out of haunch and shoulder).
+2. **Mossback Hills goes on**: `art/src/maps/mossback.py`, `mosscamps.py`, `mosskit.py`, `art/src/cast/hillfolk.py` (its 15 people are drawn); nothing of it is in the game or on the **Maps** tab yet. It was planned before pages 72 to 75, so first it gets all that
+   was learnt on Wickhaven: 25 degrees, everything winds, no house at a street, friendly creatures near the village and the shadows far off, open camps, shops and carts of its own, one kind of stone.
+
+## What page 76 brings
+
+- "The chickens are walking backward": in the chickens' pack the rows for left and right are the other way round than we had written down. Hens and roosters in Wickhaven look where they go now, and so do the two roosters in Mae's yard, which had it wrong all along.
+- "Bug in potion house window": the tower is round and its windows were flat, so the right one hung over the corner onto the shop's wall. Windows in a round wall now bend with it (`bent` in `houses.py`), on the two other round houses and the Keeper's Tower as well. The
+  herbs that were crammed in between window and shop are gone, and the shop window stands in the middle of its wall.
+- "The wheel is not circle around": the mill's wheel has sixteen boards and eight spokes, and its six drawings turned it by one board: then the spokes jumped back. Twelve drawings now, a whole spoke on. The axle behind it is of iron, not brown: it looked like a spoke that
+  stands still.
 
 ## What page 75 brings
 

@@ -266,6 +266,24 @@ FAR = 1e9
 STRICT = True                                                                    # no house may hide half a window
 
 
+def bent(im, off, r):
+    """A window in a round wall, its middle `off` px beside the wall's: the farther aside it is, the narrower it looks (columns of glass go that are like their neighbours, never a bar, never the frame), and its sill
+    follows the courses of the stones. Put there flat it hung over the corner of the house ("Bug in potion house window"). -> the picture, and how many px its lowest column lies higher than the wall's middle would have it"""
+    im, a, half = np.array(im.convert('RGBA')), math.asin(off / r), im.width / 2 / r
+    wide = round(r * (math.sin(min(1.5, a + half)) - math.sin(max(-1.5, a - half))))
+    while im.shape[1] > wide:
+        w = im.shape[1]
+        like = np.abs(np.diff(im.astype(int), axis=1)).sum((0, 2)).astype(float)
+        like[:3] = like[-3:] = like[w // 2 - 2:w // 2 + 2] = np.inf
+        im = np.delete(im, int(np.argmin(like)) + 1, 1)
+    w = im.shape[1]
+    up = [round(S * (r - math.sqrt(r * r - min(r - 1, abs(off - w // 2 + i + 0.5)) ** 2))) for i in range(w)]
+    got = np.zeros((im.shape[0] + max(up) - min(up), w, 4), np.uint8)
+    for i, z in enumerate(up):
+        got[max(up) - z:max(up) - z + im.shape[0], i] = im[:, i]
+    return Image.fromarray(got, 'RGBA'), min(up)
+
+
 class House:
     def __init__(self, seed=0):
         self.a = np.zeros((H, W, 4))
@@ -502,7 +520,8 @@ class House:
         return self
 
     # ---- what is in the walls and on the roofs
-    def windows(self, xs, up, kind='win', flowers=False, lift=lambda x: 0):
+    def windows(self, xs, up, kind='win', flowers=False, tower=None):
+        """`tower`: (its middle, its radius), if the wall is round: then they bend with it."""
         im = parts()[kind]
         for x in xs:
             x, one = int(x), im
@@ -514,7 +533,10 @@ class House:
                 one.paste((*rgb('#a8703c'), 255), (0, h, 22, h + 1))
                 for i in range(10):
                     one.paste((*rgb(('#4c7a3a', '#e85a5a', '#4c7a3a', '#ffd060', '#6a9a4a')[(i + self.seed) % 5]), 255), (1 + i * 2, h - 2 + i % 2 * 2, 3 + i * 2, h + i % 2 * 2))
-            self.pic(one, x - one.width // 2, up - 5 * bool(flowers) + lift(x), f'window at {x}, {up}')
+            low = 0
+            if tower:
+                one, low = bent(one, x - tower[0], tower[1])
+            self.pic(one, x - one.width // 2, up - 5 * bool(flowers) + low, f'window at {x}, {up}')
             if up < 24 and not self.back:
                 self.sills.append(x)
         return self
@@ -778,8 +800,7 @@ def barn(s=0, c=BROWN, w=146, wall='red'):
 def round_house(s=0, c=TEAL, r=40, high=98):
     """A round one under a pointed roof."""
     h = House(s).round_wall(0, r, r, 0, high, 'white').cone(0, r, r, high - 10, 72, c, over=8)
-    up = lambda x: round(S * (r - math.sqrt(r * r - x * x)))
-    return h.windows([-15, 16], 50, 'arch', lift=up).door(0).done()
+    return h.windows([-16, 16], 50, 'arch', tower=(0, r)).door(0).done()
 
 
 def row_of(s, *who):
@@ -1004,8 +1025,7 @@ def windmill(s=0):
     """It stands where the wind is: a white tower on a foot of stone, a walk of planks round it, a cap of shingles. Its sails are `life.sails`, their hub `hub` px over its foot."""
     r, yc = 33, 40
     h = House(s).round_wall(0, r + 2, yc, 0, 14, 'stone').round_wall(0, r, yc, 14, 94, 'white')
-    up = lambda x: round(S * (yc - math.sqrt(r * r - x * x)))
-    h.windows([-13, 14], 58, 'small', lift=up)
+    h.at(yc - r).windows([-14, 14], 58, 'small', tower=(0, r)).at(0)
     h.round_wall(0, r + 3, yc, 104, 7, 'planks', '#a8703c').cone(0, r, yc, 110, 34, BROWN, over=4)
     h.at(yc - r - 2).door(0)
     return {**h.done(), 'hub': 110}
@@ -1051,8 +1071,7 @@ def keepers_tower(s=0):
             h._put((abs(U - x) < 1) & (V > up) & (V < up + 13), '#2f3a54', q)
     h.now = wall
     h.at(yc - r)
-    lift = lambda x: round(S * (r - math.sqrt(r * r - x * x)))
-    h.windows([-20], 70, 'slit', lift=lift).windows([18], 92, 'slit', lift=lift).windows([-8], 116, 'slit', lift=lift)
+    h.windows([-20], 70, 'slit', tower=(0, r)).windows([18], 92, 'slit', tower=(0, r)).windows([-8], 116, 'slit', tower=(0, r))
     h.door(0, 'great', n=3, out=8)
     return h.done()
 
