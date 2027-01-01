@@ -54,11 +54,15 @@ def trim(im):
 
 
 # What stops one is decided by the type of a thing, never by its size (the user: "Don't limit them by pixel, limit them by the type of props"). What is built or rooted does; what lies or stands about
-# loose, what hangs, and every pole doesn't: small rocks, washing lines, posts, lamps, baskets, crates, barrels, benches, bales, gravestones, stakes, fires. Whoever wants another one to count adds it here.
+# loose, what hangs, and every pole doesn't: small rocks, washing lines, posts, lamps, baskets, crates, barrels, benches, gravestones, stakes, fires. Whoever wants another one to count adds it here. A type is what
+# a thing looks like: a mushroom with a trunk is a tree, a bale is a bale whether it lies alone or in a stack, beans as high as Lio are bushes, a barricade is a wall.
 HITBOX = {'house', 'wall', 'gate', 'fence', 'well', 'stall', 'monument', 'fountain', 'pier',               # what people built
           'tree', 'bush', 'boulder', 'menhir', 'ruin',                                                      # what grows, and rock as high as a man
-          'tent', 'straw', 'thorns', 'tomb', 'mine', 'altar', 'charred', 'watchtower', 'sawbench', 'woodpile', 'wagon', 'boat', 'haystack'}       # and the big things in the camps
-ROUND = {'tree', 'bush', 'boulder', 'menhir', 'well', 'fountain', 'thorns', 'haystack'}                     # these have a round foot: one glides along it
+          'tent', 'straw', 'thorns', 'tomb', 'mine', 'altar', 'charred', 'watchtower', 'sawbench', 'woodpile', 'wagon', 'boat', 'hay', 'haystack'}       # and the big things in the camps
+ROUND = {'tree', 'bush', 'boulder', 'menhir', 'well', 'fountain', 'thorns', 'hay', 'haystack'}               # these have a round foot: one glides along it
+PLANTS = {'tree', 'bush', 'fern', 'tuft', 'twig', 'blossoms', 'reeds', 'mushroom', None}                      # behind these a thing may stand: that is a wood (None: a crop, a rail)
+NATURE = {'stone', 'boulder', 'stump', 'log', 'rubble'}                                                       # nobody put these there
+LOOSE = NATURE | {'basket', 'barrel', 'crates', 'sacks', 'stake', 'bench', 'table', 'tub', 'rack', 'spikes', 'cart', 'coal', 'cage', 'post', 'lamp_post', 'planter', 'pot', 'drum', 'board', 'hive', 'well'}   # what can be moved
 
 
 def makers(space, **types_):
@@ -441,9 +445,10 @@ class Land:
             self.round.add(tuple(box))
         if not what:
             self.nameless.append((int(x), int(base)))
+        return box
 
     def put(self, im, x, base, block=None, lit=None, sun=True, high=None, form='round', what=None):
-        """Something that stands: its middle at x, its foot on the line `base`. `block`: how wide and how deep its foot is, or None. `lit`: which of
+        """Something that stands: its middle at x, its foot on the line `base`. `block`: how wide and how deep its foot is (and how far beside its middle: a crooked tree's trunk), or None. `lit`: which of
         its pixels are glass. `high`: it hangs, or stands on something, so far over the ground. `form`: what body it has for its shadow (see _shadow).
         `what`: its type, if its picture doesn't say (`named`): only some types stop one."""
         what, roofs = what or getattr(im, 'what', None), getattr(im, 'roofs', None)
@@ -451,13 +456,76 @@ class Land:
         if roofs is not None and roofs.shape == (im.height, im.width):               # (a house says what of it is roof)
             im.roofs = roofs
         px, py = int(round(x - im.width / 2)), int(round(base - im.height - (high or 0)))
-        thing = {'im': im, 'pos': [px, py], 'base': int(base), 'lit': lit, 'sun': sun, 'form': form}
+        thing = {'im': im, 'pos': [px, py], 'base': int(base), 'lit': lit, 'sun': sun, 'form': form, 'what': what, 'feet': None}
         if base < 6 or px + im.width < 6 or px > self.w - 6:                            # beyond the edge of the map
             return thing
         self.props.append(thing)
         if block:
-            self.footing(what, x, base, *block)
+            wide, deep, beside = (*block, 0)[:3]
+            thing['feet'] = self.footing(what, x + beside, base, wide, deep)
         return thing
+
+    def uncover(self, most=0.25, far=64):
+        """Nothing stands hidden behind something else. What people put there and is covered by more than `most` goes to the nearest place, `far` px off at the most, where one sees it. A rock there, or what finds no
+        such place, is left out together with its foot: what nobody sees must not stop anybody either. Behind plants a thing may stand."""
+        see = functools.lru_cache(None)(lambda i: np.asarray(self.props[i]['im'])[..., 3] > 0)
+        fixed = [i for i, p in enumerate(self.props) if p['what'] not in PLANTS and p['sun']]
+        gone, moved, ways = [], [], self.road | self.cobble
+        shut = self.water | self.face | self.solid | self.stairs
+
+        def covered(i, dx=0, dy=0):                                                 # how much of it, if it stood there
+            p, m = self.props[i], see(i)
+            (x, y), b, (h, w) = p['pos'], p['base'] + dy, m.shape
+            x, y, no = x + dx, y + dy, np.zeros((h, w), bool)
+            for j in fixed:
+                q = self.props[j]
+                (u, v), a = q['pos'], q['im']
+                if j == i or j in gone or (q['base'], j) <= (b, i) or u >= x + w or u + a.width <= x or v >= y + h or v + a.height <= y:
+                    continue
+                x0, x1, y0, y1 = max(x, u), min(x + w, u + a.width), max(y, v), min(y + h, v + a.height)
+                no[y0 - y:y1 - y, x0 - x:x1 - x] |= see(j)[y0 - v:y1 - v, x0 - u:x1 - u]
+            return (no & m).sum() / m.sum()
+
+        def fits(i, dx, dy):                                                        # is there room for its foot, and does it hide nothing itself?
+            p = self.props[i]
+            x, y, w, h = p['feet'] or [p['pos'][0] + 3, p['base'] - 8, p['im'].width - 6, 8]
+            here, was = np.s_[max(0, y + dy):y + dy + h, max(0, x + dx):x + dx + w], np.s_[max(0, y):y + h, max(0, x):x + w]
+            if not shut[here].size or shut[here].any() or ways[here].any() and not ways[was].any():
+                return False
+            if any(b is not p['feet'] and b[0] < x + dx + w + 3 and b[0] + b[2] > x + dx - 3 and b[1] < y + dy + h + 2 and b[1] + b[3] > y + dy - 2 for b in self.blocks + self.thin):
+                return False
+            lamps, self.lamps = self.lamps, [q for q in self.lamps if q not in own(i)]
+            no = self.hides(p['im'], p['pos'][0] + dx + p['im'].width / 2, p['base'] + dy)
+            self.lamps = lamps
+            return not no
+
+        own = lambda i: [q for q in self.lamps if q[4] and self.props[i]['lit'] is not None and abs(q[0] - self.props[i]['pos'][0] - self.props[i]['im'].width / 2) < 14 and abs(q[1] - self.props[i]['base']) < 8]
+        for i in [i for i in fixed if self.props[i]['what'] in LOOSE]:
+            p = self.props[i]
+            if covered(i) <= most:
+                continue
+            place = None if p['what'] in NATURE else next(((dx, dy) for r in range(8, far, 6) for k in range(16) for dx, dy in [(round(math.cos(k * math.tau / 16) * r), round(math.sin(k * math.tau / 16) * r * 0.7))]
+                                                           if covered(i, dx, dy) < 0.06 and fits(i, dx, dy)), None)
+            lights, foot = own(i), p['feet']
+            if place:
+                dx, dy = place
+                p['pos'], p['base'] = [p['pos'][0] + dx, p['pos'][1] + dy], p['base'] + dy
+                for q in lights:
+                    q[0], q[1] = q[0] + dx, q[1] + dy
+                if foot:
+                    round_ = tuple(foot) in self.round
+                    foot[0], foot[1] = foot[0] + dx, foot[1] + dy
+                    if round_:
+                        self.round.add(tuple(foot))
+                moved.append(f"{p['what']} {p['pos'][0]}, {p['base']}")
+            else:
+                gone.append(i)
+                self.lamps = [q for q in self.lamps if q not in lights]
+                for feet in (self.blocks, self.thin):
+                    feet[:] = [b for b in feet if b is not foot]
+        print(f'  nothing hidden: {len(moved)} moved ({", ".join(moved)}), {len(gone)} left out ({", ".join(self.props[i]["what"] for i in gone)})')
+        for i in sorted(gone, reverse=True):
+            del self.props[i]
 
     def door(self, im, x, base, when, block=None, lit=None):
         """Something that is there at some times of the day only (the gate's leaves at night)."""
@@ -728,26 +796,30 @@ class Land:
         return Image.fromarray(np.dstack([near + 16 * flow, g, np.minimum(255, shade).astype(np.uint8), W.astype(np.uint8) * 255]).astype(np.uint8), 'RGBA')
 
     def stops(self):
-        """Where nobody can walk: the water, the rock faces, the foot of what stands there, and every gap that is too narrow to go through easily. So a wood is a few big shapes with
-        open land between them, not a hundred trunks to get caught on (the user's rule: what stops one has to be big, clear, and lead somewhere). The ways stay open."""
+        """Where nobody can walk: the water, the rock faces, the foot of what stands there, and the gaps that Lio is too broad for. What looks open is open: no wall that one can't see. Only where
+        crowns touch is a wood closed: it is a few big shapes with open land between them, not a hundred trunks to get caught on. The ways stay open."""
         s = (self.water | (self.face & ~self.road)) & ~self.free_way
-        ways = self.road | self.trod | self.cobble
-        trunks = np.zeros_like(s)
+        ways = self.road & ~self.soil | self.trod | self.cobble                 # (a field is of earth too, but no way: a row of beans is one thing)
+        trunks, feet = np.zeros_like(s), np.zeros_like(s)
         for x, y, w, h in self.blocks:
             here = np.s_[max(0, y):y + h, max(0, x):x + w]
-            s[here] |= ((self.X[here] + 0.5 - x - w / 2) / w) ** 2 + ((self.Y[here] + 0.5 - y - h / 2) / h) ** 2 < 0.26 if (x, y, w, h) in self.round else True
+            feet[here] |= ((self.X[here] + 0.5 - x - w / 2) / w) ** 2 + ((self.Y[here] + 0.5 - y - h / 2) / h) ** 2 < 0.26 if (x, y, w, h) in self.round else True
         for q in self.props:
-            if q.get('tree'):
-                x, y = q['pos'][0] + q['im'].width // 2, q['base']
-                trunks[max(0, y - 11):y, max(0, x - 9):x + 9] = True
+            if q.get('tree') and q['feet']:
+                x, y, w, h = q['feet']
+                trunks[max(0, y):y + h, max(0, x):x + w] = True
+        s |= feet
         s |= closed(trunks, *GROVE) & ~ways
         s |= closed(s, *GAP) & ~ways
         lab, _ = ndimage.label(s)
-        return s & (np.bincount(lab.ravel())[lab] > CRUMB)
+        keep = np.bincount(lab.ravel()) > CRUMB
+        keep[np.unique(lab[feet])] = True                                       # (whatever is of a type that stops one does, however small its foot is)
+        keep[0] = False
+        return keep[lab]
 
 
 CRUMB = 110                                              # px^2: what filling the gaps leaves over in the corners
-GAP, GROVE = (23, 16), (35, 25)                          # half the width and half the depth of what one can still walk through: between two things, and between two trees
+GAP, GROVE = (10, 7), (28, 20)                           # half the width and half the depth of what one can still walk through: between two things (he is 20 px broad), and between two trees
 
 
 def closed(m, a, b):
@@ -1155,6 +1227,21 @@ def on_foot(stop):
     return ndimage.maximum_filter(stop, (7, 13)) == 0
 
 
+def cut_off(land, stop, start, least=2600):
+    """The land that one sees and can't get to, where it is bigger than `least` px^2: [(how big, x, y)]. What lies behind houses nobody sees."""
+    lab, n = ndimage.label(on_foot(stop))
+    lab[lab == lab[start[1], start[0]]] = 0
+    for p in land.props:
+        if p['what'] == 'house':
+            (x, y), a = p['pos'], np.asarray(p['im'])[..., 3] > 0
+            x0, y0, x1, y1 = max(0, x), max(0, y), min(land.w, x + a.shape[1]), min(land.h, y + a.shape[0])
+            lab[y0:y1, x0:x1][a[y0 - y:y1 - y, x0 - x:x1 - x]] = 0
+    size = np.bincount(lab.ravel(), minlength=n + 1)
+    size[0] = 0
+    big = [int(i) for i in np.nonzero(size > least)[0]]
+    return [(int(size[i]), int(x), int(y)) for i, (y, x) in zip(big, ndimage.center_of_mass(lab > 0, lab, big))] if big else []
+
+
 def reach(land, stop, extra):
     """What nobody can walk to from where one comes in: a list, which should be empty."""
     stop = stop.copy()
@@ -1196,6 +1283,7 @@ def bake(mid, name, land, sky, extra):
     import time
     t0 = time.time()
     say = lambda what: print(f'  {time.time() - t0:5.1f} s  {what}', flush=True)
+    land.uncover()
     from maps import ground as painter
     painter.edges(land)
     say('the edges')
@@ -1206,6 +1294,9 @@ def bake(mid, name, land, sky, extra):
     lost = reach(land, stop, extra)
     if lost:
         raise SystemExit('cannot be reached on foot:\n  ' + '\n  '.join(lost))
+    lost = cut_off(land, stop, extra['spawns']['start'])
+    if lost:
+        raise SystemExit('open land that nobody can get to: ' + ', '.join('%d px2 round %d, %d' % q for q in lost))
     say('everything can be reached')
     # the layers don't depend on each other: each is drawn and cut by a process of its own, which has all of the land as it is now
     def in_summer():

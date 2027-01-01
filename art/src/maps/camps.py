@@ -65,27 +65,6 @@ class Camp:
         b = np.s_[max(0, int(y) - room):int(y) + room, max(0, int(x) - room):int(x) + room]
         return bool((self.L.water[b] | self.L.face[b] | self.L.solid[b] | self.L.soil[b] | self.way[b]).any())
 
-    def wall(self, a0, a1, q=1.0):
-        """A wall of trunks behind it, from one angle to the other. (Never round it: one has to be able to run out of a camp on every side.)"""
-        run, a = [], a0
-        while a < a1:
-            x, y = self.p(a, q * (1 + 0.05 * math.sin(math.radians(a * 3 + self.x)) + 0.04 * math.sin(math.radians(a * 5 + self.y))))
-            here = self.open(x, y)
-            if run and (here or abs(y - run[0][1]) > 11 or len(run) == 7):
-                if len(run) > 1:
-                    self._logs(run)
-                run = []
-            if not here:
-                run.append((x, y))
-            a += math.degrees(6 / math.hypot(self.rx * math.sin(math.radians(a)), self.ry * math.cos(math.radians(a))) / q)
-        if len(run) > 1:
-            self._logs(run)
-
-    def _logs(self, pts):
-        im, x, base = C.palisade(pts, int(pts[0][0] + pts[0][1]))
-        ys = [y for _, y in pts]
-        self.L.put(im, x, base, (im.width, int(max(ys) - min(ys)) + 7), form='flat', what='wall')
-
     def stack(self, a, q, n=3):
         """Straw bales piled up two high, as big as a hut."""
         x, y = self.p(a, q)
@@ -100,11 +79,12 @@ class Camp:
             self.L.put(kinds[i % len(kinds)], x + (12, -10)[i % 2], y - 28, (34, 14))
 
     def flank(self, make, apart=36):
-        """One on each side of every way in."""
+        """One on each side of every way in. Only a wall has a foot."""
         for i, (x, y, a) in enumerate(self.gates()):
             up = abs(math.sin(math.radians(a))) > 0.55
             for s in (-1, 1):
-                self.L.put(make(i * 2 + (s > 0)), x + (s * apart if up else 0), y + (0 if up else s * apart), None)
+                im = make(i * 2 + (s > 0))
+                self.L.put(im, x + (s * apart if up else 0), y + (0 if up else s * apart), (im.width - 4, 8) if im.what == 'wall' else None)
 
     def gates(self):
         """[(x, y, angle)] in the middle of each way in."""
@@ -258,7 +238,7 @@ class Camp:
         self.L.spread(self.x, self.y, self.rx * q, self.ry * q, of)
 
 
-wood = lambda n: named('mushroom', P.muted(vendor('forest-objects', 'PNG', 'Assets_no_shadow', n + '.png')))
+wood = lambda n: named('mushroom' if n[-1] == '3' else 'tree', P.muted(vendor('forest-objects', 'PNG', 'Assets_no_shadow', n + '.png')))         # (two of the three have a trunk and boughs)
 crates, barrel, cart, coal, scare, GRAVES = P.CRATES, P.BARREL, P.CART, P.COAL, P.SCARE, P.GRAVES
 LOGS = [C.log(i) for i in range(3)]
 
@@ -529,7 +509,7 @@ def chapel(c):
 def toll(c):
     """The Hollow Way: whoever wants to go through the wood has to pass here, and pay in light."""
     c.earth(0.95, 'road')
-    c.flank(lambda i: C.spikes('D_4') if i % 2 else C.spikes('D_2'), 50)
+    c.flank(lambda i: C.barricade() if i % 2 else C.spikes('D_2'), 54)
     for i, a, q in ((2, 238, 0.80), (1, 300, 0.82), (4, 116, 0.70)):
         c.den('tent', a, q, i)
     c.fire(0, 0.06, 130)
@@ -548,13 +528,14 @@ def fairies(c):
     small = sorted(ring, key=lambda im: im.height)
     for i in range(16):
         front = 20 < i * 22.5 < 160
-        if front and i % 2:
+        if front and i % 2 or i == 12:                                              # (at the back stands the thorns' den)
             continue
-        c.put(small[0] if front else ring[(i * 5) % 3], i * 22.5, 1.0 + 0.05 * (i % 2), (10, 5))
+        im = small[0] if front else ring[(i * 5) % 3]
+        c.put(im, i * 22.5, 1.0 + 0.05 * (i % 2), (18, 11) if im.what == 'tree' else (10, 5))
     big = small[2]
     big = C.ramped(big, ['#3a1f6e', '#6a3cc0', '#9a64ee', '#cf9cff', '#f6e2ff'], C.RED)
     big = named('tree', big.resize((big.width * 2, big.height * 2), 0))               # (as high as one)
-    c.put(big, 270, 0.12, (20, 10), lit=C.bloom)
+    c.put(big, 270, 0.12, (24, 12, -6), lit=C.bloom)
     c.L.lamp(c.x, c.y - 10, 128, GLOOM, int(big.height * 0.7), 0.85)
     c.hearth = (c.x, c.y)
     for i, (a, q) in enumerate(((210, 0.84), (330, 0.84), (120, 0.84))):
@@ -605,9 +586,8 @@ def lanterns(c):
 
 
 def fort(c):
-    """The Last Clearing: the Night's own camp, before a wall between two towers, with guards who don't sleep."""
+    """The Last Clearing: the Night's own camp between two towers, with guards who don't sleep."""
     c.earth(1.0, 'road')
-    c.wall(214, 326)
     for a in (208, 332):
         c.put(C.watchtower(a), a, 0.84, (56, 14), form=24)
     for i, a, q in ((1, 244, 0.78), (3, 296, 0.78), (2, 180, 0.80), (4, 0, 0.80)):

@@ -44,6 +44,8 @@ var netted_until := 0                                  # caught in a net: he can
 var toss_from := -TOSS_MS
 var toss_way := Vector2.ZERO
 var touch_move := Vector2.ZERO
+var aside := Vector2.ZERO                              # what is left of the step aside that he is taking, and the way he wants to go (_glide)
+var aside_for := Vector2.ZERO
 var touch_attack := false
 var touch_step := false
 var kept: Array = []                                   # the pictures of his lights, so that none is loaded in a fight
@@ -143,23 +145,53 @@ func _physics_process(_dt: float) -> void:
 
 func _glide() -> void:
 	## On a huge map (round_foot) nothing holds him up: along an edge he keeps his pace, and round a trunk or a corner that he runs into he steps aside.
-	var want := velocity
+	var way := velocity.normalized()
+	var pace := velocity.length() * get_physics_process_delta_time()
+	if aside != Vector2.ZERO and way.dot(aside_for) > 0.9 and _step_aside(pace):
+		return
+	aside = Vector2.ZERO
 	var from := position
 	move_and_slide()
-	var left := want.length() * get_physics_process_delta_time() - position.distance_to(from)
+	var left := pace - position.distance_to(from)
 	if motion_mode != MOTION_MODE_FLOATING or left < 0.2 or get_slide_collision_count() == 0:
 		return
-	var along := want.slide(get_last_slide_collision().get_normal())
-	if along.length() > 0.35 * want.length():
-		move_and_collide(along.normalized() * left)
-		return
-	var ahead := want.normalized() * 8.0
+	var along := way.slide(get_last_slide_collision().get_normal())
+	if along.length() > 0.35:
+		var hit := move_and_collide(along.normalized() * left)
+		if hit == null or hit.get_travel().length() > left / 2.0:
+			return                                     # (else he runs along one thing and into another: a tree at a wall)
 	for off in range(4, ASIDE + 1, 4):                 # the shorter way round it
-		for side: Vector2 in [ahead.orthogonal(), -ahead.orthogonal()]:
-			var by := side.normalized() * off
-			if not test_move(transform, by) and not test_move(transform.translated(by), ahead):
-				move_and_collide(side.normalized() * left)
-				return
+		for side: Vector2 in [way.orthogonal(), -way.orthogonal()]:
+			for back: float in [0.0, 3.0, 7.0, 11.0]:  # (its edge may slant towards him, or he stands in a nook of it)
+				var by := side * off - way * back
+				if not test_move(transform, by) and _gets_on(transform.translated(by), way) > back + 2.0:
+					aside = by
+					aside_for = way
+					_step_aside(left)
+					return
+
+
+func _gets_on(from: Transform2D, way: Vector2) -> float:
+	## How far on he would come from there within 20 px, sliding along whatever he meets.
+	var on := 0.0
+	var go := way * 20.0
+	var hit := KinematicCollision2D.new()
+	for i in 3:
+		if not test_move(from, go, hit):
+			return on + go.dot(way)
+		from = from.translated(hit.get_travel())
+		on += hit.get_travel().dot(way)
+		go = hit.get_remainder().slide(hit.get_normal())
+		if go.dot(way) < 0.5:
+			break
+	return on
+
+
+func _step_aside(pace: float) -> bool:
+	## He takes the whole step before he goes on: pushed forward all the while, a slanting edge would lead him back.
+	var go := aside.limit_length(pace)
+	aside -= go
+	return move_and_collide(go) == null
 
 
 func _fly(k: float) -> void:

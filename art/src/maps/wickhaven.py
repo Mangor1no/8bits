@@ -53,7 +53,8 @@ GROUNDS = [                                                                     
     ('The Last Clearing', 5800, 190, 238, 14, ['rot-treant', 'thorn-archer', 'hollow-knight'], 22),
 ]
 SPOTS = [*[(2946, 1690), (3074, 2486), (2640, 730), (1590, 1980), (1290, 2210), (1100, 776), (2190, 640), (4270, 2106), (4354, 760), (5264, 1480), (5430, 2170), (5494, 640)],           # the lantern posts,
-         *[(4010, 700), (2330, 260), (380, 400), (600, 396), (6090, 330), (6054, 1740), (5014, 2516), (4504, 2560), (60, 2846), (260, 1180), (2470, 250), (4310, 2690), (4090, 1120), (1950, 1090), (5984, 2600), (4844, 880)]]      # the chests
+         *[(4010, 700), (2330, 260), (380, 400), (600, 396), (6090, 330), (6054, 1740), (5014, 2516), (4504, 2560), (60, 2846), (260, 1180), (2470, 250), (4310, 2690), (4090, 1120), (1950, 1090), (5984, 2600), (4844, 880),
+           (5070, 96), (3950, 2412), (112, 2440)]]                              # the chests; the last three wait where a footbridge leads: beyond the brook, under the town's hill, on the western isle
 LAIRS = [('gloomhound', 4824, 1780), ('thornmother', 5444, 780), ('sentinel', 1400, 230)]
 
 
@@ -184,6 +185,9 @@ def ways(L):
     lane([(2980, 2540), (2820, 2590), (2700, 2540), (2560, 2620), (2430, 2600), (2260, 2640), (2100, 2660), (1960, 2590), (1800, 2620), (1690, 2560), (1540, 2580)])
     lane([(2900, 620), (3120, 640), (3320, 660), (3460, 600), (3600, 650), (3732, 640), (3880, 620), (3984, 560), (4060, 560)])
     lane([(4824, 1940), (4860, 1870), (4824, 1780)], TRAIL - 6)
+    lane([(4640, 520), (4590, 400), (4612, 250), (4576, 140), (4650, 112), (4750, 112), (4860, 96), (4960, 130)], TRAIL - 10)                    # over the brook, up to a meadow with a tarn
+    lane([(4440, 2196), (4340, 2206), (4250, 2196), (4130, 2196), (4070, 2260)], TRAIL - 10)                                                 # to the bank under the town's hill
+    lane([(300, 2090), (210, 2170), (90, 2220), (60, 2300), (60, 2380), (96, 2420)], TRAIL - 10)                                              # to the isle in the west
     for x, y0, y1, wide in ((5584, 330, 424, 76), (2100, 570, 652, 84), (1956, 566, 652, 70), (2246, 566, 652, 70), (280, 460, 562, 72), (1400, 460, 560, 76), (1008, 810, 912, 84), (1470, 1720, 1800, 84), (4424, 1010, 1112, 80), (5324, 1030, 1130, 76)):
         L.stair(x, y0, y1, wide)
 
@@ -617,11 +621,11 @@ def village(L, rng):
         stand(im, x + side * (w // 2 + 12), base - 2, (int(trim(im).width * 0.8), 9), form=10)
     for im, x, y in ((cart, 2912, 1950), (cart, 3076, 1790), (crates, 3136, 1730)):   # and on the market
         put(im, x, y, (int(trim(im).width * 0.8), 9), form=10)
-    for x, y in ((2230, 1500), (2584, 1806), (3300, 1980), (3950, 1480), (2700, 1310)):
+    for x, y in ((2230, 1500), (2340, 1716), (3300, 1980), (3950, 1480), (2700, 1310)):
         stand(P.WELL, x, y, (24, 12))
     for x, y in ((2800, 1690), (2930, 1780), (2868, 1748), (2680, 1990), (3600, 1720), (3620, 1990), (3770, 1800), (2140, 1300), (3890, 1330), (2060, 1690), (3240, 1310), (3560, 1330)):
         stand(life.bench(), x, y, (32, 8), form=7)
-    for x, y in ((2548, 1614), (2670, 1618), (2572, 1668), (2536, 1694)):          # before the inn
+    for x, y in ((2548, 1614), (2670, 1618), (2572, 1668)):                        # before the inn
         stand(life.table(), x, y, (32, 12))
     lamps = [(2782, 1540), (2752, 1690), (2890, 1800), (3086, 1860), (3256, 1750), (3310, 1610), (3150, 1536), (2510, 1640), (2350, 1590), (2236, 1700), (2170, 1790), (2130, 1910), (1990, 1990), (1940, 2030), (3480, 1640), (3600, 1610), (3716, 1620), (3830, 1690),
              (3910, 1830), (3930, 1990), (4056, 2030), (3090, 2000), (2960, 2090), (2920, 2200), (3030, 2300), (2892, 2446), (3108, 2446), (2300, 2120), (2470, 2170), (2640, 2220), (3220, 2220), (3400, 2180), (3560, 2190), (3760, 2160),
@@ -646,7 +650,7 @@ def village(L, rng):
         L.field(x, y, w, h)
         for j in range(y + 14, y + h + 1, 16):
             for i in range(x + 10, x + w - 4, 17):
-                put(crop[k], i + int(rng.integers(-1, 2)), j, None)
+                put(crop[k], i + int(rng.integers(-1, 2)), j, (14, 9) if k == 3 else None)                     # (beans grow as high as Lio: they are bushes)
         rail(L, x - 8, x + w + 8, y + h + 16)
     pen(L, 2804, 2032, 2900, 2096, 2852, 56)                                        # sheep, in the middle of the town
     put(life.hay(1), 2824, 2062, (32, 12), form=14)
@@ -895,6 +899,9 @@ def places(L, rng):
     bridge(L, 3734, 640, 170, ROAD - 14)
     bridge(L, 5446, 1440, 106, ROAD - 14)
     bridge(L, 5346, 2090, 106, LANE)
+    bridge(L, 4702, 112, 106, LANE)                                                 # three small ones, to land that nobody could get to
+    bridge(L, 4188, 2196, 106, LANE)
+    pier(L, 60, 2296, 2376)
     pier(L, 470, 1130, 1250)
     pier(L, 4724, 2280, 2420)
     pier(L, 4990, 2286, 2478)                                                        # over to the island
@@ -919,11 +926,14 @@ def places(L, rng):
         put(im, x, y, (int(trim(im).width * 0.88), 18))
     # the woods: what is oldest stands furthest in
     fo = lambda n: P.muted(vendor('forest-objects', 'PNG', 'Assets_no_shadow', n + '.png'))
+    roots = {'Mega_tree1': (54, 18, -14), 'Mega_tree2': (54, 20, -2), 'Tree_idol_wolf': (30, 13, 4), 'Tree_idol_deer': (42, 16, 8), 'Tree_idol_human': (88, 30, 5), 'Living gazebo1': (62, 16, 2),
+             'Curved_tree1': (42, 16, -5), 'Curved_tree2': (33, 14, 6), 'Curved_tree3': (28, 12, -9), 'Luminous_tree1': (32, 13, -1), 'Luminous_tree2': (26, 12, 2), 'Luminous_tree3': (20, 11, 1),
+             'Light_balls_tree1': (24, 12), 'Light_balls_tree2': (22, 11, 2), 'Willow1': (22, 12, 4), 'Willow2': (20, 11), 'Willow3': (18, 10, -2)}             # (no two stand alike, and none in the middle of its crown)
     for n, x, y in (('Mega_tree1', 5444, 720), ('Mega_tree2', 5984, 780), ('Tree_idol_wolf', 4824, 1730), ('Tree_idol_deer', 4330, 420), ('Tree_idol_human', 5800, 90), ('Living gazebo1', 5884, 1290), ('Curved_tree1', 5304, 760),
                     ('Curved_tree2', 5644, 800), ('Curved_tree3', 4704, 1760), ('Luminous_tree1', 5544, 1160), ('Luminous_tree2', 5904, 1130), ('Luminous_tree3', 5624, 1330), ('Luminous_tree1', 5984, 1220), ('Light_balls_tree1', 5784, 1100),
                     ('Light_balls_tree2', 5664, 1110), ('Willow1', 4844, 2300), ('Willow2', 5084, 2290), ('Willow3', 4524, 2640), ('Willow1', 5144, 2260), ('Willow2', 4444, 2600), ('Willow1', 260, 1160), ('Willow3', 700, 1240), ('Willow2', 4914, 2510)):
         im = named('tree', fo(n))
-        put(im, x, y, (max(20, int(trim(im).width * 0.28)), 12))
+        put(im, x, y, roots[n])
         if n.startswith(('Lum', 'Light')):
             L.lamp(x, y - 4, 104, '#d8f0a8', int(trim(im).height * 0.6), 0.6)
     # signposts where the roads part
@@ -996,7 +1006,7 @@ def marks(L, camp):
                 im = ims[count // 2 % len(ims)]
                 x, y = bx + nx / n * side * 15, by + ny / n * side * 12
                 here = np.s_[max(0, int(y) - 6):int(y) + 6, max(0, int(x) - 8):int(x) + 8]
-                if not (L.water[here] | L.face[here] | L.solid[here] | L.stairs[here]).any():
+                if not (L.water[here] | L.face[here] | L.solid[here] | L.stairs[here] | L.free_way[here]).any():         # (nor on a bridge)
                     L.stamp(im, int(x - im.width / 2), int(y - im.height / 2))
             if count % 3 == 0:
                 x, y = bx + nx / n * side * 37, by + ny / n * side * 33

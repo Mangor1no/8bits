@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2027-01-01, brought up to date with page 70.
+Note of 2027-01-01, brought up to date with page 71.
 
 ## The task
 
@@ -21,8 +21,34 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 | **68** | Wide paths, Aldric's statue drawn anew, a town held by its land instead of a wall; and your list of bugs | "The scale of the houses and the NPCs are not making any sense, the houses are too small" (said while it was being made) |
 | **69** | **Houses at the people's measure, and the town laid out anew for them** (`b846ac54`, web build `08ff33b1`); after it, in the game: shadows find the way round a house | "Too many mini obstackles around the map, affecting the movement of the player. We want to guide them, but also want to let them explore/juke the mobs around when fighting" |
 | **70** | **Open camps, and a hitbox only for what is big by its type** | open; said while it was being made: "Don't limit them by pixel, limit them by the type of props. E.g: small rocks or the clothes hanging poles won't have hitbox, while trees and bushes will, etc", "Also don't enclose the mob camps, it's hard for player to juke around the mobs" |
+| **71** | **Your whole list of these days checked again, thing by thing, and what was still wrong in it put right** | open; asked for with "Double check my list above" |
 
-## What page 70 brings
+## What page 71 brings
+
+"Double check my list above": every point you named on this map since 2026-12-30 was held against the published map, with a measurement or a sheet of pictures of every single case (all chests, ducks, crows, baskets,
+bales, lanterns, puddles, flags, people, all 6,641 things with their hitboxes). Most of it held. This did not:
+
+- **Walls that nobody could see.** Two things that stop Lio were joined whenever less than 46 px lay between them, though he is 20 px broad: a limit by pixels, just what you had ruled out. Now only a gap that he
+  doesn't fit through is shut. What looks open is open.
+- **He got stuck, even on open grass** (in the game only). A safety net from page 68, there to take him out of things, put him back again and again: whenever his foot only touched the upper edge of a house, a fence or a
+  rock, and also on spots with nothing there at all, because the engine's own test for "is this point inside" errs in rare places. Now it is counted exactly, and he gets out of small nooks by himself. In 780 random
+  runs beside all that stops him he was held up 34 times although there was a way round close by; now not once (`_glide` in `game/scripts/actors/hero.gd`, `shut` in `game/scripts/levels/region.gd`; the region
+  test runs 70 of them and asks 991 of those places).
+- **One camp still had a wall**: the palisade behind the Last Clearing. It is gone, so none has one any more.
+- **Some types stood on the wrong side**: mushrooms with a trunk are trees, a single bale is a bale like those in a stack, the head-high barricades are walls, broken columns are ruins, beans as high as he is are bushes. They stop
+  him now. And a small foot is no longer thrown away because it is small.
+- **Great and crooked trees had their foot in the middle of the picture** instead of under the trunk: he ran through half a trunk and was stopped beside it. Each of the 17 has the foot now that its roots stand on.
+- **Things that nobody could see and that stopped him** (two boulders behind the lighthouse, rocks behind houses), and things half hidden behind others (a bench behind crates, spear racks behind a standing stone,
+  a market bench behind a stall). The bake finds them by itself now, for every map to come: it moves them to where one sees them, or leaves them out (`Land.uncover`).
+- **Land that one saw and could not get to**: a meadow with a tarn north of the Mushroom Ring, the bank under the town's eastern hill, the isle in the west. A small bridge and a trodden path lead to each, and a chest waits there
+  (19 now). The bake stops if any map has such a place (`cut_off`).
+- **At night blue front doors and blue bricks shone like windows**, on 23 of 49 buildings. Only glass does now.
+- The well no longer stands in front of the inn's tables, and there is one table less.
+- Measured on the whole map: before something stops him he runs 155 px straight on page 69, 223 on pages 70 and 71 (in the camps 164, 272 and 269). 534 things stop him now, 395 did on page 70: small trees and
+  bushes, whose foot had been dropped for its size, count again, as the rule says. He runs as far as before because the walls between them are gone.
+- The camps pay as on page 70 (all 21 with the computer player).
+
+## What page 70 brought
 
 - **The type of a thing decides whether it stops Lio.** Trees, bushes, houses, fences, big rocks, tents, huts of straw and the like do. Small rocks, the poles of washing lines and flags, posts, lamps,
   signs, baskets, sacks, crates, barrels, carts, benches, tables, logs, gravestones, stakes, fires and burrows don't. It is one table, `HITBOX` in `art/src/maps/kit.py`: to move a type from one side to the
@@ -156,7 +182,7 @@ color of our grassland. I prefer the reference color, but not that exact color",
 - The game starts in Wickhaven, at the gate. Day (4 minutes), afternoon (3) and night (4) go by, each with its weather: the first day has
   the forecast, every later one is drawn by lot.
 - **Farming**: 21 hunting grounds, level 1 to 14. A fallen shadow leaves gold and light (XP), 12 % of them a thing for the bag, half as
-  much again at night, and is back after 25 seconds. Sixteen chests, full again each morning.
+  much again at night, and is back after 25 seconds. Nineteen chests, full again each morning.
 - **Levels**: each makes Lio stronger and healthier and heals him. In the arenas he fights with his old strength, so the bosses are as they were.
 - **Map** (key M, or tap the small map): levels, lairs, lantern posts. At a post: go to another one, rest until the next time of the day,
   or travel to the other lands.
@@ -164,7 +190,7 @@ color of our grassland. I prefer the reference color, but not that exact color",
 
 ## Next
 
-1. Your verdict on page 70, and what it asks for.
+1. Your verdict on page 71, and what it asks for.
 2. The other eight regions the same way, one after another: Mossback, Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven
    at Night, Heart of Night (without the skulls that stand there now).
 3. Then something to spend the gold on, and gear that drops (`docs/systems/drops.md`).
@@ -174,7 +200,7 @@ How: `art/src/maps/` (see `art/README.md`), `page/js/region.js`, `game/scripts/l
 
 ## Waiting for you
 
-- A verdict on the open camps and the hitboxes (page 70), on the houses (page 69) and on the paths, the statue, the town without its wall and the repaired camps (page 68). Of page 67 you named only the paths, the statue and the wall; the camps and the farming, the grass, the water and the colour of the land, and the
+- A verdict on the open camps and the hitboxes (pages 70 and 71), on the houses (page 69) and on the paths, the statue, the town without its wall and the repaired camps (page 68). Of page 67 you named only the paths, the statue and the wall; the camps and the farming, the grass, the water and the colour of the land, and the
   waterfall, the lights and the woods of page 66 have no word of yours yet. When Wickhaven is right, the other regions get the same: towns that wind, life, shadows, soft
   lights, open woods, grass, real camps. First the game file has to be split
   by region (GitHub takes no file over 100 MB; it has 56 MB with one map, and each map is about 9 MB).

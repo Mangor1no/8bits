@@ -637,7 +637,7 @@ func edges(g: Region) -> void:
 			hero.touch_move = Vector2.from_angle(dice.randi() % 8 * PI / 4.0)
 			for i in 24:
 				await frames(1)
-				if g.shut(hero.global_position):
+				if [Vector2(0, -5.5), Vector2(-4.5, -3), Vector2(4.5, -3), Vector2(0, -0.5)].any(func(o): return g.shut(hero.global_position + o)):   # (his foot, half a px in)
 					inside.append(hero.global_position.round())
 	check(inside.is_empty(), "he runs to and fro in the town, two camps and a wood, and is never in anything %s" % [inside.slice(0, 4)])
 	var slid := 0
@@ -707,6 +707,60 @@ func room_to_run(g: Region) -> void:
 			held.append([at.round(), took])
 	hero.touch_move = Vector2.ZERO
 	check(trunks == 5 and held.is_empty(), "he runs round a tree in his way and isn't held up (%d) %s" % [trunks, held])
+	# and beside whatever stops him, all over the map: he runs one of eight ways for a second, and never stands still while there is a way round it close by
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 11
+	var size := Rect2(8, 8, g.d["size"][0] - 16, g.d["size"][1] - 11)
+	var foot := [Vector2(0, -5.5), Vector2(-4.5, -3), Vector2(4.5, -3), Vector2(0, -0.5), Vector2(0, -3)]
+	var free := func(p: Vector2) -> bool: return size.has_point(p) and foot.all(func(o): return not g.shut(p + o))
+	var stuck := []
+	var runs := 0
+	while runs < 70:
+		var ring: PackedVector2Array = g.outlines[dice.randi() % g.outlines.size()][1]
+		var k := dice.randi() % ring.size()
+		var p: Vector2 = ring[k].lerp(ring[(k + 1) % ring.size()], dice.randf()) + Vector2.from_angle(dice.randf() * TAU) * Vector2(16, 12)
+		var way := Vector2.from_angle(dice.randi() % 8 * PI / 4.0)
+		if g.grounds.any(func(c): return c["at"].distance_to(p) < c["r"] + 240.0) or not free.call(p):
+			continue
+		runs += 1
+		hero.position = p
+		g.camera.pos = p
+		hero.touch_move = Vector2.ZERO
+		await frames(5)
+		var from := hero.position
+		hero.touch_move = way
+		await frames(60)
+		if (hero.position - from).dot(way) < 14.0:                                        # (free, he runs 76 px)
+			var here := hero.position
+			var side := way.orthogonal()
+			if range(-20, 21, 2).any(func(s): return range(0, 27, 3).all(func(f): return free.call(here + side * s + way * f)) and range(0, absi(s), 3).all(func(m): return free.call(here - way * 2.0 + side * m * signi(s)))):
+				stuck.append([here.round(), way.round()])
+	hero.touch_move = Vector2.ZERO
+	check(stuck.size() <= 1, "nothing holds him up that he can get round (%d of %d runs) %s" % [stuck.size(), runs, stuck])
+	# what counts as shut is counted exactly, also in line with the corners of an outline: there the engine's own test errs, and he was put back on open grass
+	var asked := 0
+	var wrong := 0
+	var errs := 0
+	for i in range(0, g.outlines.size(), 3):
+		var box: Rect2 = g.outlines[i][0]
+		var pts: PackedVector2Array = g.outlines[i][1]
+		var far := box.end + box.size * Vector2(1.221313, 1.512312)                      # (where Geometry2D.is_point_in_polygon sends its ray)
+		for k in range(0, pts.size(), maxi(1, pts.size() / 6)):
+			var p := pts[k] - pts[k].direction_to(far) * 7.0
+			var inside := false                                                            # (counted straight down, `shut` counts sideways)
+			var says := false
+			for o in g.outlines:
+				if o[0].has_point(p):
+					says = says != Geometry2D.is_point_in_polygon(p, o[1])
+					var a: Vector2 = o[1][-1]
+					for b: Vector2 in o[1]:
+						if (b.x > p.x) != (a.x > p.x) and p.y < (a.y - b.y) * (p.x - b.x) / (a.x - b.x) + b.y:
+							inside = not inside
+						a = b
+			asked += 1
+			wrong += int(inside != g.shut(p))
+			errs += int(inside != says)
+	check(asked > 500 and wrong == 0, "what is shut is counted right at all %d places in line with a corner (the engine's own test errs at %d)" % [asked, errs])
 
 
 func posts(g: Region) -> void:

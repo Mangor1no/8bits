@@ -14,7 +14,7 @@ BRIDGE = lambda *box: vendor('bridges', 'PNG_n_Tiled', 'Bridges.png').crop(box)
 TREE = lambda n: vendor('trees', 'PNG', 'Assets_separately', 'Trees', n + '.png')
 BUSH = lambda n: vendor('bushes', 'PNG', 'Assets', n + '.png')
 ROCK = lambda n: vendor('rocks-and-stones', 'PNG', 'Objects_separately', n + '.png')
-RUIN = lambda n: named('rubble' if n[-1] in '45' else 'ruin', vendor('ruins', 'PNG', 'Assets', n + '.png'))
+RUIN = lambda n: named('rubble' if n[-1] == '5' else 'ruin', vendor('ruins', 'PNG', 'Assets', n + '.png'))
 CRATES, BARREL = named('crates', GLASS(69, 163, 103, 202)), named('barrel', GLASS(304, 173, 320, 197))
 CART, COAL = named('cart', GLASS(117, 163, 150, 195)), named('coal', GLASS(231, 173, 250, 197))
 WELL, SCARE, APPLE = named('well', HOME(1, 498, 36, 539)), named('scarecrow', HOME(4, 547, 56, 603)), named('tree', HOME(135, 336, 186, 400))
@@ -24,8 +24,9 @@ SLATE = ['#2c3450', '#3a4766', '#4c5f82', '#637ca0', '#86a2c0']                #
 MOSS = ['#26402e', '#35583a', '#477247', '#5f8f55', '#82ad68']
 PLUM = ['#38243c', '#54324e', '#74445e', '#96606e', '#b98280']
 
-# what is glass: the packs paint their panes in cold blue
-PANES = lambda a: (a[..., 2].astype(int) > a[..., 0].astype(int) + 71) & (a[..., 2] > 120)
+# what is glass has colours that nothing else has (blue bricks and blue doors shone at night as long as every strong blue was taken for a pane)
+PANE = ['#3c4a94', '#5868c0', '#7186d8', '#9cc8f4', '#b4dcff']
+PANES = lambda a: np.any([(a[..., :3] == np.array(rgb(c))).all(-1) for c in PANE], 0)
 LAMP_GLASS = lambda a: np.isin(a[..., 0], (143, 115, 159)) & np.isin(a[..., 2], (208, 184, 220))                 # and of a street lamp
 LAMP_ROOM = lambda a: np.isin(a[..., 0], (90, 115, 143)) & np.isin(a[..., 2], (156, 184, 208)) | (a[..., 0] > 240) & (a[..., 1] > 200)      # the glass of the Keeper's Tower
 

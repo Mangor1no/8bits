@@ -1,4 +1,4 @@
-"""What the shadows' camps are made of, drawn for this game: palisades, stakes, gates, torn tents, cages with light in them, roosts, burrows,
+"""What the shadows' camps are made of, drawn for this game: stakes, torn tents, cages with light in them, roosts, burrows,
 a wash tub, a wreck, a mine's mouth, drums, altars, a watchtower. Light from the top left, a dark plum line round everything, violet for all that is the Night's; warm is only
 what they took from people."""
 import functools
@@ -47,23 +47,6 @@ def trunk(p, x, foot, high, wide=6, seed=0, tip=5, dark=0):
 
 
 # ---- fences
-
-def palisade(pts, seed=0):
-    """Sharpened trunks side by side, their feet on these points, lashed together."""
-    rng = np.random.default_rng(seed)
-    x0, y1 = min(x for x, y in pts) - 6, max(y for x, y in pts) + 2
-    top = min(y for x, y in pts) - 40
-    p = Pad(int(max(x for x, y in pts) - x0 + 8), int(y1 - top))
-    for i, (x, y) in sorted(enumerate(pts), key=lambda q: q[1][1]):
-        h = int(rng.integers(25, 32))
-        trunk(p, int(x - x0) - 3, int(y - top), h, 6, seed + i)
-        for up in (9, 19):                                                               # the rope
-            p.box(int(x - x0) - 3, int(y - top) - up, int(x - x0) + 3, int(y - top) - up + 2, '#d8b478')
-            p.box(int(x - x0) - 3, int(y - top) - up + 1, int(x - x0) + 3, int(y - top) - up + 2, '#8a5c38')
-        for j in range(h - 4):
-            p.dot(int(x - x0) + 3, int(y - top) - 1 - j, LINE)
-    return ink(p.im), int((x0 + x0 + p.w) / 2), int(y1) - 1
-
 
 def stake(seed, side=1):
     """Two sharpened poles crossed, their points out to the side `side`."""
@@ -162,9 +145,14 @@ def tent(i, night=True):
 
 @functools.lru_cache(None)
 def spikes(which='D_2', frame=5):
-    """The pack's barricades, in our wood: D_2 a row of spears towards us, U_2 away from us, S_2 to the side, D_4 a wall between two posts."""
+    """The pack's barricades, in our wood: D_2 a row of spears towards us, U_2 away from us, S_2 to the side, D_4 a wall between two posts (barricade)."""
     im = vendor('magic-and-traps', '2 Barricades', which + '.png')
     return trim(ramped(im.crop((frame * 36, 0, frame * 36 + 36, 64)), WOOD, lambda h, s, l: (s > 0.3) & (l > 45)))
+
+
+def barricade():
+    """A wall of planks between two posts, as high as a man."""
+    return spikes('D_4')
 
 
 def cage(seed=0):
@@ -931,4 +919,4 @@ SHEETS = {'gloomfire': (fire, 90), 'campfire': (lambda: fire(8, True), 90), 'ban
           'crow': (lambda: [grid(CROWS[i], CROW) for i in (0, 0, 1, 0, 1, 1)], 420)}
 
 
-makers(globals(), roost='tree', fire='gloomfire')
+makers(globals(), roost='tree', fire='gloomfire', barricade='wall')

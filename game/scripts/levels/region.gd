@@ -168,11 +168,16 @@ func _sort() -> void:
 
 
 func shut(p: Vector2) -> bool:
-	## Is there something that nobody can stand in?
+	## Is there something that nobody can stand in? Counted here, edge by edge: Geometry2D.is_point_in_polygon errs wherever its ray runs through a corner of the outline, and on
+	## such a spot in the open grass Lio was put back again and again, for as long as he ran on.
 	var inside := false
 	for o in outlines:
-		if o[0].has_point(p) and Geometry2D.is_point_in_polygon(p, o[1]):
-			inside = not inside
+		if o[0].has_point(p):
+			var a: Vector2 = o[1][-1]
+			for b: Vector2 in o[1]:
+				if (b.y > p.y) != (a.y > p.y) and p.x < (a.x - b.x) * (p.y - b.y) / (a.y - b.y) + b.x:
+					inside = not inside
+				a = b
 	return inside
 
 
@@ -735,7 +740,7 @@ func _physics_process(dt: float) -> void:
 	_day(false, dt)
 	_hunt()
 	_opens()
-	if not shut(hero.position):
+	if not shut(hero.position - Vector2(0, hero.box.y / 2.0)):                              # (the middle of his foot: he may well touch an edge, and run along it)
 		free_at = hero.position
 	elif free_at.distance_to(hero.position) < 60.0:                                         # whatever pushed him into something: out again
 		hero.position = free_at

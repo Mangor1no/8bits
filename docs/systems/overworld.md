@@ -117,12 +117,17 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
   Violet is theirs (fires, banners, rags, candles), warm light is what they stole. They have no sign of their own on the ground or on poles.
 - **The type of a thing decides whether it stops Lio, never its size** (the user: "Don't limit them by pixel, limit them by the type of props"). One table says so, `HITBOX` in `art/src/maps/kit.py`:
   - *It stops him*: water, rock faces, houses, walls, fences, wells, market stalls, the fountain, the statue; trees, bushes (the small upright shrubs too), rocks as high as a man, standing stones, ruins; and the big things in a camp
-    (tents, huts of straw, stacks of bales or wood, thorn dens, tombs, wagon, boat, towers).
+    (tents, huts of straw, bales, stacks of wood, thorn dens, tombs, wagon, boat, towers, barricades). A type is what a thing looks like: a mushroom with a trunk is a tree, beans as high as Lio are bushes.
   - *It doesn't*: small rocks, the poles of washing lines and flags, posts, lamps, signs, baskets, sacks, crates, barrels, carts, benches, tables, logs, stumps, gravestones, stakes, fires, burrows. He runs
     through them. The bake stops if a thing has no type.
-  - Where two things that stop him stand so close that he could only squeeze through (under 46 px side by side, 32 one behind the other; among trees 70 and 50) the gap is shut, so a group of trees is one
-    obstacle, and bushes in its gaps show it. These are outlines, not boxes (`Land.stops`, `rings`).
-  - *He never sticks to an edge* (`Hero._glide`): along a slanted one he keeps his full pace, and round a trunk or a corner that he runs into he steps aside by himself.
+  - *What looks open is open.* He is 20 px broad: only a gap that he doesn't fit through is shut (under 20 px side by side, 14 one behind the other), and a wood where its crowns touch, with bushes in its gaps to
+    show it. Until page 70 every gap under 46 px was shut, a wall that nobody could see. These are outlines, not boxes (`Land.stops`, `rings`).
+  - *It stops him where it stands*: a foot lies under what touches the ground. A crooked tree's is under its trunk, not in the middle of its crown (the third number of its foot).
+  - *What nobody sees stops nobody* (`Land.uncover`): a thing that stands hidden behind another one moves to where one sees it, or is left out together with its foot.
+  - *All land that one sees can be walked on* (`cut_off`): the bake stops if a piece of it can't be reached.
+  - *He never sticks to an edge* (`Hero._glide`): along a slanted one he keeps his full pace, and round a trunk or a corner that he runs into he steps aside by himself, up to 20 px, if
+    that gets him on (it reckons with sliding along whatever comes next). The region test lets him run against 70 things all over the map and fails if he stands still where there is a way round.
+  - *What is shut is counted, edge by edge* (`Region.shut`): `Geometry2D.is_point_in_polygon` errs where its ray runs through a corner of the outline, and the net that takes him out of things pinned him to the open grass there.
 - **A camp is never shut in** (the user: "don't enclose the mob camps, it's hard for player to juke around the mobs"). No palisade, no hedge, no ring of stones or bales goes round it, and no wood grows at
   its rim: he runs in and out on every side. Trodden earth and the tall grass show where it is. Four to eight big things stand far apart at the rim, to run round; the middle is free. A test runs
   straight out of the middle of each camp in 24 directions.

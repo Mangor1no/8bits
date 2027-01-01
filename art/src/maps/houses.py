@@ -20,7 +20,7 @@ TEAL = ['#1e3a44', '#2c5660', '#3f7a80', '#5f9e9c', '#92c6ba']
 BROWN = ['#3a2230', '#5c3834', '#805040', '#a27050', '#c89870']
 WOOD = ['#3c2430', '#6a4028', '#94602f', '#bc843e', '#dfae5c']
 FRAME = ['#4a2230', '#74382e', '#9c5236', '#c47c4c', '#e6b078']
-PANE = ['#3c4a94', '#5868c0', '#7186d8', '#9cc8f4', '#b4dcff']                   # (cold blue: at night this is what is lit, pieces.PANES)
+PANE = P.PANE                                                                    # (cold blue: at night this is what is lit)
 LEAVES = [['#3e2428', '#63392e', '#865038', '#a86a42', '#cc8e56'], ['#20332e', '#2f4f42', '#43705a', '#5e9272', '#8cb898'], ['#263250', '#364c78', '#4c6c9c', '#6c90bc', '#9cbcd8'],
           ['#401a2a', '#682838', '#8e3c44', '#b05a52', '#d48870'], ['#4e3220', '#7c5228', '#a47636', '#c89a4c', '#e6c278']]           # what doors are painted with
 
@@ -304,7 +304,9 @@ class House:
 
     def _dim(self, mask, k):
         k = soft(k)
-        self.a[mask & (self.a[..., 3] > 0) & ~P.PANES(self.a), :3] *= np.array([k, k * 0.98, min(1, k + 0.06)])
+        here = mask & (self.a[..., 3] > 0)
+        here[here] = ~STAINED(self.a[here])                                          # (only there: to look through the whole house for each shadow took a minute)
+        self.a[here, :3] *= np.array([k, k * 0.98, min(1, k + 0.06)])
 
     def shadow(self, body, far, k=0.62):
         """What `body` (a mask) throws on all that is drawn already: so far down."""
@@ -809,7 +811,7 @@ def hall(s=0):
 
 
 GLASS = {'deep': '#3448b8', 'blue': '#4a78e0', 'sky': '#8cc8ff', 'violet': '#8a4ac8', 'red': '#d04a50', 'gold': '#ffc850', 'pale': '#fff0b0'}
-STAINED = lambda a: P.PANES(a) | np.any([(a[..., :3] == np.array(rgb(GLASS[k]))).all(-1) for k in ('violet', 'red', 'gold', 'pale')], 0)
+STAINED = lambda a: P.PANES(a) | np.any([(a[..., :3] == np.array(rgb(c))).all(-1) for c in GLASS.values()], 0)
 
 
 def stained(w, h):
