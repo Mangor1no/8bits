@@ -416,6 +416,8 @@ def build():
     for k in kinds:                                                              # (what hangs between poles, and every pole, stops nobody: kit.slim)
         if k.startswith(('washing', 'bunting', 'pinwheel', 'kite', 'flag', 'banner')):
             kinds[k] = [slim(f) for f in kinds[k][0]], kinds[k][1]
+        elif k in ('fountain', 'wheel', 'sails'):                                # (and round what does stop one a dark line of its own colour, no black one)
+            kinds[k] = [slim(f, True) for f in kinds[k][0]], kinds[k][1]
     wide, x, y, row, at = 1024, 0, 0, 0, {}
     for k in sorted(kinds, key=lambda k: -kinds[k][0][0].height):
         fr, ms = kinds[k]

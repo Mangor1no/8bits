@@ -89,7 +89,7 @@ def yard(c):
     for i, (a, q) in enumerate(((244, 0.94), (270, 0.90), (298, 0.94))):
         c.put(K.felt(i), a, q, (54, 8), form='flat')
     for a, q, rx, ry in ((200, 0.52, 40, 17), (164, 0.66, 30, 13)):                 # one tub has run out
-        c.pour('dye', a, q, rx, ry)
+        c.pour('flood', a, q, rx, ry)                                               # (rinsing water: it moves, as all water does)
     c.fire(40, 0.16, 108)
     c.light(C.cage(), 20, 0.84)
     c.put(T.basket(7), 320, 0.86, (26, 12))

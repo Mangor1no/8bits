@@ -200,9 +200,10 @@ def hive(seed=0):
                 v = (y - bow) % 5
                 d.dot(12 + x, 1 + y, tone(HAY, (4 if x < 0 and y < 15 else 3 if x < 5 else 2) + (y < 7) - (v < 1) * 2))
     d.disc(12, 23, 2.8, 2.6, '#33222e')
-    im = d.ink()
+    d.lies(lambda X, Y: Y < 8)                                                           # snow lies on its crown
+    im = d.ink('#7a4e24')                                                                # (the dark of its own straw, no black)
     p.over(im, 16 - im.width // 2, 0, 4)
-    return trim(p.im)
+    return p.cut()
 
 
 # ---- on wheels

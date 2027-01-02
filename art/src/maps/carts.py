@@ -601,6 +601,23 @@ def kennel(seed=0):
 
 
 # ---- the flowers of the beds: each a clump as a gardener plants them, close together, one kind and one colour
+# No black round them ("check the props that have bold black border and reduce theirs (flowers, beehives, etc)", the user, 2027-01-02): each had two dark rings, its own and the clump's.
+
+def petal(ramp):
+    """The line round a bloom: a darker shade of its own colour, between the darkest two of its ramp."""
+    a, b = rgb(ramp[0]), rgb(ramp[1])
+    return '#%02x%02x%02x' % tuple(int(u * 0.25 + v * 0.75) for u, v in zip(a, b))
+
+
+def leafed(p, heads):
+    """The green with a thin line of dark green, and before it the blooms, each with its own."""
+    q = Pad(p.w + 2, p.h + 2)
+    q.im.alpha_composite(p.im, (1, 1))
+    q.seal(LEAFY[1])
+    for im in heads:
+        q.im.alpha_composite(im, (1, 1))
+    return trim(q.im)
+
 
 def tulips(ramp=RUBY, seed=0, n=5):
     """Cups on straight stems, broad blades of leaves."""
@@ -610,6 +627,7 @@ def tulips(ramp=RUBY, seed=0, n=5):
         for s, k in ((-1, 3), (1, 2)):
             p.line(x, 24, x + s * 2.6, 15 + r.integers(0, 3), LEAFY[k], 2)
         p.line(x, y + 4, x, 24, LEAFY[3])
+    heads = []
     for x, y in sorted(at, key=lambda q: q[1]):
         c = Pad(30, 27)
         c.box(x - 2, y, x + 3, y + 5, ramp[2])
@@ -619,8 +637,8 @@ def tulips(ramp=RUBY, seed=0, n=5):
         c.dot(x, y - 1, ramp[4])
         c.dot(x + 2, y - 1, ramp[2])
         c.dot(x + 2, y + 4, ramp[1])
-        p.im.alpha_composite(c.seal(ramp[0]).im)
-    return p.ink(LEAFY[0])
+        heads.append(c.seal(petal(ramp)).im)
+    return leafed(p, heads)
 
 
 def daisies(ramp=CREAM, seed=0, n=7, heart=GOLD):
@@ -633,6 +651,7 @@ def daisies(ramp=CREAM, seed=0, n=7, heart=GOLD):
     for i in range(30):
         x, y = r.uniform(2, 25), r.uniform(8, 20)
         p.line(x, y, x + r.integers(-1, 2), y - 2, LEAFY[3])
+    heads = []
     for x, y in ((5, 9), (13, 4), (21, 8), (10, 13), (18, 14), (3, 15), (24, 15), (13, 9))[:n]:
         x, y = x + r.integers(-1, 2), y + r.integers(0, 2)
         c = Pad(30, 25)
@@ -640,10 +659,10 @@ def daisies(ramp=CREAM, seed=0, n=7, heart=GOLD):
             for i, q in enumerate(row):
                 if q != '.':
                     c.dot(x - 2 + i, y - 2 + j, {'a': ramp[4], 'b': ramp[3], 'c': ramp[2], 'y': heart[4], 'z': heart[2]}[q])
-        p.im.alpha_composite(c.seal(LEAFY[0]).im)
+        heads.append(c.seal(petal(ramp)).im)
     a = np.array(p.im)
     a[22:] = 0
-    return Pad_of(a).ink(LEAFY[0])
+    return leafed(Pad_of(a), heads)
 
 
 def roses(ramp=ROSY, seed=0, n=7):
@@ -663,7 +682,7 @@ def roses(ramp=ROSY, seed=0, n=7):
         p.dot(x - 1, y - 1, ramp[4])
     a = np.array(p.im)
     a[22:] = 0
-    return Pad_of(a).ink(LEAFY[0])
+    return leafed(Pad_of(a), [])
 
 
 def sunflowers(ramp=AMBER, seed=0, n=3):
@@ -676,7 +695,7 @@ def sunflowers(ramp=AMBER, seed=0, n=3):
         for s, v in ((-1, 20 + i * 3), (1, 27 - i), (-1, 34 + i % 2)):                       # leaves like hearts, their tips down
             for k in range(5):
                 p.box(x + (s > 0) + s * (1 + k) - (s < 0), v - 1 + k * 0.7, x + (s > 0) + s * (1 + k) + 1 - (s < 0), v + 3 + k * 0.5 - (k == 4) * 2, LEAFY[3 if s < 0 else 2])
-    p.seal(LEAFY[0])
+    p.seal(LEAFY[1])
     for x, y in sorted(at, key=lambda q: q[1]):
         f = Pad(34, 44)
         for a in range(12):
@@ -684,7 +703,7 @@ def sunflowers(ramp=AMBER, seed=0, n=3):
             f.disc(x + math.cos(t) * 4.6, y + math.sin(t) * 4.4, 1.7, 1.6, ramp[3 if math.sin(t) < 0.4 else 2])
         f.disc(x, y, 3.1, 3, '#6a3a1c')
         f.disc(x - 0.5, y - 0.6, 1.9, 1.7, '#96582a')
-        p.im.alpha_composite(f.seal('#7a3e14').im)
+        p.im.alpha_composite(f.seal(petal(ramp)).im)
     return trim(p.im)
 
 
@@ -696,6 +715,7 @@ def bells(ramp=SKY, seed=0, n=5):
         p.line(x, y, x, 25, LEAFY[2])
         p.line(x - 1, 24, x - 3, 16, LEAFY[2], 2)
         p.line(x + 1, 24, x + 3, 17, LEAFY[3], 2)
+    heads = []
     for x, y in sorted(at, key=lambda q: q[1]):
         c = Pad(30, 28)
         for i in range(6):
@@ -704,8 +724,8 @@ def bells(ramp=SKY, seed=0, n=5):
                 c.dot(x + dx, y + i * 2, ramp[3 if dx < 0 else 2 if dx == 0 else 1])
                 if (dx + i) % 2 == 0:
                     c.dot(x + dx, y + i * 2 + 1, ramp[4 if dx < 0 else 2])
-        p.im.alpha_composite(c.seal(ramp[0]).im)
-    return p.ink(LEAFY[0])
+        heads.append(c.seal(petal(ramp)).im)
+    return leafed(p, heads)
 
 
 def Pad_of(a):

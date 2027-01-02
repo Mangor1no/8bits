@@ -85,18 +85,35 @@ NATURE = {'stone', 'boulder', 'stump', 'log', 'rubble'}                         
 LOOSE = NATURE | {'lamp', 'basket', 'barrel', 'crates', 'sacks', 'stake', 'bench', 'table', 'tub', 'rack', 'spikes', 'cart', 'coal', 'cage', 'post', 'lamp_post', 'planter', 'pot', 'drum', 'board', 'hive', 'well', 'candle', 'sign', 'grave'}   # what can be moved
 
 
-def slim(im):
-    """A thing that one can walk through has a light, thin border: its dark outline takes the colour of what lies inside it, half as bright. Only what stops one keeps the full dark line, so that one sees from afar
-    what is solid ("Props that can be walk-through should have lighter/slimmer border than props that have hitbox")."""
-    a = np.array(im.convert('RGBA'))
-    solid, l = a[..., 3] > 0, lum(a)
-    p = np.pad(solid, 1)
-    rim = solid & ~(p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:]) & (l < 92)
-    body = solid & ~rim & (l > 52)
+THIN, FIRM, JOINT_ = (0.45, 0.42, 0.51), (0.38, 0.33, 0.42), (0.52, 0.47, 0.57)     # the line round what one walks through (the user's choice out of five: 0.73 was "too light"); round what stops one; between the parts of a thing
+INK = (51, 34, 46)                                                               # (slant.LINE: what everything is drawn with)
+
+
+def slim(im, solid=False, firm=None):
+    """No thick black borders ("check the props that have bold black border and reduce theirs (flowers, beehives, etc)", the user, 2027-01-02). The line round a thing is one px wide and takes the colour of what lies inside it, only
+    darker: a good deal darker round what stops one than round what one can walk through ("Props that can be walk-through should have lighter/slimmer border than props that have hitbox"), and lighter again between its own parts.
+    What is dark because it is a hole stays so, and so do eyes and letters: whatever doesn't hang together with the border. No line gets darker than it was. Of a house only the border changes, of what grows and of rock no second
+    row (that is its shade)."""
+    a, what = np.array(im.convert('RGBA')), getattr(im, 'what', None)
+    a[a[..., 3] < 128] = 0                                                        # (no half pixels)
+    a[a[..., 3] > 127, 3] = 255
+    on, l = a[..., 3] > 0, lum(a)
+    far = ndimage.distance_transform_cdt(np.pad(on, 1), 'taxicab')[1:-1, 1:-1]
+    ink = on & (np.abs(a[..., :3].astype(int) - INK).max(-1) <= 8)
+    rim = on & (far == 1) & ((l < 64) | ink if solid else l < 92)
+    dark = on & (ink if what in PLANTS | NATURE else ink | (far == 2) & (l < 56)) & ~rim & (what not in ('house', 'gate'))
+    hole = ndimage.binary_dilation(ndimage.binary_opening(dark | rim, np.ones((4, 4))), np.ones((3, 3))) & dark
+    net, _ = ndimage.label(dark & ~hole | rim, np.ones((3, 3)))                       # the lines that hang together with the border
+    line = dark & ~hole & np.isin(net, np.unique(net[rim])) if rim.any() else dark & False
+    body = on & ~rim & ~line & ~ink & (l > 52)
     if not rim.any() or body.sum() < 6:
         return im
     at = ndimage.distance_transform_edt(~body, return_distances=False, return_indices=True)
-    a[rim, :3] = (a[at[0], at[1], :3][rim] * np.array([0.45, 0.42, 0.51])).astype(np.uint8)        # (the user's choice out of five: 0.73 was "too light")
+    near = a[at[0], at[1], :3].copy()
+    for m, k in ((rim, (firm or FIRM) if solid else THIN), (line, JOINT_)):
+        new = (near * np.array(k)).astype(np.uint8)
+        m = m & (lum(new) > l)
+        a[m, :3] = new[m]
     out = named(getattr(im, 'what', None), Image.fromarray(a, 'RGBA').copy())
     for k in ('roofs', 'flat'):
         if getattr(im, k, None) is not None:
@@ -764,9 +781,10 @@ class Land:
                 q = things[j]
                 if j == i or j in gone or p.get('pile') and q.get('pile') or p.get('with') and p.get('with') == q.get('with'):
                     continue
-                n = both(i, j, dx, dy, q.get('what') in BIG or p['what'] == 'banner')
+                n = both(i, j, dx, dy, q.get('what') in BIG or p['what'] == 'banner' or q.get('what') == 'house' and p['base'] + dy < q['base'] - 6)
                 if q.get('what') == 'house':                                        # (what stands at its front may cover some of it; what stands behind it is not to be hidden)
-                    if n > (BEFORE.get(p['what'], area(i) * 0.35) if p['base'] + dy >= q['base'] - 6 else max(12, area(i) * 0.03)):
+                    aside = p['what'] == 'bench' and m.shape[1] < m.shape[0]        # (a bench that is seen from its end stands in the wall, not along it)
+                    if n > ((24 if aside else BEFORE.get(p['what'], area(i) * 0.35)) if p['base'] + dy >= q['base'] - 6 else max(12, area(i) * 0.008)):
                         return True
                 elif n > 12 and n > 0.015 * min(area(i), area(j)):
                     return True
@@ -1775,8 +1793,13 @@ def cut_off(land, stop, start):
 
 
 def let_in(land, stop, start):
-    """No hedge of trees and bushes shuts off open land: at its thinnest place they go, for as broad a gap as there is between two groups. Gives what stops one then."""
+    """No hedge of trees and bushes shuts off open land: at its thinnest place they go, for as broad a gap as there is between two groups (the thinnest that doesn't lead over rock, water or a house). Gives what stops one then."""
     out = 0
+    hard = (land.face | land.water | land.solid) & ~land.free_way
+    woods = {id(q['feet']) for q in land.props if q['what'] in ('tree', 'bush') and q['feet']}
+    for b in land.blocks:
+        if id(b) not in woods:
+            hard[max(0, b[1]):b[1] + b[3], max(0, b[0]):b[0] + b[2]] = True
     for _ in range(6):
         lab, big = pockets(land, stop, start)
         whole, _ = ndimage.label(on_foot(stop))
@@ -1784,7 +1807,15 @@ def let_in(land, stop, start):
         gone = set()
         for k in big:
             ys, xs = np.nonzero(lab == k)
-            i = far[ys, xs].argmin()
+            i, by = None, far[ys, xs].argsort()
+            for j in by[::max(1, len(by) // 4000)]:
+                x0, y0, x1, y1 = xs[j], ys[j], to_x[ys[j], xs[j]], to_y[ys[j], xs[j]]
+                t = np.linspace(0, 1, int(max(abs(x1 - x0), abs(y1 - y0))) + 2)
+                if not hard[np.rint(y0 + (y1 - y0) * t).astype(int), np.rint(x0 + (x1 - x0) * t).astype(int)].any():
+                    i = j
+                    break
+            if i is None:
+                continue
             a = np.array((xs[i], ys[i]), float)
             way = np.array((to_x[ys[i], xs[i]], to_y[ys[i], xs[i]]), float) - a
             for n, q in enumerate(land.props):
@@ -1872,12 +1903,11 @@ def bake(mid, name, land, sky, extra):
     if lost:
         raise SystemExit('open land that nobody can get to: ' + ', '.join('%d px2 round %d, %d' % q for q in lost))
     say('everything can be reached')
-    thin = functools.lru_cache(None)(lambda i: slim(first_[i]))
+    thin = functools.lru_cache(None)(lambda i, solid: slim(first_[i], solid))
     first_ = {id(q['im']): q['im'] for q in land.props}
     for q in land.props:
         by_hand = q['what'] == 'gate' or q['what'] == 'pier' and not q.get('wet')        # (the great gate and the walls of a bridge stop one, though their feet were laid by hand)
-        if q['what'] not in HITBOX or not q['feet'] and not by_hand:
-            q['im'] = thin(id(q['im']))
+        q['im'] = thin(id(q['im']), q['what'] in HITBOX and bool(q['feet'] or by_hand))
     # the layers don't depend on each other: each is drawn and cut by a process of its own, which has all of the land as it is now
     def in_summer():
         g = land.paint()

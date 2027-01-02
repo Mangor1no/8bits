@@ -158,7 +158,7 @@ def hives(seed=0):
     p.over(a, a.width // 2 + 2, 0, 0)
     p.over(a, 1, 10, 3)
     p.over(goods.hive(seed + 1), a.width + 5, 11, 3)
-    return trim(p.im)
+    return p.cut()
 
 
 def trellis(seed=0):

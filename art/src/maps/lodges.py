@@ -460,18 +460,18 @@ class Lodge(House):
             self.carve(im, mid + s * (run - 2) - (4 if s > 0 else im.width - 4), eave + rise + p * run - 7, y - 0.5)
         return self
 
-    def carve(self, im, x0, up, depth):
+    def carve(self, im, x0, up, depth, edge=True):
         """A picture in the open, at this depth: nothing of the house has to stand behind it. `up`: its lower edge over the ground of that depth."""
         a = np.array(im.convert('RGBA'), float)
         h, w = a.shape[:2]
         x, y = int(MID + round(x0)), int(GROUND - round(S * depth) - round(up) - h)
         on, s = a[..., 3] > 128, np.s_[y:y + h, x:x + w]
-        edge = np.zeros((h + 2, w + 2), bool)                                                # a dark line round it, where something lies behind
-        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-            edge[1 + dy:h + 1 + dy, 1 + dx:w + 1 + dx] |= on
-        edge[1:-1, 1:-1] &= ~on
+        ring = np.zeros((h + 2, w + 2), bool)                                                # a dark line round it, where something lies behind (`edge`; not if it has one of its own)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)) if edge else ():
+            ring[1 + dy:h + 1 + dy, 1 + dx:w + 1 + dx] |= on
+        ring[1:-1, 1:-1] &= ~on
         q = np.s_[y - 1:y + h + 1, x - 1:x + w + 1]
-        behind = edge & (self.near[q] < FAR) & (self.near[q] >= depth - 1)
+        behind = ring & (self.near[q] < FAR) & (self.near[q] >= depth - 1)
         self.a[q][behind] = (*rgb(CARVED[0]), 255)
         self.near[q][behind] = depth
         self.a[s][on] = a[on]

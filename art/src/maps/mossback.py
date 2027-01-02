@@ -456,9 +456,12 @@ def village(L, rng):
                         (T.cart(3), 4566, 2256, (60, 18, -14)), (T.barrow(1), 4706, 2478, (26, 9)), (T.barrow(4), 4680, 1560, (26, 9)),
                         (T.boxes(8), 5440, 2290, (24, 8)),  (goods.sacks(1), 5334, 2282, (24, 10)), (K.carrot_crate(), 5228, 2270, (28, 10)),
                         (T.cask(5), 5120, 2300, (18, 7)), (T.cask(1), 4964, 2440, (12, 7)), (T.cask(2), 4650, 2720, (22, 8)), (T.basket(1), 4908, 2280, (22, 10)), (T.basket(6), 5530, 2280, (22, 10)), (T.table(0), 4870, 2270, (22, 10)),
-                        (goods.boat(1, False), 4170, 2274, (60, 16)), (T.bench(3, 'right'), 4690, 1870, (14, 26)), (T.bench(0, 'left'), 5470, 1990, (14, 26)), (T.bench(3, 'down'), 4860, 1410, (32, 8)),
+                        (T.bench(3, 'right'), 4690, 1870, (14, 26)), (T.bench(0, 'left'), 5470, 1990, (14, 26)), (T.bench(3, 'down'), 4860, 1410, (32, 8)),
                         (T.bench(0, 'down'), 5230, 1600, (32, 8)), (T.signpost(2), 5600, 2090, (8, 6)), (T.signpost(1), 4700, 2120, (8, 6)), (T.luggage(1), 5270, 1470, (20, 8)) if hasattr(T, 'luggage') else (T.boxes(3), 5270, 1470, (20, 8))):
         stand(im, x, y, b, form='flat' if im.what in ('washing', 'rack') else 10)
+    shore = 3700 + int(np.nonzero(L.water[2206, 3700:4300])[0].max())                 # a boat pulled up on the bank (it had lain in a meadow, a long way from the river)
+    L.clear(shore + 44, 2196, 124, 84)
+    put(goods.boat(1, False), shore + 44, 2212, (60, 16), form=10)
     burns = []
     for x, y in ((4870, 2110), (5370, 2090), (5010, 2190), (5240, 2190), (5480, 2110), (4680, 2110), (4540, 2050), (4690, 1780), (4690, 1900), (4700, 1630), (4690, 1480), (4800, 1470), (4960, 1390), (5260, 1420), 
                  (4590, 2330), (4760, 2490), (4980, 2470), (5140, 2400), (5240, 2540), (5400, 2480), (5570, 2370), (5230, 2640), (4900, 2760), (5110, 2780), (4880, 1290)):
@@ -758,6 +761,7 @@ def folk():
         p('garrow', [[5966, 1876, 9000, 'up'], [6030, 1830, 9000, 'right'], [5970, 2040, 7000, 'down']], ['Forty posts. I have done three.', 'The holes remember. I only bring the posts.'], light, 24),
         still('bracken', 5862, 1932, 'right', ['Human. Walk slowly. Hands where I can see them.', 'You may pass. Nobody said welcome.']),
         still('senna', 5862, 2072, 'right', ['Shadows took the strip between the lines.', 'Nobody\'s land, they thought. They were nearly right.']),
+        still('rowan', 4312, 1964, 'left', ['Behind me, soup and songs. Before me, neither.', 'The drums on the ridge don\'t sleep. So I don\'t.']),     # at the western gate, day and night
         # the village
         still('ashfang', 5160, 2026, 'down', ['Sit. The fire asks nobody where he comes from.', 'The Hearth was warm when I was a pup.'], when=[EVE]),
         p('tarn', [[4976, 2082, 16000, 'right'], [4960, 2146, 9000, 'right']], ['I knew a Keeper. He was taller.', 'My bones say rain. My bones always say rain.'], light, 16),
@@ -788,4 +792,4 @@ def folk():
         still('fennel', 1160, 2090, 'down', ['Nothing yet. Since spring.', 'The weir was mine. They eat well there now.'])]
 
 
-TALKERS = {'fox-trader', 'bracken', 'senna', 'juniper', 'ashfang', 'hazel'}
+TALKERS = {'fox-trader', 'bracken', 'senna', 'rowan', 'juniper', 'ashfang', 'hazel'}

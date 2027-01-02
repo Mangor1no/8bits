@@ -62,6 +62,7 @@ J, D, V, T, S, O = M.SCOUT, M.WOLF, M.TRADER, M.KIT, M.ELDER, M.BEAR            
 PEOPLE = [
     kin('Bracken', 'wolf', J, WOLF, 'black', '#7a5a44', '#a8a060', eyes='#d8a040', height=2, hold=M.ash_spear),            # the guards at the border
     kin('Senna', 'wolf', J, WOLF, 'sand', '#6a7a4e', '#c8b080', eyes='#4a7a5a', height=2, hold=M.ash_spear),
+    kin('Rowan', 'wolf', J, WOLF, 'grey', '#8a4a44', '#c0b084', eyes='#d8a040', height=2, hold=M.ash_spear),               # and the one at the western gate
     kin('Nettle', 'wolf', D, (LASHES(BRAIDS[0]),) + BRAIDS[1:], 'grey', '#a8583a', '#efe2c4', '#f0b050', eyes='#4a6a9a', height=1),     # she weaves the felt
     kin('Tarn', 'wolf', S, WOLF, 'white', '#7e6a50', '#8a9a5a', eyes='#5a7a9a', hold=M.walking_stick),                      # the oldest wolf
     kin('Sorrel', 'fox', D, (LASHES(FOX[0]),) + FOX[1:], 'red', '#5f8050', '#f0e2c0', eyes='#3e7a3a'),                       # has seven kits

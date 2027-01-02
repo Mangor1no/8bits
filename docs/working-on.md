@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2027-01-02, brought up to date with page 81.
+Note of 2027-01-02, brought up to date with page 82.
 
 ## The task
 
@@ -31,7 +31,8 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 | **78** | The HUD for a phone, with ability buttons for all six classes | open |
 | **79** | **Mossback Hills anew, and the road that leads into it from Wickhaven** | "Shadow of the statue is blocky which is incorrect", six pictures of bugs, "The beehive on the left is flat, the right one is ok", and two more bugs |
 | **80** | Mossback's village tidied | the same walk through it |
-| **81** | **Your bugs, and a rule against each kind of them that every map is checked by** | open |
+| **81** | **Your bugs, and a rule against each kind of them that every map is checked by** | "Next build, check the props that have bold black border and reduce theirs (flowers, beehives, etc)" |
+| **82** | **No thick black borders any more, and what the double check of your list still found** | open |
 
 ## What comes now
 
@@ -39,7 +40,15 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 it gets all that was learnt on Wickhaven: 25 degrees, everything winds, no house at a street, friendly creatures near the village and the shadows far off, open camps, shops and carts of its own, guards, one kind of stone, light borders on what one walks through,
 several kinds of every small thing. Then the other seven regions, each on your word.
 
-## What page 81 brings
+## What page 82 brings
+
+- **No border is black, and none is thicker than one pixel** (your words of 2027-01-02: "check the props that have bold black border and reduce theirs (flowers, beehives, etc)"). Measured on all 1,080 kinds of things on both maps: flowers had two dark
+  rings, the stacks of wood, the tents and the hives two rows of black. Now each line is a dark shade of the thing itself; round what stops one still clearly darker than round what one can walk through (`kit.slim`).
+- From going through your thirty notes of the morning once more, for Mossback too: a boat that lay in a meadow lies on the river's bank; the two pools in the Felt Yard move as all water does; a guard stands at the western gate, too (Rowan, a wolf with an
+  ash spear); snow lies on the striped awning and on the round hives; no bench stands with its end in a wall; no stack of wood touches a roof.
+- The builder opens land that trees shut off only where trees stand in the way (it had tried it through a cliff).
+
+## What page 81 brought
 
 Your walk through Mossback with the phone (2027-01-02, 10:31 to 11:06), point by point, each put right as a **rule of the builder**, so that no later map can have it again (`Land.apart`, `Land.crowded`, `Paths.behind`, `_shadow` in `art/src/maps/kit.py`):
 

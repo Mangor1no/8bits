@@ -156,6 +156,8 @@ def stall(kind='berries', s=0):
             a, b = -45 + 9 * i, -36 + 9 * i
             h.solid(a, b, -10, 30, 54, 59, c[2], c[3], c[4])
             h._put((h.U > a + 1) & (h.U < b - 1) & (h.V + S * 10 > 49) & (h.V + S * 10 <= 54), c[1], -10)
+        y = (h.V - 59) / S
+        h.tiled |= (abs(h.U) < 45) & (y >= -10) & (y <= 30)                                 # (snow lies on it as on any roof)
     else:
         h.long_roof(-42, 42, 54, 42, 14, roof, over=4)
     im = h.done()['im']
@@ -177,7 +179,10 @@ def _skep(seed=0):
                     v = (y - bow + seed * 2) % 5
                     d.dot(12 + x, 1 + y, K.HAY[max(0, min(5, (4 if x < 0 and y < 15 else 3 if x < 5 else 2) + (y < 7) - (v < 1) * 2))])
     d.disc(12, 23, 2.8, 2.6, LINE)
-    return d.ink()
+    return d.ink(STRAW_LINE)
+
+
+STRAW_LINE = '#7a4e24'                                                                      # round the hives: the dark of their own straw, no black
 
 
 def skeps(seed=0):
@@ -200,7 +205,7 @@ def skeps(seed=0):
     for i, x in enumerate((-28, 0, 28)):
         im = _skep((seed + i) % 3)
         h._put(on & (((h.U - x) / 13) ** 2 + ((y - 13) / 11) ** 2 < 1), CARVED[2], y - 0.1)  # its shade on the boards
-        h.carve(im, x - im.width // 2, 12, 12)
+        h.carve(im, x - im.width // 2, 12, 12, edge=False)
     for x, n in ((-15, 6), (12, 9), (36, 5)):                                               # honey runs over the edge
         run = (h.U > x) & (h.U < x + 3) & (h.V > 14 - n) & (h.V < 17)
         h._put(run, K.HONEY[3], -0.3)

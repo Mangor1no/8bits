@@ -138,8 +138,10 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
   - *He never sticks to an edge* (`Hero._glide`): along a slanted one he keeps his full pace, and round a trunk or a corner that he runs into he steps aside by himself, up to 20 px, if
     that gets him on (it reckons with sliding along whatever comes next). The region test lets him run against 70 things all over the map and fails if he stands still where there is a way round.
   - *What is shut is counted, edge by edge* (`Region.shut`): `Geometry2D.is_point_in_polygon` errs where its ray runs through a corner of the outline, and the net that takes him out of things pinned him to the open grass there.
-- **Its border says so** (the user, 2027-01-02: "Props that can be walk-through should have lighter/slimmer border than props that have hitbox"): what stops him has the full dark outline, what he can walk through has a light one in
-  its own colours (`kit.slim`; the moving things too, `life.build`).
+- **Its border says so** (the user, 2027-01-02: "Props that can be walk-through should have lighter/slimmer border than props that have hitbox"): what stops him has a dark outline, what he can walk through has a light one in
+  its own colours (`kit.slim`; the moving things too, `life.build`). **No border is black, and none is thicker than one pixel** ("check the props that have bold black border and reduce theirs (flowers, beehives, etc)"): round what stops
+  him the line is the thing's own colour at 0.38, round what doesn't at 0.45, between the parts of a thing at 0.52; the second dark row that a drawing leaves behind its border takes that lighter line, too. Holes, eyes and letters stay dark. A flower has
+  one thin line in the dark of its own petals (`carts.petal`, `leafed`).
 - **What one wades through gives way**: flowers, ferns, tufts and reeds (`kit.SWAYS`, `sways` in the map's json) bend away from Lio row by row, swing back past where they stood and settle, as the tall grass does (`Scenery.Plant`,
   `Meadow._bends`; on the page `grass.js: bends`).
 - **Nobody stands hidden** behind a house or a gate: the bake refuses him (`settle`). **Nothing that is hung stands on a street** (`lay.hang`).
