@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2027-01-02, brought up to date with page 85.
+Note of 2027-01-02, brought up to date with page 86.
 
 ## The task
 
@@ -35,12 +35,32 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 | **82**, **83** | **No thick black borders any more, and what the double check of your list still found** | "Add a few more NPCs for Mossback so it looks less empty comparing to Wickhaven"; "Bug in waterfall in Wickhaven" |
 | **84** | **Sixteen more people in Mossback, three new folks among them; the foot of the waterfalls** | "Next map"; "After moving the character in game, the scene got pulled back which causing the player nausia. need to be fixed" |
 | **85** | **The camera goes with Lio and does nothing else**: no running ahead, no sliding back, no pull to lantern posts. And **nothing cuts a slice off him** when he stands beside it ("bug, player got clipped here", at the statue's steps) | open |
+| **86** | **The Saltmere Coast, the third huge map, and the roads into it from Wickhaven and Mossback** | open; on my first version of it, which was never published: "1. The quality of this map is not ok, especially the corals town. Coral does not grow on grass, have some basic knowledge please 2. The props are all over the place, making the map too crowded. It's a beach map, I want it to have more sand and santorini vibe. 3. The props are really flat, not following the 25 deg rule. The coconut tree is too ugly. Review and refine the map" |
 
 ## What comes now
 
-**Mossback Hills** ("Continue with mossback hill"): `art/src/maps/mossback.py`, `mosscamps.py`, `mosskit.py`, `art/src/cast/hillfolk.py` (its 15 people are drawn); nothing of it is in the game or on the **Maps** tab yet. It was planned before pages 72 to 77, so first
-it gets all that was learnt on Wickhaven: 25 degrees, everything winds, no house at a street, friendly creatures near the village and the shadows far off, open camps, shops and carts of its own, guards, one kind of stone, light borders on what one walks through,
-several kinds of every small thing. Then the other seven regions, each on your word.
+Saltmere waits for your verdict. After it, each on your word:
+
+- **Saltmere's own creatures.** Until now those of the other two maps live there. Planned: a gull, a hermit crab, a jelly and a seal pup for the friendly places, a deckhand and a diver for the shadows.
+- **The other regions**: Frostpeak, the Ember Mines, Concord, Sylvanreach, Wickhaven at Night, the Heart of Night. Each gets its borders in `art/src/maps/world.py` first, then references, then a pilot that you see before the whole map is made.
+- Something to spend gold on, and gear that drops; bodies, blows and Arts for the other five classes.
+- The game's package grows with every region, and GitHub takes no file over 100 MB: before the next one or two, regions have to become packs of their own that are fetched when one walks over.
+
+## What page 86 brings
+
+**The Saltmere Coast** (6144 x 2880 px, chapters 7 to 9), planned and drawn anew after your three points:
+
+1. "Coral does not grow on grass": the merfolk's Court was a town of corals on dry land. Now it stands **in a lagoon**: eleven white houses under shells, on platforms of stone with causeways between them. One wades through it, with rings round one's feet.
+   The 130 corals, clams and stands of sea grass on the map all have their foot in the water (counted on the finished map), and a bake with one on land stops from now on.
+2. "too crowded ... more sand and santorini vibe": the harbour is a **white town with blue domes on two terraces** over the bay, with a church, windmills whose sails turn, pergolas, bougainvillea and slate paving with white joints. The land is sand from the
+   sea far up, and what lay about on it without a purpose is gone.
+3. "The props are really flat", "The coconut tree is too ugly": what stands there is drawn anew as solids of which one sees the top, the **palm** first of all (`art/src/maps/shore.py`, `islands.py`). The old drawings are out of the code.
+
+- Nineteen hunting grounds, seven of them friendly ones round the two towns, and three lairs. 41 people, 36 of them new; 19 are about at night (`docs/characters/supporting-cast.md`).
+- **The roads**: south out of Wickhaven and south out of Mossback. Both end in Saltmere's north, and the Fogbound Road joins the two towns.
+- Wickhaven's **potion house**: it is the old one again, as you wished, and one sees the whole round tower ("fix this by showing more from the body of cylinder house and less from body of rectangle house").
+- New in the builder: whitewashed terraces, lagoons, causeways, wading, the grass of the dunes, round shadows under round houses.
+- Looked at for it: [Petixel Greek Islands](https://ardonie.itch.io/petixel-greek-islands) for the roofs and domes, [Tropical Shores](https://seliel-the-shaper.itch.io/tropical-shores) for palms and sand. Nothing of them was taken over.
 
 ## What page 84 brings
 

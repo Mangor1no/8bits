@@ -2,7 +2,7 @@
 import importlib
 import os
 
-PLANS = ['wickhaven', 'mossback']
+PLANS = ['wickhaven', 'mossback', 'saltmere']
 
 
 def build():

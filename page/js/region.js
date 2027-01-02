@@ -132,6 +132,19 @@ function ownTime(k, t, phase) {
   const L = MAPS.life[k], n = t * (0.8 + hash01(phase) * 0.44), turn = L.ms * L.frames;
   return hash01(Math.floor(n / turn) * 3.1 + phase) < STANDS[k] ? 0 : n;
 }
+// who goes through shallow water (the map's `wade`: a bit for each 8 x 8 px) has rings round his feet
+const WADE = {};
+function wades(d, x, y) {
+  if (!d.wade) return false;
+  const W = WADE[d.id];
+  if (!W) {
+    WADE[d.id] = {}; if (typeof DecompressionStream === 'undefined') return false;
+    new Response(new Blob([Uint8Array.from(atob(d.wade.data), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer().then(b => { WADE[d.id] = { v: new Uint8Array(b) }; });
+    return false;
+  }
+  const c = Math.floor(x / 8), r = Math.floor(y / 8), i = r * d.wade.cols + c;
+  return !!W.v && c >= 0 && c < d.wade.cols && r >= 0 && r < d.wade.rows && !!(W.v[i >> 3] >> (7 - (i & 7)) & 1);
+}
 const wordRoom = () => $('mapTags').checked ? TAG.room : 1;              // (over the name, if it is there)
 // Names and levels over the heads, those in the middle of the picture first: where two would lie over each other one sees only that of the nearer one (the game: ui/tags.gd)
 function tagsOver(g, live, cx, cy) {
@@ -232,6 +245,42 @@ function tiles(g, path, ox, oy) {                                      // a pict
 // blue how far the bank's shade is. The game does the same in shaders/regionwater.gdshader
 const WT_WAYS = [[1, 0], [1, 0], [0.7, 0.7], [0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7]], WT_MIRROR = [0, 0, 1, 8, 9], WT_RING = [[1, 0], [2, 1], [4, 2], [6, 3], [8, 4]];
 const wtHash = n => { const m = ((n % 6151) + 6151) % 6151, v = Math.abs(Math.sin(m * 12.9898) * 4375.85453); return v - Math.floor(v); };
+// the sea, `far` px from any land (game/shaders/regionwater.gdshader, waves): pale over the sand, deeper in steps, a slow swell far out; and two waves on their way in, whole at the beach, in pieces further out
+function seaTone(wx, wy, far, T) {
+  const open = far + Math.floor(2.2 * Math.sin(wx * 0.047 + 1.3 * Math.sin(wy * 0.021)) + 1.6 * Math.sin(wy * 0.061 + wx * 0.013) + 0.5);
+  const lie = open + Math.min(1, far / 70) * (15 * Math.sin(wx * 0.0131 + 1.7 * Math.sin(wy * 0.0087)) + 10 * Math.sin(wy * 0.0173 - wx * 0.0061 + 1.1));       // (the ground under the deep water has hills of its own)
+  let k = lie < 18 ? 5 : lie < 50 ? 4 : lie < 104 ? 14 : lie < 190 ? 3 : 2;
+  if (open > 50) {                                                       // small crests far out, a few at a time, that come in as slowly as the swell does
+    const v = wy - T * 4 + Math.floor(5 * Math.sin(wx * 0.033 + T * 0.25) + 3 * Math.sin(wx * 0.081 - T * 0.2)), row = Math.floor(v / 23), c = Math.floor((wx + row * 37) / 46), q = wtHash(c * 31 + row * 57);
+    if (q < 0.42) {
+      const x = wx + row * 37 - c * 46 - 4 - Math.floor(q * 12), n = 12 + Math.floor(q * 97 - 14 * Math.floor(q * 97 / 14));
+      if (x >= 0 && x < n) {
+        const e = Math.floor(v - row * 23 - Math.floor(1.6 * Math.sin(Math.PI * x / n) + 0.5));
+        if (e === 9) k = k === 2 ? 14 : 4; else if (e === 10 && x > 1 && x < n - 2) k = k === 2 ? 1 : 2;
+      }
+    }
+  }
+  if (open < 92) {
+    const along = wx + wy * 0.6;
+    for (let i = 0; i < 2; i++) {
+      const t = T / 6.4 + i * 0.5, n = Math.floor(t), q = t - n, at = 78 * (1 - q) ** 1.2 - 1, e = open - at;
+      if (e < -2 || e > 12 || Math.sin(along * 0.083 + n * 2.7 + i) + 0.6 * Math.sin(along * 0.19 - n * 1.3) < -1 + 1.25 * at / 78) continue;
+      if (e >= 0 && e < 2) k = 6;
+      else if (e >= 2 && e < 3 + 9 * q && wtHash((wx >> 1) * 7 + wy * 3) > 0.30 + 0.075 * (e - 2)) k = q > 0.55 ? 6 : 5;
+      else if (e < 0 && e >= -2 && k !== 6) k = k === 5 ? 4 : k === 4 ? 14 : 3;
+    }
+  }
+  return far < 2 ? 6 : k;
+}
+// a lagoon, ankle deep and as clear as air (the shader's `shoals`): pale sand where it ends, turquoise further in, and over all of it the net of light that the small waves throw on the ground
+function shoalTone(wx, wy, far, deep, T) {
+  if (far < 2) return 6;
+  const open = far + Math.floor(1.7 * Math.sin(wx * 0.061 + T * 0.5) + 1.3 * Math.sin(wy * 0.073 - wx * 0.02 + T * 0.35) + 0.5);
+  const k = deep === 4 ? 14 : open < 6 || deep === 3 ? 7 : deep === 2 ? 4 : deep === 1 ? 16 : 5; if (open <= 9) return k;
+  const here = Math.sin(wx * 0.029 + 1.4 * Math.sin(wy * 0.037 + T * 0.22)) + Math.sin(wy * 0.051 - wx * 0.017 - T * 0.3);                // (it comes and goes, in places)
+  if (here < -0.9 || Math.abs(Math.sin(wx * 0.123 + 1.7 * Math.sin(wy * 0.097 + T * 0.6)) + Math.sin(wy * 0.207 + 1.6 * Math.sin(wx * 0.066 - T * 0.45))) >= 0.05 + 0.055 * here) return k;
+  return k === 14 ? 4 : k === 4 ? 16 : k === 16 ? 5 : 15;
+}
 function regionWater(g, d, t, rains) {
   const [cx, cy] = camAt(), step = Math.floor(t / 100), at = [d.id, cx, cy, step, rains].join();
   let flat = false, some = false;
@@ -259,7 +308,7 @@ function regionWater(g, d, t, rains) {
     const wx = x + cx;
     swell[0][x] = Math.round(1.6 * Math.sin(wx * 0.11 + T * 0.8)); swell[1][x] = Math.sin(wx * 0.35 - beat) + 0.5 * Math.sin(wx * 0.13 + 1 - beat) > 0.6 ? 2 : 1;
   }
-  const put = (x, y, k, least) => { if (x < 0 || y < 0 || x >= VW || y >= VH) return; const i = y * VW + x, j = i * 3; if ((P[j] & 15) >= least && P[j + 1] < 6) K[i] = k; };
+  const put = (x, y, k, least) => { if (x < 0 || y < 0 || x >= VW || y >= VH) return; const i = y * VW + x, j = i * 3; if ((P[j] & 15) >= least && P[j + 1] < 6 && (rains || P[j] >> 4 < 11)) K[i] = k; };
   for (let y = 0; y < VH; y++) {
     const wy = y + cy, sway = Math.sin(wy * 0.75 - beat), rag = 26 * wtHash(wy), a = 1.7 * Math.sin(wy * 0.031) + T * 0.21, b = wy * 0.061 - T * 0.17;
     for (let x = 0, i = y * VW, j = i * 3; x < VW; x++, i++, j += 3) {
@@ -272,14 +321,16 @@ function regionWater(g, d, t, rains) {
       if (code > 5) { K[i] = code + 4; continue; }                       // a lily pad
       let k;
       if (flow > 0 && flow < 9) k = near < 3 || near > 7 ? 3 : 2;
+      else if (flow === 11) k = seaTone(x + cx, wy, far, T);
+      else if (flow === 12) k = shoalTone(x + cx, wy, far, code, T);
       else {
         const open = far + swell[0][x];
         k = near < 3 ? 3 : open < 14 ? (near > 7 ? 1 : 2) : open < 28 || flow === 9 ? 3 : flow === 10 ? 14 : 4;
         if (k === 4 && far > 44) { const u = x + cx + rag; if (Math.sin(u * 0.023 + a) + Math.sin(b + u * 0.011) < -0.2) k = 14; }
       }
       const sh = far < 3 ? 0 : Math.round((far < 30 ? 1 : 2) * sway), X = x + sh, c = X < 0 || X >= VW ? code : P[j + sh * 3 + 1];       // what it mirrors wavers by whole pixels
-      if (c > 0 && c < 5) k = WT_MIRROR[c];
-      if (far > 0 && far <= swell[1][x]) k = 0;
+      if (c > 0 && c < 5 && flow !== 12) k = WT_MIRROR[c];
+      if (flow < 11 && far > 0 && far <= swell[1][x]) k = 0;
       if (code === 5) {                                                  // the near shore: shallow over mud, where it laps
         const s = x + cx + wy;
         if (near < 3) k = 7;
@@ -298,7 +349,7 @@ function regionWater(g, d, t, rains) {
       if (y < 0 || y >= VH) continue;
       for (let e = Math.max(0, x); e < Math.min(VW, x + n); e++) {
         const i = y * VW + e, j = i * 3, flow = P[j] >> 4, c = P[j + 1];
-        if ((P[j] & 15) < 4 || c > 0 || (flow > 0 && flow < 9 ? flow : 0) !== way || K[i] === 0) continue;
+        if ((P[j] & 15) < 4 || c > 0 || flow === 12 || (flow === 11 && K[i] > 4 && K[i] < 7) || (flow > 0 && flow < 9 ? flow : 0) !== way || K[i] === 0) continue;
         K[i] = q < much * 0.22 ? 5 : K[i] > 4 ? 4 : K[i] + 1;
       }
     }
@@ -424,6 +475,7 @@ function regionFrame(t) {
     }
     o.box = boxOf(o); now.push([o.now?.over ? 1e6 : o.now ? o.now.y : o.y, o]);
   }
+  for (const [, o] of [...now]) if ((o.kind === 'person' || o.kind === 'foe') && !o.now.up && wades(d, o.now.x, o.now.y)) now.push([o.now.y + 0.1, { grass: g => drawPiece(g, 'wade', o.now.x - cx, o.now.y - cy, t + o.phase) }]);
   for (const q of d.doors || []) if (q.when.includes(time)) now.push([q.thing[3], q.thing]);
   now.push(...grassRows(d, t, sky, now.filter(q => q[1].kind === 'foe' || q[1].kind === 'person').map(q => q[1].now)));
   now.sort((p, q) => p[0] - q[0]);
@@ -436,7 +488,8 @@ function regionFrame(t) {
   };
   const put = o => { if (o.grass) o.grass(g); else if (Array.isArray(o)) thing(o); else { g.save(); g.translate(-cx, -cy); drawLive(g, o, t); g.restore(); } };
   let lo = 0, hi = T.length, k = 0;
-  while (lo < hi) { const m = (lo + hi) >> 1; if (T[m][3] < cy) lo = m + 1; else hi = m; }
+  d.below ??= Math.max(0, ...T.map(q => q[2] + K[q[0]][3] - q[3]));                    // (a pier lies on the line where it begins, and reaches far down from there)
+  while (lo < hi) { const m = (lo + hi) >> 1; if (T[m][3] < cy - d.below) lo = m + 1; else hi = m; }
   for (let i = lo; i < T.length && T[i][3] < cy + VH + 220; i++) { while (k < now.length && now[k][0] <= T[i][3]) put(now[k++][1]); thing(T[i]); }
   while (k < now.length) put(now[k++][1]);
   // the light

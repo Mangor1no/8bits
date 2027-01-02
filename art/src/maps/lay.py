@@ -64,7 +64,7 @@ def hill_starts(L):
     for i, (x, y, side) in enumerate(L.starts):
         L.put(F.boulder(90 + i, 38, 32), x, y + 14, (30, 10))
         L.put(F.stone(96 + i, 22, 18), x + side * 22, y + 24, (16, 8))
-        L.put(DARK_BUSH[i % 3], x - side * 24, y + 6, (34, 13))
+        L.put((L.shrubs or DARK_BUSH)[i % 3], x - side * 24, y + 6, (34, 13))
 
 
 def street_lamp(L, x, y):
@@ -94,6 +94,9 @@ def banks(L, x0, x1, row, way, far=58):
 def bridge(L, x, y, long, wide):
     """A bridge from west to east, its middle at x, y, as wide as the way that runs over it. Its deck is paved as the streets are; whoever crosses walks before its far wall and behind its near one."""
     far, near = P.bridge(long)
+    if L.plaka:                                                                   # (on the islands it has its coat of lime like everything else)
+        from maps import islands
+        far, near = islands.limed(far), islands.limed(near)
     x0, x1, top, foot = x - long // 2, x - long // 2 + long, y - wide // 2, y - wide // 2 + wide
     banks(L, x0 + 21, x1 - 21, foot + 6, 1, 58 + P.SIDE)
     banks(L, x0 + 21, x1 - 21, top - 8, -1, 58 + 24)
@@ -124,8 +127,8 @@ class Room:
         self.away = ndimage.distance_transform_edt(~(L.road | L.cobble)[y0:y1, x0:x1])
         from PIL import ImageDraw
         market = Image.new('1', (x1 - x0, y1 - y0))
-        if L.market:
-            ImageDraw.Draw(market).polygon([(x - x0, y - y0) for x, y in L._curve(L.market + L.market[:1])], fill=1)
+        for q in L.places():
+            ImageDraw.Draw(market).polygon([(x - x0, y - y0) for x, y in L._curve(q + q[:1])], fill=1)
         self.market = np.array(market)                                             # (the market place is there to be stood on)
 
     def near(self, x, y, wide, deep, gap=3, far=200, high=0, along=False, broad=0):
@@ -313,7 +316,7 @@ def meadows(L, grounds, lairs, woods=lambda X, Y: np.zeros(X.shape, bool), dry_=
     from maps import grass
     (cw, ch), (rows, cols) = grass.CELL, L.tall.shape
     at = lambda a: a[ch // 2:rows * ch:ch, cw // 2:cols * cw:cw]
-    no = L.road | L.cobble | L.water | L.face | L.solid | L.soil | L.stairs | L.lawn | L.town
+    no = L.road | L.cobble | L.water | L.face | L.solid | L.soil | L.stairs | L.lawn | L.town | L.cracked | L.planted | L.lagoon
     for x, y, w, h in L.blocks + L.thin:
         no[max(0, y - 2):y + h + 6, max(0, x - 4):x + w + 4] = True
     clear, lane = at(ndimage.distance_transform_edt(~no)), at(ndimage.distance_transform_edt(~L.trod))
@@ -340,6 +343,7 @@ def meadows(L, grounds, lairs, woods=lambda X, Y: np.zeros(X.shape, bool), dry_=
     high = np.where(deep < 9, 0, np.where(rag < 0.52, 1, 2))
     kind = np.where(mean(woods(X, Y).astype(float)) > 0.5, 2, np.where(mean(dry) > dry_, 1, 0))
     own = np.concatenate([[0], np.random.default_rng(94).random(n)])[lab]
+    kind = np.full_like(kind, 4) if L.lagoon.any() else kind                       # on the coast: marram
     kind = np.where((mean(near) < 1.5) & (own < 0.42), 3, kind)                     # (some of what stands round a camp of theirs)
     L.tall = np.where(m, 1 + kind * 3 + high, 0).astype(np.uint8)
     print(f'  tall grass on {m.mean():.1%} of the map: {n} patches, {m.sum()} clumps, ' + ', '.join(f'{((L.tall[m] - 1) // 3 == k).sum()} {q}' for k, q in enumerate(grass.KINDS)))
@@ -399,7 +403,7 @@ def hedge(L, taken):
         cx, cy = x // 32, y // 32
         if any(abs(x - a) < 27 and abs(y - b) < 17 for j in (-1, 0, 1) for k in (-1, 0, 1) for a, b in taken.get((cx + j, cy + k), ())):
             continue
-        im = (DARK_BUSH + BUSH)[int(rng.integers(6))]
+        im = ((L.shrubs * 2)[:6] or DARK_BUSH + BUSH)[int(rng.integers(6))]
         if L.hides(im, x, y):
             continue
         taken.setdefault((cx, cy), []).append((x, y))
@@ -505,6 +509,8 @@ def undergrowth(L, rng, group, near, fill, room, floor, grass=None, blooms=None,
     deepness = ndimage.distance_transform_edt(L.water)
     for x0, y0, x1, y1 in bare:
         deepness[y0:y1, x0:x1] = 0
+    if L.sea.any():                                                                  # (no reed and no lily in the sea)
+        deepness[ndimage.distance_transform_edt(~L.sea) < 70] = 0
     pads, calm = [F.lily(i) for i in range(8)], (L.flow == 0) & L.water & (at_all(near) > 0.60)
     for y, x in zip(*np.nonzero((deepness > 8) & (deepness < 34) & calm & (rng.random((H, W)) < 0.0024))):          # lilies, in some still bays, a few beside each other
         if all(abs(x - a) > 13 or abs(y - b) > 8 for _, a, b in L.pads):

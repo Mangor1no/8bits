@@ -302,6 +302,39 @@ Humans and merfolk in matching **patched blue company jackets** (`#4B6A94`). Mer
 | **Caravan Merfolk** | Red bandana, blue company jacket, rope. Rides a blue company barrel with the caravan's wave sign. |
 | **Caravan Crew** | The three of them as the shadow leaves them (`npc/saltmere/caravan-crew.png`, from the front alone; `art/handdrawn/caravan-crew.pxo`): the driver on the seat of the wagon by day, a fair-haired woman on a crate, a merman in his barrel cart. |
 
+### Who fills the harbour and the Court
+Thirty-six more who have no part in the story, each with two lines for Lio, most with a round of their own (`art/src/cast/seafolk.py`, their rounds in `folk()` of `art/src/maps/saltmere.py`). One knows the harbour's people by their hats: knitted caps, oilskin
+hats, headscarves, a captain's cap. Merfolk who can change to legs have fins for ears and hair in the colours of the sea. The harbour talks loudly about the Court, the Court quietly about the harbour, and each misses the other.
+
+| Who | What they do | Says |
+|---|---|---|
+| **Osk**, **Runa**, **Ebba**, **Torvin** | the harbour's watch with boathooks: at the gate, at the bridge, by the light, and one on his round | "The fog starts where my lamp ends." |
+| **Keld** | keeps the lighthouse | "There was a second light, out on the cape. Theirs. One could steer between the two." |
+| **Merrin** | fishes, when there is no fog; at night by the fire on the slip | "The nets on the reef aren't ours. I told Dunn. He shouted." |
+| **Corky** | mends nets | "A net is only holes that hold hands." |
+| **Halvar** | the captain who stays ashore; reads the names on the column every morning | "Twice round the world, and I never saw the merfolk start it." |
+| **Ylva** | his wife, on the terrace | "He says he looks at the anchor. He looks at the sea." |
+| **Edric** | smokes fish, over the river | "Apple wood. Slowly. Everybody is always in such a hurry." |
+| **Pell** | rope, tar, biscuits, lamp oil | "What the sea takes, I sell again." |
+| **Tam** | carries what the crane doesn't | "The crane is stuck. So they have me." |
+| **Garth** | looks after the mills in the fields | "If the mills stop, all this is a lake by Sunday." |
+| **Barnaby** | fishes from the pier, always | "Shh. This one and I have known each other for years." |
+| **Tove** | fish | "Fresh! Fresh! It blinked at me this morning!" |
+| **Signe** | keeps the Upturned Keel | "She sailed for thirty years. Now she keeps the rain off my soup." |
+| **Marlys** | the sailmaker | "The best cloth came from the Court. I didn't say that." |
+| **Nan** | sea glass and what heals | "For a cough, green. For a broken heart, blue. Twice a day." |
+| **Otta**, **Silke** | cheese from the new fields; washing, and tea with salt | "We drained it fair and square. Somebody has to eat." |
+| **Jem**, **Dot**, **Bo** | children | "It was not a hat." |
+| **Ondo**, **Tidor**, **Marea** | the Court's guards with tridents: two at the shell gate, one before the palace | "Land boots. Wipe them. Or wet them." |
+| **Pearl** | pearls, at her stall | "Each of them took seven years. Nobody asks the clam." |
+| **Kelda** | weed, twelve sorts | "This one is for soup, this one is for hair." |
+| **Vitri** | blows the lamps | "Glass is sand that has seen something." |
+| **Lagu** | the gardener of the corals | "One finger a year. Then somebody leans on it." |
+| **Mirel** | sings by the fountain | "It has two voices, this song. I only have the one." |
+| **Undra** | the oldest | "I saw both lights burn. You should have seen the ships." |
+| **Ebbe** | fishes in the lagoon, for company | "I don't eat fish. We talk." |
+| **Nacre**, **Bubble**, **Finnick** | children | "You have feet ALL the time? Poor you." |
+
 ---
 
 ## Frostpeak (Orcs)

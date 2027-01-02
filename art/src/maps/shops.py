@@ -558,15 +558,15 @@ def tailor(s=4):
 
 def apothecary(s=2):
     """Potions. A round tower under a pointed green hat, and beside it the shop, its window full of bottles; over the door a flask that bubbles."""
-    r, yc = 37, 30
-    h = House(s).at(8).wall(-16, 92, 0, 65, 'cream', True)
+    r, yc = 37, 30                                                                # (the shop begins where the tower is broadest, so one sees all of the tower: "showing more from the body of cylinder house and less from
+    h = House(s).at(yc).wall(-16, 92, 0, 65, 'cream', True)                       # body of rectangle house", the user, 2027-01-02. Its wall had stood further in front, and cut a strip off the tower)
     shop = h.now
     h.long_roof(-10, 92, 65, 58, 32, GREEN_TILES, hip=26)
     shelf = [(bottle(c, k), 8 + 10 * i, 1) for i, (c, k) in enumerate(((RUBY, 0), (AMBER, 1), (EMERALD, 0), (SKY, 2), (ROSY, 1)))] + [(bottle(c, k), 9 + 12 * i, 0) for i, (c, k) in enumerate(((SKY, 0), (RUBY, 2), (EMERALD, 1), (AMBER, 0)))]
     h.pic(vitrine(58, 44, shelf, EMERALD, shelf=19), 18, 6, 'window').chimney(72, 24, 65 + 32 + 12, 'pot')
     h.at(0).round_wall(-40, r + 2, yc, 0, 12, 'stone').round_wall(-40, r, yc, 12, 88, 'white')
     tower = h.now
-    h.now, by = shop, h.U - round(math.sqrt(r * r - (yc - 8) ** 2)) + 40         # the corner where the shop runs into the tower
+    h.now, by = shop, h.U - r - 2 + 40                                            # the corner where the shop runs into the tower
     h._paint((by > 0) & (by < 1), '#5c4450')
     h._dim((by > 1) & (by < 5) & (h.part == shop), 0.78)
     h.now = tower

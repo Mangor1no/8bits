@@ -15,20 +15,30 @@ FLAG = ['#423a40', '#675e5a', '#877e70', '#a1977f', '#bab095', '#d3cbae']       
 JOINT = ['#3d4a2c', '#566738', '#71833f', '#90a04e']                                      # laid in moss
 ROCK = ['#241a26', '#42301f', '#664828', '#8c6632', '#b18640', '#d2a850', '#eecb6c']
 SOIL = ['#4e2e2a', '#6b4232', '#83543c', '#9a6848']
+SAND = ['#86684a', '#ab8a5e', '#c4a574', '#d8bf8c', '#e5d1a2', '#f5eac8']                 # wet at its edge, wet, in its hollows, the floor, where it is lighter, its crests
+NACRE = ['#8a7462', '#b8a794', '#d6cabb', '#e9e1d4', '#f8f3ea', '#ffffff']                # the merfolk's paving: rounds of shell in sand, some of them coral or sea glass
+CRACK = ['#4a3a3a', '#77635a', '#98836c', '#ab967a', '#bba68a', '#d2bf9f']                # mud that has dried: its cracks, its plates, their edges curled up into the light
+WHARF = ['#2c3446', '#46546a', '#5f6f84', '#7b8b9a', '#9ba8ae', '#c6cdc8']                # the quay's wall, and the kerb on it
 WOOD = ['#3c2430', '#6a4028', '#94602f', '#bc843e', '#dfae5c']
+PLAKA = ['#9a949a', '#aea49e', '#beb3a9', '#cbc1b6', '#d9d0c5', '#f6f3ec']                # the islands' paving: slabs of slate, and the whitewash that they draw into every joint,
+ROSE, SLATE = ['#b39488', '#c4a698', '#d0b5a6', '#dfc9ba'], ['#9aa3b0', '#aab3be', '#b9c1c9', '#cbd1d6']      # one in six rosy, one in six blue
+LIMED = ['#7f8cb0', '#aab6d0', '#ccd4e4', '#e6eaf2', '#f6f7f8', '#ffffff']                 # and whitewash on everything that keeps still: blue in its shade
 LIQUID = {'ooze': ['#24423a', '#3a6a4c', '#4b8155', '#5d945c', '#84b26c', '#dcf0b0'], 'mud': ['#3c262a', '#583a30', '#6c4a38', '#7e5a42', '#a27c56', '#dcbc90'],         # its edge, under the far
           'suds': ['#4a748e', '#6f9fb8', '#88b6c8', '#a2c8d6', '#d2e6ee', '#ffffff'], 'flood': ['#2a5163', '#35687c', '#47828f', '#5b97a3', '#86bdc0', '#d8efe8'],
           'dew': ['#2f6076', '#3f7f96', '#5a9fb0', '#7cbac2', '#b6dfdc', '#ffffff']}       # bank, deep, shallow, the sky on it, a glint
 
 
 GREEN, LIME, GLINT = LIGHT, '#bcc070', '#fff0c0'                          # what grows on the rocks; the bright rim of a cliff; the light on a pebble
-SUMMER = dict(LIGHT=LIGHT, SHADE=SHADE, TROD=TROD, UNDER=UNDER, EARTH=EARTH, COBBLE=COBBLE, FLAG=FLAG, JOINT=JOINT, ROCK=ROCK, SOIL=SOIL, WOOD=WOOD, GREEN=GREEN, LIME=LIME, GLINT=GLINT, LIQUID=LIQUID)
+SUMMER = dict(LIGHT=LIGHT, SHADE=SHADE, TROD=TROD, UNDER=UNDER, EARTH=EARTH, COBBLE=COBBLE, FLAG=FLAG, JOINT=JOINT, ROCK=ROCK, SOIL=SOIL, SAND=SAND, NACRE=NACRE, CRACK=CRACK, WHARF=WHARF, WOOD=WOOD, GREEN=GREEN, LIME=LIME, GLINT=GLINT, LIQUID=LIQUID, PLAKA=PLAKA, ROSE=ROSE, SLATE=SLATE, LIMED=LIMED)
 # under snow: the same land in another set of colours. The snow is blue in its hollows, trodden on the ways, and lies on every ledge
 WINTER = dict(LIGHT=['#c4d4f0', '#dbe6f8', '#ecf3fd', '#ffffff'], SHADE=['#9daad3', '#afb8da', '#bdc2df', '#cccce0'], TROD=['#aebcdc', '#bccae6', '#cad6ee', '#dee8f8'], UNDER=['#a9bedc', '#6f8cae'],
               EARTH=['#5c5474', '#857c98', '#a9a2b8', '#c4c0d0', '#d6d6e4', '#f2f4fc'], COBBLE=['#4a4660', '#6c6a86', '#8d8da6', '#a9abc2', '#c6cadc', '#eef2fb'],
               FLAG=['#4a4660', '#6c6a86', '#8d8da6', '#a9abc2', '#c6cadc', '#eef2fb'], JOINT=['#aebcdc', '#bccae6', '#dbe6f8', '#ffffff'],
               ROCK=['#221c30', '#3c3444', '#5c5058', '#80727a', '#a89ca2', '#dce6f6', '#ffffff'], SOIL=['#5e5068', '#8c7e92', '#c0bccf', '#e4eaf6'],
+              SAND=['#7c7490', '#9c92a8', '#c6cade', '#dde6f6', '#ecf2fc', '#ffffff'], NACRE=['#8f92b4', '#a9b0cc', '#c8d0e4', '#dde4f2', '#eef3fb', '#ffffff'],
+              CRACK=['#4a4260', '#6c6480', '#9a94ae', '#bab8cc', '#d4d8e8', '#f2f6fd'], WHARF=['#2c3048', '#464e6a', '#5f6a86', '#7f8ba4', '#c4d0e4', '#f4f8fe'],
               WOOD=['#3a2a3c', '#5e4642', '#8a6c5c', '#dfe8f6', '#ffffff'], GREEN=['#5a8a78', '#7eb0a0', '#c4d8ee', '#ffffff'], LIME='#ffffff', GLINT='#ffffff',
+              PLAKA=['#7c80a2', '#9a9eba', '#b6bcd2', '#ccd2e4', '#dfe6f4', '#ffffff'], ROSE=['#8a86a6', '#a8a6c0', '#c2c2d6', '#d8dcec'], SLATE=['#7c86a8', '#969fbe', '#b0bad2', '#ccd6e8'], LIMED=['#7080ac', '#98a8ce', '#bccae4', '#dce6f6', '#f0f5fd', '#ffffff'],
               LIQUID={**LIQUID, 'mud': ['#4a3f58', '#64566c', '#7c6d82', '#93849a', '#b8acc0', '#f2f4fc'], **dict.fromkeys(('suds', 'flood', 'dew'), ['#7088ba', '#93abd6', '#b4c8e6', '#c8d8ee', '#e4eefa', '#ffffff'])})
 
 
@@ -99,6 +109,15 @@ def edges(L):
     L.cobble &= ~L.water & ~solid
     if L.flags:
         _whole_flags(L)
+    if L.plaka:
+        _whole_slabs(L)
+    if L.nacre.any():
+        _whole_rounds(L)
+    L.lagoon &= ~L.cobble & ~L.walled & ~L.water & ~solid
+    L.road &= ~L.lagoon | L.cobble
+    L.cracked &= ~L.water & ~solid & ~L.road & ~L.cobble & ~L.face & ~L.sand & ~L.high
+    if L.cracked.any():
+        L.cracked = scallop(L.cracked, 9, 7, L.seed + 62) & ~L.water & ~solid & ~L.road & ~L.face
     L.road |= L.cobble
     L.grove = scallop(L.grove, 13, 10, L.seed + 41) & ~L.water
 
@@ -117,17 +136,29 @@ def paint(L, colours=SUMMER):
     _shade(L, g, t)
     _under(L, g)
     _trodden(L, g)
-    grass = ~L.road & ~L.water & ~solid & ~L.face
+    grass = ~L.road & ~L.water & ~solid & ~L.face & ~L.sand & ~L.cracked & ~L.lagoon & ~L.walled
+    if L.sand.any():
+        _sand(L, g)
+    if L.cracked.any():
+        _cracks(L, g)
     _earth(L, g)
     if L.cobble.any():
-        (_flags if L.flags else _cobbles)(L, g)
+        (_flags if L.flags else _plaka if L.plaka else _cobbles)(L, g)
+    if L.nacre.any():
+        _rounds(L, g)
     if L.soil.any():
         _furrows(L, g)
     _fringe(L, g, grass)
+    if L.sand.any():
+        _fringe(L, g, grass, L.sand & ~L.road & ~L.water, SAND)
+    if L.cracked.any():
+        _fringe(L, g, grass, L.cracked, CRACK)
     _liquids(L, g)
     _banks(L, g)
     if L.face.any():
         _cliffs(L, g)
+    if L.quay.any():
+        _wharf(L, g)
     _lawns(L, g, t)
     return Image.fromarray(np.dstack([g, np.full((h, w), 255)]).astype(np.uint8), 'RGBA')
 
@@ -233,6 +264,51 @@ def _earth(L, g):
                 g[y + dy, x + dx] = E[1]
 
 
+def _sand(L, g):
+    """The beach: pale sand, lighter in broad patches, with the marks that the wind leaves in it, short bows with their light above and their shade below. Where the sea has just been it is wet, a band whose edge winds, and along
+    that lies what the last wave left: a thin line of foam with gaps, a shell, a bit of weed."""
+    S, m = ramp(SAND), (L.sand | L.lagoon) & ~L.road & ~L.cobble & ~L.water & ~L.face
+    h, w = m.shape
+    rng = np.random.default_rng(L.seed + 58)
+    big = L.wobble * 0.7 + L.ripple * 0.12
+    k = np.where(big > 0.30, 4, 3)
+    d = ndimage.distance_transform_edt(~(L.sea | L.lagoon)).astype(np.float32)
+    d = np.minimum(d, ndimage.distance_transform_edt(~L.water).astype(np.float32) * 2.1)                # (along a river less of it is wet)
+    reach = 13 + 6 * np.sin(L.X * 0.023 + 1.7 * np.sin(L.Y * 0.031)) + 3 * np.sin(L.X * 0.071 + L.Y * 0.05) + L.ripple * 2.2
+    wet = d < reach
+    k[wet] = 2
+    k[d < reach * 0.45] = 1
+    g[m] = S[k[m]]
+    line = m & wet & (d > reach - 1.3) & (np.sin(L.X * 0.19 + 2.2 * np.sin(L.Y * 0.11)) + np.sin(L.X * 0.043) > -0.35)
+    g[line] = S[5]
+    dry = ndimage.binary_erosion(m & ~wet, iterations=5)
+    ys, xs = np.nonzero(dry & (rng.random((h, w)) < 0.0017))
+    for y, x, q, n in zip(ys, xs, rng.random(len(ys)), rng.integers(7, 17, len(ys))):
+        if y + 6 >= h or x + n + 2 >= w:
+            continue
+        if q < 0.84:                                                                             # a mark of the wind
+            for i in range(n):
+                v = y + int(round(2.4 * np.sin(np.pi * i / (n - 1)) * (1 if q < 0.42 else -1)))
+                if 0 < v < h - 2 and m[v + 1, x + i]:
+                    g[v, x + i] = S[5]
+                    if 0 < i < n - 1:
+                        g[v + 1, x + i] = S[2]
+        else:                                                                                    # a pebble
+            g[y:y + 2, x:x + 3] = S[5] if q < 0.93 else rgb('#a8a4a4')
+            g[y + 2, x:x + 3] = S[1]
+    ys, xs = np.nonzero(ndimage.binary_erosion(m, iterations=3) & (d > reach - 4) & (d < reach + 9) & (rng.random((h, w)) < 0.0016))
+    for y, x, q in zip(ys, xs, rng.random(len(ys))):
+        if y + 4 >= h or x + 5 >= w:
+            continue
+        if q < 0.5:                                                                              # a shell
+            c, s = (('#f4e4d8', '#c89484'), ('#f2c8bc', '#b87468'), ('#e8e4ec', '#9a94ac'))[int(q * 6) % 3]
+            g[y, x + 1:x + 3] = g[y + 1, x:x + 4] = rgb(c)
+            g[y + 2, x:x + 4] = rgb(s)
+        else:                                                                                    # weed
+            for dx, dy in ((0, 0), (1, 1), (2, 1), (3, 0), (4, 1), (2, 2)):
+                g[y + dy, x + dx] = rgb('#5a6a3c' if dx % 2 else '#40522f')
+
+
 def _liquids(L, g):
     """What lies about in puddles. Each is one shape with one edge, however many were poured into it (kit.Land.liquids), and lies in a hollow of bare earth. We look into it at a
     slant: it is dark under its far bank, shines along the near one, is deeper in the middle, and the sky lies on it in long strokes."""
@@ -281,8 +357,8 @@ def _liquids(L, g):
                                 edge = q > (r - 0.6) ** 2
                                 out[y + v, x + u] = C[(4 if u + v < 1 else 1) if edge else 5 if u + v < 0 or foam is not None else 3]
                     taken[y - r:y + r + 1, x - r:x + r + 1] = True
-            out[m & (up <= 1) & (rip > -0.45)] = C[4]                                             # its near edge is wet
-            line = ndimage.binary_dilation(m) & ~m
+            out[m & (up <= 1) & (rip > -0.45) & ~ndimage.binary_dilation(L.sea[here], iterations=3)] = C[4]        # its near edge is wet
+            line = ndimage.binary_dilation(m) & ~m & ~L.sea[here]
             out[line] = C[0]
 
 
@@ -325,9 +401,138 @@ def _flags(L, g):
     g[ys[gap], xs[gap]] = J[tone[gap]]
 
 
+def _whole_slabs(L):
+    """The islands' paving: which slabs lie there, whole ones only."""
+    near = ndimage.binary_dilation(L.cobble & ~L.nacre, iterations=10) & ~L.nacre & ~L.water & ~L.solid & ~L.walled & ~(L.face & ~L.stairs)
+    ys, xs = np.nonzero(near)
+    n, far, u, v = stones(ys, xs, 14, 0.70, L.seed + 45, 0.27)
+    m = n.max() + 1
+    part = np.bincount(n, L.cobble[ys, xs], m) / np.maximum(1, np.bincount(n, minlength=m))
+    keep = (part[n] > 0.52) | L.quay[ys, xs]
+    L.cobble[~L.nacre] = False
+    L.cobble[ys[keep], xs[keep]] = True
+    L.slabs = ys[keep], xs[keep], n[keep], far[keep], u[keep], v[keep]
+
+
+def _plaka(L, g):
+    """Slabs of slate, each of its own grey, now and then a rosy or a blue one, and in the joints, as broad as a hand, fresh whitewash; they draw it along the edge, too, so that one finds home at night."""
+    C = ramp(PLAKA)
+    ys, xs, n, far, u, v = L.slabs
+    on = L.cobble[ys, xs] & ~L.water[ys, xs] & ~L.stairs[ys, xs]
+    ys, xs, n, far, u, v = ys[on], xs[on], n[on], far[on], u[on], v[on]
+    own = np.random.default_rng(L.seed + 46).integers(0, 120, n.max() + 1)[n]
+    spot = (np.sin(xs * 12.9898 + ys * 78.233) * 43758.5453) % 1
+    lean = -u * 0.75 - v * 1.15
+    k = 2 + (own % 10 > 5).astype(int) - (own % 10 < 2)
+    rim = far < 4.6
+    k = np.where(rim & (lean > 0.40), k + 1, np.where(rim & (lean < -0.40), k - 1, k))
+    k = np.where((spot > 0.965) & ~rim, k - 1, k)
+    g[ys, xs] = C[np.clip(k, 0, 4)]
+    for c, pick in ((ramp(ROSE), own % 9 == 1), (ramp(SLATE), own % 9 == 4)):
+        g[ys[pick], xs[pick]] = c[np.clip(k[pick], 0, 3)]
+    joint = (far < 2.0) | (far < 4.4) & (np.hypot(u, v) > 1.02)                                     # (round at their corners: everybody has walked here)
+    g[ys[joint], xs[joint]] = C[5]
+    m = L.cobble & ~L.nacre & ~L.stairs
+    out = ~m & ~L.stairs & ~L.walled & ~L.water
+    edge = m & ndimage.binary_dilation(out, np.ones((3, 3)), iterations=2)
+    g[edge] = C[5]
+    line = out & np.roll(m, 1, 0)                                                                 # it lies a finger's breadth over the sand
+    g[line] = C[0]
+    line = out & (np.roll(m, 1, 1) | np.roll(m, -1, 1)) & ~line
+    g[line] = C[2]
+
+
+def _whole_rounds(L):
+    """Of the paving of shells, too, only whole pieces lie there (as in `_whole_flags`)."""
+    near = ndimage.binary_dilation(L.cobble & L.nacre, iterations=11) & L.nacre & ~L.water & ~L.solid & ~(L.face & ~L.stairs)
+    ys, xs = np.nonzero(near)
+    n, far, u, v = stones(ys, xs, 15, 0.70, L.seed + 64, 0.26)
+    m = n.max() + 1
+    part = np.bincount(n, L.cobble[ys, xs], m) / np.maximum(1, np.bincount(n, minlength=m))
+    keep = (part[n] > 0.52) & ~L.lagoon[ys, xs] | L.quay[ys, xs]                                  # (a platform is paved right to its edge)
+    L.cobble[L.nacre] = False
+    L.cobble[ys[keep], xs[keep]] = True
+    L.rounds = ys[keep], xs[keep], n[keep], far[keep], u[keep], v[keep]
+
+
+def _rounds(L, g):
+    """Rounds of shell, laid in sand: pale, each with its light along the upper left and a ring or two as a shell grows; one in nine is of coral or of sea glass, ground smooth by those who walk on it."""
+    C, S = ramp(NACRE), ramp(SAND)
+    ys, xs, n, far, u, v = L.rounds
+    on = L.cobble[ys, xs] & ~L.water[ys, xs]
+    ys, xs, n, far, u, v = ys[on], xs[on], n[on], far[on], u[on], v[on]
+    own = np.random.default_rng(L.seed + 65).integers(0, 100, n.max() + 1)[n]
+    lean = -u * 0.75 - v * 1.15
+    k = 3 + (own > 70).astype(int) - (own < 26)
+    k = np.where((far < 4) & (lean > 0.3), k + 1, np.where((far < 4) & (lean < -0.3), k - 1, k))
+    ring = np.abs(np.hypot(u, v) - 0.34) < 0.07
+    k = np.where(ring & (own % 3 == 0), k - 1, k)
+    g[ys, xs] = C[np.clip(k, 1, 5)]
+    for i, tones in enumerate((('#b0655c', '#d68f80', '#f0bda8'), ('#4f8f8c', '#7cb8ae', '#b4dccc'), ('#5a86a8', '#8ab4cc', '#c0dce6'), ('#b08a4c', '#d8b878', '#f0dcac'))):
+        here = own == i * 24 + 7
+        t = np.clip(k - 2, 0, 2)
+        g[ys[here], xs[here]] = np.array([rgb(c) for c in tones])[t[here]]
+    low = (far < 2.8) & (lean < 0)
+    g[ys[low], xs[low]] = C[0]
+    gap = far < 1.7
+    g[ys[gap], xs[gap]] = np.where(L.quay[ys[gap], xs[gap]][:, None], C[1], S[2])
+
+
+def _cracks(L, g):
+    """Mud that has dried: plates with their edges curled up, one dark line between each two, in broad patches paler where it has been dry the longest; here and there a reed that stayed."""
+    C = ramp(CRACK)
+    ys, xs = np.nonzero(L.cracked)
+    xs_, ys_ = xs + (3 * np.sin(ys * 0.21)).astype(int), ys + (2.4 * np.sin(xs * 0.17)).astype(int)
+    n, far, u, v = stones(ys_, xs_, 37, 0.62, L.seed + 66, 0.46)
+    own = np.random.default_rng(L.seed + 67).integers(0, 100, n.max() + 1)[n]
+    big = (L.wobble * 0.8 + L.ripple * 0.15)[ys, xs]
+    k = 3 + (big > 0.30).astype(int) - (own < 18)
+    lean = -u * 0.7 - v * 1.1
+    k = np.where((far < 3.2) & (lean > 0.45), k + 1, np.where((far < 3.0) & (lean < -0.35), k - 1, k))                       # (a thin plate, curled a little: no stone)
+    spot = (np.sin(xs * 12.9898 + ys * 78.233) * 43758.5453) % 1
+    k = np.where((spot > 0.985) & (far > 4), k - 1, k)
+    k = np.where(far < 1.5, 0, k)
+    fine = (own % 3 == 1) & (np.abs(u * np.cos(own) + v * np.sin(own) + 0.10 * np.sin(u * 7)) < 0.045) & (far > 1.5)            # a fine crack across
+    k = np.where(fine, 1, k)
+    g[ys, xs] = C[np.clip(k, 0, 5)]
+
+
+def _wharf(L, g):
+    """The quay: a kerb of long stones wherever its paving ends at the water, and under its near edge the wall, in courses, dark and green where the tide reaches."""
+    C = ramp(WHARF)
+    edge = ndimage.binary_dilation(L.water | L.walled | L.lagoon, np.ones((3, 3)), iterations=6 if not L.low.any() else 4) & L.quay
+    line = ndimage.binary_dilation(~edge & L.quay, np.ones((3, 3))) & edge
+    along = np.where(np.roll(L.walled | L.water, -1, 0) | np.roll(L.walled | L.water, -5, 0) | np.roll(L.water, 5, 0), L.X, L.Y)            # its joints run across it, whichever way it goes
+    g[edge] = C[5]
+    g[edge & (along % 19 == 0)] = C[3]
+    g[line] = C[3]
+    lip = L.quay & (np.roll(L.walled, -1, 0) | np.roll(L.water, -1, 0))
+    g[lip] = C[4]
+    f = L.walled
+    down = np.zeros(f.shape, np.int32)
+    for y in range(1, f.shape[0]):
+        down[y] = np.where(f[y], down[y - 1] + 1, 0)
+    row = (down - 1) // 6
+    x = L.X + row * 9
+    n = (np.sin((x // 17) * 12.9898 + row * 78.233) * 43758.5453) % 1
+    k = np.where(n > 0.66, 3, np.where(n < 0.24, 1, 2)) + (row == 0)
+    k = np.where(((down - 1) % 6 == 5) | (x % 17 == 0), 0, np.where((down - 1) % 6 == 0, k + 1, k))
+    k = np.where(down <= 2, 0, k)                                                                 # the shade of its kerb
+    g[f] = C[np.clip(k, 0, 5)][f]
+    if L.low.any():
+        t = f & L.low
+        g[t] = C[np.where(down <= 1, 2, np.where((L.X + row * 9) % 21 == 0, 2, np.where(down > 5, 2, 3)))][t]
+    wet = f & ~L.low & (down > 11 + 1.6 * np.sin(L.X * 0.21) + L.ripple * 2)
+    g[wet] = (g[wet] * 0.60 + np.array(rgb('#1f3c38')) * 0.40).astype(int)
+    weed = wet & ((np.sin(L.X * 1.7 + 2 * np.sin(L.X * 0.37)) > 0.2) & (down < 17))
+    g[weed] = rgb('#3c6248')
+
+
 def _cobbles(L, g):
     C = ramp(COBBLE)
-    ys, xs = np.nonzero(L.cobble)
+    ys, xs = np.nonzero(L.cobble & ~L.nacre)
+    if not len(ys):
+        return
     n, far, u, v = stones(ys, xs, 9.5, 0.76, L.seed + 45, 0.16)
     rng = np.random.default_rng(L.seed + 46)
     own = rng.integers(0, 100, n.max() + 1)[n]
@@ -335,7 +540,7 @@ def _cobbles(L, g):
     k = np.where(-u - v * 1.2 > 0.75, k + 1, np.where(u + v * 1.2 > 0.85, k - 1, k))
     k = np.where(far < 1.15, 1, k)
     g[ys, xs] = C[np.clip(k, 0, 5)]
-    m = L.cobble                                                                                 # a kerb of longer stones round it
+    m = L.cobble & ~L.nacre                                                                       # a kerb of longer stones round it
     rim = m & ~ndimage.binary_erosion(m, np.ones((3, 3)), iterations=4)
     g[rim] = C[4]
     g[rim & ((L.X + L.Y) % 11 == 0)] = C[1]
@@ -354,10 +559,10 @@ def _furrows(L, g):
     g[L.soil & (L.ripple < -0.74)] = S[3]
 
 
-def _fringe(L, g, grass):
+def _fringe(L, g, grass, road=None, of=None):
     """The grass lies higher than the earth: it hangs over it with a shade below, and stands up before it in blades."""
     rng = np.random.default_rng(L.seed + 47)
-    E, road = ramp(EARTH), L.road & ~L.cobble
+    E, road = ramp(of or EARTH), L.road & ~L.cobble if road is None else road                     # (of sand, too)
     h, w = road.shape
     hang, up = rng.integers(1, 5, w), rng.integers(1, 6, w)
     G = ramp(LIGHT)
@@ -400,12 +605,12 @@ def _banks(L, g):
         if i < 4:
             near[:, i:] |= W[:, :-i] & (i <= long[:, i:] - 0.6)
             near[:, :-i] |= W[:, i:] & (i <= long[:, :-i] - 0.6)
-    near &= land
+    near &= land & ~L.sand                                                                        # (a beach has no bank: `_sand`)
     g[near] = (g[near] * 0.55 + E[1] * 0.45 * 0.82).astype(int)
     for s, ax in ((1, 0), (1, 1), (-1, 1)):
-        e = land & np.roll(W, s, ax)
+        e = land & ~L.sand & np.roll(W, s, ax)
         g[e] = E[0]
-    ys, xs = np.nonzero(land[:-14] & W[1:-13])
+    ys, xs = np.nonzero((land & ~L.sand)[:-14] & W[1:-13])
     for y, i in zip(ys, xs):
         a = max(1, y + 1 - high[i])
         n = y + 1 - a
@@ -428,6 +633,9 @@ def _steps(L, g):
     lab, n = ndimage.label(L.stairs)
     for i, (sy, sx) in enumerate(ndimage.find_objects(lab)):
         h, w = sy.stop - sy.start, sx.stop - sx.start
+        if L.limed[sy, sx].any():
+            _white_steps(L, g, sy, sx)
+            continue
         out, rng, mid, high = g[sy, sx], np.random.default_rng(L.seed + 90 + i), (w - 1) / 2, 9
         rows = h // high + 2
         cuts = [np.cumsum(rng.integers(13, 25, w // 12 + 3)) - int(rng.integers(0, 12)) for _ in range(rows)]
@@ -468,11 +676,60 @@ def _steps(L, g):
                         out[y + b, x + a] = green[1 if b else 2]
 
 
+def _limed(L, g):
+    """The wall of a terrace: a broad white cap on it, whitewash over rough stone, blue in its own shade and at its foot; where it bends round to the east it turns away from the light."""
+    C = ramp(LIMED)
+    F = L.limed & ~L.stairs & ~L.water
+    h, w = F.shape
+    d, f = L.depth, L.foot
+    edge = np.where(L.face & L.limed | L.stairs, 0, L.high).astype(np.float32)
+    top = np.zeros((h, w), np.float32)                                                           # the height of the wall's upper edge in each column, smoothed: which way the wall looks there
+    yy = L.Y - d
+    yy = np.where(F, yy, 0)
+    gx = np.zeros((h, w), np.float32)
+    gx[:, 6:-6] = np.where(F[:, 6:-6] & F[:, 12:] & F[:, :-12], yy[:, 12:] - yy[:, :-12], 0)
+    gx = ndimage.uniform_filter1d(gx, 9, axis=1)
+    soft = ((np.sin((L.X // 5) * 31.7 + (L.Y // 4) * 17.3) * 43758.5453) % 1 - 0.5) * 7
+    k = np.where(gx + soft < -7, 2, np.where(gx + soft > 7, 4, 3))                                 # (its edge rises to the right: it looks east)
+    patch = np.sin((L.X // 9) * 12.9898 + (L.Y // 5) * 78.233) * 43758.5453 % 1
+    k = np.where((patch > 0.90) & (d > 9), k + 1, k)
+    k = np.where((patch < 0.045) & (d > 12) & (f > 8), k - 1, k)
+    k = np.where(f <= 7, k - 1, k)
+    k = np.where(d <= 6, 5, k)
+    k = np.where((d > 6) & (d <= 8), 1, k)
+    k = np.where((d > 8) & (d <= 11), np.minimum(k, 2), k)
+    k = np.where(f <= 1, 0, k)
+    g[F] = C[np.clip(k, 0, 5)][F]
+    rim_ = L.high & ~L.stairs & (np.roll(F & (d <= 2), -1, 0) | np.roll(F & (d <= 2), -2, 0) | np.roll(F & (d <= 2), -3, 0))
+    g[rim_] = C[5]
+    line = L.high & ~L.stairs & ~rim_ & np.roll(rim_, -1, 0)
+    g[line] = C[1]
+
+
+def _white_steps(L, g, sy, sx):
+    """Steps of stone under whitewash: the edge of each in the full light, and a low wall on both sides to hold on to."""
+    C = ramp(LIMED)
+    h, w = sy.stop - sy.start, sx.stop - sx.start
+    out = g[sy, sx]
+    for y in range(h):
+        q = (y + 2) % 9
+        out[y, :] = C[(5, 4, 4, 4, 4, 4, 2, 2, 1)[q]]
+        if 0 < q < 6:
+            for x in range(9, w - 9, 1):
+                if (x * 7 + (y // 9) * 31) % 47 in (0, 1, 2, 3, 4) and q in (3, 4):
+                    out[y, x] = C[3]
+    for x in range(8):
+        for X, side in ((x, 0), (w - 1 - x, 1)):
+            out[:, X] = C[(1, 5, 5, 5, 4, 4, 3, 1)[x]] if side == 0 else C[(1, 4, 5, 5, 5, 4, 3, 1)[x]]
+
+
 def _cliffs(L, g):
     """Boulders, round and lit from the top left; a lip of lit earth and bright grass over them, rubble at the foot; stairs of stone. Nothing grows in the wall itself ("I don't like these grasses on the rock wall, it
     looks fake")."""
     R = ramp(ROCK)
-    F = L.face & ~L.stairs & ~L.water
+    if L.limed.any():
+        _limed(L, g)
+    F = L.face & ~L.stairs & ~L.water & ~L.limed
     h, w = F.shape
     depth, foot = L.depth, L.foot
     rng = np.random.default_rng(L.seed + 50)
@@ -504,7 +761,7 @@ def _cliffs(L, g):
         g[max(0, y - 2), x] = green[3]
     # its other edges: a line of light grass, so that one sees where the high ground ends
     m = L.high & ~L.road & ~L.water
-    out = L.face & (L.depth < 4)                                                                  # (only where rock begins: at its back a hill runs out into the meadow)
+    out = L.face & (L.depth < 4) & ~L.limed                                                                  # (only where rock begins: at its back a hill runs out into the meadow)
     e = m & (np.roll(out, 1, 1) | np.roll(out, -1, 1))
     e2 = m & (np.roll(out, 2, 1) | np.roll(out, -2, 1)) & ~e
     g[e] = ramp(EARTH)[2]

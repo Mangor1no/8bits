@@ -388,14 +388,14 @@ def flags():
     return got
 
 
-CASTS = {'fountain': 'round', 'washing': 'flat', 'washing-2': 'flat', 'bunting': 'flat', 'banner-night': 'flat', 'banner-paw': 'flat'}
+CASTS = {'fountain': 'round', 'fountain-shell': 'round', 'washing': 'flat', 'washing-2': 'flat', 'bunting': 'flat', 'banner-night': 'flat', 'banner-paw': 'flat'}
 
 
 @functools.lru_cache(None)
 def still(kind):
     """One drawing of it, its foot, and what body it has: for its shadow."""
-    from maps import campkit, goods, mosskit
-    im = {'fountain': goods.fountain, 'washing': washing, 'washing-2': lambda n: washing(n, 1), 'bunting': bunting, 'banner-night': campkit.banner, 'banner-paw': mosskit.banner}[kind](1)[0]
+    from maps import campkit, goods, mosskit, seagoods
+    im = {'fountain': goods.fountain, 'washing': washing, 'washing-2': lambda n: washing(n, 1), 'bunting': bunting, 'banner-night': campkit.banner, 'banner-paw': mosskit.banner, 'fountain-shell': lambda n: [seagoods.shell_fountain()]}[kind](1)[0]
     if kind == 'fountain':                                                       # (its water throws none)
         a = np.array(im)
         a[:20] = 0
@@ -405,18 +405,18 @@ def still(kind):
 
 def build():
     """The sheet."""
-    from maps import campkit, goods, mosskit
+    from maps import campkit, goods, mosskit, seagoods, shore
     kinds = {'smoke': (smoke(), 110), 'wheel': (wheel(), 90), 'sails': (sails(), 110), 'fountain': (goods.fountain(), 100), 'washing': (washing(), 120), 'washing-2': (washing(seed=1), 120), 'bunting': (bunting(), 130), 'pinwheel': (pinwheel(), 70), 'glint': (glint(), 90), 'flag': (flags(), 120), 'sparks': (sparks(), 90),
              'dove': ([grid(g, DOVE) for g in DOVES[:3]], 220), 'dove-fly': ([grid(g, DOVE) for g in DOVES[3:]], 80), 'duck': ([grid(g, DUCK) for g in DUCKS], 480),
              'butterfly-blue': ([grid(g, {'r': '#9cc4ff', 'k': '#2b2230'}) for g in FLY], 110), 'butterfly-gold': ([grid(g, {'r': '#ffd268', 'k': '#2b2230'}) for g in FLY], 110),
              **{k: ([grid(CAT[i], {'o': '#33222e', 'e': '#7ac06a', 'p': '#e08a8a', **c}) for i in (0, 0, 0, 1, 0, 1, 2, 2)], 340) for k, c in CATS.items()},
              **{k: (v, 110 if k.endswith('walk') else 190) for k, v in beasts().items()}, **{k: (v, 1000) for k, v in bubbles().items()},
-             **{k: (f(), ms) for k, (f, ms) in {**campkit.SHEETS, **mosskit.SHEETS, 'gloomfire': (goods.fire, 90), 'campfire': (lambda: goods.fire(8, True), 90)}.items()}}
+             **{k: (f(), ms) for k, (f, ms) in {**campkit.SHEETS, **mosskit.SHEETS, **seagoods.SHEETS, **shore.SHEETS, 'gloomfire': (goods.fire, 90), 'campfire': (lambda: goods.fire(8, True), 90)}.items()}}
     from maps.kit import slim
     for k in kinds:                                                              # (what hangs between poles, and every pole, stops nobody: kit.slim)
         if k.startswith(('washing', 'bunting', 'pinwheel', 'kite', 'flag', 'banner')):
             kinds[k] = [slim(f) for f in kinds[k][0]], kinds[k][1]
-        elif k in ('fountain', 'wheel', 'sails'):                                # (and round what does stop one a dark line of its own colour, no black one)
+        elif k in ('fountain', 'fountain-shell', 'wheel', 'sails', 'jibs'):                                # (and round what does stop one a dark line of its own colour, no black one)
             kinds[k] = [slim(f, True) for f in kinds[k][0]], kinds[k][1]
     wide, x, y, row, at = 1024, 0, 0, 0, {}
     for k in sorted(kinds, key=lambda k: -kinds[k][0][0].height):
@@ -431,6 +431,8 @@ def build():
         row = max(row, h)
     at['smoke']['foot'] = [8, 56]
     at['sails']['foot'] = [60, 60]                                                # (its hub)
+    at['jibs']['foot'] = [52, 52]
+    at['wade']['foot'] = [15, 7]
     at['wheel']['foot'] = [42, 42 + WHEEL - WHEEL_OFF]                            # (the foot of the wall that it hangs at)
     sheet = Image.new('RGBA', (wide, y + row))
     for k, q in at.items():

@@ -7,14 +7,14 @@ import json
 from PIL import Image
 
 from hero.figure import ACTIONS, DIRS, W, H, image
-from cast import companions, npc, beasts, cleansed, hillfolk, wickfolk
+from cast import companions, npc, beasts, cleansed, hillfolk, seafolk, wickfolk
 from cast.regions import mossback, saltmere, frostpeak, embermines, sylvanreach, aldric
 from builders.common import COLS, REF_BG, out, gif
 
 REGIONS = {
     'wickhaven': (npc.PEOPLE + wickfolk.PEOPLE, [beasts.PIP, beasts.FLICK_B, beasts.BISCUIT, beasts.SAL_B, beasts.OAK]),
     'mossback': (mossback.PEOPLE + hillfolk.PEOPLE, [beasts.TRUFFLE]),
-    'saltmere': (saltmere.PEOPLE, saltmere.RIDERS),
+    'saltmere': (saltmere.PEOPLE + seafolk.PEOPLE, saltmere.RIDERS),
     'frostpeak': (frostpeak.PEOPLE, frostpeak.RIDERS),
     'embermines': (embermines.PEOPLE, embermines.RIDERS),
     'sylvanreach': (sylvanreach.PEOPLE, []),

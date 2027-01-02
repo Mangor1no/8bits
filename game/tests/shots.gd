@@ -37,6 +37,27 @@ func beside() -> void:
 			n += 1
 
 
+func saltmere() -> void:
+	## The coast: the white town, the Court in its lagoon, the beach, the salt pans; he wades in the lagoon.
+	await get_tree().create_timer(1.6).timeout
+	Game.go("region", "harbour", "saltmere")
+	await get_tree().create_timer(4.0).timeout
+	var g: Region = get_tree().current_scene.get_child(0)
+	var n := 0
+	for q in [[Vector2(5470, 1470), 1.0, "clear"], [Vector2(5020, 1310), 1.0, "clear"], [Vector2(5190, 1770), 1.0, "clear"], [Vector2(480, 2140), 1.0, "clear"], [Vector2(830, 2050), 1.0, "clear"], [Vector2(1100, 2240), 1.0, "clear"],
+			[Vector2(1640, 2200), 1.0, "clear"], [Vector2(3060, 2330), 1.0, "clear"], [Vector2(3262, 1000), 1.0, "clear"], [Vector2(480, 2140), 500.0, "clear"], [Vector2(5470, 1600), 500.0, "clear"], [Vector2(5190, 1770), 300.0, "rain"],
+			[Vector2(5470, 1470), 1.0, "snow"], [Vector2(830, 2050), 500.0, "snow"]]:
+		Region.went = q[1]
+		Region.asked = q[2]
+		g.hero.position = q[0]
+		g.hero.safe_until = Game.now() + 100000
+		g.camera.jump(q[0])
+		g._day(true)
+		await get_tree().create_timer(1.4).timeout
+		await shot("saltmere-%d" % n)
+		n += 1
+
+
 func region() -> void:
 	## The huge map, at every time of the day and in every weather.
 	await get_tree().create_timer(1.6).timeout
@@ -300,6 +321,10 @@ func _ready() -> void:
 		return
 	if "beside" in OS.get_cmdline_user_args():
 		await beside()
+		get_tree().quit()
+		return
+	if "saltmere" in OS.get_cmdline_user_args():
+		await saltmere()
 		get_tree().quit()
 		return
 	if "region" in OS.get_cmdline_user_args():

@@ -126,11 +126,17 @@ func _ready() -> void:
 	meadow = Meadow.new()
 	meadow.setup(self)
 	add_child(meadow)
+	if d.has("wade"):
+		var w := Wades.new()
+		w.setup(self)
+		add_child(w)
 	add_camera(Rect2(Vector2.ZERO, Vector2(d["size"][0], d["size"][1])), d["name"])
 	hud.region = self
 	Game.purse.gained.connect(_grown)
 	_day(true)
 	_stream()
+	hero._animate()                                      # (the game stands still until the screen has opened: by then he looks the right way, and everybody is where he is)
+	life._process(0.0)
 	first = false
 	_know()
 
@@ -191,7 +197,10 @@ func _sort() -> void:
 	var things: Array = d["things"]
 	for i in things.size():
 		var q: Array = things[i]
-		_cell(Vector2i(int(q[1] + K[q[0]][2] / 2.0) / CELL.x, int(q[3]) / CELL.y))[0].append(i)
+		var low := int(q[3])
+		if q[2] + K[q[0]][3] - q[3] > 40:                  # a pier lies on the line where it begins, and reaches far down from there
+			low = int(q[2] + K[q[0]][3] / 2.0)
+		_cell(Vector2i(int(q[1] + K[q[0]][2] / 2.0) / CELL.x, low / CELL.y))[0].append(i)
 	for r: Array in d["walls"]:
 		var ring := PackedVector2Array()
 		var a := Vector2(r[-2], r[-1])
@@ -258,7 +267,7 @@ func _stream() -> void:
 		if is_instance_valid(w[0]) and w[0].put(w[1], w[2], w[3], w[4]) and not first:
 			break
 	var c := Vector2(CELL)
-	near = v.grow_individual(150, 60, 150, 200)          # (what is tall stands below the picture, and still looks into it)
+	near = v.grow_individual(150, 180, 150, 200)         # (what is tall stands below the picture, and still looks into it; a pier begins above it, and still reaches into it)
 	left = 999 if first else 2
 	for y in range(maxi(0, int(near.position.y / c.y)), int(near.end.y / c.y) + 1):
 		for x in range(maxi(0, int(near.position.x / c.x)), int(near.end.x / c.x) + 1):
@@ -898,6 +907,50 @@ class Doze extends Life.Piece:
 		visible = (get_parent() as Foe).asleep() and (Game.now() + late) % 4200 < 2600
 		if visible:
 			show_at(0)
+
+
+class Wades extends Node:
+	## Who goes through shallow water (the lagoon, a pond) has rings round his feet. The json says where: a bit for each 8 x 8 px (art/src/maps/kit.py, bake).
+	var region: Region
+	var cols := 0
+	var rows := 0
+	var bits: PackedByteArray
+	var rings: Array[Life.Piece] = []
+
+	func setup(r: Region) -> void:
+		region = r
+		cols = r.d["wade"]["cols"]
+		rows = r.d["wade"]["rows"]
+		bits = Marshalls.base64_to_raw(r.d["wade"]["data"]).decompress((cols * rows + 7) / 8, FileAccess.COMPRESSION_DEFLATE)
+
+	func wet(p: Vector2) -> bool:
+		var c := int(p.x) / 8
+		var r := int(p.y) / 8
+		var i := r * cols + c
+		return c >= 0 and c < cols and r >= 0 and r < rows and (bits[i >> 3] >> (7 - (i & 7))) & 1 == 1
+
+	func _process(_dt: float) -> void:
+		if region.camera == null or not is_instance_valid(region.hero):
+			return
+		var v := region.sees().grow(20)
+		var n := 0
+		var t := Game.now()
+		for who: Node2D in [region.hero] + get_tree().get_nodes_in_group("foe") + region.life.people:
+			if not who.is_visible_in_tree() or not v.has_point(who.position) or not wet(who.position) or who.get("sprite") and who.sprite.position.y < -4.0:          # (nor does he who is in the air)
+				continue
+			if n == rings.size():
+				var m := Life.Piece.new()
+				m.life = region.life
+				m.of("wade")
+				region.world.add_child(m)
+				rings.append(m)
+			rings[n].visible = true
+			rings[n].position = who.position + Vector2(0, 0.5)
+			rings[n].phase = who.get_instance_id() % 640
+			rings[n].show_at(t)
+			n += 1
+		for i in range(n, rings.size()):
+			rings[i].visible = false
 
 
 class Fall extends Sprite2D:

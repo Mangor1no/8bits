@@ -551,5 +551,5 @@ def build(L, grounds, scenes, have, lairs):
         got.append(c)
     lairs(L)
     for m in L.liquids.values():                                                    # each puddle lies in bare earth
-        L.road |= ndimage.binary_dilation(m, np.hypot(*np.mgrid[-5:6, -7:8] / np.array([5.4, 7.4])[:, None, None]) < 1)
+        L.road |= ndimage.binary_dilation(m, np.hypot(*np.mgrid[-5:6, -7:8] / np.array([5.4, 7.4])[:, None, None]) < 1) & ~L.sand & ~L.cracked
     return got

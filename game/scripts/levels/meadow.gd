@@ -13,7 +13,8 @@ const GROWS := 30000                                   # ms: until it has grown 
 const AWAY := 260.0                                    # px, when he is so far away
 const GUST := {"clear": 1.0, "rain": 1.15, "storm": 1.7, "snow": 0.8, "fog": 0.4}
 const TINTS := [[Color8(0x98, 0xAD, 0x54), Color8(0x67, 0x80, 0x40)], [Color8(0xB3, 0xA5, 0x52), Color8(0x84, 0x85, 0x3F)],
-	[Color8(0x7D, 0x9F, 0x62), Color8(0x4C, 0x73, 0x50)], [Color8(0x8A, 0x74, 0xB8), Color8(0x5E, 0x4C, 0x8E)]]
+	[Color8(0x7D, 0x9F, 0x62), Color8(0x4C, 0x73, 0x50)], [Color8(0x8A, 0x74, 0xB8), Color8(0x5E, 0x4C, 0x8E)],
+	[Color8(0xC6, 0xC0, 0x7C), Color8(0xA8, 0xA0, 0x63)]]
 const GREENS := 2.2                                    # so many radii round a free camp the Night's grass is green
 
 var region: Region
@@ -49,6 +50,8 @@ func setup(r: Region) -> void:
 	sheet = Game.tex(facts["sheet"])
 	mat = ShaderMaterial.new()
 	mat.shader = load("res://shaders/tallgrass.gdshader")
+	if facts.has("home"):                             # (what the Night's grass turns back into where a camp is free: on the coast that of the dunes)
+		mat.set_shader_parameter("home", (int(facts["home"]) - 3) * 12.0)
 	gust = GUST[r.weather] if GUST.has(r.weather) else 1.0
 	blades = Blades.new()
 	blades.z_index = 1

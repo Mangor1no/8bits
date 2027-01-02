@@ -351,8 +351,10 @@ class House:
         m = on & (self.back - back <= self.near[s] + 1e-6)
         self.a[s][m] = im[m]
         self.near[s][m] = self.back - back
-        self.whole.append((name, int(on.sum())))
-        self.own[s][m] = len(self.whole)
+        self.own[s][m] = 0
+        if name is not None:                                                     # (None: something may stand before it, a rail before a balcony's door)
+            self.whole.append((name, int(on.sum())))
+            self.own[s][m] = len(self.whole)
         self.part[s][m] = self.now
         self.tiled[s][m] = False
         return self

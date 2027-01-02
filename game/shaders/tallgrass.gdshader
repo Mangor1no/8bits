@@ -3,13 +3,14 @@ shader_type canvas_item;
 // to the nearest camp (b, in waves of 512 px), and which way the wind bends it (a; 10 more, and it is cut). The sheet has a drawing for every lean: this picks one of
 // them, twelve times a second. The page does the same in page/js/grass.js.
 const float POSES = 14.0;                              // columns: leaning -5 to 5, half trodden, flat, cut
-const float ROWS = 96.0;                               // four kinds, three heights and four drawings of each; the lower half of the sheet is under snow
+const float ROWS = 120.0;                              // five kinds, three heights and four drawings of each; the lower half of the sheet is under snow
 const int FEET = 48;
 const int BLOWS = 12;
 const int CAMPS = 24;
 uniform float now = 0.0;                               // s
 uniform float gust = 1.0;                              // how hard the wind blows
 uniform float winter = 0.0;
+uniform float home = -36.0;                             // so many rows from the Night's grass to what grows here without it: up to the green, or down to the dunes' (maps/grass.py)
 uniform int feet = 0;
 uniform vec4 foot[FEET];                               // who stands or stood there: x, y, how far it still leans from him (it springs back past where it stood), and how it lies
                                                        // where he stood: 2 flat, 1 half up again, 0 it stands; 4 more if he fights: then more of it lies down
@@ -54,10 +55,10 @@ void vertex() {
 		}
 	}
 	float row = floor(UV.y * ROWS + 0.001);
-	if (row >= 36.0) {
+	if (row >= 36.0 && row < 48.0) {
 		for (int i = 0; i < camps; i++) {
 			if (length((at - camp[i].xy) / vec2(1.0, 0.68)) < camp[i].z) {
-				UV.y -= 36.0 / ROWS;
+				UV.y += home / ROWS;
 				break;
 			}
 		}

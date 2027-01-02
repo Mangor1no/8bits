@@ -3547,6 +3547,1338 @@
    "tall": 31
   },
   {
+   "name": "Merrin",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/merrin.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 33
+  },
+  {
+   "name": "Corky",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/corky.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 31
+  },
+  {
+   "name": "Halvar",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/halvar.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 32
+  },
+  {
+   "name": "Keld",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/keld.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 34
+  },
+  {
+   "name": "Edric",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/edric.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 33
+  },
+  {
+   "name": "Pell",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/pell.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 32
+  },
+  {
+   "name": "Tam",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/tam.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 33
+  },
+  {
+   "name": "Garth",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/garth.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 32
+  },
+  {
+   "name": "Barnaby",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/barnaby.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 30
+  },
+  {
+   "name": "Osk",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/osk.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 33
+  },
+  {
+   "name": "Runa",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/runa.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 31
+  },
+  {
+   "name": "Torvin",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/torvin.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 33
+  },
+  {
+   "name": "Ebba",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/ebba.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 31
+  },
+  {
+   "name": "Tove",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/tove.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 31
+  },
+  {
+   "name": "Signe",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/signe.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 32
+  },
+  {
+   "name": "Marlys",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/marlys.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 31
+  },
+  {
+   "name": "Nan",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/nan.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 30
+  },
+  {
+   "name": "Otta",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/otta.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 31
+  },
+  {
+   "name": "Silke",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/silke.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 31
+  },
+  {
+   "name": "Ylva",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/ylva.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 31
+  },
+  {
+   "name": "Jem",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/jem.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 27
+  },
+  {
+   "name": "Dot",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/dot.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 26
+  },
+  {
+   "name": "Bo",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/bo.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 27
+  },
+  {
+   "name": "Pearl",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/pearl.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 31
+  },
+  {
+   "name": "Kelda",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/kelda.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 31
+  },
+  {
+   "name": "Vitri",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/vitri.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 32
+  },
+  {
+   "name": "Ondo",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/ondo.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 33
+  },
+  {
+   "name": "Tidor",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/tidor.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 33
+  },
+  {
+   "name": "Marea",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/marea.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 32
+  },
+  {
+   "name": "Lagu",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/lagu.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 32
+  },
+  {
+   "name": "Mirel",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/mirel.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 31
+  },
+  {
+   "name": "Undra",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/undra.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 30
+  },
+  {
+   "name": "Ebbe",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/ebbe.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 32
+  },
+  {
+   "name": "Nacre",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/nacre.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 26
+  },
+  {
+   "name": "Bubble",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/bubble.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 26
+  },
+  {
+   "name": "Finnick",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/finnick.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   },
+   "tall": 27
+  },
+  {
    "name": "Maris",
    "region": "saltmere",
    "sheet": "npc/saltmere/maris.png",

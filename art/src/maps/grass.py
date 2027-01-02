@@ -19,14 +19,15 @@ W, H, CELL = 24, 28, (12, 8)                                                    
 LEANS = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
 REST, HALF, FLAT, CUT = LEANS.index(0), len(LEANS), len(LEANS) + 1, len(LEANS) + 2
 CUTS = 4                                                                            # drawings of each kind and height
-KINDS = ['green', 'gold', 'blue', 'night']
+KINDS = ['green', 'gold', 'blue', 'night', 'dune']
 HIGH = [12, 15, 18]                                                                 # three heights
 RAMPS = {'green': ['#263f2b', '#3f5a30', '#678040', '#98ad54', '#abbe66', '#e0e2a6'],                                  # its foot, the dark round the blades, a blade below and above, bent into the light, seeds
          'gold': ['#32452c', '#53622f', '#84853f', '#b3a552', '#c9ba68', '#f0e2ae'],
          'blue': ['#1b3a38', '#2c5040', '#4c7350', '#7d9f62', '#93b374', '#d6e4b0'],
-         'night': ['#2a2148', '#403268', '#5e4c8e', '#8a74b8', '#a48eca', '#e2d6f4']}
+         'night': ['#2a2148', '#403268', '#5e4c8e', '#8a74b8', '#a48eca', '#e2d6f4'],
+         'dune': ['#86704a', '#8f8252', '#a8a063', '#c6c07c', '#d9d494', '#f4edc4']}              # marram, on the sand: silver in the sun, nothing dark in it
 SNOWY = {'green': ['#2c5058', '#466c6c', '#7a9a92', '#b0c8cc', '#dce8f6', '#ffffff'], 'gold': ['#4c4e4c', '#6e6c5c', '#a49c80', '#ccc6b6', '#eceef6', '#ffffff'],
-         'blue': ['#1c4458', '#2e6070', '#5a8c98', '#9cc0d2', '#d8e6f8', '#ffffff'], 'night': ['#2a2048', '#453668', '#6e5c98', '#a698cc', '#dcd8f4', '#ffffff']}
+         'blue': ['#1c4458', '#2e6070', '#5a8c98', '#9cc0d2', '#d8e6f8', '#ffffff'], 'night': ['#2a2048', '#453668', '#6e5c98', '#a698cc', '#dcd8f4', '#ffffff'], 'dune': ['#7c7c98', '#9698ae', '#b6bccc', '#d2dae8', '#eef2fa', '#ffffff']}
 # the four tufts, blade by blade: where it leaves the foot, where its tip is (px from the middle), how high (of the whole), and whether it stands behind (0) or in front. They part from
 # near one place like the sides of a goblet: the V between two of them is what the eye takes for grass. The last is a shade darker: a depth among the others
 TUFTS = [[(0, -1, 0.70, 0), (2, 3, 0.62, 0), (-1, -5, 0.92, 1), (1, 4, 1.00, 1), (-3, -8, 0.60, 1), (3, 8, 0.70, 1)],
@@ -141,7 +142,7 @@ def lay(L, camps):
     way = ndimage.gaussian_filter(way, 2.5)
     way = np.where(np.abs(way) < 0.45, np.where(way < 0, -0.45, 0.45), way)                              # where the wind blows up or down the map the grass bends aside a little, or one wouldn't see it
     a = np.stack([L.tall, (d / WAVE * 256).astype(int) & 255, np.clip(way * 127 + 128, 0, 255).astype(int)]).astype(np.uint8)
-    return {**FACTS, 'cell': list(CELL), 'cols': cols, 'rows': rows_, 'data': base64.b64encode(zlib.compress(a.tobytes(), 9)).decode()}
+    return {**FACTS, **({'home': KINDS.index('dune')} if (L.tall > 12).any() else {}), 'cell': list(CELL), 'cols': cols, 'rows': rows_, 'data': base64.b64encode(zlib.compress(a.tobytes(), 9)).decode()}
 
 
 WAVE = 512                                                                          # px from one gust to the next

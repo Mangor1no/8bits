@@ -267,6 +267,25 @@ page a click where a road leaves the map follows it into the next region. Region
 - **Their small things** (`maps/mossgoods.py`): five market stalls, each with another roof, carved posts with the heads of their folks, lanterns whose arm ends in a head, blankets on a rail, rune stones, peat in stacks, a border fence that winds.
 - Where one is: small creatures this side of the river (levels 8 to 10), shadows beyond it (11 to 20), three lairs: the Bramblebeast, the Mirror Knight, Pip.
 
+### The Saltmere Coast (page 86)
+
+Chapters 7 to 9 on one map (`art/src/maps/saltmere.py`). The user on its first version (2027-01-02): "The quality of this map is not ok, especially the corals town. Coral does not grow on grass, have some basic knowledge please", "The props are all
+over the place, making the map too crowded. It's a beach map, I want it to have more sand and santorini vibe", "The props are really flat, not following the 25 deg rule. The coconut tree is too ugly". It was planned and drawn anew from that:
+
+- **It is sand**, from the sea far into the land; what grass there is lies in it in islands, dry and short. Rock and roads are red earth. Coconut palms stand in small groups along the shore, olives and stone pines inland; here and there an agave or a
+  prickly pear.
+- **The harbour is a white town** (`maps/islands.py`): cubes with flat roofs that one lives on, vaults, blue domes, blue doors and shutters, steps up the outside, pergolas with bougainvillea, now and then an ochre, a rosy or a pale blue wall. It climbs in two
+  terraces with whitewashed walls (`Land.terrace`) from the quay to the church between its windmills. Its ways are slabs of slate with whitewash in the joints (`Land.plaka`). Four shops show on their roof and on their counter what they sell; the inn is a ship
+  that was turned over, limed and painted.
+- **The Coral Court stands in its lagoon** (`maps/coral.py`): eleven houses, white too, each under a shell that somebody left, on platforms of stone with causeways between them. The lagoon is ankle deep and one walks through it, with foam and rings round
+  one's feet (`Land.lay_lagoon`, `plinth`, `causeway`; the json's `wade`). Its water is pale over banks of sand, darker in the hollows, with a net of light over it.
+- **Coral grows in the sea, and nowhere else.** Every coral, clam and stand of sea grass has its foot in the water (`shore.reef`); a bake with one on land stops.
+- **Few things, each for somebody**, and no clutter on the sand. What stands there is built as a solid of which one sees the top (`maps/shore.py`).
+- **One sees all of a round tower** (the user, on Wickhaven's potion house: "fix this by showing more from the body of cylinder house and less from body of rectangle house"): the house that leans on it begins where the tower is broadest.
+- Where one is: small creatures round both towns (levels 15 to 17), the Night's between them (18 to 26), three lairs: the Lost Caravan, the Siren of Grey Water, the Bog Wyrm. The marsh that was drained for the people's fields lies there split and pale; the
+  merfolk's old columns and lamps still stand in it.
+- Roads: to Wickhaven and to Mossback, both over the northern border; the Fogbound Road joins the two towns.
+
 ### Map list
 
 | Ch | Area | Type | Hub | Field ability used for secrets |

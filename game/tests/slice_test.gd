@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "region", "border", "mossback", "folk", "folk_more", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "colossus", "look", "herald", "council", "bargain", "throne", "hud", "arts", "arts_fights", "arts_fights_more"]
+const PARTS := ["road", "places", "region", "border", "mossback", "saltmere", "folk", "folk_more", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "colossus", "look", "herald", "council", "bargain", "throne", "hud", "arts", "arts_fights", "arts_fights_more"]
 
 var fails := 0
 var l: Node
@@ -106,7 +106,7 @@ func road() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 119, 42, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 155, 42, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -324,11 +324,6 @@ func places() -> void:
 					both += 1
 			# (a leg stretched too far may step out of turn, 12 ticks: once in a hundred of these)
 			check(stepped > 0 and both <= 12, "%s: cave spiders walk on IK legs, the groups taking turns (both up %d of 120 ticks)" % [a["name"], both])
-		if d.has("boat"):
-			var boat: Scenery.Boat = l.get_children().filter(func(n): return n is Scenery.Boat)[0]
-			var b0 := boat.position
-			await frames(60)
-			check(boat.position.distance_to(b0) > 5 and boat.region_rect.size.x == boat.cell, "%s: a sprite-stacked boat sails the coast" % a["name"])
 		if d.has("rune"):
 			check(l.get_children().any(func(n): return n is Sprite2D and n.texture == Game.tex("extras/rune-index.png") and n.material is ShaderMaterial), "%s: the rune circle cycles" % a["name"])
 		if d.has("dark") and not d.get("lights", []).is_empty():
@@ -367,7 +362,7 @@ func places() -> void:
 			var rp: Array = l.get_children().filter(func(n): return n is Scenery.Ripples)
 			check(refl > 50 and rp.size() == 1 and rp[0].events.size() == 22, "%s: the pond reflects the bank (%d px) and ripples and glints" % [a["name"], refl * 4])
 		var trees: Array = l.world.get_children().filter(func(n): return n is Scenery.WindTree)
-		if d.has("tufts") or a["id"] == "saltmere" or a["id"] == "concord":
+		if d.has("tufts") or a["id"] == "concord":
 			var moved := 0
 			var biggest := 0.0
 			for t in range(0, 200):
@@ -410,15 +405,6 @@ func places() -> void:
 			rf.take_hit(999, rf.position + Vector2(0, 10), {"hitstop_ms": 0}, 0)
 			await frames(12)
 			check(rf.anim == want, "%s: a %s dies by %s" % [a["name"], rf.kind, want])
-	# the sea stops him
-	Game.go("overworld", "post", "saltmere")
-	await wait_for("overworld.gd", 900)
-	hero = get_tree().get_first_node_in_group("hero")
-	hero.position = Vector2(520, 270)
-	hero.touch_move = Vector2.DOWN
-	await frames(120)
-	hero.touch_move = Vector2.ZERO
-	check(hero.position.y > 280 and hero.position.y < 345, "the sea stops him at the shore (y %.0f)" % hero.position.y)
 
 
 func town_life(g: Region) -> void:
@@ -490,30 +476,34 @@ func town_life(g: Region) -> void:
 
 
 func border() -> void:
-	## From Wickhaven into Mossback Hills and back, on foot and on the road: there he comes in where he went out, and in between one sees him walk on (ui/road.gd).
+	## From Wickhaven into Mossback Hills and back, down to the sea and from there up into the hills, on foot and on the road: there he comes in where he went out, and in between one sees him walk on (ui/road.gd).
 	Game.purse = Purse.new()
 	Game.hero_hp = 100
 	Game.go("region", "start", "wickhaven")
 	check(await wait_for("region.gd", 900), "Wickhaven opens")
 	await until(func(): return not Game._busy)
-	var ways := [["wickhaven", "mossback", "left"], ["mossback", "wickhaven", "right"]]
+	var ways := [["wickhaven", "mossback", "left"], ["mossback", "wickhaven", "right"], ["wickhaven", "saltmere", "down"], ["saltmere", "mossback", "up"]]
 	for w in ways:
 		var g: Region = level()
 		hero = get_tree().get_first_node_in_group("hero")
 		var e: Dictionary = (g.d["exits"] as Array).filter(func(x): return x["to"] == w[1])[0]
 		var there: Dictionary = Game.data("overworld/%s.json" % w[1])
 		var b: Dictionary = (there["exits"] as Array).filter(func(x): return x["to"] == w[0])[0]
-		check(e["at"] == b["at"] and e["wide"] == b["wide"], "the road leaves %s where it comes into %s (%d, %d wide)" % [w[0], w[1], e["at"], e["wide"]])
-		check(float(g.d["size"][1]) == float(there["size"][1]), "both are as high as each other")
+		check(e["there"] == b["at"] and b["there"] == e["at"] and e["wide"] == b["wide"], "the road leaves %s where it comes into %s (%d, %d wide)" % [w[0], w[1], e["at"], e["wide"]])
+		var across := int(w[2] in ["up", "down"])          # (0: the road runs from east to west, 1: from north to south)
+		check(across == 1 or float(g.d["size"][1]) == float(there["size"][1]), "both are as high as each other")
 		# a dozen px beside the middle of the road, so that one sees that he keeps his line
-		var into := -1.0 if w[2] == "left" else 1.0
-		hero.position = Vector2(float(g.d["size"][0]) / 2.0 * (1.0 + into) - into * 150.0, float(e["at"]) + 22.0)
+		var into := -1.0 if w[2] in ["left", "up"] else 1.0
+		var start := Vector2.ZERO
+		start[across] = float(g.d["size"][across]) / 2.0 * (1.0 + into) - into * 150.0
+		start[1 - across] = float(e["at"]) + 22.0
+		hero.position = start
 		await frames(50)
-		var line := hero.position.y
+		var line := hero.position[1 - across]
 		Input.action_press(w[2])
 		var gone := await until(func(): return Game._busy, 400)
 		check(gone, "he walks out of %s on the road" % w[0])
-		line = hero.position.y if is_instance_valid(hero) else line
+		line = (hero.position[1 - across] if is_instance_valid(hero) else line) + float(e["there"]) - float(e["at"])
 		var seen := [0, 0.0, 0, true]                     # [pictures of the road, how far he walked there, lanterns, does he stand still on the glass]
 		var at := [null]
 		var left := 1500
@@ -522,7 +512,7 @@ func border() -> void:
 			for c in Game.get_children():
 				if c is RoadBetween and is_instance_valid(c) and not c.is_queued_for_deletion():
 					seen[0] += 1
-					seen[1] = absf(c.ground.position.x - (at[0].x if at[0] != null else c.ground.position.x)) if at[0] != null else 0.0
+					seen[1] = absf(c.ground.position[across] - at[0][across]) if at[0] != null else 0.0
 					if at[0] == null:
 						at[0] = c.ground.position
 					seen[2] = maxi(seen[2], int(c.part() * RoadBetween.LIGHTS + 0.001))
@@ -534,13 +524,13 @@ func border() -> void:
 		check(await wait_for("region.gd", 300) and level().area_id == w[1], "then he is in %s" % w[1])
 		await frames(4)
 		hero = get_tree().get_first_node_in_group("hero")
-		var edge := absf(hero.position.x - float(there["size"][0]) / 2.0 * (1.0 - into))
-		check(absf(hero.position.y - line) < 4.0 and edge < 90.0, "at the same height on the other side (%d and %d, %d px from the edge)" % [line, hero.position.y, edge])
+		var edge := absf(hero.position[across] - float(there["size"][across]) / 2.0 * (1.0 - into))
+		check(absf(hero.position[1 - across] - line) < 4.0 and edge < 90.0, "on the same line on the other side (%d and %d, %d px from the edge)" % [line, hero.position[1 - across], edge])
 		check(not hero.dead and not Game._busy, "and can go on")
 		await frames(30)
 		check(level().area_id == w[1] and not Game._busy, "nothing throws him back")
 	# and there is road, or paving, or a stair, all the way from the one village into the other
-	for id in ["wickhaven", "mossback"]:
+	for id in ["wickhaven", "mossback", "saltmere"]:
 		var s: Dictionary = Game.data("overworld/%s.json" % id)["spawns"]
 		check(s.has("village"), "%s has its village" % id)
 
@@ -586,6 +576,66 @@ func mossback() -> void:
 	check(g.hunters > 0, "and they come to him (%d)" % g.hunters)
 	# by night and in the snow, all its pictures are there
 	for sky in [["night", "snow"], ["afternoon", "rain"], ["day", "clear"]]:
+		Region.asked = sky[1]
+		Region.went = {"day": 10.0, "afternoon": 250.0, "night": 430.0}[sky[0]]
+		await frames(420)
+		check(g.time == sky[0], "it is %s" % sky[0])
+	Region.asked = ""
+
+
+func saltmere() -> void:
+	## The third huge region: two towns, the sea between them and the fog; its camps, its bosses' lairs.
+	Region.went = 0.0
+	Game.purse = Purse.new()
+	Game.hero_hp = 100
+	Game.go("region", "harbour", "saltmere")
+	check(await wait_for("region.gd", 900), "the Saltmere Coast opens as a huge map")
+	await until(func(): return not Game._busy)
+	var g: Region = level()
+	hero = get_tree().get_first_node_in_group("hero")
+	hero.max_hp = 100000
+	hero.hp = 100000
+	var d: Dictionary = g.d
+	check(d["size"][0] >= 6144 and d["size"][1] >= 2880 and g.grounds.size() == 19, "6144 x 2880 px, with %d hunting grounds" % g.grounds.size())
+	check(g.grounds.filter(func(c): return c["tame"]).size() == 7, "seven of them of harmless creatures")
+	check((d["lairs"] as Array).map(func(q): return q["boss"]) == ["caravan", "siren", "bog-wyrm"], "and the lairs of its three bosses")
+	check(g.grounds.all(func(c): return c["doing"].size() == c["foes"].size()), "every creature of every camp has something to do")
+	for name_ in d["spawns"]:
+		if name_ in ["north", "mossback", "start"]:       # (on the border: `border` walks over those)
+			continue
+		hero.position = Vector2(d["spawns"][name_][0], d["spawns"][name_][1])
+		await frames(40)
+		var from: Vector2 = hero.position
+		var most := 0.0
+		for a in ["left", "right", "up", "down"]:
+			hero.position = from
+			Input.action_press(a)
+			await frames(20)
+			Input.action_release(a)
+			most = maxf(most, hero.position.distance_to(from))
+		check(most > 15.0, "one comes in at '%s' and can go on (%d px)" % [name_, most])
+	# what ends at the water: [where he sets out, which way, how far he may get at the least and at the most, what of]
+	for q in [[Vector2(4960, 1740), Vector2.DOWN, 20.0, 90.0, "the quay ends at its wall, and he with it"], [Vector2(4250, 2010), Vector2.DOWN, 0.0, 70.0, "the sea stops him at the beach"],
+			[Vector2(4788, 1780), Vector2.DOWN, 190.0, 290.0, "he walks out on the pier, to its end"], [Vector2(5060, 1780), Vector2.DOWN, 250.0, 420.0, "and on the long one"], [Vector2(560, 2370), Vector2.RIGHT, 60.0, 400.0, "and through the lagoon, which is no deeper than an ankle"]]:
+		hero.position = q[0]
+		await frames(60)
+		hero.touch_move = q[1]
+		await frames(260)
+		hero.touch_move = Vector2.ZERO
+		var far: float = (hero.position - q[0]).dot(q[1])
+		check(far >= q[2] and far <= q[3], "%s (%d px)" % [q[4], far])
+	# a pier begins far above the picture, and is there all the same
+	hero.position = Vector2(5060, 2050)
+	await frames(90)
+	check(g.world.get_children().any(func(n): return n is Sprite2D and n.region_enabled and n.region_rect.size.y > 300.0), "at the end of the long pier its planks are still there")
+	# a camp fills, and its shadows come
+	var camp: Dictionary = g.grounds.filter(func(c): return c["name"] == "The Wreck of the Patience")[0]
+	hero.position = camp["at"] + Vector2(0, 30)
+	await frames(240)
+	var live: int = (camp["foes"] as Array).filter(func(f): return f != null and is_instance_valid(f)).size()
+	check(live >= 14, "the Wreck of the Patience is full (%d)" % live)
+	check(g.hunters > 0, "and they come to him (%d)" % g.hunters)
+	for sky in [["night", "fog"], ["night", "snow"], ["afternoon", "rain"], ["day", "clear"]]:
 		Region.asked = sky[1]
 		Region.went = {"day": 10.0, "afternoon": 250.0, "night": 430.0}[sky[0]]
 		await frames(420)
@@ -10951,7 +11001,7 @@ func look() -> void:
 	lm.free()
 
 	# the dithered travel, the CRT look, the title screen
-	Game.go("overworld", "post", "saltmere", "dither")
+	Game.go("overworld", "post", "frostpeak", "dither")
 	await frames(3)
 	check(Game._cover.material == Game._dither, "lantern travel covers the screen with the Bayer dither")
 	await wait_for("overworld.gd", 900)

@@ -332,10 +332,10 @@ def foot_of(L, x):
     return 900 + int(ys[-1]) + 1
 
 
-def home(L, h, x, base, lit=P.PANES, lamp=True, garden=0, paved=True, rock=False, far=True):
-    """One of their houses, with a light at its door, a path of flat stones to the nearest way and flowers under its windows."""
+def home(L, h, x, base, lit=P.PANES, lamp=True, garden=0, paved=True, rock=False, far=True, slack=16, drum=False):
+    """One of their houses, with a light at its door, a path of flat stones to the nearest way and flowers under its windows. `slack`: so much narrower than its picture is its foot (its eaves stand out). `drum`: it is round."""
     im, deep = h['im'], h.get('deep', 44)
-    L.put(im, x, base, (im.width - 16, deep), lit=lit, what='house').update(roof=True, box=(min(deep, 50), 0), rock=rock)          # (rock: a door in the cliff itself)
+    L.put(im, x, base, (im.width - slack, deep), lit=lit, what='house').update(roof=True, rock=rock, **({} if drum else {'box': (min(deep, 50), 0)}))          # (rock: a door in the cliff itself; drum: it is round, and so is its shadow)
     L.free[base - im.height + 10:base + 16, max(0, x - im.width // 2 - 10):x + im.width // 2 + 10] = True
     if lit:
         for dx, up in h['fires']:

@@ -15,12 +15,14 @@ that wear out towards the edge of a road, kerbs round a lawn, banks along the wa
       wet                         puddles
   <id>.json                       what stands where, the outlines of all that stops one, lamps, hunting grounds, people, ways out
 Needs numpy and scipy (scripts/art maps) and the CraftPix packs."""
+import base64
 import functools
 import json
 import math
 import multiprocessing
 import os
 import queue
+import zlib
 
 import numpy as np
 from PIL import Image
@@ -225,6 +227,11 @@ class Land:
         z = lambda: np.zeros((h, w), bool)
         self.road, self.water, self.lawn, self.solid, self.high, self.soil, self.free = z(), z(), z(), z(), z(), z(), z()
         self.grove, self.cobble, self.stairs, self.dim = z(), z(), z(), None
+        self.sand, self.sea = z(), z()                  # the beach; and so much of the water is the sea: waves come in there (`coast`, `beach`)
+        self.quay, self.walled, self.nacre, self.cracked = z(), z(), z(), z()          # a walled shore, and its wall (`wharf`); where the paving is of shells (ground._nacre); mud that has dried and split
+        self.limed, self.lagoon, self.low = z(), z(), z()                              # walls and stairs that people have built and whitewashed (`terrace`); the sea where it is so shallow that one walks through it; and walls so low that one steps up
+        self.shrubs = []                                # the bushes of this land, if they are not those of the woods
+        self.plaka = False                              # paved as on the islands: slabs, and whitewash between them (ground._plaka)
         self.wobble = (noise((h, w), 22, seed + 1) - 0.5) * 2
         self.ripple = (noise((h, w), 7, seed + 2) - 0.5) * 2
         self.free_way = z()                             # where one walks over water: bridges
@@ -324,6 +331,54 @@ class Land:
         self.still |= m
         self.flow[m] = 0
 
+    def coast(self, points, rough=13):
+        """The sea: all that lies inside this line, which runs along the coast and then round by the edges of the map. Its own winding comes on top."""
+        from PIL import ImageDraw
+        im = Image.new('1', (self.w, self.h))
+        ImageDraw.Draw(im).polygon([(int(x), int(y)) for x, y in points], fill=1)
+        m = np.array(im)
+        d = ndimage.distance_transform_edt(m) - ndimage.distance_transform_edt(~m)
+        m = d.astype(np.float32) > self.wobble * rough + self.ripple * 3
+        self.water |= m
+        self.still |= m
+        self.sea |= m
+        self.flow[m] = 0
+
+    def beach(self, broad=(20, 96), none=()):
+        """Sand along the sea, here more of it and there less. None on high ground, and none at the places `none` [(x, y, rx, ry)]: a quay, a shore of rock."""
+        d = ndimage.distance_transform_edt(~self.sea).astype(np.float32)
+        calm = ndimage.gaussian_filter(self.wobble, 26)                             # (a long, quiet edge: by the fine noise alone it was all holes and fingers)
+        m = (d < broad[0] + (broad[1] - broad[0]) * np.clip(calm / max(1e-6, calm.std()) * 0.30 + 0.5, 0, 1) + self.wobble * 7 + self.ripple * 3) & ~self.water & ~self.high & ~self.face & ~self.quay & ~self.solid
+        for x, y, rx, ry in none:
+            m &= np.hypot((self.X - x) / rx, (self.Y - y) / ry) > 1 + self.wobble * 0.16
+        self.sand |= m
+        self.free |= m
+        self.road &= ~m                                                             # (no patch of earth on it: `shore` comes first, the roads after)
+
+    def wharf(self, points, wall=18):
+        """A walled shore: inside this outline the ground is paved right up to the water. Where it ends towards us one looks at its wall, so many px high, and the water begins below that. Lay it before the beach."""
+        from PIL import ImageDraw
+        im = Image.new('1', (self.w, self.h))
+        ImageDraw.Draw(im).polygon(self._curve(list(points) + [points[0]]), fill=1)
+        m = np.array(im)
+        wet = self.water.copy()
+        face = np.zeros_like(m)
+        for i in range(1, wall + 1):
+            face[i:] |= m[:-i]
+        face &= wet & ~m
+        for a in (self.water, self.sea, self.still):
+            a &= ~(m | face)
+        self.quay |= m
+        self.cobble |= m
+        self.walled |= face
+        self.solid |= face
+        self.free |= m
+
+    def dry_out(self, x, y, rx, ry):
+        """Here the ground was a marsh once: mud that has dried and split."""
+        self.spread(x, y, rx, ry, 'cracked')
+        self.clear(x, y, rx * 1.05, ry * 1.1)
+
     def bay(self, spots, flow=1):
         """Here the bank bends in: round these places [(x, y, rx, ry)], which run together, with an edge that winds like every other ("The water here is too rectangle", the user, 2027-01-01).
         The water runs out of it (`flow`, as above: to the east)."""
@@ -379,10 +434,75 @@ class Land:
         self.face[box] |= rock & ~self.high[box]
         self.high[box] |= m & ~self.face[box]
 
+    def terrace(self, points, face=56):
+        """Level ground that people have won from a hill: inside this outline, with round corners; towards us it ends at a wall, so high, which they whitewash every spring. Its sides have to run aslant, in
+        towards us, then one sees the wall along them too."""
+        from PIL import ImageDraw
+        im = Image.new('1', (self.w, self.h))
+        ImageDraw.Draw(im).polygon(self._curve(list(points) + [points[0]]), fill=1)
+        m = np.array(im)
+        under = np.zeros((self.h, self.w), np.int32)                               # so many px under the edge
+        run = np.full(self.w, 9999)
+        y0, y1 = max(0, min(p[1] for p in points) - 4), min(self.h, max(p[1] for p in points) + face + 4)
+        for y in range(y0, y1):
+            run = np.where(m[y], 0, run + 1)
+            under[y] = run
+        wall = (under > 0) & (under <= face) & ~m & ~self.high & ~self.face
+        self.depth[wall], self.foot[wall], self.down[wall] = under[wall], face + 1 - under[wall], under[wall] / face
+        self.face |= wall
+        self.limed |= wall
+        self.high |= m & ~self.face
+        ys, xs = np.nonzero(wall)                                                    # where it begins on either side something should stand
+        for k, side in ((np.argmin(np.where(xs < (xs.min() + xs.max()) / 2, ys, 9999)), 1), (np.argmin(np.where(xs >= (xs.min() + xs.max()) / 2, ys, 9999)), -1)):
+            if 8 < xs[k] < self.w - 8 and ys[k] < np.median(ys) - 60:               # (a tip; not where it only goes on at a stair or at the edge of the map)
+                self.starts.append((int(xs[k]), int(ys[k]), side))
+
+    def lay_lagoon(self, points, rough=8):
+        """Here the sea is ankle deep, and one walks through it: inside this outline."""
+        from PIL import ImageDraw
+        im = Image.new('1', (self.w, self.h))
+        ImageDraw.Draw(im).polygon(self._curve(list(points) + [points[0]]), fill=1)
+        m = np.array(im)
+        d = ndimage.distance_transform_edt(m) - ndimage.distance_transform_edt(~m)
+        m = (d.astype(np.float32) > self.wobble * rough + self.ripple * 2) & ~self.high & ~self.face
+        river = m & self.water & ~self.sea                                         # (a stream that comes in here ends at the shore: it loses itself in the lagoon)
+        self.water &= ~river
+        self.flow[river] = 0
+        self.lagoon |= m & ~self.water
+        self.free |= self.lagoon
+
+    def plinth(self, points, wall=7):
+        """A platform of stone in the lagoon, paved, its edge so high over the water. One steps up on it."""
+        from PIL import ImageDraw
+        im = Image.new('1', (self.w, self.h))
+        ImageDraw.Draw(im).polygon(self._curve(list(points) + [points[0]]) if len(points) > 2 else points, fill=1)
+        self.raise_(np.array(im), wall)
+
+    def causeway(self, points, wide, wall=6):
+        """A paved way through the lagoon, a little higher than its water."""
+        self.courses.append((points, wide))
+        d, _ = self._far(points, wide)
+        m = (d < wide / 2 + self.wobble * 2) & ~self.water & ~self.face & ~self.high
+        wet = ndimage.binary_dilation(self.lagoon, iterations=3)
+        self.cobble |= m & ~wet                                                      # (where it reaches the land it is a street like any other)
+        self.raise_(m & (self.lagoon | wet), wall)
+
+    def raise_(self, m, wall=7):
+        face = np.zeros_like(m)
+        for i in range(1, wall + 1):
+            face[i:] |= m[:-i]
+        face &= self.lagoon & ~m
+        self.lagoon &= ~(m | face)
+        self.quay |= m
+        self.cobble |= m
+        self.walled = (self.walled & ~m) | face
+        self.low = (self.low & ~m) | face
+        self.free |= m | face
+
     def straight(self):
         """The longest upright run of a hill's edge without a bend, and where: (px, x, y). The user's rule: never a flat hill edge."""
-        f = self.face & ~self.water & ~self.stairs
-        near = ndimage.binary_dilation(self.water | self.stairs, iterations=3)
+        f = self.face & ~self.water & ~self.stairs & ~self.limed
+        near = ndimage.binary_dilation(self.water | self.stairs | self.limed, iterations=3)
         best = (0, 0, 0)
         for a in (f[:, :-1] & ~f[:, 1:] & ~near[:, 1:], f[:, 1:] & ~f[:, :-1] & ~near[:, :-1]):
             run = np.zeros(a.shape[1], np.int32)
@@ -429,6 +549,8 @@ class Land:
             m &= np.bincount(lab.ravel())[lab] > 160                                 # no drops of it,
             lab, _ = ndimage.label(~m)
             m |= np.bincount(lab.ravel())[lab] < 90                                  # and no holes in it
+            if of == 'flood' and self.sea.any():                                      # a lagoon is open to the sea: no strip of sand lies between the two
+                m |= ndimage.binary_dilation(m, iterations=6) & ndimage.binary_dilation(self.sea, iterations=6) & ~self.water & ~self.solid
             got[of] = m
             no = no | ndimage.binary_dilation(m, iterations=4)
         return got
@@ -552,6 +674,10 @@ class Land:
             thing['feet'] = self.footing(what, x + beside, base, wide, deep)
         return thing
 
+    def places(self):
+        """The outlines of what is paved and yet no road: a market, a quay (`market`: one outline, or several)."""
+        return [] if not self.market else self.market if isinstance(self.market[0][0], (list, tuple)) else [self.market]
+
     def core(self, inside=5):
         """Where people go: the roads and streets, `inside` px within their edges. Not the market, which is a place to stand on, nor the paths up to the doors."""
         from PIL import ImageDraw
@@ -566,7 +692,8 @@ class Land:
                     m[y0:y1, x0:x1] |= np.hypot(X - ax - k * dx, Y - ay - k * dy) < r
         if self.market:
             place = Image.new('1', (self.w, self.h))
-            ImageDraw.Draw(place).polygon(self._curve(self.market + self.market[:1]), fill=1)
+            for q in self.places():
+                ImageDraw.Draw(place).polygon(self._curve(q + q[:1]), fill=1)
             m &= ~np.array(place)
         return m & (self.road | self.cobble) & ~self.soil
 
@@ -893,7 +1020,7 @@ class Land:
                 d = ndimage.distance_transform_edt(~streets[near])[min(v, 30):, min(u, 30):][:deep, :wide] if streets[near].any() else np.array([99.0])
                 if d.min() < grass:
                     got.append(f'{where} stands ' + (f'on a street: {int((d == 0).sum())} px2' if d.min() == 0 else f'{d.min():.0f} px from a street'))
-                for what, m, most in (('a wall', self.solid, 0.02), *([] if p.get('rock') else [('a cliff', self.face, 0.02)]), *([] if p.get('wet') else [('the water', self.water, 0.0)])):
+                for what, m, most in (*([] if p.get('wet') else [('a wall', self.solid, 0.02)]), *([] if p.get('rock') else [('a cliff', self.face, 0.02)]), *([] if p.get('wet') else [('the water', self.water, 0.0)])):
                     if m[here].mean() > most:
                         got.append(f'{where} stands on {what}: {m[here].mean():.0%}')
                 front = self.face[max(0, p['base'] - 22):p['base'] + 9, max(0, x + 2):x + w - 2]
@@ -977,7 +1104,7 @@ class Land:
         """Something that moves where it stands (maps/life.py), its foot at x, base. `foot`: the line that it is drawn on, if that is another one."""
         q = {'kind': kind, 'at': [int(x), int(base)], 'base': int(foot or base), 'phase': int(x * 37 + base * 11) % 1000 if phase is None else phase}
         self.moving.append({**q, **({'when': when} if when else {}), **({'dry': True} if dry else {})})
-        box = self.footing(kind, x, base, *block) if block else None
+        box = self.footing('fountain' if kind.startswith('fountain') else kind, x, base, *block) if block else None
         from maps import life
         if kind in life.CASTS:
             im, (fx, fy), form = life.still(kind)
@@ -1156,7 +1283,7 @@ class Land:
     def lit(self):
         """The panes that are alight at night, in lamplight, and only where nothing stands before them."""
         o = Image.new('RGBA', (self.w, self.h))
-        window, violet = [np.array([rgb(c) for c in r]) for r in (('#c8702c', '#f0a040', '#ffc860', '#ffe9a4'), ('#6a48c8', '#9a72f0', '#cda4ff', '#f6e8ff'))]
+        window, violet, cool = [np.array([rgb(c) for c in r]) for r in (('#c8702c', '#f0a040', '#ffc860', '#ffe9a4'), ('#6a48c8', '#9a72f0', '#cda4ff', '#f6e8ff'), ('#2f86a0', '#62bcd0', '#a8ecf0', '#f2fffa'))]       # (the merfolk's light is the sea's)
         for p in sorted((p for p in self.props if 'when' not in p), key=lambda p: p['base']):
             im = np.array(p['im'])
             solid = im[..., 3] > 0
@@ -1171,7 +1298,7 @@ class Land:
             lo, hi = np.percentile(l[m], [5, 95])
             k = np.clip(((l - lo) / max(1, hi - lo) * 4).astype(int), 0, 3)
             g = np.zeros_like(im)
-            g[m, :3] = (violet if getattr(p['lit'], 'violet', False) else window)[k[m]]
+            g[m, :3] = (violet if getattr(p['lit'], 'violet', False) else cool if getattr(p['lit'], 'cool', False) else window)[k[m]]
             g[m, 3] = 255
             o.paste(Image.fromarray(g, 'RGBA'), tuple(p['pos']), Image.fromarray(g[..., 3]))
         return o
@@ -1193,6 +1320,7 @@ class Land:
         G: ten times what one sees there: 1 to 4 something mirrored (dark, green, the far bank's mud, its grass), 5 the near shore, 6 to 9 a lily pad, 25.5 it falls down a rock
         face; B: how many rows below the far shore. A: water."""
         W = self.water.copy()
+        W |= self.lagoon
         for of in CLEAR:                                                            # the small ponds of the meadows, too: painted on the ground they lay there as still as a picture ("these water are static")
             if of in self.liquids:
                 W |= self.liquids[of]
@@ -1242,6 +1370,27 @@ class Land:
             if i < 4:
                 side[:, i:] |= ~W[:, :-i]
                 side[:, :-i] |= ~W[:, i:]
+        sea = W & ~fall & (ndimage.distance_transform_edt(~self.sea) < 46 + self.wobble * 16)        # (and a river's mouth)
+        shoal = self.lagoon.copy()
+        for of in CLEAR if shoal.any() else ():                                     # (on such a coast every pool is as clear)
+            if of in self.liquids:
+                shoal |= self.liquids[of]
+        if sea.any():                                                               # (where a river runs out it grows lighter bit by bit)
+            flow[(flow > 0) & (flow < 9) & (ndimage.distance_transform_edt(~(sea | shoal)) < 64 + self.wobble * 14)] = 9
+        # 11: the sea. B is there how far it is from any land, for its waves go by that; of a bank nothing is mirrored in it
+        if sea.any():
+            flow[sea] = 11
+            out = ndimage.distance_transform_edt(np.pad(W & ~shoal, 1, mode='edge'))[1:-1, 1:-1]
+            shade = np.where(sea, np.minimum(250, out), shade)
+            mirror[sea] = 0                                                         # (nor anything else: in the surf a boat's reflection is a dark blotch)
+            side &= ~sea
+        # 12: a lagoon. It is as clear as air, so nothing is mirrored in it either; and where it ends the sea breaks on its reef
+        if shoal.any():
+            flow[shoal] = 12
+            shade = np.where(shoal, np.minimum(250, ndimage.distance_transform_edt(np.pad(W, 1, mode='edge'))[1:-1, 1:-1]), shade)
+            lie = self.depths(shoal)
+            mirror[shoal] = lie[shoal]                                              # (0 pale over sand, 1 deeper, 2 deep, 3 a bank of sand right under the surface)
+            side &= ~shoal
         code = mirror.astype(np.int32)
         code[(code == 0) & side & W & (near <= 4) & (below > 8)] = 5
         for im, px, py in self.pads:
@@ -1254,10 +1403,24 @@ class Land:
         g = np.where(fall, 255, code * 10).astype(np.uint8)
         return Image.fromarray(np.dstack([near + 16 * flow, g, np.minimum(255, shade).astype(np.uint8), W.astype(np.uint8) * 255]).astype(np.uint8), 'RGBA')
 
+    def depths(self, shoal):
+        """How deep a lagoon is: hollows with round edges, here and there a bank of sand, and where a stream runs into it a channel that loses itself."""
+        land = ndimage.distance_transform_edt(shoal | self.water).astype(np.float32)
+        hollow = noise((self.h, self.w), 74, self.seed + 71) + 0.07 * self.wobble * np.minimum(1, land / 30) - 0.30 * np.clip(1 - land / 44, 0, 1)
+        run = ndimage.distance_transform_edt(~((self.flow > 0) & self.water)).astype(np.float32) + self.wobble * 16 + self.ripple * 4
+        k = np.zeros((self.h, self.w), np.uint8)
+        k[(hollow < 0.20) & (land > 12)] = 3
+        k[hollow > 0.62] = 1
+        k[(hollow > 0.76)] = 2
+        k[(run < 128) & (k != 2)] = 1
+        k[run < 78] = 2
+        k[run < 34] = 4
+        return k
+
     def stops(self):
         """Where nobody can walk: the water, the rock faces, the foot of what stands there, and the gaps that Lio is too broad for. What looks open is open: no wall that one can't see. Only where
         crowns touch is a wood closed: it is a few big shapes with open land between them, not a hundred trunks to get caught on. The ways stay open."""
-        s = (self.water | (self.face & ~self.road)) & ~self.free_way
+        s = (self.water | self.walled & ~self.low | (self.face & ~self.road)) & ~self.free_way
         ways = self.road & ~self.soil | self.trod | self.cobble                 # (a field is of earth too, but no way: a row of beans is one thing)
         trunks, feet = np.zeros_like(s), np.zeros_like(s)
         broad = {tuple(q['feet']) for q in self.props if q['feet'] and q['what'] in HITBOX and q['what'] not in PLANTS | {'fence', 'gate', 'pier', 'wall', 'trellis'}}
@@ -1727,7 +1890,7 @@ class Paths:
 def settle(land, stop, extra):
     """Everything that lives there stands where one can stand: what was planned in the water, a trunk or a wall goes to the nearest free spot.
     A hunting ground gets its `spots`, one for each of its shadows, spread like the seeds of a sunflower."""
-    free = ~(stop | land.solid | land.planted)                                     # (nobody who lives here walks through a flower bed)
+    free = ~(stop | (land.solid & ~land.free_way) | land.planted)                  # (nobody who lives here walks through a flower bed; on a pier one may stand)
     free[:, :20] = free[:, -20:] = free[:30] = free[-20:] = False
     whole, _ = ndimage.label(on_foot(stop))                                                      # (over the bridges too)
     sx, sy = extra['spawns']['start']
@@ -1777,7 +1940,24 @@ def settle(land, stop, extra):
                     places.append((who, *p))
                     return list(p)
         raise SystemExit(f"{who['sheet']} at {q} stands in somebody")
+    def in_view(p, who, find):                           # who would stand behind something, stands beside it
+        q = find(p)
+        behind = lambda u: Land.hidden(land.standing(u[0], u[1] + 90, 190, 160), *u, 14, 33)
+        if behind(q) <= 0.3:
+            return p
+        for far in range(6, 110, 6):
+            for k in range(14):
+                a = k * math.tau / 14 + far
+                u = find((p[0] + math.cos(a) * far, p[1] + math.sin(a) * far * 0.8))
+                if math.dist(u, p[:2]) < far + 12 and behind(u) < 0.06:
+                    moved.append(f"{who['sheet'].split('/')[-1][:-4]} into view from {tuple(int(v) for v in p[:2])}, {math.dist(u, p[:2]):.0f} px")
+                    return [*u, *p[2:]]
+        return p
     for c in extra['people']:
+        if 'pos' in c:
+            c['pos'] = in_view(c['pos'], c, at)
+        if 'stops' in c:
+            c['stops'] = [in_view(s, c, paths.at) for s in c['stops']]
         if 'pos' in c:
             c['pos'] = at(c['pos'], c['sheet'].split('/')[-1])
             if 'stops' not in c:
@@ -1946,6 +2126,10 @@ def bake(mid, name, land, sky, extra):
     land.apart()                                                                  # (the last word: no two things in one another)
     from maps import ground as painter
     painter.edges(land)
+    dry = [(x, q['base']) for q in land.props if q['what'] == 'coral' or q['what'] == 'shell' and q.get('wet') for x in [q['pos'][0] + q['im'].width // 2]
+           if not (land.lagoon | land.sea)[q['base'] - 8:q['base'] - 2, x - q['im'].width // 4:x + q['im'].width // 4].all()]
+    if dry:                                                                        # ("Coral does not grow on grass, have some basic knowledge please", the user, 2027-01-02)
+        raise SystemExit(f'coral grows in the sea, not on land: {dry}')
     say('the edges')
     from maps import world                                                         # (the rule of the roads: maps/world.py)
     wrong = world.check(mid, land, extra['spawns']['village'])
@@ -2028,10 +2212,10 @@ def bake(mid, name, land, sky, extra):
     moving = []
     for q in land.moving:
         strips = None
-        if q['kind'] in ('fountain', 'bramble'):
+        if q['kind'] in ('fountain', 'fountain-shell', 'bramble'):
             from maps import life, mosskit
-            im = life.still('fountain')[0] if q['kind'] == 'fountain' else mosskit.bramble(1)[0]
-            strips = upright({**q, 'what': 'boat'}, np.asarray(im)[..., 3] > 0, [0, 0, 75 if q['kind'] == 'fountain' else 142, 0])
+            im = mosskit.bramble(1)[0] if q['kind'] == 'bramble' else life.still(q['kind'])[0]
+            strips = upright({**q, 'what': 'boat'}, np.asarray(im)[..., 3] > 0, [0, 0, 142 if q['kind'] == 'bramble' else 75, 0])
         moving += [{**q, 'base': line, 'cut': [x0, x1 - x0]} for x0, x1, line in strips] if strips else [q]
     falls = []
     for i, q in enumerate(land.falls):
@@ -2051,6 +2235,13 @@ def bake(mid, name, land, sky, extra):
          'sky': {**sky, 'times': TIMES, 'weathers': WEATHERS},
          'source': 'CraftPix packs, laid out for this map; licence: use in the game, no raw files'}
     d['tall'] = grass.lay(land, [g['at'] for g in extra['grounds'] + extra['lairs']])
+    shallow = land.lagoon.copy()                                 # where one goes through water: rings round everybody's feet (a bit for each 8 x 8 px)
+    for of in CLEAR:
+        if of in land.liquids:
+            shallow |= land.liquids[of]
+    if shallow.any():
+        bits = shallow[4::8, 4::8]
+        d['wade'] = {'cell': 8, 'cols': bits.shape[1], 'rows': bits.shape[0], 'data': base64.b64encode(zlib.compress(np.packbits(bits).tobytes(), 9)).decode()}
     d.update(extra)
     with open(out('sprites', 'overworld', f'{mid}.json'), 'w') as f:
         f.write('{\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps(v, separators=(",", ":"))}' for k, v in d.items()) + '\n}\n')
