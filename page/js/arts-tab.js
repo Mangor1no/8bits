@@ -9,11 +9,18 @@ function artFind(id) {
   const a = STORY_ARTS.find(q => q.id === id);
   return a ? ['any', a] : null;
 }
+// its button in the game (art/sprites/extras/art-icons.png, drawn by builders/art_icons.py: a row for each class, its four Arts side by side, 24 px each, one px between them)
+function artIcon(id) {
+  const row = ['knight', 'heavy', 'daggers', 'bow', 'staff', 'crossbow'].findIndex(st => ARTS.moves[st] && ARTS.moves[st].arts.some(a => a.id === id));
+  if (row < 0) return '';
+  const i = ARTS.moves[artFind(id)[0]].arts.findIndex(a => a.id === id);
+  return i < 4 ? `<i class="art-icon" style="background-position:${-25 * i}px ${-25 * row}px"></i>` : '';
+}
 let artPick = null;
 function setupArts() {
   const slot = a => /^I+$/.test(a.slot) ? 'Art ' + a.slot : a.slot;
   artPick = makePick('artlist', 'Light Art', [...Object.values(ARTS.moves).map(m => [m.class, m.arts]), ['Story Arts', STORY_ARTS]]
-    .map(([title, arts]) => [title, arts.map(a => [a.id, a.name, slot(a)])]), selectArt);
+    .map(([title, arts]) => [title, arts.map(a => [a.id, a.name, slot(a), artIcon(a.id)])]), selectArt);
   const c = $('artCanvas');
   c.width = STAGE.W; c.height = STAGE.H;
   artCtx = c.getContext('2d'); artCtx.imageSmoothingEnabled = false;
@@ -24,7 +31,7 @@ function artCard(id) {
   const tags = [`Cooldown ${a.cooldown_s} s`, `Action: ${titled(a.action)}`, ...(a.vfx || []).map(v => 'Effect: ' + v),
     ...(a.projectiles || []).map(p => 'Projectile: ' + p), ...(a.summon ? ['Summon: ' + a.summon] : [])];
   const who = st === 'any' ? 'any weapon' : `${ARTS.moves[st].class} ${a.slot === 'Affinity' ? 'Affinity Art' : 'Art ' + a.slot}`;
-  return `<h2>${a.name}</h2><div class="from">${st === 'any' ? a.slot + ' &middot; ' : ''}${who}</div>` +
+  return `<h2>${artIcon(id)}${a.name}</h2><div class="from">${st === 'any' ? a.slot + ' &middot; ' : ''}${who}</div>` +
     `<p>${a.does[0].toUpperCase() + a.does.slice(1)}.</p><p><i>Surged:</i> ${a.surged}.</p><div class="tags">${tags.map(t => `<span>${t}</span>`).join('')}</div>`;
 }
 function fitArts() {

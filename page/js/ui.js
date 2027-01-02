@@ -104,7 +104,7 @@ function makePick(id, what, groups, pick) {
   box.innerHTML = `<div class="step"><button type="button" aria-label="Previous">◀</button><select aria-label="${what}">` +
     groups.map(([t, items]) => `<optgroup label="${t}">${items.map(([v, n, note]) => `<option value="${v}">${n}${note ? ` (${note})` : ''}</option>`).join('')}</optgroup>`).join('') +
     `</select><button type="button" aria-label="Next">▶</button></div><div class="list">` +
-    groups.map(([t, items]) => `<h3>${t}</h3>${items.map(([v, n, note]) => `<button type="button" data-v="${v}">${n}<small>${note || ''}</small></button>`).join('')}`).join('') + '</div>';
+    groups.map(([t, items]) => `<h3>${t}</h3>${items.map(([v, n, note, icon]) => `<button type="button" data-v="${v}">${icon ? `<span class="with-icon">${icon}${n}</span>` : n}<small>${note || ''}</small></button>`).join('')}`).join('') + '</div>';
   const menu = box.querySelector('select'), [back, next] = box.querySelectorAll('.step button'), list = box.querySelector('.list');
   const step = n => pick(all[(all.indexOf(menu.value) + n + all.length) % all.length]);
   back.onclick = () => step(-1); next.onclick = () => step(1);

@@ -19,6 +19,7 @@ Parts (each writes game-ready sheets to art/sprites/ and review sheets to art/pr
             scipy: scripts/art maps)
   extras    art for the remaining technique skills: rune circle, title parallax, UI frame and icons, potion
             bottle, stacked boat, laundry, spider, birds and fish (needs numpy: scripts/art extras)
+  hud       Lio's HUD, every piece of it in one palette (hud.png, hud.json; a second)
   reprocess the skills' passes over the built character sheets: palette-only smoke, no baked shadows, dissolve
             and knockdown deaths (after mobs and bosses; needs numpy: scripts/art reprocess)
   tags      what is written over people's and creatures' heads: small letters, and for every kind a short name, its level and how tall it is (after everything that writes shadows.json)
@@ -34,7 +35,7 @@ import time
 
 import importlib
 
-PARTS = {'hero': 'hero_assets', 'props': 'prop_assets',
+PARTS = {'hero': 'hero_assets', 'hud': 'hud_art', 'props': 'prop_assets',
          'cast': 'cast_assets', 'page': 'page_data', 'vfx': 'vfx_assets', 'craftpix': 'craftpix_assets',
          'mobs': 'creatures:build_all', 'shades': 'shade_assets', 'bosses': 'boss_assets', 'lpc': 'lpc_assets', 'creatures': 'creatures',
          'overworld': 'overworld_assets', 'regions': 'regions', 'maps': 'map_assets', 'extras': 'extras', 'reprocess': 'reprocess',

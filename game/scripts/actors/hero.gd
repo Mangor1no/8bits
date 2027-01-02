@@ -23,6 +23,8 @@ const TOSS_MS := 620                                   # thrown into the air (th
 const TOSS_HIGH := 34.0
 const ASIDE := 20                                      # px: so far he steps aside for what is in his way on a huge map (half a bush, and his foot)
 
+var kind := "knight"                                   # his class, by the name fx/arts.json gives it
+var arts: Arts                                         # his Light Arts
 var moves: Dictionary
 var flow: Dictionary
 var tiers: Dictionary
@@ -54,7 +56,7 @@ var kept: Array = []                                   # the pictures of his lig
 func _ready() -> void:
 	add_to_group("hero")
 	var all: Dictionary = Game.data("fx/arts.json")
-	moves = all["moves"]["knight"]
+	moves = all["moves"][kind]
 	flow = all["flow"]
 	tiers = all["hit_tiers"]
 	max_hp = 100
@@ -68,6 +70,9 @@ func _ready() -> void:
 	for m: Dictionary in moves["combo"]:
 		_keeps(m["swing"][0])
 	_keeps(moves["step"]["trail"])
+	arts = Arts.new()
+	arts.hero = self
+	add_child(arts)
 
 
 func strengthen(whole := false) -> void:
@@ -112,6 +117,9 @@ func _physics_process(_dt: float) -> void:
 	var do_step := Input.is_action_just_pressed("step") or touch_step
 	touch_attack = false
 	touch_step = false
+	for i in 4:
+		if Input.is_action_just_pressed("art%d" % (i + 1)):
+			arts.ask(i)
 
 	if do_step and step_charges > 0 and t >= hurt_until:
 		_start_step(input)
@@ -122,10 +130,14 @@ func _physics_process(_dt: float) -> void:
 		_animate()
 		return
 
+	if t >= hurt_until:
+		arts.tries()
 	if attack:
 		queued = true
 	if t < hurt_until:
 		velocity = Vector2.ZERO
+	elif arts.holds(queued or input.length() > 0.1):
+		velocity = arts.leads
 	elif not swing.is_empty():
 		_update_swing(input)
 	elif queued:
@@ -314,6 +326,7 @@ static func sweeps(m: Dictionary, facing: int, to: Vector2) -> bool:
 func _land(m: Dictionary) -> void:
 	swung.emit(m)
 	if cuts(m, global_position, dir):
+		arts.gains(int(m.get("gauge", 0)))
 		stop_until = maxi(stop_until, Game.now() + int(tiers[m["tier"]]["hitstop_ms"]))
 
 
@@ -362,7 +375,7 @@ func on_death() -> void:
 func _animate() -> void:
 	var a: Array = ACTIONS[anim]
 	var ms: int = int(swing["ms"]) if not swing.is_empty() and anim.trim_prefix("run_") == swing["action"] else a[2]
-	var f := anim_time() / ms
+	var f := arts.drawing() if arts.at_it() else anim_time() / ms
 	if anim == "idle" or anim == "run":
 		f = f % int(a[1])
 	else:

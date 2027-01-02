@@ -247,7 +247,10 @@ func _physics_process(dt: float) -> void:
 		if anim == "hurt":
 			play(rest_anim)
 		var to := hero.global_position - global_position if hero else Vector2.INF
-		if hero == null or hero.dead or aggro > 0.0 and (not roused and to.length() > aggro * (1.0 if hunts_since == 0 else 1.6) or led_astray()):
+		if lured():
+			_heeds()
+			aim = (lure.global_position - global_position).angle()
+		elif hero == null or hero.dead or aggro > 0.0 and (not roused and to.length() > aggro * (1.0 if hunts_since == 0 else 1.6) or led_astray()):
 			hunts_since = 0
 			_roam(t)
 			aim = dir * PI / 4.0

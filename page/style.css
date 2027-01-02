@@ -93,6 +93,9 @@ label { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); 
 .pick .step { display: flex; gap: 8px; margin-bottom: var(--gap); }
 .pick select { flex: 1; min-width: 0; }
 .pick .list { display: none; }
+.with-icon { display: flex; align-items: center; }
+.pick .list button:has(.with-icon) { align-items: center; }
+.art-icon { display: inline-block; flex: none; width: 24px; height: 24px; margin: -4px 8px -4px 0; vertical-align: -4px; background: url(../art/sprites/extras/art-icons.png) no-repeat; image-rendering: pixelated; }
 .list h3 { margin: 14px 8px 4px; }
 .list h3:first-child { margin-top: 4px; }
 .list button { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; width: 100%; min-height: 30px; padding: 3px 8px;

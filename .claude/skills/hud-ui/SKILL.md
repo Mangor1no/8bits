@@ -9,8 +9,13 @@ description: HUD and menus in pixel art. Covers a health bar with damage trail, 
 and https://www.spritecook.ai/blog/pixel-art-inventory-ui-loot-window. Follow `pixel-perfect`.
 These notes override the prompts.
 
-## In the game now (2026-12-10)
-- The HP bar's damage trail, shake and flash (`hud.gd`), and the bosses' bar.
+## In the game now (2027-01-02, page 78)
+- **The HUD** is drawn by code in one palette of 24 colours (`scripts/art hud`: `art/src/builders/hud_art.py` -> `extras/hud.png`, `hud.json`), laid out for a phone: Lio's block upper left (portrait, level, HP with its
+  damage trail, XP, steps, gold), small map and two buttons upper right, joystick and Attack under the thumbs. `hud.gd` holds the places, `hud_art.gd` draws the pieces, `hud_map.gd` the map.
+- **A boss's name and bar stand on top**, between Lio's block and the right column (the user's wish); titles always appear below that place, so nothing jumps.
+- **Four Art buttons** lie in an arc round Attack (with keys: tiles 1 to 4 at the lower right). A cooldown is a clock wipe in 24 steps, then a flash; the gauge is three jewels in Attack's ring, and when it is full light breaks out
+  round every Art that is ready. A tap casts at the nearest foe, sliding off the button aims. 24 icons, six classes: `extras/art-icons.png`, `.json` (`art_icons.py`); the page's Arts tab uses them, too.
+- **The Knight's four Arts work** (`game/scripts/actors/arts.gd`), damage and times as on the page. The other five classes have buttons only.
 - **The bag** (`game/scripts/ui/bag.gd`, B or "Bag"): a nine-slice window (corners fixed, edges and middle tiled), 5 x 3 slots of 34 px in rarity colours with the notch, icons from `extras.py`. The cottage's chest opens it as the **loot reveal**: the window rises 6 px, items land 150 ms apart with the rarity's sparkles and rings, legendary flashes white. The sliver trick is not used (this bar shows its number).
 
 ## Our choices

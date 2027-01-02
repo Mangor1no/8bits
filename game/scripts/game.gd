@@ -58,6 +58,8 @@ func _ready() -> void:
 	_bind("down", [KEY_S, KEY_DOWN])
 	_bind("attack", [KEY_J, KEY_SPACE])
 	_bind("step", [KEY_K, KEY_SHIFT])
+	for i in 4:
+		_bind("art%d" % (i + 1), [KEY_1 + i])
 	var layer := CanvasLayer.new()
 	layer.layer = 100                                   # over the HUD too
 	add_child(layer)

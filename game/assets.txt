@@ -15,6 +15,17 @@ fx/vfx.json
 fx/vfx/dawn-cut-*.png
 fx/vfx/shield-burst-*.png
 fx/vfx/guard-step-*.png
+# the Knight's Light Arts (actors/arts.gd): chains, shield, bell, wall
+fx/vfx/dawn-hit-*.png
+fx/vfx/bell-ring-*.png
+fx/vfx/dawn-disc-*.png
+fx/vfx/dawn-bell-*.png
+fx/vfx/dawn-pillar-*.png
+fx/vfx/dawn-ground-*.png
+fx/vfx/judgement-*.png
+fx/vfx/dawn-pane-*.png
+fx/vfx/dawn-smite-*.png
+fx/projectiles/dawn-hook.png
 fx/vfx/mob-*.png
 fx/projectiles.json
 fx/impacts/*.png

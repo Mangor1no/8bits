@@ -351,7 +351,7 @@ func _opens() -> void:
 			c[3] = 0
 		elif c[3] < 0:
 			continue
-		elif hero.velocity.length() > 20.0 or not hero.swing.is_empty():
+		elif hero.velocity.length() > 20.0 or not hero.swing.is_empty() or hero.arts.doing >= 0:
 			c[3] = 0
 		elif c[3] == 0:
 			c[3] = Game.now()

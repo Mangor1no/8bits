@@ -48,11 +48,13 @@ copies it into the git-ignored `assets/fonts/`). Without the packs, numbers fall
 | Controls | Keyboard | Touch |
 |---|---|---|
 | Run (8 directions) | WASD / arrows | drag anywhere on the left |
-| Attack (the Knight's 3-hit combo) | J / Space | orange button |
-| Guard Step (2 charges) | K / Shift | blue button |
-| Character showcase | C | "Cast", top right |
+| Attack (the Knight's 3-hit combo) | J / Space | the big button with his weapon |
+| Guard Step (2 charges) | K / Shift | the button with the winged boot |
+| The four Light Arts: Chain of Dawn, Dawn Shield (again: it comes home), Sanctuary Bell, Wickhaven Stand | 1 to 4 | their buttons round Attack: a tap casts at the nearest, sliding off aims by hand |
+| Character showcase | C | the two heads, top right |
 | Fast travel | walk up to a lantern post, or T | walk up to a lantern post |
-| The bag | B | "Bag", top right |
+| The bag | B | the rucksack, top right |
+| The map (on a huge map) | M | the small map, top right |
 | CRT look (2x window and up) | V | |
 
 **The huge map.** The game opens in Wickhaven (`scripts/levels/region.gd`), 6144 x 2880 px: only the ground, things, blocks and shadows near
@@ -104,9 +106,9 @@ hero's ranks (R), step to the next (←/→). Its data comes from the art build:
 | Path | What |
 |---|---|
 | `scripts/game.gd` | The `Game` autoload: input, JSON data, level changes behind the iris, screen shake |
-| `scripts/actors/` | `actor.gd` (hit stop, flash, knockback, multiply shadow), `hero.gd`, `foe.gd`, `boss.gd`, `hound.gd` (a boss with moves of its own) |
+| `scripts/actors/` | `actor.gd` (hit stop, flash, knockback, multiply shadow), `hero.gd`, `arts.gd` (his Light Arts: the Knight's four, cooldowns, the gauge), `foe.gd`, `boss.gd`, `hound.gd` (a boss with moves of its own) |
 | `scripts/levels/` | `level.gd` (y-sorted world, blocks, camera, HUD), `region.gd` (a huge map), `life.gd` (who and what moves in it), `overworld.gd` (any area that is still small), `arena.gd` (waves or a boss), `scenery.gd` (tall grass, wind and trees, bushes, weather, ripples, footprints, the shadowcast light map, animated props) |
-| `scripts/ui/` | `hud.gd` (HP bar with a damage trail, touch controls), `showcase.gd`, `travel.gd` |
+| `scripts/ui/` | `hud.gd` (Lio's health, level, Steps and gold, what he finds, a boss's bar, titles, the keys and the touch controls), `hud_map.gd` (the small map), `hud_art.gd` (lays down the pieces that `art/src/builders/hud_art.py` draws), `showcase.gd`, `travel.gd` |
 | `scripts/fx.gd`, `follow_camera.gd`, `shaders/` | Damage numbers and impacts, the dead-zone camera; shaders: flash (+ time of day), iris, water (+ reflections), lava, see-through, snow stages, silhouette, a strike's marker |
 | `assets.txt` | Which built sprites the game loads. `assets/sprites/` is a git-ignored copy |
 

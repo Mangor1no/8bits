@@ -52,6 +52,7 @@ var calm := -INF                                       # and when it last had no
 var sat := -INF                                        # when it was last on its perch, or on its way up there
 var shades: Array = []                                 # the shadow of a long body: from the side, across, from ahead
 var lift := Vector2(0, -8)                             # so far over the ground one is that flies
+var lure: Arts.Bell                                    # Lio's bell of light has called it: it goes for that, and leaves him alone
 
 
 static func of(what: String) -> Foe:
@@ -127,6 +128,9 @@ func _physics_process(_dt: float) -> void:
 		velocity = Vector2.ZERO
 	elif hero == null or hero.dead or (not hunting and not striking):
 		_roam(t)
+	elif lured():
+		striking = false
+		_heeds()
 	elif striking:
 		velocity = Vector2.ZERO
 		var hit_at := int(a[1]) / 2
@@ -279,6 +283,39 @@ func _hover(dt: float, hero: Hero) -> void:
 			remove_from_group("foe")
 		else:
 			add_to_group("foe")
+
+
+func lured() -> bool:
+	return is_instance_valid(lure) and lure.calls()
+
+
+func _heeds() -> void:
+	## To the bell, and there it strikes at it, every one in its own time.
+	var to := lure.global_position - global_position
+	dir = dir8(to)
+	if to.length() > girth + 16.0:
+		velocity = _past(to.normalized() * float(stats["speed"]), to)
+		play(_move_anim())
+		return
+	velocity = Vector2.ZERO
+	var t := (Game.now() + get_index() * 370) % 2200
+	var blow := _blow()
+	if blow != "" and t < int(info["anims"][blow][1]) * int(info["anims"][blow][2]):
+		play(blow)
+		if anim_time() >= int(info["anims"][blow][1]) * int(info["anims"][blow][2]) / 2:
+			lure.struck()
+	else:
+		play(rest_anim)
+
+
+func _blow() -> String:
+	## What it strikes with, if it has such drawings.
+	if info["anims"].has("attack"):
+		return "attack"
+	for a: String in info["anims"]:
+		if a.ends_with("_windup"):
+			return a.trim_suffix("_windup")
+	return ""
 
 
 func led_astray() -> bool:

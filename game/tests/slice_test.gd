@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "region", "folk", "folk_more", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "colossus", "look", "herald", "council", "bargain", "throne"]
+const PARTS := ["road", "places", "region", "folk", "folk_more", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "colossus", "look", "herald", "council", "bargain", "throne", "hud", "arts", "arts_fights", "arts_fights_more"]
 
 var fails := 0
 var l: Node
@@ -10822,3 +10822,436 @@ func look() -> void:
 	await frames(120)
 	check(ttl.layers.size() == 6 and ttl.layers[1][0].region_rect.position.x != r0.position.x and ttl.layers[0][0].region_rect.position.x < ttl.layers[5][0].region_rect.position.x,
 		"its six parallax layers drift at their own speeds")
+
+
+func hud() -> void:
+	## The HUD (ui/hud.gd), made for thumbs: one palette and hard pixels, nothing in another's way on any screen, and nothing that moves, whatever is in it.
+	l = level()
+	hero = get_tree().get_first_node_in_group("hero")
+	var h: Hud = l.hud
+	var sheet := h.art.sheet.get_image()
+	var colours := {}
+	var soft := 0
+	for y in sheet.get_height():
+		for x in sheet.get_width():
+			var c := sheet.get_pixel(x, y)
+			if c.a8 > 0:
+				colours[c.to_rgba32()] = true
+				soft += int(c.a8 < 255)
+	check(colours.size() <= 24 and soft == 0, "the HUD is drawn in one palette of %d colours, without a half transparent pixel" % colours.size())
+	var lacks := range(Game.data("extras/extras.json")["ui"]["items"].size()).map(func(i): return "thing-%d" % i)
+	for t in Region.TIMES:
+		lacks += ["clear", "rain", "snow", "fog", "storm"].map(func(w): return "sky-%s-%s" % [t, w])
+	check(lacks.all(func(n): return h.art.at.has(n)), "every thing he can find has its small picture, and so has every weather at every time of the day")
+	var land: Dictionary = Game.data("overworld/wickhaven.json")
+	var names: Array = land["grounds"].map(func(g): return g["name"]) + [land["name"]]
+	check(names.all(func(n): return h.art.small_wide(n) <= HudMap.WIDE - 14.0), "the name of every hunting ground fits on its parchment (%d px at the most)" % names.map(h.art.small_wide).max())
+
+	# on a huge map, where all of it is there
+	Game.go("region", "start", "wickhaven")
+	check(await wait_for("region.gd", 900), "on the huge map")
+	await until(func(): return not Game._busy)
+	l = level()
+	h = l.hud
+	hero = get_tree().get_first_node_in_group("hero")
+	hero.safe_until = never
+	get_tree().root.size_changed.disconnect(Game._fit)
+	for win: Vector2 in [Vector2(1920, 1080), Vector2(2796, 1290), Vector2(1080, 608)]:              # a phone of 6.1 inches, one of 6.7, and the least the game shows
+		get_tree().root.content_scale_size = Game.view_of(win)
+		await frames(2)
+		var mid := h.room().get_center().x
+		var all := {"Lio": h.status(), "the map": Rect2(h.panel() - Vector2(6, 4), Vector2(HudMap.WIDE + 6, HudMap.FOOT + 2)), "his bag": Rect2(h.key_at(0), Hud.KEY), "everybody": Rect2(h.key_at(1), Hud.KEY),
+			"the boss": Rect2(mid - 112, 0, 224, 31), "a title": Rect2(mid - 100, 32, 200, 21), "an Art's name": Rect2(mid - 45, 56, 90, 13)}
+		var discs := {"Attack": [h.attack_at(), Hud.ATTACK_R], "Step": [h.step_at(), Hud.STEP_R], "the stick": [h.stick_rests(), Hud.RING]}          # (x, y, r)
+		Hud.fingers = true
+		for i in 4:
+			discs["Art %d" % (i + 1)] = [h.art_at(i), Hud.ART_R]
+		var wrong := []
+		for a: String in all:
+			if not h.room().encloses(all[a]):
+				wrong.append("%s is not all there" % a)
+			for b: String in all:
+				if a < b and all[a].intersects(all[b]):
+					wrong.append("%s lies over %s" % [a, b])
+			for b: String in discs:
+				if discs[b][0].clamp(all[a].position, all[a].end).distance_to(discs[b][0]) < discs[b][1]:
+					wrong.append("%s lies over %s" % [a, b])
+		var least := INF
+		for a: String in discs:
+			if not h.room().grow(-discs[a][1]).has_point(discs[a][0]):
+				wrong.append("%s is not all there" % a)
+			for b: String in discs:
+				if a < b:
+					if discs[a][0].distance_to(discs[b][0]) < discs[a][1] + discs[b][1] + 2.0:
+						wrong.append("%s lies over %s" % [a, b])
+					least = minf(least, discs[a][0].distance_to(discs[b][0]))
+		check(least >= 44.0, "between the middles of two buttons lie %.0f px, as much as a thumb needs" % least)
+		Hud.fingers = false
+		var tiles := range(4).map(func(i): return Rect2(h.art_at(i) - Vector2(15, 15), Vector2(30, 30)))
+		check(tiles.all(func(r): return h.room().encloses(r) and all.values().all(func(q): return not q.intersects(r))) and range(3).all(func(i): return not tiles[i].intersects(tiles[i + 1])), "who plays with keys has the four Arts in the corner, each in its place")
+		Hud.fingers = true
+		check(wrong.is_empty(), "at %d x %d nothing of it lies in another's way %s" % [Game.view().x, Game.view().y, wrong])
+		var touch: Array = [h.bag_button(), h.cast_button(), h.map_button()]
+		check(touch.all(func(r): return minf(r.size.x, r.size.y) >= 40.0 and h.room().encloses(r)) and not touch[0].intersects(touch[1]) and not touch[0].intersects(touch[2]) and not touch[1].intersects(touch[2])
+			, "and a thumb has 40 px and more for what opens something")
+	get_tree().root.size_changed.connect(Game._fit)
+	Game._fit()
+	await frames(2)
+	check(h.status().size <= Vector2(140, 36), "Lio's own corner is %d x %d px" % [h.status().size.x, h.status().size.y])
+
+	# what he finds: each has a row, and keeps it
+	h.told.clear()
+	for i in 4:
+		h.tell(Game.data("extras/extras.json")["ui"]["items"][i]["name"], Color.WHITE)
+	var rows: Array = h.told.map(func(x): return x[4])
+	h.tell("Star Crystal", Color.WHITE)
+	check(rows == [0, 1, 2, 3] and h.told[0][3] == "thing-0" and h.told[-1][4] == 0 and h.told.slice(0, 4).map(func(x): return x[4]) == rows, "four things have four rows, the fifth takes that of the oldest, and none moves %s" % [rows])
+	h.tell("Not while somebody is after you", Color.WHITE, "")
+	check(h.told[-1][3] == "" and h.told[-1][0] == "Not while somebody is after you", "and what he has to know stands there without a picture")
+
+	# his bar: what he has lost stays for a moment; what mends him shows at once, and then the red grows into it
+	hero.hp = hero.max_hp
+	await until(func(): return h.shown == 1.0 and h.trail == 1.0, 200)
+	hero.hp = hero.max_hp * 6 / 10
+	await frames(4)
+	var lost := [h.shown, h.trail]
+	await frames(30)
+	check(absf(lost[0] - 0.6) < 0.02 and lost[1] == 1.0 and absf(h.trail - h.shown) < 0.02, "the bar drops at once, and its trail follows %s" % [lost])
+	hero.hp = hero.max_hp
+	await frames(5)
+	var mends := h.shown
+	check(mends < 0.75 and await until(func(): return h.shown == 1.0, 60), "healed, it grows back (from %.2f)" % mends)
+
+	# fingers, a mouse, keys
+	var put := func(finger: int, at: Vector2, down: bool, device := 0) -> void:
+		var e := InputEventScreenTouch.new()
+		e.index = finger
+		e.position = at
+		e.pressed = down
+		e.device = device
+		get_tree().root.push_input(e, true)
+	var drag := func(finger: int, at: Vector2) -> void:
+		var e := InputEventScreenDrag.new()
+		e.index = finger
+		e.position = at
+		get_tree().root.push_input(e, true)
+	Hud.fingers = true
+	var shows := []
+	for k in [KEY_VOLUMEUP, KEY_D]:
+		var key := InputEventKey.new()
+		key.physical_keycode = k
+		key.pressed = true
+		get_tree().root.push_input(key, true)
+		shows.append(Hud.fingers)
+	check(shows == [true, false], "who plays with keys doesn't see the stick and its buttons (a phone's volume key is none),")
+	put.call(0, h.attack_at(), true, InputEvent.DEVICE_ID_EMULATION)
+	check(not Hud.fingers and not hero.touch_attack and h.held.is_empty(), "a click of the mouse doesn't bring them back,")
+	put.call(0, h.art_at(2), true, InputEvent.DEVICE_ID_EMULATION)
+	check(hero.arts.asked == 2, "but one on the tile of an Art casts it,")
+	hero.arts.asked = -1
+	put.call(0, h.attack_at() + Vector2(20, -24), true)
+	check(Hud.fingers and hero.touch_attack and not hero.touch_step and h.held == {0: "attack"}, "a finger does, and strikes")
+	put.call(0, h.attack_at(), false)
+	hero.touch_attack = false
+	put.call(0, Vector2(h.room().end.x + 60, h.attack_at().y), true)
+	check(hero.touch_attack, "also in the dark beside the picture, where a phone is held")
+	put.call(0, Vector2.ZERO, false)
+	hero.touch_attack = false
+	put.call(0, h.step_at() + Vector2(-16, 8), true)
+	check(hero.touch_step and not hero.touch_attack, "the other button is his Step")
+	hero.touch_step = false
+	put.call(0, Vector2.ZERO, false)
+	put.call(3, Vector2(-20, 250), true)
+	drag.call(3, Vector2(-7, 250))
+	var half := hero.touch_move
+	drag.call(3, Vector2(-20, 90))
+	check(half.is_equal_approx(Vector2(0.5, 0)) and hero.touch_move.is_equal_approx(Vector2(0, -1)) and h.stick_at.distance_to(h.stick_origin) <= Hud.STICK_R + 0.1, "the left thumb leads him, wherever it lies (%s, %s)" % [half, hero.touch_move])
+	# what lies in the upper corner opens under a thumb, and Lio doesn't run on behind it
+	for q in [[h.key_at(0) + Hud.KEY / 2.0, Bag, "his bag"], [h.key_at(1) + Hud.KEY / 2.0, Showcase, "everybody"], [h.panel() + Vector2(40, 30), RegionMap, "the map"]]:
+		put.call(5, q[0], true)
+		await frames(2)
+		var menus: Array = get_tree().root.get_children().filter(func(n): return is_instance_of(n, q[1]))
+		check(get_tree().paused and menus.size() == 1 and h.stick_id < 0 and hero.touch_move == Vector2.ZERO, "a tap opens %s, and he stands still" % q[2])
+		get_tree().paused = false
+		for m in menus:
+			m.queue_free()
+		put.call(5, q[0], false)
+		await frames(2)
+		drag.call(3, Vector2(100, 250))
+		drag.call(3, Vector2(126, 250))
+		check(hero.touch_move.is_equal_approx(Vector2.RIGHT), "and the thumb that still lies there leads him on")
+	put.call(3, Vector2.ZERO, false)
+	check(hero.touch_move == Vector2.ZERO, "until it is lifted")
+
+
+func arts() -> void:
+	## Lio's Light Arts (actors/arts.gd): each strikes what lies in its area and nobody else, recovers, and is Surged when his Vow is full. And every class has its four buttons.
+	var book: Dictionary = Game.data("fx/arts.json")["moves"]
+	var odd := []
+	for c: String in book:
+		var his: Array = Arts.table().get(c, {}).get("arts", [])
+		if his.size() != 4 or range(4).any(func(i): return his[i]["id"] != book[c]["arts"][i]["id"] or his[i]["name"] != book[c]["arts"][i]["name"] or his[i]["cooldown_s"] != book[c]["arts"][i]["cooldown_s"] or his[i]["key"] != str(i + 1)):
+			odd.append(c)
+	var seen := {}
+	var icons: Image = Game.tex(Game.data("extras/art-icons.json")["sheet"]).get_image()
+	for c: String in Arts.table():
+		for a: Dictionary in Arts.table()[c]["arts"]:
+			seen[icons.get_region(Rect2i(a["at"][0], a["at"][1], a["at"][2], a["at"][3])).get_data()] = true
+	check(book.size() == 6 and odd.is_empty() and seen.size() == 24, "all six classes have four Arts with names, keys, cooldowns, and %d icons, no two alike %s" % [seen.size(), odd])
+
+	Game.go("arena", "start", "")
+	check(await wait_for("arena.gd", 900), "in the arena")
+	await until(func(): return not Game._busy and get_tree().get_nodes_in_group("foe").size() == 5, 400)
+	hero = get_tree().get_first_node_in_group("hero")
+	l = level()
+	var his := hero.arts
+	var clean := func() -> void:
+		for f in get_tree().get_nodes_in_group("foe"):
+			f.queue_free()
+		await frames(2)
+		his.back_at = [0, 0, 0, 0] as Array[int]
+		his.calls.clear()
+		his.later.clear()
+		hero.position = Vector2(0, 220)
+		hero.dir = 0
+		hero.hp = 100
+		hero.safe_until = never
+	var stands := func(at: Vector2, moves := false, kind := "murk-slime") -> Foe:          # one who stands there and takes it
+		var f := Foe.of(kind)
+		f.position = at
+		l.world.add_child(f)
+		f.max_hp = 500
+		f.hp = 500
+		f.next_attack = never
+		f.set_physics_process(moves)
+		return f
+	var casts := func(i: int, way := Vector2.ZERO) -> void:
+		his.ask(i, way)
+		await frames(2)
+	var harm := func(f: Foe) -> int: return 500 - f.hp
+
+	# I: three chains drag them to his feet
+	await clean.call()
+	var near_: Foe = stands.call(Vector2(60, 220))
+	var side: Foe = stands.call(Vector2(75, 160))
+	var beyond: Foe = stands.call(Vector2(150, 220))
+	var behind: Foe = stands.call(Vector2(-75, 220))
+	await casts.call(0)
+	check(his.doing == 0 and hero.anim == "cast" and hero.dir == 0 and get_tree().get_nodes_in_group("foe").all(func(f): return f.hp == 500), "he raises his hand")
+	check(his.left(0) > 0.95 and not his.can(0), "and the Art recovers from now on")
+	await frames(90)
+	check(harm.call(near_) == 14 and harm.call(side) == 14 and near_.position.distance_to(hero.position) < 30.0 and side.position.distance_to(hero.position) < 30.0, "two before him hang on the Chain of Dawn, lie at his feet, and are struck there (%d, %d)" % [harm.call(near_), harm.call(side)])
+	check(harm.call(beyond) == 0 and beyond.position == Vector2(150, 220) and harm.call(behind) == 0 and behind.position == Vector2(-75, 220), "who stands too far off, or behind him, has nothing to do with it")
+	await casts.call(0)
+	await frames(30)
+	check(his.doing < 0 and l.world.get_children().all(func(n): return not n is Arts.Hook), "a second one is not to be had yet")
+	await until(func(): return his.can(0), 400)
+	check(his.can(0) and absf(Game.now() - his.back_at[0]) < 40, "but after its 6 s")
+
+	# II: his shield goes from one to the next, hangs there, and comes home when he calls it
+	await clean.call()
+	var row := [stands.call(Vector2(60, 220)), stands.call(Vector2(100, 212)), stands.call(Vector2(140, 222))]
+	var off: Foe = stands.call(Vector2(215, 150))
+	await casts.call(1)
+	check(await until(func(): return his.calls.has(1), 200), "the Dawn Shield flies, and hangs in the air where it has struck last")
+	check(row.map(harm) == [12, 12, 12] and harm.call(off) == 0, "it has struck three who stand near each other, and not the fourth %s" % [row.map(harm)])
+	check(his.can(1), "his hand can call it")
+	await casts.call(1)
+	await until(func(): return l.world.get_children().all(func(n): return not n is Arts.Disc), 200)
+	check(row.map(harm) == [21, 21, 21] and not his.calls.has(1) and not his.can(1), "and it comes home through them %s" % [row.map(harm)])
+
+	# III: a bell comes down on the nearest, and they go for that
+	await clean.call()
+	near_ = stands.call(Vector2(80, 220), true)
+	side = stands.call(Vector2(115, 220), true)
+	off = stands.call(Vector2(170, 220))
+	await casts.call(2)
+	check(await until(func(): return not his.bells.is_empty() and his.bells[0].landed, 60) and his.bells[0].position.distance_to(near_.position) < 12.0, "the Sanctuary Bell falls on the nearest")
+	check(harm.call(near_) == 28 and harm.call(side) == 12 and harm.call(off) == 0, "it crushes him, strikes who is near, and nobody further off (%d, %d, %d)" % [harm.call(near_), harm.call(side), harm.call(off)])
+	var bell: Arts.Bell = his.bells[0]
+	hero.position = Vector2(30, 120)
+	hero.hp = 50
+	var to_him := side.position.distance_to(hero.position)
+	check(near_.lured() and side.lured() and not off.lured() and await until(func(): return side.position.distance_to(bell.position) < 30.0, 200), "those two go for the bell, and not for Lio (he is %d px from them)" % to_him)
+	var before: int = harm.call(near_) + harm.call(side)
+	check(await until(func(): return harm.call(near_) + harm.call(side) > before, 300), "whoever strikes it makes it ring, and that hurts them")
+	near_.set_physics_process(false)
+	side.set_physics_process(false)
+	await frames(40)
+	hero.position = bell.position + Vector2(-18, 0)
+	hero.dir = 0
+	before = harm.call(near_) + harm.call(side)
+	his._strikes_a_bell(hero.moves["combo"][0])
+	check(harm.call(near_) + harm.call(side) >= before + 6 and hero.hp == 50, "and so does he")
+	await until_gone(bell, Callable(), 400)
+	check(not near_.lured(), "after 6 s it is gone")
+
+	# IV: a wall of shields; nothing gets through, and then it marches
+	await clean.call()
+	near_ = stands.call(Vector2(36, 220), true)
+	near_.stats["speed"] = 60.0
+	side = stands.call(Vector2(30, 130))
+	behind = stands.call(Vector2(-40, 220))
+	await casts.call(3)
+	check(his.named == "Wickhaven Stand" and hero.frozen() and near_.frozen(), "Wren's gift: for a moment all stands still")
+	check(await until(func(): return l.get_children().any(func(n): return n is Arts.Stand), 60), "then seven shields stand before him")
+	await frames(100)
+	check(near_.position.x >= 22.0 + 11.0 and harm.call(near_) == 0, "who comes at him gets no further than the wall (%.0f px)" % near_.position.x)
+	var wall: Arts.Stand = l.get_children().filter(func(n): return n is Arts.Stand)[0]
+	var shot := Folk.Flight.new()
+	var archer: Dictionary = {}
+	for m: Dictionary in Game.data("enemies/shadows.json")["thorn-archer"]["fight"]["moves"]:
+		for b: Dictionary in m["beats"]:
+			if b.has("bolt") and b.has("v") and not b.has("falls"):
+				archer = b
+	var who: Folk = stands.call(Vector2(160, 226), false, "thorn-archer")
+	shot.of(who, archer, PackedVector2Array([Vector2(-200, 0)]), [PI])
+	l.world.add_child(shot)
+	await until_gone(shot, Callable(), 200)
+	check(not is_instance_valid(shot) and is_instance_valid(wall), "and an arrow breaks on it")
+	who.queue_free()
+	await until_gone(wall, Callable(), 400)
+	check(near_.position.x > 36.0 + 36.0 and harm.call(near_) == 18, "it marches three tiles and pushes him before it, and bursts (%.0f px, %d)" % [near_.position.x, harm.call(near_)])
+	check(harm.call(side) == 0 and harm.call(behind) == 0, "beside it and behind him nobody is touched")
+
+	# his Vow: whoever ends a combo well fills it, and the next Art is Surged
+	await clean.call()
+	his.vow = 0
+	near_ = stands.call(Vector2(14, 220))
+	for i in 9:
+		hero.touch_attack = true
+		await until(func(): return not hero.swing.is_empty(), 20)
+		await until(func(): return hero.swing.is_empty(), 90)
+	check(his.vow == 3 and his.surges(), "three combos that end well fill his Vow (%d)" % his.vow)
+	await clean.call()
+	var five := range(5).map(func(i): return stands.call(Vector2(0, 220) + Vector2.from_angle(deg_to_rad(-60 + 30 * i)) * (64.0 if i == 2 else 74.0)))
+	await casts.call(0)
+	check(his.vow == 0, "a Surged Art spends it")
+	await frames(90)
+	check(five.all(func(f): return harm.call(f) == 14), "and has five chains %s" % [five.map(harm)])
+
+	# by hand: a thumb slides off the button
+	await clean.call()
+	near_ = stands.call(Vector2(40, 220))
+	side = stands.call(Vector2(0, 150))
+	var h: Hud = l.hud
+	Hud.fingers = true
+	var at := h.art_at(0)
+	var finger := func(down: bool, drag := Vector2.INF) -> void:
+		var e: InputEvent = InputEventScreenTouch.new() if drag == Vector2.INF else InputEventScreenDrag.new()
+		e.index = 4
+		e.position = at if drag == Vector2.INF else at + drag
+		if e is InputEventScreenTouch:
+			e.pressed = down
+		get_tree().root.push_input(e, true)
+	finger.call(true)
+	await frames(2)
+	check(his.doing < 0, "an Art waits for the thumb to let go")
+	finger.call(true, Vector2(2, -60))
+	finger.call(false)
+	await frames(4)
+	check(his.doing == 0 and hero.dir == 6, "and goes the way it has slid")
+	await frames(90)
+	check(harm.call(side) == 14 and harm.call(near_) < 14, "not at the nearest (%d, %d)" % [harm.call(side), harm.call(near_)])
+	await clean.call()
+	near_ = stands.call(Vector2(40, 220))
+	finger.call(true)
+	finger.call(false)
+	await frames(90)
+	check(harm.call(near_) == 14, "without that, it does")
+
+	# not behind a menu, and not when he is beaten
+	await clean.call()
+	near_ = stands.call(Vector2(40, 220))
+	h.open_bag()
+	finger.call(true)
+	finger.call(false)
+	Input.action_press("art1")
+	await frames(4)
+	Input.action_release("art1")
+	get_tree().root.get_children().filter(func(n): return n is Bag)[0].close()
+	await frames(60)
+	check(harm.call(near_) == 0 and his.can(0), "nobody casts behind a menu")
+	hero.play("death")
+	hero.dead = true
+	await casts.call(0)
+	await frames(40)
+	check(harm.call(near_) == 0 and not his.can(0), "nor does he when he is beaten")
+	hero.dead = false
+	hero.play("idle")
+	Input.action_press("art1")
+	await frames(90)
+	Input.action_release("art1")
+	check(harm.call(near_) == 14, "the key 1 is the first of them")
+
+	# a boss is too heavy for the chains: they drag him to it
+	Game.return_area = "mae-house"
+	Game.go("arena", "start", "gloomhound")
+	await until(func(): return not Game._busy and get_tree().get_first_node_in_group("boss") != null, 600)
+	hero = get_tree().get_first_node_in_group("hero")
+	l = level()
+	var big: Boss = get_tree().get_first_node_in_group("boss")
+	big.set_physics_process(false)
+	hero.safe_until = never
+	hero.position = big.position + Vector2(0, 90)
+	await frames(3)
+	var had := big.hp
+	var far := hero.position.distance_to(big.nearest(hero.position))
+	hero.arts.ask(0)
+	await frames(90)
+	check(far > 60.0 and hero.position.distance_to(big.nearest(hero.position)) < 34.0 and had - big.hp == 14, "a boss is too heavy: they drag him to it (from %.0f px to %.0f), and land there (%d)" % [far, hero.position.distance_to(big.nearest(hero.position)), had - big.hp])
+
+
+func arts_fights() -> void:
+	await _casts_at(0, 14)
+
+
+func arts_fights_more() -> void:
+	await _casts_at(14, 27)
+
+
+func _casts_at(from: int, to: int) -> void:
+	## All four of his Arts, plain and Surged, in every fight there is, close to the boss: whatever it has of its own takes them, and the fight goes on.
+	var book: Dictionary = Game.data("enemies/bosses.json")
+	var lost := []
+	var harm := {}
+	for id: String in book.keys().filter(func(k): return book[k] is Dictionary and book[k].has("name")).slice(from, to):
+		Game.return_area = "mae-house"
+		Game.return_at = Vector2.ZERO
+		Game.go("arena", "start", id)
+		if not await until(func(): return not Game._busy and get_tree().get_first_node_in_group("boss") != null and get_tree().get_first_node_in_group("boss").id == id, 900):
+			lost.append(id)
+			continue
+		hero = get_tree().get_first_node_in_group("hero")
+		var b: Boss = get_tree().get_first_node_in_group("boss")
+		await frames(200)                                  # (some of them have to come first)
+		var hp := b.hp
+		var each := []                                     # (each of the eight, until the next one is cast)
+		for surged in [false, true]:
+			for i in 4:
+				if not is_instance_valid(b) or b.dead or not is_instance_valid(hero):
+					break
+				hero.hp = 1000
+				hero.safe_until = Game.now() + 400
+				hero.arts.back_at = [0, 0, 0, 0] as Array[int]
+				hero.arts.calls.clear()
+				hero.arts.vow = 3 if surged else 0
+				if hero.is_physics_processing():
+					var at := b.nearest(hero.global_position) + Vector2(0, 44)
+					if at.y > Stage.FOOT - 12:
+						at.y -= 88
+					hero.position = at
+				var had := b.hp
+				hero.arts.ask(i)
+				await frames(75)
+				if is_instance_valid(b):
+					each.append(had - b.hp)
+		await frames(260)
+		if is_instance_valid(b):
+			harm[id] = hp - b.hp
+			print("    %s (%d): %d, one by one %s" % [id, b.max_hp, hp - b.hp, each])
+		if not is_instance_valid(hero) or not is_instance_valid(b):
+			lost.append(id)
+	var least := harm.values().filter(func(n): return n > 0).size()
+	check(lost.is_empty() and harm.size() == to - from, "in %d fights he casts them, and every one goes on %s" % [to - from, lost])
+	check(least >= (to - from) / 2, "and %d of the bosses feel it (the others are out of reach just then, or don't mind a blow)" % least)

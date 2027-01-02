@@ -184,6 +184,15 @@ Our own small letters: capitals 6 px high, small ones 4. Three rows of `high` + 
 1 px of room on both sides, and the next letter goes its width + 1 further. The same part writes `name` (ten letters at the most), `level` and `tall` (px from the feet to the top of the head) for every kind into `shadows.json`, and `tall` for everybody into
 `npc/cast.json`; run it after anything that writes those two. The game draws them in `game/scripts/ui/tags.gd`, the page in `page/js/tags.js`.
 
+## `extras/hud.png`, `extras/art-icons.png` (the HUD and the Light Arts' buttons, `build.py hud`)
+
+- **`hud.json`**: `at`, where each piece lies on the sheet (`x, y, w, h`); `inside`, the windows in the frames that the game fills; `faces`, where Lio's head is in his own sheet; `colours`. All in one
+  palette of 24 colours (`builders/hud_art.py`). An Art's button is a frame (`art-<class>` 41 × 41 px for a thumb, `tile-<class>` 30 × 30 px beside a key; `-down`, `-spent`, `-flash`, `-surge-0/1`) with its
+  icon in the middle; `pip-<class>`, `pip-spent`, `pip-full` are the gauge.
+- **`art-icons.json`**: `classes`, by the names of `fx/arts.json` (`knight`, `heavy`, `daggers`, `bow`, `staff`, `crossbow`): `title`, `gauge`, `weapon` (30 × 30 px, for the Attack button) and four `arts`:
+  `id`, `name`, `key`, `cooldown_s`, `aims` (by hand: along a `line`, at a `spot`, as a `wall`), and the icon's place, 24 × 24 px, as it is (`at`) and while it recovers (`spent`). Names and times are taken from
+  `fx/arts.json`: run `build.py hud` after changing them there.
+
 ## `overworld/` (areas)
 
 `<area>.json` per area (`mae-house` from `build.py overworld`, the regions from `build.py regions`), and

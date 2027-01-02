@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2027-01-02, brought up to date with page 77.
+Note of 2027-01-02, brought up to date with page 78.
 
 ## The task
 
@@ -35,7 +35,18 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 it gets all that was learnt on Wickhaven: 25 degrees, everything winds, no house at a street, friendly creatures near the village and the shadows far off, open camps, shops and carts of its own, guards, one kind of stone, light borders on what one walks through,
 several kinds of every small thing. Then the other seven regions, each on your word.
 
-## What page 77 brings
+## What page 78 brings
+
+**The HUD**, built by an agent of its own after "let's spawn a separated subagent to build the HUD of the game to replace the current placeholder HUD", "He forgot the abilities of the hero. Also I want the boss
+name/health bar on top" and "Make the sub agent create abilities buttons for all the classes". Your verdict is open.
+
+- Lio's block, the small map, the bag and the book, the joystick and Attack, all drawn for a phone; with a keyboard the thumbs' controls make way for keys.
+- A boss's name and bar stand at the top, between Lio's block and the map.
+- Four round Art buttons round Attack for all six classes (24 icons). The Knight's four Arts really work in the game, as on the page; the other five classes have their buttons but not yet their bodies, blows and Arts.
+- The icons also stand on the preview page, in the tab Arts.
+- All 32 test parts: 3235 checks, none failed.
+
+## What page 77 brought
 
 **The beasts** ("update the visual of thorn boar, dusk hare, rot stag, dusk fox, fox wolf, rot treant"; there is no fox wolf, so both wolves): all seven are drawn by hand in all eight directions (`art/src/handdrawn/beasts/`), six of them on one skeleton with four legs, the
 walking tree for itself, each with blows of its own and thirteen new effects. The heavy ones (boar, stag, treant) are not pushed about, and no blow breaks their moves. "The foots are not connected to the body": the legs grow out of haunch and shoulder. "Bug here" (the

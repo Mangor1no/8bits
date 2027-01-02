@@ -28,7 +28,7 @@ The game is played with the phone on its side (since 2026-12-26; before, it stoo
 ```
 ┌────────────────────────────────────────────────────────────────────┐
 │ ♥ ███████████░░  Lv 23  ✦        Wave 2/3               [AUTO] (☰) │  ← Lio's HP · level · Resolve ready · nest wave counter · auto (VIP) · menu
-│ ◆◆◇  Arcana   [Burn][Haste]                                        │  ← class gauge (§2) · buffs
+│ ◆◆◇  Arcana   [Burn][Haste]  ═══ THE MARSHMOTHER ═══               │  ← class gauge (§2) · buffs · **the boss's name and bar, on top** (lairs only; the user, 2027-01-02)
 │                                                                    │
 │                            FIELD VIEW                              │
 │              (the camera follows Lio, or shows the                 │
@@ -36,7 +36,7 @@ The game is played with the phone on its side (since 2026-12-26; before, it stoo
 │                                                     (Art1)  (Art3) │
 │                                                                    │
 │   ( ◯ )                                             (»)  ( ⚔ )     │  ← joystick · STEP · ATTACK
-│                  ═════ THE MARSHMOTHER ═════       [🧪3]  (Art4)   │  ← boss bar between the thumbs (lairs only) · potion
+│                                                    [🧪3]  (Art4)   │  ← potion
 └────────────────────────────────────────────────────────────────────┘
 ```
 

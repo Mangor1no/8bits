@@ -43,9 +43,236 @@ func region() -> void:
 	await shot("region-map")
 
 
+func hud() -> void:
+	## The HUD (ui/hud.gd) where it has to be read: in the town by day, at night and in snow, in a camp whose fire burns warm, and with a boss; well and nearly beaten; with a keyboard and with thumbs;
+	## and on a smaller screen.
+	var to := func(kind: String, what: String) -> void:
+		await get_tree().create_timer(0.5).timeout
+		while Game._busy:
+			await get_tree().process_frame
+		Game.go(kind, "start", what)
+		while Game._busy:
+			await get_tree().process_frame
+	await to.call("region", "wickhaven")
+	var g: Region = get_tree().current_scene.get_child(0)
+	var h := g.hud
+	var at := func(p: Vector2, went: float, weather: String) -> void:
+		Region.went = went
+		Region.asked = weather
+		g.hero.position = p
+		g.camera.pos = p
+		g.camera.goal = p
+		g.camera.last = p
+		g._day(true)
+		h.title = ""
+		await get_tree().create_timer(1.3).timeout
+	var found := func(names: Array) -> void:
+		for it: Dictionary in Game.data("extras/extras.json")["ui"]["items"]:
+			if it["name"] in names:
+				h.tell(it["name"], Color(Game.data("extras/extras.json")["ui"]["rarity"][it["rarity"]][1]))
+	Game.purse.level = 4
+	Game.purse.xp = Purse.need(4) * 6 / 10
+	Game.purse.gold = 1284
+	g.hero.strengthen(true)
+	Hud.fingers = false
+	await at.call(Vector2(4960, 1140), 1.0, "clear")
+	h.show_title("Wickhaven")
+	found.call(["Healing Draught", "Star Crystal"])
+	await get_tree().create_timer(0.5).timeout
+	await shot("hud-day")
+	await at.call(Vector2(4960, 960), 500.0, "clear")
+	found.call(["Amber Cap", "Ember Shard", "Frost Shard", "Night Pearl"])
+	g.hero.hp = roundi(g.hero.max_hp * 0.47)
+	await get_tree().create_timer(0.8).timeout
+	g.hero.hp = roundi(g.hero.max_hp * 0.2)
+	g.hero.step_charges = 1
+	g.hero.step_recharge_at = Game.now() + 1500
+	await get_tree().create_timer(0.14).timeout
+	await shot("hud-night-low")
+	Hud.fingers = true
+	g.hero.hp = roundi(g.hero.max_hp * 0.75)
+	await at.call(Vector2(5150, 2672), 1.0, "snow")
+	await shot("hud-snow-thumbs")
+	var camp: Dictionary = g.grounds.filter(func(x): return x["name"] == "The Drowned Graves")[0]
+	g.hero.safe_until = Game.now() + 100000
+	await at.call(camp["at"], 300.0, "clear")
+	g._burns(camp, true)
+	g.hero.hp = g.hero.max_hp
+	await get_tree().create_timer(0.35).timeout
+	await shot("hud-camp-warm")
+	get_tree().root.size_changed.disconnect(Game._fit)
+	get_tree().root.content_scale_size = Game.view_of(Vector2(2796, 1290))              # (so much does a phone of 6.7 inches show)
+	h.show_title(h.title)
+	await get_tree().create_timer(0.4).timeout
+	await shot("hud-camp-small")
+	get_tree().root.size_changed.connect(Game._fit)
+	Game._fit()
+	await to.call("arena", "vanguard")
+	var a: Level = get_tree().current_scene.get_child(0)
+	a.hero.safe_until = Game.now() + 100000
+	a.hero.hp = 80
+	a.hud.boss.hp = a.hud.boss.max_hp * 7 / 10
+	await get_tree().create_timer(0.8).timeout
+	a.hud.boss.hp = a.hud.boss.max_hp * 6 / 10
+	a.hud._press(1, a.hud.attack_at())
+	a.hud._press(0, a.hud.stick_rests() + Vector2(30, -20))
+	a.hud.stick_at += Vector2(20, -14)
+	await get_tree().create_timer(0.14).timeout
+	await shot("hud-boss-thumbs")
+
+
+func arts() -> void:
+	## The Light Arts (actors/arts.gd): their buttons while they recover, and full of light; those of all six classes on the same ground; each of the Knight's four as it strikes; and a boss's bar on top.
+	while Game._busy:
+		await get_tree().process_frame
+	await get_tree().create_timer(0.5).timeout
+	Game.go("region", "start", "wickhaven")
+	while Game._busy:
+		await get_tree().process_frame
+	var g: Region = get_tree().current_scene.get_child(0)
+	var hero := g.hero
+	var his := hero.arts
+	var at := func(p: Vector2, went: float) -> void:
+		Region.went = went
+		Region.asked = "clear"
+		hero.position = p
+		g.camera.pos = p
+		g.camera.goal = p
+		g.camera.last = p
+		g._day(true)
+		g.hud.title = ""
+		await get_tree().create_timer(1.3).timeout
+	Game.purse.level = 6
+	Game.purse.xp = Purse.need(6) / 3
+	Game.purse.gold = 2310
+	hero.strengthen(true)
+	Hud.fingers = true
+	await at.call(Vector2(4960, 1140), 1.0)
+	his.vow = 1
+	for i in 4:                                            # each at another stage
+		his.back_at[i] = Game.now() + roundi(float(his.four[i]["cooldown_s"]) * 1000.0 * [0.1, 0.35, 0.62, 0.9][i])
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await shot("arts-recover")
+	his.back_at = [0, 0, 0, 0] as Array[int]
+	his.vow = 3
+	await get_tree().process_frame
+	await shot("arts-surged")
+	Hud.fingers = false
+	his.back_at[1] = Game.now() + 3000
+	his.vow = 2
+	await get_tree().process_frame
+	await shot("arts-keys")
+	Hud.fingers = true
+	his.back_at = [0, 0, 0, 0] as Array[int]
+	for q in [[0, Vector2(0.9, -0.35)], [2, Vector2(-0.7, 0.1)]]:          # aimed by hand: along a line, at a spot
+		g.hud.held[7] = q[0]
+		g.hud.aimed[7] = [g.hud.art_at(q[0]), q[1]]
+		await get_tree().process_frame
+		await shot("arts-aim-%d" % (int(q[0]) + 1))
+	g.hud.held.clear()
+	g.hud.aimed.clear()
+	for c: String in Arts.table():
+		hero.kind = c
+		await get_tree().process_frame
+		await shot("arts-of-" + c)
+	hero.kind = "knight"
+	# each of the Knight's four, caught by what happens, among shadows that stand where one sees it
+	Game.go("arena", "start", "")
+	while Game._busy:
+		await get_tree().process_frame
+	await get_tree().create_timer(1.5).timeout
+	var a: Level = get_tree().current_scene.get_child(0)
+	hero = a.hero
+	his = hero.arts
+	hero.safe_until = 0
+	var stands := func(spots: Array) -> void:
+		for f in get_tree().get_nodes_in_group("foe"):
+			f.queue_free()
+		await get_tree().process_frame
+		for i in spots.size():
+			var f := Foe.of(["hollow-knight", "silent-ghost", "gloomling", "long-night-shade", "night-drummer"][i % 5])
+			f.position = spots[i]
+			a.world.add_child(f)
+			f.max_hp = 4000
+			f.hp = 4000
+			f.next_attack = Game.now() + 1000000
+			f.dir = 4
+			f.aim = PI
+		await get_tree().create_timer(0.75).timeout
+		for f in get_tree().get_nodes_in_group("foe"):
+			f.next_attack = Game.now() + 1000000
+			f.stats["speed"] = 0.0
+		hero.position = Vector2(60, 190)
+		hero.dir = 0
+		his.back_at = [0, 0, 0, 0] as Array[int]
+		his.calls.clear()
+	var until := func(done: Callable) -> void:
+		for i in 6000:
+			if done.call():
+				return
+			await get_tree().process_frame
+	var some := func(what: Variant) -> Array: return (a.world.get_children() + a.get_children()).filter(func(n): return is_instance_of(n, what))
+	for surged in [false, true]:
+		var more := "-surged" if surged else ""
+		await stands.call([Vector2(150, 190), Vector2(140, 140), Vector2(138, 238), Vector2(112, 102), Vector2(104, 268)])
+		his.vow = 3 if surged else 1
+		his.ask(0)
+		await until.call(func(): return some.call(Arts.Hook).filter(func(h): return h.who != null).size() >= (4 if surged else 3))
+		await shot("art-1-chain" + more)
+		await stands.call([Vector2(120, 190), Vector2(165, 160), Vector2(205, 200), Vector2(160, 235)])
+		his.vow = 3 if surged else 1
+		his.ask(1)
+		await until.call(func(): return some.call(Arts.Disc).any(func(d): return d.had.size() == 2 and d.goal != null and d.global_position.distance_to(d.goal.global_position) < 34.0))
+		await shot("art-2-shield" + more)
+		await until.call(func(): return some.call(Arts.Disc).is_empty())
+		await stands.call([Vector2(135, 190), Vector2(160, 168), Vector2(168, 205), Vector2(112, 212)])
+		his.vow = 3 if surged else 1
+		his.ask(2)
+		await until.call(func(): return not his.bells.is_empty() and his.bells[0].landed)
+		await get_tree().create_timer(0.1 if not surged else 1.25).timeout
+		await shot("art-3-bell" + more)
+		await until.call(func(): return his.bells.is_empty())
+		await stands.call([Vector2(104, 190), Vector2(108, 160), Vector2(108, 222), Vector2(130, 180)])
+		his.vow = 3 if surged else 1
+		his.ask(3)
+		await get_tree().create_timer(0.16).timeout
+		if not surged:
+			await shot("art-4-moment")
+		await until.call(func(): return not some.call(Arts.Stand).is_empty())
+		await get_tree().create_timer(1.2).timeout
+		await shot("art-4-stand" + more)
+		await until.call(func(): return some.call(Arts.Stand).is_empty())
+		await get_tree().create_timer(0.05).timeout
+		await shot("art-4-burst" + more)
+		await get_tree().create_timer(1.0).timeout
+	Game.go("arena", "start", "vanguard")
+	while Game._busy:
+		await get_tree().process_frame
+	await get_tree().create_timer(0.5).timeout
+	var l: Level = get_tree().current_scene.get_child(0)
+	l.hero.safe_until = Game.now() + 1000000
+	l.hud.boss.hp = l.hud.boss.max_hp * 7 / 10
+	l.hero.arts.back_at[0] = Game.now() + 3600
+	l.hero.arts.vow = 2
+	l.hud.show_title("Cleansed!")
+	await get_tree().create_timer(0.8).timeout
+	l.hud.boss.hp = l.hud.boss.max_hp * 6 / 10
+	await get_tree().create_timer(0.14).timeout
+	await shot("boss-on-top")
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().create_timer(240.0, true).timeout.connect(func(): get_tree().quit(1))
+	if "arts" in OS.get_cmdline_user_args():
+		await arts()
+		get_tree().quit()
+		return
+	if "hud" in OS.get_cmdline_user_args():
+		await hud()
+		get_tree().quit()
+		return
 	if "region" in OS.get_cmdline_user_args():
 		await region()
 		get_tree().quit()
