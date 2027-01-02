@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2027-01-02, brought up to date with page 82.
+Note of 2027-01-02, brought up to date with page 83.
 
 ## The task
 
@@ -47,6 +47,7 @@ several kinds of every small thing. Then the other seven regions, each on your w
 - From going through your thirty notes of the morning once more, for Mossback too: a boat that lay in a meadow lies on the river's bank; the two pools in the Felt Yard move as all water does; a guard stands at the western gate, too (Rowan, a wolf with an
   ash spear); snow lies on the striped awning and on the round hives; no bench stands with its end in a wall; no stack of wood touches a roof.
 - The builder opens land that trees shut off only where trees stand in the way (it had tried it through a cliff).
+- **Page 83**, the page alone: when the sky was set to snow, the stalls and benches were gone until the snow's pictures had come. Now the land stays as it was until then.
 
 ## What page 81 brought
 

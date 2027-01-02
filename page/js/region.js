@@ -393,18 +393,22 @@ function skyMenu(d) {                                                    // "as 
   $('mapSky').value = was;
 }
 function regionFrame(t) {
-  const g = mapView.ctx, d = MAPS.regions[mapView.id], time = regionTime(), sky = regionSky(d, time), snow = sky === 'snow', say = $('mapInfo');
+  const g = mapView.ctx, d = MAPS.regions[mapView.id], time = regionTime(), sky = regionSky(d, time), say = $('mapInfo');
+  const snow = sky === 'snow' && ready(img(d.props_snow));                          // the snow lies as soon as its pictures have come; until then it falls on the land as it was (the stalls were gone for seconds)
   moveCamera(t);
   const [cx, cy] = camAt(), small = img(d.small);
   g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
   if (ready(small)) g.drawImage(small, cx / 16, cy / 16, VW / 16, VH / 16, 0, 0, VW, VH);                      // until the real one is there
-  pieces(d, snow ? 'snow' : 'ground', (im, x, y) => g.drawImage(im, x, y));
+  const draw = (im, x, y) => g.drawImage(im, x, y), look = () => {};
+  if (!snow || !pieces(d, 'snow', look)) pieces(d, 'ground', draw);
+  if (snow) pieces(d, 'snow', draw);
   regionWater(g, d, t, sky === 'rain' || sky === 'storm');
   if (sky === 'rain' || sky === 'storm') {                               // puddles: a dark rim above, the sky in them
     stencil(g, s => pieces(d, 'wet', (im, x, y) => s.drawImage(im, x, y)), '#3c4a78', 'source-over', 0.55);
     stencil(g, s => pieces(d, 'wet', (im, x, y) => { s.drawImage(im, x, y); s.globalCompositeOperation = 'destination-in'; s.drawImage(im, x, y + 1); s.globalCompositeOperation = 'source-over'; }), '#7f9ccc', 'source-over', 0.6);
   }
-  stencil(g, s => pieces(d, time === 'afternoon' ? 'shade-afternoon' : 'shade-day', (im, x, y) => s.drawImage(im, x, y)), FOOT_SHADE, 'multiply', sky === 'clear' && time !== 'night' ? 1 : snow ? 0.75 : 0.6);
+  const late = time === 'afternoon' && pieces(d, 'shade-afternoon', look) ? 'shade-afternoon' : 'shade-day';
+  stencil(g, s => pieces(d, late, (im, x, y) => s.drawImage(im, x, y)), FOOT_SHADE, 'multiply', sky === 'clear' && time !== 'night' ? 1 : snow ? 0.75 : 0.6);
   // all that stands there, on its base line
   const K = d.kinds, T = d.things, sheet = img(snow ? d.props_snow : d.props_sheet), live = mapView.things, now = [], soft = d.soft ||= new Set(d.sways || []);
   RV.words = [];
