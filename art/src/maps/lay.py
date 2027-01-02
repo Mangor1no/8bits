@@ -478,3 +478,45 @@ def grow(L, rng, woods, stony=lambda x, y: 0, floor=None, blooms=None, thick=0.6
         L.put(reeds[k % 6], int(x), int(y) + 2, None, form='flat')
         k += 1
     print(f'  {trees} trees, {bushes} bushes, {grass} ferns and tufts, {many} flowers, {stones} stones, {n} lilies, {k} stands of reed')
+
+
+def undergrowth(L, rng, group, near, fill, room, floor, grass=None, blooms=None, much=lambda x, y: 0.83, bare=()):
+    """What grows between and under the trees: bushes that close the gaps of a group, so that one sees that there is no way through; ferns and twigs on a wood's ground, tufts in the open, flowers in patches, each
+    kind by itself (`much`: the lower, the more of them); lilies in the still bays and reeds where it is shallow. `group`, `near`: fields, a value for each 8 px (lay.groves, kit.noise); `fill`: where a trunk stands already; `bare`: [(x0, y0, x1, y1)], water that stays
+    clear."""
+    H, W = L.h, L.w
+    at = lambda n, x, y: n[min(H // 8 - 1, max(0, int(y) // 8)), min(W // 8 - 1, max(0, int(x) // 8))]
+    at_all = lambda n: np.repeat(np.repeat(n, 8, 0), 8, 1)[:H, :W]
+    dark = lambda x, y: L.grove[min(H - 1, max(0, int(y))), min(W - 1, max(0, int(x)))]
+    grown = lambda x, y: L.tall[min(L.tall.shape[0] - 1, max(0, int(y) // 8)), min(L.tall.shape[1] - 1, max(0, int(x) // 12))] > 0      # (the tall grass)
+    small = lambda f, kinds, gap, s, **k: L.wood(f, kinds, gap, room, taken=fill, seed=s, **k)
+    among = lambda x, y: dark(x, y) and at(group, x, y) > 0.52
+    bushes = hedge(L, fill)
+    shut = ndimage.distance_transform_edt(~(L.stops() & ~(L.water | L.face | L.solid | L.free)), (1.4, 1))        # a shrub is a bush too, and stops one: it grows only where a wood is closed anyway
+    bushes += small(lambda x, y: 0.5 if among(x, y) and shut[min(H - 1, int(y)), int(x)] < 6 else 0, [(b, 1) for b in SHRUB], 30, 12, off=9, foot=(0.86, 8))
+    under = small(lambda x, y: 0.30 if among(x, y) and not grown(x, y) else 0, floor, 24, 13, off=6, block=False)
+    drift = lambda x, y: at(near, x, y)
+    tufts = small(lambda x, y: 0.16 if not among(x, y) and not grown(x, y) else 0, grass or [(TUFT[0], 2), (TUFT[1], 2), (FERN[2], 0.4)], 30, 14, off=5, block=False)
+    flowers = 0
+    for i, b in enumerate(blooms or BLOOMS):                                                 # each kind has patches of its own
+        flowers += small(lambda x, y, i=i: 0.80 if not among(x, y) and not grown(x, y) and drift(x + i * 640, y + i * 330) > much(x, y) else 0, [(q, 1) for q in b], 22, 20 + i, off=5, block=False)
+    n = 0
+    deepness = ndimage.distance_transform_edt(L.water)
+    for x0, y0, x1, y1 in bare:
+        deepness[y0:y1, x0:x1] = 0
+    pads, calm = [F.lily(i) for i in range(8)], (L.flow == 0) & L.water & (at_all(near) > 0.60)
+    for y, x in zip(*np.nonzero((deepness > 8) & (deepness < 34) & calm & (rng.random((H, W)) < 0.0024))):          # lilies, in some still bays, a few beside each other
+        if all(abs(x - a) > 13 or abs(y - b) > 8 for _, a, b in L.pads):
+            L.pads.append((pads[n % 8], int(x) - 6, int(y) - 4))
+            n += 1
+    reeds, k, stands = [F.reeds(i) for i in range(6)], 0, noise((H // 8, W // 8), 21, 79)
+    for y, x in zip(*np.nonzero((deepness > 1) & (deepness < 5) & (at_all(stands) > 0.57) & (rng.random((H, W)) < 0.012))):      # and reeds where it is shallow, in stands
+        here = np.s_[max(0, y - 26):y + 26, max(0, x - 26):x + 26]
+        if L.hides(reeds[k % 6], x, y + 2) or L.free_way[here].any() or L.trod[here].any() or L.cobble[here].any() or L.face[here].any() or any(abs(x - a) < 11 and abs(y - b) < 7 for a, b in fill.get(('reed', x // 64, y // 64), [])):
+            continue
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                fill.setdefault(('reed', x // 64 + i, y // 64 + j), []).append((x, y))
+        L.put(reeds[k % 6], int(x), int(y) + 2, None, form='flat')
+        k += 1
+    return f'{bushes} bushes, {under + tufts} ferns and tufts, {flowers} flowers, {n} lilies, {k} stands of reed'

@@ -142,7 +142,7 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
   its own colours (`kit.slim`; the moving things too, `life.build`).
 - **What one wades through gives way**: flowers, ferns, tufts and reeds (`kit.SWAYS`, `sways` in the map's json) bend away from Lio row by row, swing back past where they stood and settle, as the tall grass does (`Scenery.Plant`,
   `Meadow._bends`; on the page `grass.js: bends`).
-- **Nobody stands hidden** behind a house or a gate: the bake refuses him (`settle`). **Nothing that is hung stands on a street**: a garland crosses it, and both its poles stand on the grass (`lay.hang`).
+- **Nobody stands hidden** behind a house or a gate: the bake refuses him (`settle`). **Nothing that is hung stands on a street** (`lay.hang`).
 - **A river is as broad at a bridge as the bridge's arches** and finds back to its own banks from there (`lay.banks`). **All clear water moves**, the small ponds in the meadows too (`kit.CLEAR`). A **waterfall** comes apart into single threads at its
   sides, over wet rock, and boulders stand at its real edges; nothing grows in a wall of rock.
 - **Snow** lies on a lid as a cushion with an edge of its own, a little over the thing's top (`kit.HEAD`, `Pad.lies`), and here and there it hangs over the rim.
@@ -227,6 +227,32 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
 - **Woods are open**: trees stand in groups, close together, with meadows between them where one sees far. No carpet of trees, no dark ground under them.
 - **Everything throws a light shadow, straight towards the viewer**, never to a side: a house its own outline, a tree a leafy pool that lies
   mostly behind its trunk; short by day, longer in the afternoon. A thing that hangs shows what it hangs from: flags on a rod or between two poles, washing between two posts.
+
+### From one region into the next (the rule of all maps, 2027-01-02)
+
+The user: "to travel between Wickhaven and Mossback we have to go on a road. This rule should be aligned with other maps in the future too. We can have transition loading page between 2 places."
+
+1. **Two regions that touch share a road.** It leaves the one exactly where it comes into the other: at the same height (in the north and south: as far from the west), just as broad, and straight over the border.
+2. **There is road all the way**, from the village of the one to the village of the other.
+3. **What else lies on the border goes on beyond it**: the three walls of rock on Wickhaven's western edge, its brook and its woods go on in Mossback.
+4. **Lio walks over it.** He comes in where he went out, at the height at which he left and with the same step. In between is a picture of the same road: he walks on along it while the next land is fetched thing by thing, its name and the levels of who
+   lives there under him, and nine small lanterns begin to burn one after the other.
+
+All borders are written down once, in `art/src/maps/world.py` (`BORDERS`): whichever region is planned first says what lies there, its neighbour is planned to it. Every bake checks it (`world.check`): no road over the border at the right place, none all the
+way from the village, or a cliff or a river that ends at the edge, and there is no map. The picture of the road is painted by `maps/between.py` (one from west to east, one from north to south); the crossing is `Game.cross`, the picture `ui/road.gd`. On the preview
+page a click where a road leaves the map follows it into the next region. Regions that are still small have no border yet: one comes into them as before.
+
+### Mossback Hills (page 79)
+
+- **The village of the beastkin** lies in the south-east corner, on the road from Wickhaven: some twenty-five houses round a square with the council fire, the chief's hall over it on a knoll, a market, the foxes' warren in the cliff, the bears' farm. The user on the
+  first version, all of green mounds: "it's houses and props quality are low, remake them until they reach the level of Wickhaven".
+- **How they build** (`maps/lodges.py`): whole logs on a foot of fieldstone, round doors in a ring of stones, steep roofs of moss, rust-red heather, silver or cedar shakes and reed, and over every gable two boards that cross and end in carved heads. One tells the
+  houses apart by their outline: a cabin with one gable, a long house, a house with a porch, three gables under one turf roof, a store on stone legs, two floors with a gallery, a tree stump, a round house, a tent of felt with its family's pattern, a shell
+  house (the tortoise-folk), a den in the cliff.
+- **Its shops**: honey (a hive of coiled straw, and a pot as big as a bear), what heals (two toadstools grown together), felt (a tent with a roof before its door), carvings (an open shed with a bear's head half out of its log), kites.
+- **Its ways are of flat stones laid in moss** (`Land.flags`, `ground._whole_flags`): whole stones only, so a paved place has no cut edge, it peters out stone by stone.
+- **Their small things** (`maps/mossgoods.py`): five market stalls, each with another roof, carved posts with the heads of their folks, lanterns whose arm ends in a head, blankets on a rail, rune stones, peat in stacks, a border fence that winds.
+- Where one is: small creatures this side of the river (levels 8 to 10), shadows beyond it (11 to 20), three lairs: the Bramblebeast, the Mirror Knight, Pip.
 
 ### Map list
 

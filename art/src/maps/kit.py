@@ -82,7 +82,7 @@ CLEAR = 'dew', 'flood'                                                          
 SWAYS = {'blossoms', 'fern', 'tuft', 'reeds'}                                  # one walks through these, and they bend (the user: "Make these flowers wiggle when the character moves inside like the tall grasses")
 PLANTS = {'tree', 'bush', 'fern', 'tuft', 'twig', 'blossoms', 'reeds', 'mushroom', None}                      # behind these a thing may stand: that is a wood (None: a crop, a rail)
 NATURE = {'stone', 'boulder', 'stump', 'log', 'rubble'}                                                       # nobody put these there
-LOOSE = NATURE | {'basket', 'barrel', 'crates', 'sacks', 'stake', 'bench', 'table', 'tub', 'rack', 'spikes', 'cart', 'coal', 'cage', 'post', 'lamp_post', 'planter', 'pot', 'drum', 'board', 'hive', 'well', 'candle', 'sign', 'grave'}   # what can be moved
+LOOSE = NATURE | {'lamp', 'basket', 'barrel', 'crates', 'sacks', 'stake', 'bench', 'table', 'tub', 'rack', 'spikes', 'cart', 'coal', 'cage', 'post', 'lamp_post', 'planter', 'pot', 'drum', 'board', 'hive', 'well', 'candle', 'sign', 'grave'}   # what can be moved
 
 
 def slim(im):
@@ -215,6 +215,7 @@ class Land:
         self.still = z()                                # ponds and lakes
         self.pads = []                                  # lily pads: [(picture, x, y)]
         self.town, self.lanes = z(), []                 # inside the walls; the lanes' lines
+        self.flags, self.slabs = False, None            # paved with flat stones in moss (ground._flags), not with cobbles
         self.streets, self.paths = None, z()            # the paved streets alone, without the ways up to the doors; and such ways of earth
         self.market = None                              # the outline of the market place, if there is one: on it things may stand though it is paved
         self.tones = {}                                 # what this land has in colours of its own: {'summer' or 'winter': {name of a ramp in maps/ground.py: the ramp}}
@@ -612,7 +613,7 @@ class Land:
             if lies <= 40 and covered(i) <= (0.5 if p['what'] in ('stone', 'stump', 'log') else most):
                 continue
             place = None if p['what'] in NATURE else next(((dx, dy) for r in range(8, 150 if lies > 40 else far, 6) for k in range(16) for dx, dy in [(round(math.cos(k * math.tau / 16) * r), round(math.sin(k * math.tau / 16) * r * (1 if lies > 40 else 0.7)))]
-                                                           if over(i, dx, dy) <= 12 and (p['what'] not in ('lamp_post', 'sign') or beside[min(self.h - 1, max(0, p['base'] + dy)), min(self.w - 1, max(0, p['pos'][0] + p['im'].width // 2 + dx))])
+                                                           if over(i, dx, dy) <= 12 and (p['what'] not in ('lamp_post', 'lamp', 'sign') or beside[min(self.h - 1, max(0, p['base'] + dy)), min(self.w - 1, max(0, p['pos'][0] + p['im'].width // 2 + dx))])
                                                            and covered(i, dx, dy) < 0.06 and fits(i, dx, dy)), None)
             lights, foot = own(i), p['feet']
             if place:
@@ -724,7 +725,7 @@ class Land:
                 d = ndimage.distance_transform_edt(~streets[near])[min(v, 30):, min(u, 30):][:deep, :wide] if streets[near].any() else np.array([99.0])
                 if d.min() < grass:
                     got.append(f'{where} stands ' + (f'on a street: {int((d == 0).sum())} px2' if d.min() == 0 else f'{d.min():.0f} px from a street'))
-                for what, m, most in (('a wall', self.solid, 0.02), ('a cliff', self.face, 0.02), *([] if p.get('wet') else [('the water', self.water, 0.0)])):
+                for what, m, most in (('a wall', self.solid, 0.02), *([] if p.get('rock') else [('a cliff', self.face, 0.02)]), *([] if p.get('wet') else [('the water', self.water, 0.0)])):
                     if m[here].mean() > most:
                         got.append(f'{where} stands on {what}: {m[here].mean():.0%}')
             x0, x1, top, foot = max(0, x), min(self.w, x + w), max(0, y), min(self.h, y + h)
@@ -1621,6 +1622,10 @@ def bake(mid, name, land, sky, extra):
     from maps import ground as painter
     painter.edges(land)
     say('the edges')
+    from maps import world                                                         # (the rule of the roads: maps/world.py)
+    wrong = world.check(mid, land, extra['spawns']['village'])
+    if wrong:
+        raise SystemExit('the borders are wrong:\n  ' + '\n  '.join(wrong))
     stop = let_in(land, land.stops(), extra['spawns']['start'])            # first, for a plan that nobody can walk in need not be painted
     say('what stops one')
     moved = settle(land, stop, extra)

@@ -208,8 +208,13 @@ def _blocks(cols, joint, w, h, high, least, most, seed):
     return im
 
 
+MORE = {}                                                                        # what other builders' walls are made of: {kind: f(w, h)} (maps/lodges.py)
+
+
 @functools.lru_cache(None)
 def stuff(kind, w=540, h=160):
+    if kind in MORE:
+        return MORE[kind](w, h)
     if kind == 'stone':
         return _blocks(['#3a4658', '#55667c', '#5f7288', '#687c92', '#8298ac'], None, w, h, 8, 10, 21, 3)
     if kind == 'white':
@@ -396,6 +401,8 @@ class House:
     def _skin(self, d, t, ramp, thatch, light, seed=0):
         """Tiles or thatch: `d` px down from the ridge, `t` px along it."""
         d, t = np.floor(np.clip(d, -99, 999)), np.floor(np.clip(t, -999, 1999))
+        if hasattr(ramp, 'skin'):                                                  # (another builder's roof: lodges.Skin)
+            return ramp.skin(d, t, self.seed + seed, np.broadcast_to(light, d.shape))
         return (straw(d, t, self.seed + seed) if thatch else tiles(ramp, d, t, self.seed + seed)) * np.broadcast_to(light, d.shape)[..., None]
 
     def _edge(self, mask, z, depth, thatch):
@@ -431,18 +438,18 @@ class House:
         if ends is not None:
             self._put(ends, self._skin(hip + over - edge, self.Y, ramp, thatch, np.where(U < (a + b) / 2, 1.10, 0.76), 2), ys, None, True)
         self._edge((U > a) & (U < b), foot - V, front, thatch)                         # its edge
-        if not thatch:
+        if not thatch and not getattr(ramp, 'soft', False):
             self._put((U > a) & (U < b) & (V > foot - 1.5) & (V < foot + 0.5) & ((self.X - int(a + MID)) % 6 < 5), rgb_of(ramp[1]), front - 0.1, None, True)
-        cap, inner = STRAW if thatch else ramp, edge > (hip + over if hip else 0)
+        cap, inner = STRAW if thatch else ramp, edge > (hip + over if hip else 0) + 999 * getattr(ramp, 'soft', False)      # (turf has no ridge of tiles)
         self._put(inner & (V > top - 1) & (V < top + 2), cap[4], yr - 1, None, True)      # the ridge, and what it throws
         self._put(inner & (V > top - 1) & (V < top + 2) & ((self.X - int(a + MID)) % 9 == 4), cap[2], yr - 1, None, True)
         self._put(inner & (V > top - 3) & (V < top - 1), cap[1], yr - 1, None, True)
-        if hip:                                                                  # the ridges that run down to its corners
+        if hip and not getattr(ramp, 'soft', False):                             # the ridges that run down to its corners
             along = edge / (hip + over)
             for v0, k in ((foot, 4), (low + S * rear, 3)):
                 m = (edge > 0) & (along < 1) & (abs(V - v0 - (top - v0) * along) < (1.5 if (top - v0) / (hip + over) > 0.8 else 1.1))
                 self._put(m & (near | ends), cap[k], np.where(near, y, ys) - 1, None, True)
-        else:                                                                    # a board along each end
+        elif not hip:                                                            # a board along each end
             for m, c in ((U < a + 1, '#b0763c'), ((U > a + 1) & (U < a + 3), '#7a4a2c'), ((U > b - 3) & (U < b - 1), '#6a3c28'), (U > b - 1, '#4e2c24')):
                 self._put((edge > 0) & m & (V > foot - 3) & (V < top + 1), STRAW[1] if thatch else c, np.minimum(y, yr) - 1)
         self.deep = max(self.deep, y0 + deep)
@@ -467,7 +474,7 @@ class House:
         v = V - S * (y0 - front)
         self._edge(d < half + over, z - v, y0 - front - 0.1, thatch)                       # the boards along its edge
         cap = STRAW if thatch else ramp                                          # the ridge: a row of its own tiles, over both slopes
-        for i, k in zip(range(-3, 3), (3, 4, 4, 3, 2, 1)):
+        for i, k in () if getattr(ramp, 'soft', False) else zip(range(-3, 3), getattr(ramp, 'cap', (3, 4, 4, 3, 2, 1))):
             m = (self.X == int(mid + MID) + i) & (V > eave + rise + S * (y0 - front) - 2) & (V < eave + rise + S * (y0 + deep + rear) + 1)
             self._put(m, cap[k], np.minimum(y, y0 - front + (V - eave - rise - S * (y0 - front)) / S) - 1, None, True)
             self._put(m & ((self.Y - 3) % 9 == 8), cap[max(0, k - 2)], np.minimum(y, y0 - front + (V - eave - rise - S * (y0 - front)) / S) - 1, None, True)

@@ -5,7 +5,7 @@
 
 let VW = 640, VH = 360;                                                // px: the view (narrower on an upright phone: setView)
 const PAN = 420;                                                       // px a second: how fast the arrow keys carry it
-const REGION_CLICK = 'Drag the map, use the arrow keys, or click the small map.';
+const REGION_CLICK = 'Drag the map, use the arrow keys, or click the small map. Where a road leaves the map, a click follows it into the next region.';
 const WEATHER_NAME = { clear: 'Clear', rain: 'Rain', snow: 'Snow', fog: 'Fog', storm: 'Storm' };
 const cam = { x: 0, y: 0, last: 0, keys: new Set(), drag: null, moved: 0 };
 const isRegion = id => !!(MAPS && MAPS.regions && MAPS.regions[id]);

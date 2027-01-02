@@ -273,6 +273,9 @@ func _ready() -> void:
 		await hud()
 		get_tree().quit()
 		return
+	if "border" in OS.get_cmdline_user_args():
+		await border()
+		return
 	if "region" in OS.get_cmdline_user_args():
 		await region()
 		get_tree().quit()
@@ -326,7 +329,7 @@ func _ready() -> void:
 		await shot("4-hit")
 	var n := 8
 	for a in Game.data("overworld/areas.json"):
-		if a["id"] == "mae-house":
+		if a["id"] == "mae-house" or Game.data("overworld/%s.json" % a["id"]).has("piece"):
 			continue
 		Game.go("overworld", "post", a["id"])
 		await get_tree().create_timer(2.0).timeout
@@ -336,11 +339,6 @@ func _ready() -> void:
 		await shot("%d-%s" % [n, a["id"]])
 		n += 1
 		var lv = get_tree().current_scene.get_child(0)
-		if a["id"] == "mossback":
-			h.position = Vector2(400, 214)
-			await get_tree().create_timer(0.5).timeout
-			await shot("%d-pond" % n)
-			n += 1
 		if a["id"] == "frostpeak":
 			lv.snow_from = Game.now() - 20000
 			h.position = Vector2(150, 330)
@@ -373,3 +371,39 @@ func _ready() -> void:
 		await shot("%d-title-crt" % n)
 		Game.toggle_crt()
 	get_tree().quit()
+
+
+func border() -> void:
+	## Out of Wickhaven on the road, along it, and into Mossback Hills; then its village by day and by night.
+	await get_tree().create_timer(1.8).timeout           # (the cottage comes first)
+	Region.went = 0.0
+	Game.go("region", "start", "wickhaven")
+	await get_tree().create_timer(4.0).timeout
+	var h: Hero = get_tree().get_first_node_in_group("hero")
+	h.position = Vector2(170, 1934)
+	await get_tree().create_timer(1.2).timeout
+	await shot("border-1-wickhaven")
+	h.touch_move = Vector2.LEFT
+	var n := 0
+	for i in 400:
+		await get_tree().process_frame
+		if Game._busy:
+			break
+	for k in 4:
+		await get_tree().create_timer(0.55).timeout
+		await shot("border-2-road-%d" % k)
+	for i in 900:
+		await get_tree().process_frame
+		if not Game._busy:
+			break
+	await get_tree().create_timer(0.3).timeout
+	await shot("border-3-mossback")
+	h = get_tree().get_first_node_in_group("hero")
+	for at in [["square", Vector2(5120, 2172)], ["hall", Vector2(5120, 1846)], ["market", Vector2(5010, 2320)], ["warren", Vector2(4560, 1240)], ["gate", Vector2(5760, 2070)]]:
+		h.position = at[1]
+		await get_tree().create_timer(1.1).timeout
+		await shot("mossback-%s" % at[0])
+	Region.went = 430.0
+	h.position = Vector2(5120, 2172)
+	await get_tree().create_timer(7.0).timeout
+	await shot("mossback-square-night")

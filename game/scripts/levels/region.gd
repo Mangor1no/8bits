@@ -111,7 +111,10 @@ func _ready() -> void:
 	for p in d["posts"]:
 		lamps.append([Vector4(p[0] + 6, p[1] - 4, 92, 17), Color(Color8(0xFF, 0xD8, 0x8C), 0.86)])
 	var at: Array = d["spawns"].get(spawn_name, d["spawns"]["start"])
-	add_hero(Vector2(at[0], at[1]) if spawn_name != "back" or Game.return_at == Vector2.ZERO else Game.return_at, 2)
+	if spawn_name == "border" and not Game.arrives.is_empty():         # on the road, where he left the other region (Game.cross)
+		add_hero(Game.arrives["at"], Game.arrives["dir"])
+	else:
+		add_hero(Vector2(at[0], at[1]) if spawn_name != "back" or Game.return_at == Vector2.ZERO else Game.return_at, 2)
 	hero.round_foot()
 	hero.strengthen()
 	_sky()
@@ -136,6 +139,38 @@ func _exit_tree() -> void:
 	Game.purse.keep()
 	for f in known:
 		f.free()
+
+
+static func needs(area: String, at: Vector2) -> Array[String]:
+	## The pictures without which the region can't be shown to one who stands there: Game.cross fetches them one by one before it is opened.
+	var d_: Dictionary = Game.data("overworld/%s.json" % area)
+	var got: Array[String] = []
+	for p: String in [d_["props_sheet"], d_["props_snow"], d_["small"], "overworld/drops.png"]:
+		got.append(Game.SPRITES + p)
+	var v := Game.view()
+	var near := Rect2((at - v / 2.0).clamp(Vector2.ZERO, Vector2(d_["size"][0], d_["size"][1]) - v), v).grow(240)
+	var size := Vector2(d_["piece"][0], d_["piece"][1])
+	for layer: String in d_["layers"]:
+		for k: String in d_["layers"][layer]:
+			var q := k.split("-")
+			if near.intersects(Rect2(Vector2(int(q[0]), int(q[1])) * size, size)):
+				got.append("%soverworld/%s/%s-%s.png" % [Game.SPRITES, area, layer, k])
+	var shadows: Dictionary = Game.data("enemies/shadows.json")
+	for g: Dictionary in d_["grounds"]:
+		for k: String in g["kinds"]:
+			var p: String = Game.SPRITES + shadows[k]["sheet"] if shadows.has(k) else ""
+			if p != "" and p not in got:
+				got.append(p)
+	for p: Dictionary in d_["people"]:
+		if Game.SPRITES + p["sheet"] not in got:
+			got.append(Game.SPRITES + p["sheet"])
+	return got
+
+
+func _hour_light() -> Color:
+	## What light lies on things now, for a picture that stands beside the map (ui/road.gd).
+	var m: Variant = was.get("mul")
+	return Color(m.x, m.y, m.z).clamp() if m is Vector3 else m if m is Color else Color.WHITE
 
 
 func _know() -> void:
@@ -324,7 +359,7 @@ func _places() -> void:
 		a.add_child(s)
 		a.collision_mask = Actor.LIO
 		add_child(a)
-		a.body_entered.connect(func(body): if body is Hero: Game.visit(e["to"], "start"))
+		a.body_entered.connect(func(body): if body is Hero: Game.cross(area_id, e, body, _hour_light()))
 	for c in d["chests"]:
 		var ch := Scenery.Chest.new()
 		ch.setup(Vector2(c["pos"][0], c["pos"][1]), react["chest"])

@@ -46,18 +46,6 @@ CHEST = P('dungeon', 'PNG', 'doors_lever_chest_animation.png')
 CAMPFIRE = P('fields-tileset', '3 Animated Objects', '2 Campfire', '2.png')      # 6 burning frames, 32 x 32
 
 REGIONS = {
-    'mossback': {
-        'name': 'Mossback Hills', 'seed': 4, 'path_y': 16,
-        'grass': ['#34452a', '#475c2e', '#5e7335', '#7a8a40', '#98a04e', '#bab768'],
-        'dirt': ['#5a4232', '#6e523c', '#846548', '#9a7a58', '#b39270'],
-        'water': {'kind': 'pond', 'at': (400, 152), 'r': (84, 44),
-                  'colours': ['#1d3a44', '#2e6468', '#3f8484', '#5d9fa6', '#8fc8c0', '#d8f0e4']},
-        'border': [(TREES, 'Autumn_tree*'), (TREES, 'Moss_tree*'), (TREES, 'Fruit_tree*')],
-        'big': [(TREES, 'Autumn_tree2'), (TREES, 'Moss_tree3'), (ROCKS, 'Rock1_1_no_shadow'), (ROCKS, 'Rock2_1_no_shadow')],
-        'small': [(BUSHES, 'Autumn_bush*'), (BUSHES, 'Fern*'), (BUSHES, 'Bush_orange_flowers*'), (FOREST, 'Chanterelles*'),
-                  (ROCKS, 'Rock1_[345]_no_shadow')],
-        'tufts': 115, 'wind': True, 'wang': True, 'foes': ['thorn-boar', 'dusk-hare', 'bramble-snake', 'shadow-scarecrow'], 'people': 'mossback',
-    },
     'saltmere': {
         'name': 'The Fogbound Road', 'seed': 7, 'path_y': 10,
         'grass': ['#a88a58', '#bd9e68', '#cfb27a', '#ddc28c', '#e9d4a4', '#f4e6c4'],
@@ -134,7 +122,6 @@ ORDER = ['mae-house', 'mossback', 'saltmere', 'frostpeak', 'embermines', 'concor
 # The remaining techniques, placed per area: fish in the pond, a sprite-stacked boat on the sea, cave spiders on
 # IK legs, the rune circle's colour cycling.
 EXTRAS = {
-    'mossback': {'flock': {'kind': 'fish', 'centre': [400, 152], 'swing': [48, 14]}},
     'saltmere': {'boat': {'path': [[130, 420], [470, 398], [850, 428]]}},
     'embermines': {'spiders': [[250, 130], [610, 390], [760, 120]]},
     'heart-of-night': {'rune': [500, 250]},
@@ -1087,7 +1074,8 @@ def build():
         json.dump(cottage, f, indent=1)
     daynight.build()
     areas = [{'id': 'mae-house', 'name': "Mae's Cottage", 'region': 'wickhaven', 'bosses': LAIRS['mae-house']},
-             {'id': 'wickhaven-night', 'name': 'Wickhaven at Night', 'region': 'wickhaven', 'bosses': LAIRS['wickhaven-night']}]
+             {'id': 'wickhaven-night', 'name': 'Wickhaven at Night', 'region': 'wickhaven', 'bosses': LAIRS['wickhaven-night']},
+             {'id': 'mossback', 'name': 'Mossback Hills', 'region': 'mossback', 'bosses': LAIRS['mossback']}]          # (a huge map now: maps/mossback.py)
     for rid, cfg in REGIONS.items():
         a = Area(rid, cfg, m)
         a.path()

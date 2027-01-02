@@ -27,7 +27,8 @@ function setupMaps() {
   c.onmouseleave = () => { mapView.hover = null; };
   c.onclick = ev => { const h = cam.moved > 4 ? null : mapHit(ev); if (h && h.go) h.go(); };
   setupCamera();
-  const areas = MAPS.areas.filter(a => MAPS.data[a.id]), huge = Object.values(MAPS.regions || {});
+  const huge = Object.values(MAPS.regions || {}).sort((a, b) => a.chapters[0] - b.chapters[0]);              // in the order of the story
+  const areas = MAPS.areas.filter(a => MAPS.data[a.id] && !isRegion(a.id));
   mapPick = makePick('maplist', 'Area', [['Huge maps', huge.map(d => [d.id, d.name])], ['Still small', areas.map(a => [a.id, a.name])]].filter(([, items]) => items.length), selectMap);
   for (const id of ['mapPeople', 'mapFoes', 'mapTags', 'mapDark', 'mapWeather', 'mapBlocks']) restore(id);
   $('mapTime').onchange = $('mapDark').onchange = () => { mapView.dark = null; if (isRegion(mapView.id)) skyMenu(mapData(mapView.id)); };
@@ -116,7 +117,20 @@ function mapHit(ev) {
     const [bx, by, bw, bh] = t.box;
     if (x >= bx && x < bx + bw && y >= by && y < by + bh) best = t;      // the front-most wins
   }
-  return best;
+  return best || roadsEnd(x, y);
+}
+// Where a road leaves a region: a click there goes over the border into the next one, and one comes in where one went out (the rule of all maps: art/src/maps/world.py)
+function roadsEnd(x, y) {
+  const d = mapData(mapView.id), [w, h] = d.size;
+  const ex = (d.exits || []).find(q => q.side && isRegion(q.to) && Math.abs(q.rect[0] + q.rect[2] / 2 - x) < 130 && Math.abs(q.rect[1] + q.rect[3] / 2 - y) < 90);
+  if (!ex) return null;
+  const mx = Math.max(64, Math.min(w - 64, ex.rect[0] + ex.rect[2] / 2)), my = Math.max(50, Math.min(h - 50, ex.rect[1] + ex.rect[3] / 2));
+  return { name: `on to ${REGION_NAME[ex.to] || titled(ex.to)}`, box: [mx - 62, my - 48, 124, 96], go() {
+    const from = mapView.id;
+    selectMap(ex.to);
+    const n = mapData(ex.to), b = (n.exits || []).find(q => q.to === from && q.side), [nw, nh] = n.size;
+    if (b) lookAt(...{ west: [0, b.at], east: [nw, b.at], north: [b.at, 0], south: [b.at, nh] }[b.side]);
+  } };
 }
 function mapSheets(d) {
   const T = d.times, i = T ? +$('mapTime').value || 0 : 0;

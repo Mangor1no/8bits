@@ -15,6 +15,8 @@ from maps import houses as Q
 from maps import pieces as P
 from maps.kit import makers, named, noise, rgb, trim
 from maps.life import HAY, LINE, WOOD, Pad, grid
+from maps.slant import SLANT
+from maps.slant import Pad as Slanted
 
 TURF = ['#2d3a2c', '#42522f', '#5a6a38', '#717e43', '#8a9550', '#a6b062', '#c6ca80']      # the meadow's own grass, grown on a roof: darker in its depth, lighter where the sun lies
 ROCK = ['#211d28', '#3b3533', '#5b5243', '#7f7455', '#a39668', '#c6b881', '#e6d9a4']      # the hills' stone: weathered, a little green in it
@@ -108,12 +110,73 @@ def blooms(a, m, seed, n, kinds=(('#f4efe0', '#f0c050'), ('#e8b04b', '#fff0a8'),
         a[y, x] = (*rgb(c[1]), 255)
 
 
-def dome(X, Y, cx, foot, w, h, pw=2.3, q=0.72):
-    """The shape of a mound: (where it is, where the light lies on it, how far out, 0 to 1)."""
+DEEP, CUT = 0.44, 0.58                                                                    # a mound: how far it goes back from its middle, as a part of its width, and how far before that it is cut off upright
+
+
+def rise(u, v, h, pw=2.3, q=0.72):
+    """How high a mound of the height h is, so far out from its middle (1: where it ends)."""
+    return h * np.clip(1 - np.hypot(u, v) ** pw, 0, None) ** q
+
+
+def back(u, w, deep=DEEP, cut=CUT):
+    """So far up the picture its foot line lies there (px): the foot of a mound is round, and its sides stand further back."""
+    ry = w * deep
+    return SLANT * np.maximum(0, ry * cut - ry * np.sqrt(np.clip(1 - u * u, 0, 1)))
+
+
+def dome(X, Y, cx, foot, w, h, pw=2.3, q=0.72, deep=DEEP, cut=CUT):
+    """A mound as one sees it from 25 degrees above ("Remember the 25 deg top-down rule"): (where it is, where the light lies on it, how far out, 0 to 1). It is a real body, `w` wide and `h` high, and goes `deep` * w back from
+    its middle. What lies further than `cut` of that before its middle is cut off: there its front is built, on the line `foot`. Of its back one sees as much as the slant shows, and its foot runs up the picture at both sides."""
+    H, W = X.shape
+    rx, ry = w / 2, w * deep
+    yc = ry * cut
+    u = (X[0] - cx) / rx
+    body = lambda y: rise(u, (y - yc) / ry, h, pw, q)
+    near, light = np.full((H, W), np.inf), np.zeros((H, W))
+    L = np.array([-0.40, 0.14, 0.90])
+    ys = np.arange(yc + ry, -0.01, -0.34)
+    was = None
+    for y in ys:
+        z = body(y)
+        on = z > 0
+        v = np.where(on, z + SLANT * y, np.nan)
+        if was is not None and on.any():
+            zx, zy = np.gradient(z), (body(y + 0.5) - body(y - 0.5))
+            n = (-zx * L[0] - zy * L[1] + L[2]) / np.sqrt(zx ** 2 + zy ** 2 + 1)
+            lo, hi = np.where(np.isnan(was), v, np.minimum(v, was)), np.where(np.isnan(was), v, np.maximum(v, was))
+            for k in range(int(min(40, np.nanmax(hi - lo) + 2))):
+                r = np.ceil(foot - lo - k) - 1
+                good = on & (lo + k <= hi + 1) & (r >= 0) & (r < H)
+                c = np.nonzero(good)[0]
+                rows = r[c].astype(int)
+                near[rows, c], light[rows, c] = y, np.clip(0.16 + 0.84 * n[c], 0, 1)
+        was = v
+    z0 = body(0.0)                                                                       # the bank beside what is built, upright
+    bank = (Y < foot) & (Y > foot - z0) & (z0 > 0)
+    light[bank] = np.clip(0.50 - 0.34 * np.abs(u[None] * np.ones((H, 1))) - 0.16 * (1 - (foot - Y) / np.maximum(1, z0)), 0, 1)[bank]
+    near[bank] = 0
+    return np.isfinite(near), light, np.clip(np.abs((X - cx) / rx), 0, 1)
+
+
+def bun(X, Y, cx, foot, w, h, pw=2.3, q=0.72):
+    """A small mound, hardly deeper than high (a burrow): (where it is, where the light lies on it, how far out, 0 to 1)."""
     u = np.clip(abs(X - cx) / (w / 2), 0, 1)
     top, low = foot - h * (1 - u ** pw) ** q, foot - 7 * u ** 3
     t = (Y - top) / np.maximum(1, low - top)
     return (abs(X - cx) < w / 2) & (Y >= top) & (Y < low), np.clip(1.04 - 0.66 * np.clip(t, 0, 1) ** 0.8 - 0.30 * u ** 2, 0, 1), u
+
+
+def deepen(a, px, top, line=None):
+    """What stands upright has a thickness, and from 25 degrees one sees the upper side of it: the whole shape once more, `px` further up the picture, behind itself, in the colours of its `top` (the first, and where its joints run)."""
+    on = a[..., 3] > 0
+    up = np.zeros_like(on)
+    for i in range(1, px + 1):
+        up[:-i] |= on[i:]
+    up &= ~on
+    a[up] = (*rgb(top), 255)
+    edge_ = up & ~np.vstack([np.zeros((1, on.shape[1]), bool), (up | on)[:-1]])
+    a[edge_] = (*rgb(line or top), 255)
+    return a
 
 
 # ---- round doors, round windows
@@ -243,7 +306,7 @@ def _fringe(a, whole, X, Y, seed, foot):
 def _plates(a, m, l, X, Y, cx, foot, w, h, seed):
     """The tortoise-folk roof theirs with the shells of their dead: big plates, each in rings, moss in the joints."""
     R = np.array([rgb(c) for c in SHELL], np.uint8)
-    rng = np.random.default_rng(seed + 3)
+    rng, h = np.random.default_rng(seed + 3), foot - np.nonzero(m.any(1))[0][0]                # (so high it is in the picture, its back with it)
     at = [(cx, foot - h * 0.86)]
     for q, r, n in ((0.60, 0.42, 4), (0.34, 0.70, 5), (0.08, 0.90, 7)):
         at += [(cx + w / 2 * r * (2 * i / (n - 1) - 1), foot - h * q + rng.uniform(-2, 2)) for i in range(n)]
@@ -257,19 +320,26 @@ def _plates(a, m, l, X, Y, cx, foot, w, h, seed):
     turf(a, ndimage.binary_opening(moss, iterations=1), l, seed, 0.7)
 
 
+@functools.lru_cache(None)
+def _stack(kind, seed=0):
+    """A chimney by itself, as the houses of the plain have them (Q.House.chimney), seen from the same slant."""
+    return Q.House(seed).chimney(0, 6, 34, kind, fire=False).done()['im']
+
+
 def hill_house(seed=0, w=150, h=88, front=92, wall='cobble', leaf=0, windows=(), stack=None, lobe=None, skin='turf', r=21, high=None, dx=0, flowers=7, glow=True, rim=None):
     """A house under a mound of turf (or a shell). `front`: how wide its built side is; `windows`: where beside the door (px); `stack`: (where on its back, which chimney);
     `lobe`: (to which side, how wide, how high, has it a window?), a smaller mound that leans on it; `rim`: the door's ring is of these stones. The same facts as houses.House.done gives."""
-    W, H = w + 2 * (lobe[1] if lobe else 0) + 24, h + 52
+    W, H = w + 2 * (lobe[1] if lobe else 0) + 24, int(h + SLANT * w * DEEP * (1 + CUT)) + 56
     a, Y, X, lay = canvas(W, H)
     cx, foot, fh = W / 2, H - 10, high or min(h - 16, 2 * r + 24)
     roofs, fires = np.zeros((H, W), bool), []
     if stack:                                                                       # it stands in the turf, which grows up round it
         sx, kind = stack
-        im = np.array(Q.parts()[kind])
-        y = int(foot - h * (1 - (abs(sx) / (w / 2)) ** 2.3) ** 0.72) - 21
-        x = int(cx + sx - 12)
-        a[y:y + 32, x:x + 24][im[..., 3] > 0] = im[im[..., 3] > 0]
+        im = np.array(_stack(kind, seed))
+        y = int(foot - SLANT * w * DEEP * CUT - float(rise(sx / (w / 2), 0, h))) - im.shape[0] + 15          # on the middle of its back
+        x = int(cx + sx - im.shape[1] / 2)
+        y0 = max(0, -y)
+        a[y + y0:y + im.shape[0], x:x + im.shape[1]][im[y0:, :, 3] > 0] = im[y0:][im[y0:, :, 3] > 0]
         fires.append((sx, foot - y + 6))
     def mound(x, ww, hh, s, before=False):
         m, l, u = dome(X, Y, x, foot, ww, hh)
@@ -313,7 +383,7 @@ def hill_house(seed=0, w=150, h=88, front=92, wall='cobble', leaf=0, windows=(),
         roofs[y:y + b.shape[0], x:x + b.shape[1]] &= ~here
     im, x0, y0 = edge(a, roofs)
     off, low = cx - x0 - im.width / 2, y0 + im.height - foot
-    return {'im': named('house', im), 'fires': [(x + off, up + low) for x, up in fires], 'doors': [fx - cx + off], 'sills': [], 'off': off}
+    return {'im': named('house', im), 'fires': [(x + off, up + low) for x, up in fires], 'doors': [fx - cx + off], 'sills': [], 'off': off, 'deep': int(SLANT * w * DEEP * (1 + CUT) * 0.86)}
 
 
 def cliff_door(seed=0, r=21, window=0):
@@ -340,54 +410,61 @@ def cliff_door(seed=0, r=21, window=0):
 
 # ---- tents of felt, and the chief's hall
 
-def yurt(seed=0, w=118, wall=46, roof=34, band=0, leaf=0):
-    """A round tent of felt: ropes round it, a woven band, the ring at the top through which the smoke goes."""
-    W, H = w + 30, wall + roof + 34
+BANDS = [('#8e3f22', '#ea8c4a', '#f8f0da'), ('#2c5660', '#5f9e9c', '#f8f0da'), ('#7a4e1c', '#d8a03a', '#8e3f22'), ('#4a5a30', '#8a9a50', '#f8f0da')]
+
+
+def yurt(seed=0, w=118, wall=50, roof=34, band=0, leaf=0):
+    """A round tent of felt, from 25 degrees above: its wall bends round, a woven band runs along under the eaves, one looks down on its roof and into the ring at the top through which the smoke goes."""
+    r = w / 2
+    ry, R = r * SLANT, r + 7
+    W, H = w + 30, int(wall + roof + 2 * ry + 34)
     a, Y, X, lay = canvas(W, H)
-    cx, foot = W / 2, H - 10
-    u = np.clip((X - cx) / (w / 2), -1, 1)
-    bow, ang = np.sqrt(1 - u * u) * 7, np.arcsin(u) / math.pi * 2                         # -1 to 1 round its front half
-    side = (abs(X - cx) < w / 2) & (Y > foot - wall - 9) & (Y < foot - 7 + bow)
-    v = foot - 7 + bow - Y                                                            # so high over its foot
-    lay(side, FELT[3])
-    lay(side & (np.abs((ang * 4.5 + 0.5) % 1 - 0.5) < 0.035), FELT[2])                # the seams
-    lay(side & (v < 5), FELT[2])
-    cols = [(HEARTH, FELT[4], HEARTH[0]), (['#1e3a44', '#2c5660', '#3f7a80', '#5f9e9c', '#92c6ba'], FELT[4], '#1e3a44'), (['#4a3a1a', '#7a5e24', '#b8902e', '#dcb448', '#f4dc8c'], '#8e3f22', '#4a3a1a')][band % 3]
-    weave = side & (v > wall - 17) & (v < wall - 5)
-    lay(weave, cols[0][2])
-    lay(weave & ((v < wall - 15.4) | (v > wall - 6.6)), cols[0][4])
-    z = np.abs((ang * 9) % 1 - 0.5) * 2
-    lay(weave & (np.abs((v - wall + 15) / 8 - z) < 0.22), cols[1])
-    for q in (12, 22):                                                               # the ropes
-        lay(side & (v > q) & (v < q + 2), '#a8885c')
-        lay(side & (v > q) & (v < q + 1), '#d8c090')
-    for g, k in ((0.55, 0.93), (0.76, 0.86), (0.90, 0.82)):
-        tint(a, side & (abs(u) > g), k)
-    top, R = foot - wall - roof, (w / 2 + 6)
-    t = np.clip((Y - top) / roof, 0, 1)
-    half = 10 + (R - 10) * t ** 0.82
-    q = np.clip((X - cx) / half, -1, 1)
-    lid = (abs(X - cx) < half) & (Y >= top) & (Y < foot - wall - 2 + np.sqrt(1 - q * q) * 8)
-    hem = lid & (Y > foot - wall - 7 + np.sqrt(1 - q * q) * 8)
-    ring = np.arcsin(q) / math.pi * 2
-    lay(lid, FELT[3])
-    lay(lid & (np.abs((ring * 4 + 0.5) % 1 - 0.5) < 0.05), FELT[2])
-    lay(lid & (t < 0.5) & (abs(q) < 0.55), FELT[4])
-    lay(hem, cols[0][2])
-    lay(hem & (np.abs((ring * 9) % 1 - 0.5) < 0.22), cols[1])
-    tint(a, lid & (abs(q) > 0.62), 0.90)
-    tint(a, lid & (abs(q) > 0.84), 0.84)
-    below = np.zeros_like(lid)
-    for i in range(1, 7):
-        below |= np.roll(lid, i, 0)
-    tint(a, below & ~lid & side, 0.66)
-    crown = np.hypot((X - cx) / 11, (Y - top - 1) / 4.6)                              # the ring, and the ends of the poles in it
-    lay(crown < 1, WOOD[1])
-    lay((crown < 1) & (Y < top), WOOD[4])
-    lay(crown < 0.62, '#2a1c26')
+    cx, foot = W / 2, H - 8
+    u, low = (X - cx) / r, foot - ry                                                 # (the middle of the ground that it stands on, in the picture)
+    curve = ry * np.sqrt(np.clip(1 - u * u, 0, 1))
+    top = low - wall
+    side = (abs(u) < 1) & (Y > top + curve) & (Y < low + curve)
+    t, turn = (Y - top - curve) / wall, np.arcsin(np.clip(u, -1, 1))
+    k = np.clip(np.round(3.2 - 1.15 * u - 0.5 * np.abs(u) ** 3 - 0.35 * (t > 0.92)), 1, 4).astype(int)
+    F_ = np.array([rgb(c) for c in FELT], np.uint8)
+    a[side, :3], a[side, 3] = F_[k[side]], 255
+    fold = np.abs(((turn / 0.40) % 1) - 0.5) < 0.05                                  # the seams of the felt, closer together the further round it goes
+    lay(side & fold, FELT[1])
+    for h in (0.42, 0.72):                                                           # two ropes round it
+        lay(side & (abs(t - h) * wall < 1.0), '#a8865c')
+        lay(side & (abs(t - h - 0.02) * wall < 0.5), '#7a5c40')
+    c0, c1, c2 = BANDS[band % 4]                                                     # the band
+    belt, q = side & (t * wall > 5) & (t * wall < 16), (turn / 0.21) % 1
+    lay(belt, c0)
+    lay(belt & (np.abs(q - 0.5) * 2 < 1 - np.abs(t * wall - 10.5) / 5), c1)
+    lay(belt & (np.abs(q - 0.5) * 2 < 0.55 - np.abs(t * wall - 10.5) / 7), c2)
+    lay(side & ((abs(t * wall - 5.5) < 0.6) | (abs(t * wall - 16) < 0.6)), c2)
+    lid = np.zeros((H, W), bool)                                                     # the roof, ring by ring from the eaves up: what comes later lies nearer to the top
+    rings = 90
+    light = np.zeros((H, W))
+    for i in range(rings + 1):
+        f = i / rings
+        rr, yy = R * (1 - f * 0.93), top - roof * (1 - (1 - f) ** 1.18)
+        m = ((X - cx) / rr) ** 2 + ((Y - yy) / (rr * SLANT)) ** 2 < 1
+        th = np.arctan2((Y - yy) / SLANT, X - cx)
+        lid |= m
+        light[m] = (2.9 - 0.95 * np.cos(th) - 0.55 * np.sin(th) + 0.5 * f)[m] - 1.15 * (np.abs(((th / math.tau * 14 + 0.5) % 1) - 0.5) < (0.035 + 0.05 * f))[m] - 0.9 * (f < 0.035)
+    a[lid, :3], a[lid, 3] = F_[np.clip(np.round(light[lid]), 1, 4).astype(int)], 255
+    under = np.zeros_like(lid)
+    for i in range(1, 6):
+        under |= np.roll(lid, i, 0)
+    tint(a, under & ~lid & side, 0.66)
+    hem = lid & ~np.roll(lid, -3, 0)                                                 # its edge: a rolled hem
+    lay(hem, FELT[1])
+    lay(hem & np.roll(lid, -2, 0), FELT[2])
+    peak = top - roof
+    crown = ((X - cx) / 11) ** 2 + ((Y - peak - 1) / 5.2) ** 2
+    lay(crown < 1.0, WOOD[1])
+    lay((crown < 1.0) & (Y < peak), WOOD[4])
+    lay(crown < 0.56, '#2a1c26')
     for s in (-1, 1):
-        for i in range(8):
-            lay((abs(X - cx - s * (3 + i * 0.9)) < 1) & (abs(Y - top + i) < 0.8), WOOD[3])
+        for i in range(9):
+            lay((abs(X - cx - s * (4 + i * 0.9)) < 1) & (abs(Y - peak + i) < 0.8), WOOD[3])
     dw, leafc = 14, Q.LEAVES[(3, 1, 4, 0)[leaf % 4]]                                   # its door, with the rolled-up flap over it
     hole = (abs(X - cx) < dw) & (Y > foot - 46) & (Y < foot + 0.5)
     lay((abs(X - cx) < dw + 3) & (Y > foot - 49) & (Y < foot + 0.5), FRAME[2])
@@ -404,14 +481,11 @@ def yurt(seed=0, w=118, wall=46, roof=34, band=0, leaf=0):
     lay(hole & (abs(abs(X - cx) - 7) < 3) & (Y > foot - 22) & (Y < foot - 9), leafc[3])
     lay((abs(abs(X - cx) - 2.5) < 1) & (Y > foot - 21) & (Y < foot - 17), '#e8b84a')
     tint(a, hole & (Y < foot - 43), 0.6)
-    for i, c in enumerate((FELT[4], FELT[3], FELT[2], FELT[1])):
-        lay((abs(X - cx) < dw + 6) & (abs(Y - foot + 52.5 - i) < 0.6), c)
     lay((abs(X - cx) < dw + 5) & (Y > foot + 0.5) & (Y < foot + 4), '#a89a84')
     lay((abs(X - cx) < dw + 5) & (Y > foot + 0.5) & (Y < foot + 2), '#e0d4b4')
-    roofs = lid & ~hem
-    im, x0, y0 = edge(a, roofs)
-    off, low = cx - x0 - im.width / 2, y0 + im.height - foot
-    return {'im': named('house', im), 'fires': [(off, foot - top + 6 + low)], 'doors': [off], 'sills': [], 'off': off}
+    im, x0, y0 = edge(a, lid & ~hem)
+    off, down = cx - x0 - im.width / 2, y0 + im.height - foot
+    return {'im': named('house', im), 'fires': [(off, foot - peak + 6 + down)], 'doors': [off], 'sills': [], 'off': off, 'deep': int(2 * ry * 0.9)}
 
 
 def _face(p, cx, y, kind, big=1.0):
@@ -711,7 +785,7 @@ def shrine_steps(wide=172):
 
 def shrine():
     """The Shrine of Dawn: two pillars and a beam of stone, and in the beam the sun. One walks through under it."""
-    W, H = 200, 140
+    W, H = 200, 152
     foot, cx = H - 4, W // 2
     a, Y, X, lay = canvas(W, H)
     for s in (-1, 1):
@@ -735,6 +809,7 @@ def shrine():
     lay(d < 12, '#e0a83a')
     lay((d < 12) & (np.hypot(X - cx + 2, Y - foot + 108) < 8.6), '#f6cc62')
     lay(np.hypot(X - cx + 3, Y - foot + 109) < 3.8, '#fff0b0')
+    deepen(a, 9, ROCK[6], ROCK[4])                                                    # the beam is as thick as a man is broad: one looks down on it
     n = noise((H + 8, W + 8), 9, 31)[:H, :W]                                            # moss on the beam and on the feet
     solid = a[..., 3] > 0
     tops = solid & ~np.vstack([np.zeros((1, W), bool), solid[:-1]])
@@ -774,33 +849,34 @@ def bramble(n=6):
     """A mossy hill among the others: ferns on it, two little flowers, a mushroom. Once in a while it blinks, very slowly."""
     got = []
     for f in range(n):
-        W, H = 168, 112
+        W, H = 168, 152
         a, Y, X, lay = canvas(W, H)
         cx, foot, up = 92, H - 8, (0, 0, 1, 1, 1, 0)[f % 6]
-        h = 84 + up
-        m, l, u = dome(X, Y, cx, foot - 9, 132, h - 9, 2.5, 0.62)
+        h = 78 + up
+        m, l, u = dome(X, Y, cx, foot - 9, 132, h - 9, 2.5, 0.62, 0.38, 1.0)
+        run = back(np.clip((X - cx) / 66, -1, 1), 132, 0.38, 1.0)                              # (the rim of his shell runs up the picture with its foot)
         for x, w in ((34, 30), (136, 26)):                                              # his feet, drawn in
             d = np.hypot((X - x) / (w / 2), (Y - foot + 8) / 10)
             lay((d < 1) & (Y < foot), SKIN[1])
             lay((np.hypot((X - x + 1) / (w / 2), (Y - foot + 10) / 9) < 0.86) & (Y < foot), SKIN[2])
             for i in (-8, -2, 4):
                 lay((abs(X - x - i) < 1.6) & (Y > foot - 4) & (Y < foot), '#d8ccaa')
-        d = np.hypot((X - 156) / 10, (Y - foot + 7) / 4.4)                                  # a tail
+        d = np.hypot((X - 156) / 10, (Y - foot + 26) / 4.4)                                  # a tail
         lay(d < 1, SKIN[1])
-        lay(np.hypot((X - 155) / 9, (Y - foot + 8) / 3.4) < 0.9, SKIN[2])
-        lay((abs(X - cx) < 60) & (Y > foot - 12) & (Y < foot - 1 - 2 * (abs(X - cx) > 54)), SKIN[0])        # his belly rests on the ground
-        lay((abs(X - cx) < 60) & (Y > foot - 12) & (Y < foot - 5), '#2c3626')
+        lay(np.hypot((X - 155) / 9, (Y - foot + 27) / 3.4) < 0.9, SKIN[2])
+        lay((abs(X - cx) < 62) & (Y > foot - 12 - run) & (Y < foot - 1 - run), SKIN[0])        # his belly rests on the ground
+        lay((abs(X - cx) < 62) & (Y > foot - 12 - run) & (Y < foot - 5 - run), '#2c3626')
         _plates(a, m, l, X, Y, cx, foot - 9, 132, h - 9, 12)
         low = m & (Y > foot - 30)                                                         # the rim of his shell
-        rim = (abs(X - cx) < 64) & (Y > foot - 17 + 5 * u ** 2 * 0) & (Y < foot - 7 - 4 * u ** 3) & (abs(X - cx) / 66 < 1)
+        rim = (abs(X - cx) < 65) & (Y > foot - 17 - run) & (Y < foot - 7 - run)
         lay(rim, SHELL[3])
-        lay(rim & (Y < foot - 15), SHELL[5])
+        lay(rim & (Y < foot - 15 - run), SHELL[5])
         lay(rim & (np.floor(X).astype(int) % 15 == 0), SHELL[1])
-        lay(rim & (Y > foot - 10), SHELL[2])
-        over = m & (noise((H + 8, W + 8), 15, 77)[:H, :W] * 0.8 + l * 0.75 > 0.70) & (Y < foot - 20)         # the moss: what one takes for a hill
+        lay(rim & (Y > foot - 10 - run), SHELL[2])
+        over = m & (noise((H + 8, W + 8), 15, 77)[:H, :W] * 0.8 + l * 0.75 > 0.70) & (Y < foot - 20 - run)   # the moss: what one takes for a hill
         turf(a, ndimage.binary_closing(ndimage.binary_opening(over, iterations=2), iterations=2), l, 5, 0.75)
         im = Image.fromarray(a, 'RGBA').copy()
-        y0 = foot - 9 - h + 9
+        y0 = int(np.nonzero(m.any(1))[0][0]) + 6
         for fern, x, y in ((F.fern(1, F.LEAF), 64, 30), (F.fern(2), 118, 34), (F.tuft(3), 84, 10), (F.tuft(1), 104, 12), (F.fern(3, F.LEAF), 92, 42)):
             im.alpha_composite(fern, (int(x - fern.width / 2), int(y0 + y - fern.height + 6)))
         p = Pad(W, H)
@@ -866,17 +942,17 @@ def _lined(a):
 
 def kiln(seed=0):
     """A charcoal burner's kiln: a dome of clay, a mouth full of embers. The Night keeps it burning."""
-    a, Y, X, lay = canvas(84, 74)
-    cx, foot = 42, 66
-    m, l, u = dome(X, Y, cx, foot, 70, 56, 2.4, 0.7)
+    a, Y, X, lay = canvas(84, 92)
+    cx, foot = 42, 84
+    m, l, u = dome(X, Y, cx, foot, 70, 52, 2.4, 0.7, 0.42, 0.66)
     R = np.array([rgb(c) for c in ('#3a2226', '#5e3830', '#84523c', '#a8704a', '#c69060', '#dcb07c')], np.uint8)
-    k = np.clip(np.round(l * 4.2 + (noise((90, 92), 6, seed)[:74, :84] - 0.5) * 2), 1, 5).astype(int)
+    k = np.clip(np.round(l * 4.2 + (noise((100, 92), 6, seed)[:92, :84] - 0.5) * 2), 1, 5).astype(int)
     a[m, :3], a[m, 3] = R[k[m]], 255
     rng = np.random.default_rng(seed + 8)
     for i in range(5):                                                               # cracks, and the heat in them
         x, y = cx + rng.uniform(-26, 26), foot - rng.uniform(14, 44)
         for j in range(int(rng.integers(6, 13))):
-            if 0 <= int(y) < 74 and m[int(y), int(x)]:
+            if 0 <= int(y) < 92 and m[int(y), int(x)]:
                 a[int(y), int(x)] = (*rgb('#e8702a' if j % 4 else '#ffb040'), 255)
             x, y = x + rng.choice([-1, 0, 1]), y + 1
     hole = np.hypot((X - cx) / 15, (Y - foot + 2) / 25)
@@ -886,9 +962,10 @@ def kiln(seed=0):
     lay((np.hypot((X - cx) / 12, (Y - foot + 1) / 18) < 1) & (Y < foot), '#a8341c')
     lay((np.hypot((X - cx) / 10, (Y - foot + 1) / 12) < 1) & (Y < foot), '#f07a2c')
     lay((np.hypot((X - cx) / 7, (Y - foot + 1) / 7) < 1) & (Y < foot), '#ffc860')
-    top = np.hypot((X - cx) / 9, (Y - foot + 55) / 3.6)
+    top = np.hypot((X - cx) / 10, (Y - foot + 61) / 4.7)                              # the hole at its top: one looks into it
+    lay(top < 1.3, '#dcb07c')
     lay(top < 1, '#3a2226')
-    lay((top < 1) & (Y < foot - 55), '#dcb07c')
+    lay((top < 1) & (Y > foot - 61), '#a8341c')
     return edge(a)[0]
 
 
@@ -975,15 +1052,29 @@ def trilithon(seed=0, w=92, h=78):
     tint(q, shade, 0.6)
     im = Image.fromarray(q, 'RGBA').copy()
     im.alpha_composite(top, (1, 0))
-    return im
+    big = Image.new('RGBA', (w, h + 8))
+    big.alpha_composite(im, (0, 8))
+    b = np.array(big)
+    lid = np.array(top)[..., 3] > 0
+    here = np.zeros((h + 8, w), bool)
+    here[8:8 + top.height, 1:1 + top.width] = lid
+    up = np.zeros_like(here)
+    for i in range(1, 8):
+        up[:-i] |= here[i:]
+    up &= b[..., 3] == 0
+    b[up] = (*rgb(ROCK[5]), 255)
+    b[up & (noise((h + 20, w + 20), 5, seed)[:h + 8, :w] > 0.62)] = (*rgb(ROCK[4]), 255)
+    return Image.fromarray(_lined(b), 'RGBA').copy()
 
 
 def stone_shell(seed=0, w=66):
     """Where one of the tortoise elders lies: a shell of stone, a sign cut into its biggest plate."""
     h = round(w * 0.62)
-    a, Y, X, lay = canvas(w + 8, h + 12)
-    cx, foot = w / 2 + 4, h + 6
-    m, l, u = dome(X, Y, cx, foot, w, h - 2, 2.5, 0.64)
+    hh = h + int(SLANT * w * 0.40 * 1.9)
+    a, Y, X, lay = canvas(w + 8, hh + 12)
+    cx, foot = w / 2 + 4, hh + 6
+    m, l, u = dome(X, Y, cx, foot, w, h - 4, 2.5, 0.64, 0.40, 1.0)
+    h = foot - np.nonzero(m.any(1))[0][0]
     at = [(cx, foot - h * 0.66), *[(cx + w * 0.30 * s, foot - h * 0.50) for s in (-1, 1)], *[(cx + w * q, foot - h * 0.16) for q in (-0.42, -0.15, 0.15, 0.42)]]
     d = np.stack([np.hypot(X - x, (Y - y) * 1.1) for x, y in at], -1)
     who, d = d.argmin(-1), np.sort(d, -1)
@@ -996,7 +1087,7 @@ def stone_shell(seed=0, w=66):
     for i in range(6):
         t = i / 6 * math.tau
         lay((abs(X - cx - math.cos(t) * 7) < 0.8) & (abs(Y - foot + h * 0.66 - math.sin(t) * 6.4) < 0.8), ROCK[1])
-    moss = m & (noise((h + 30, w + 30), 7, seed + 50)[:h + 12, :w + 8] > 0.66) & (gap < 7)
+    moss = m & (noise((hh + 30, w + 30), 7, seed + 50)[:hh + 12, :w + 8] > 0.66) & (gap < 7)
     turf(a, moss, l, seed, 0.8)
     return edge(a)[0]
 
@@ -1223,16 +1314,20 @@ def skeps(seed=0):
 
 
 def honey_pot(seed=0):
-    p = Pad(24, 24)
-    C.turned(p, 11.5, [(7 + i, 8 + 2.4 * math.sin((i + 2) / 15 * math.pi)) for i in range(13)], lambda t, u: ['#5a3428', '#8a5638', '#b47a4c', '#d49c68'][max(0, (3 if u < -0.3 else 2 if u < 0.3 else 1) - (t > 0.9))])
-    p.disc(11.5, 7, 9, 3.6, '#8a5638')
-    p.disc(11.5, 6.6, 7.6, 2.8, HONEY[2])
-    p.disc(10, 6, 4.4, 1.4, HONEY[4])
-    for x, n in ((5, 8), (8, 5), (16, 9)):
+    """A big pot of clay, full to the brim, and a little over it."""
+    from maps.slant import Pad as Slanted
+    p, clay = Slanted(26, 28), ['#5a3428', '#8a5638', '#b47a4c', '#d49c68', '#ecc08c']
+    p.round(12, 9, 9, 13, lambda t, u: clay[max(0, min(4, (3 if u < -0.35 else 2 if u < 0.35 else 1) - (t > 0.88) + (0.2 < t < 0.28)))], 7)
+    p.lid(12, 9, 9.4, clay[3])
+    p.lid(12, 9.2, 7.8, clay[0])
+    p.lid(12, 9.6, 7.2, HONEY[2])
+    p.lid(10.6, 9.2, 4, HONEY[4])
+    for x, n in ((5, 9), (8, 5), (17, 10)):
         for j in range(n):
-            p.dot(x, 9 + j, HONEY[3])
-            p.dot(x + 1, 9 + j, HONEY[2])
-    return C.ink(p.im)
+            p.dot(x, 12 + j, HONEY[3])
+            p.dot(x + 1, 12 + j, HONEY[2])
+        p.dot(x, 12 + n, HONEY[1])
+    return p.ink()
 
 
 def feast(seed=0):
@@ -1336,9 +1431,9 @@ def vat(i=0):
 
 def cellar(seed=0):
     """A root cellar under the old oak: a low mound, a round door that stands open, and it is dark in there. A violet rag hangs at it."""
-    a, Y, X, lay = canvas(104, 66)
-    cx, foot = 52, 58
-    m, l, u = dome(X, Y, cx, foot, 92, 48, 2.3, 0.72)
+    a, Y, X, lay = canvas(104, 96)
+    cx, foot = 52, 88
+    m, l, u = dome(X, Y, cx, foot, 92, 46, 2.3, 0.72)
     turf(a, m, l, seed + 40, 0.6)
     d = np.hypot(X - cx, Y - foot + 15)
     ring = (d < 21) & (Y < foot)
@@ -1352,7 +1447,7 @@ def cellar(seed=0):
         x = cx + 15 + i
         h = int(17 * math.sqrt(max(0, 1 - ((i - 2) / 8) ** 2)))
         lay((abs(X - x - 0.5) < 0.6) & (abs(Y - foot + 16) < h) & (Y < foot + 1), OAK[2 if i % 4 == 0 else 4 if i < 4 else 3])
-    p = Pad(104, 66)
+    p = Pad(104, 96)
     p.im.alpha_composite(edge(a, None, 0)[0] if False else Image.fromarray(_lined(a), 'RGBA'))
     rag = Pad(12, 20)
     C.rag(rag, 2, 1, 8, 14, seed)
@@ -1370,9 +1465,9 @@ def burrow(seed=0, ours=False):
     a, Y, X, lay = canvas(108, 60)
     rng = np.random.default_rng(seed + 3)
     cx, foot, side = 54, 54, 1 - seed % 2 * 2
-    m2, l2, _ = dome(X, Y, cx + side * (24 + seed % 3 * 2), foot, 46, 23 + seed % 3 * 3, 2.0, 0.7)         # a bank is no bun: it runs out to one side
+    m2, l2, _ = bun(X, Y, cx + side * (24 + seed % 3 * 2), foot, 46, 23 + seed % 3 * 3, 2.0, 0.7)         # a bank is no bun: it runs out to one side
     turf(a, m2, l2 * 0.94, seed + 75, 0.62)
-    m, l, u = dome(X, Y, cx - side * 4, foot, 68 + seed % 3 * 4, 36 + seed % 2 * 3, 2.3, 0.66)
+    m, l, u = bun(X, Y, cx - side * 4, foot, 68 + seed % 3 * 4, 36 + seed % 2 * 3, 2.3, 0.66)
     turf(a, m, l, seed + 70, 0.62)
     hx, hy = cx - side * 3, foot - 10
     d = np.hypot((X - hx) / 15.5, (Y - hy) / 14.5) * (1 + (noise((70, 120), 8, seed + 9)[:60, :108] - 0.5) * 0.34)

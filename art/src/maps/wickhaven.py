@@ -29,6 +29,7 @@ from maps import life
 from maps import meadowcamps
 from maps import shops as S
 from maps import stuff as T
+from maps import world
 from maps.kit import Land, bake, named, noise, trim, vendor
 from maps.lay import (BLOOM, BLOOMS, BROAD, BUSH, DARK_BUSH, DOOR, FERN, FIR, LANE, NIGHT, ROAD, ROSE, SHRUB, SLIM, STREET, TRAIL, TUFT, Room, bed, beside, bridge, hang, groves, hedge, hill_starts, house, marks, meadows,
                       patch, pen, people, pier, planter, posts_, rail, street_lamp)
@@ -117,8 +118,7 @@ def build():
         'grounds': [{'name': g[0], 'at': [g[1], g[2]], 'r': g[3], 'level': g[4], 'kinds': g[5], 'many': g[6], 'camp': c, **({'tame': True} if g[0] in TAME else {})} for g, c in zip(GROUNDS, camp)],
         'lairs': [{'boss': n, 'at': [x, y]} for n, x, y in LAIRS],
         'chests': [{'pos': [x, y]} for x, y in chests],
-        'exits': [{'to': 'mossback', 'spawn': 'start', 'rect': [0, 1866, 10, 120]}, {'to': 'sylvanreach', 'spawn': 'start', 'rect': [6134, 2120, 10, 140]},
-                  {'to': 'saltmere', 'spawn': 'start', 'rect': [4660, 2870, 140, 10]}]}
+        'exits': world.exits('wickhaven', W, H)}
     sky = {'forecast': {'day': 'clear', 'afternoon': 'rain', 'night': 'snow'}}
     bake('wickhaven', 'Wickhaven', L, sky, extra)
 

@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2027-01-02, brought up to date with page 78.
+Note of 2027-01-02, brought up to date with page 79.
 
 ## The task
 
@@ -35,7 +35,23 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 it gets all that was learnt on Wickhaven: 25 degrees, everything winds, no house at a street, friendly creatures near the village and the shadows far off, open camps, shops and carts of its own, guards, one kind of stone, light borders on what one walks through,
 several kinds of every small thing. Then the other seven regions, each on your word.
 
-## What page 78 brings
+## What page 79 brings
+
+**Mossback Hills, the second huge map, and the road to it.** After "finish the mossback village. Right now it's houses and props quality are low, remake them until they reach the level of Wickhaven. Also we want to connect Wickhaven with Mossback
+village, so align the layout of Mossback so we can travel from Wickhaven to Mossback smoothly. We can have transition loading page between 2 places, but to travel between Wickhaven and Mossback we have to go on a road. This rule should be aligned
+with other maps in the future too." Your verdict is open.
+
+- **The village anew**: some twenty-five houses, of thirteen kinds, built with the same builder as Wickhaven's town but of what the beastkin have: logs, fieldstone, moss, shakes, reed, felt; round doors in rings of stone; carved heads where the boards cross
+  over each gable (`art/src/maps/lodges.py`). The chief's hall with a roof on its roof; five shops: the hive (honey), the two toadstools (the healer), the tent with its own roof (felt), the carver's shed, the kite maker.
+- **Its ways** are flat stones in moss, whole stones only; a square with the council fire, a market with five stalls, a well, beds of flowers, carved posts, lanterns whose arms end in heads, rune stones (`art/src/maps/mossgoods.py`).
+- **The road**: Wickhaven's western road comes in at Mossback's eastern edge at the same height and width; its three walls of rock, its brook and its woods go on there. Lio keeps his height and his step; while the next land is fetched one sees him
+  walk on along the road, under him the name of where he goes, and nine lanterns that light up one by one. All borders are written down in `art/src/maps/world.py`, and a bake that keeps to none of it is refused: that is the rule for the next regions.
+- "This is too ugly and unacceptable" and "I hate that log (the dark hollow part), update it to something else": the Fallen Giant lies slantwise now, a whole trunk with moss, mushrooms and stubs, and its end is sound wood with year rings. No hole.
+- "This section is weird" (the Peat Moor): one bog with tussocks, reeds and a plank walk over it, no more ponds of two colours side by side.
+- "Remember the 25 deg top-down rule", "Remember the color palettes rule": everything new is built as solids from 25 degrees; every thing on the map has a palette of its own (12 colours up to 24 px, 16 up to 48, 32 above), and the check now counts each
+  one of them.
+
+## What page 78 brought
 
 **The HUD**, built by an agent of its own after "let's spawn a separated subagent to build the HUD of the game to replace the current placeholder HUD", "He forgot the abilities of the hero. Also I want the boss
 name/health bar on top" and "Make the sub agent create abilities buttons for all the classes". Your verdict is open.
@@ -88,8 +104,6 @@ screen shows about 26. One palette for all that belongs together (all views of a
 27. "The border of pass through props are too light": the fourth of the five that I had laid side by side, as you picked it.
 28. "The rocks are not matched with the rock wall": no loose boulders lie on the cliff beside the falls, its own stones run up to the water.
 29. "Do not put any prop to block the roads, both basically and visually": the bake keeps every road free now. Some forty trees and rails before roads are gone, and as many lamps, carts, signs and tables stand beside them.
-
-**The HUD** is being built by an agent of its own, in a copy of the project ("let's spawn a separated subagent to build the HUD of the game to replace the current placeholder HUD"); it comes as a page of its own.
 
 To see it: **Maps** and **Shadows** tab, or `/play/`.
 

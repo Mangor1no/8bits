@@ -282,6 +282,8 @@ def work(group):
         im = Image.open(os.path.join(SPRITES, p))
         had[p] = im.mode == 'P'
         ims.append(np.array(im.convert('RGBA')))
+    for a in ims:                                        # (a pixel that is as good as solid is solid, or its colour counts twice)
+        a[a[..., 3] > 249, 3] = 255
     ims, rest = ims[:len(paths)], ims[len(paths):]
     before = len(counted(ims))
     if how == PARTS:
@@ -372,6 +374,27 @@ def colours_of(p):
     return len({table[3 * j:3 * j + 3] for j in range(n) if j >= len(alpha) or alpha[j]})
 
 
+def things():
+    """What stands on the huge maps lies all on one sheet, each with a palette of its own: so each is counted, up to 24 px 12 colours, up to 48 px 16, over that 32."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return []
+    bad = []
+    for f in sorted(os.listdir(os.path.join(SPRITES, 'overworld'))):
+        d = load('overworld', f) if f.endswith('.json') else {}
+        if not isinstance(d, dict) or 'kinds' not in d:
+            continue
+        for sheet in (d['props_sheet'], d['props_snow']):
+            im = Image.open(os.path.join(SPRITES, sheet)).convert('RGBA')
+            for i, (x, y, w, h) in enumerate(k[:4] for k in d['kinds']):
+                n = sum(1 for _, c in im.crop((x, y, x + w, y + h)).getcolors(1 << 20) if c[3])
+                most = BUSY if max(w, h) <= 24 else CHARACTER if max(w, h) <= 48 else BIG
+                if n > most:
+                    bad.append(f'{sheet}: thing {i} ({w} x {h}) has {n} colours, {most} at the most')
+    return bad
+
+
 def check():
     """Without reading a pixel: is every picture indexed, and has it no more colours than it may have?"""
     bad = []
@@ -381,6 +404,7 @@ def check():
             if how != PARTS and (k is None or k > n):
                 bad.append(f'{p}: {"not indexed" if k is None else str(k) + " colours"}, {n} at the most')
     bad += [f'{p}: {colours_of(p)} colours, {BIG} at the most' for p in every('hero/full') if (colours_of(p) or 999) > BIG]
+    bad += things()
     print('\n'.join(bad[:40]) or 'every picture keeps to its palette')
     return not bad
 

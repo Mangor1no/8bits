@@ -1,11 +1,15 @@
-"""The camps of the shadows in Mossback Hills (see camps.py, whose rules hold here too: open on every side, a few big things at the rim to run round, the middle free). Each of them sits in something that
+"""The camps of the shadows in Mossback Hills, and the places of the small creatures round the village (see camps.py and meadowcamps.py, whose rules hold here too: open on every side, a few big things at the rim to run round, the middle free). Each of them sits in something that
 the beastkin made or kept: their carrots, their sheepfold, their feast, their honey, the stones of their dead. What is warm there was stolen."""
 
 from maps import campkit as C
 from maps import flora as F
 from maps import goods
+from maps import lodges as Lo
+from maps import meadowcamps as D
+from maps import mossgoods as M
 from maps import mosskit as K
 from maps import pieces as P
+from maps import stuff as T
 from maps.camps import BRIARS, DEN, GLOOM, LOGS, THORNS, WAR, WIDE, WILD, Camp, wood
 from maps.kit import named, trim, vendor
 
@@ -24,21 +28,22 @@ IDOL = named('idol', P.muted(vendor('forest-objects', 'PNG', 'Assets_no_shadow',
 BERRY = [K.berry_bush(61 + i, None, b, 24) for i, b in enumerate((1.0, 0.92, 0.84, 1.0))]
 
 
-def strip(c):
-    """The Stolen Strip: between the two lines lies land that is nobody's. Whoever pulled the posts out left some of them here, and gloomlings take toll from the hares."""
-    c.earth(0.82)
-    for i, (a, q) in enumerate(((214, 0.88), (332, 0.90), (126, 0.94))):
+def line(c):
+    """The Old Line: here the border ran, by treaty. The posts are gone, the holes are still there, and whoever likes a hole has moved in."""
+    c.earth(0.6)
+    for i, (a, q) in enumerate(((214, 0.92), (338, 0.94), (120, 0.96))):
         c.put(K.heaped_posts(i), a, q, (62, 18), form=10)
-    c.put(goods.barrow(), 300, 0.9)
-    c.strew(CLOD, 14, 0.2, 1.2)
-    c.strew([K.old_hole(i) for i in range(3)], 4, 0.3, 0.8)
-    c.fire(150, 0.24, 116)
-    c.bed(50, 0.6)
-    c.doors()
+    c.strew([K.old_hole(i) for i in range(3)], 7, 0.25, 0.95)
+    for i, (a, q) in enumerate(((270, 0.90), (26, 0.90))):
+        c.den('hole', a, q, i + 3)
+    for i, (a, q) in enumerate(((170, 0.90), (70, 0.92))):
+        c.den('mound', a, q, i)
+    for i, (a, q) in enumerate(((240, 1.06), (300, 1.08), (190, 1.06), (50, 1.08), (100, 1.06))):
+        D.flowers(c, a, q, 8, ((0, 3, 1), (3, 0, 5), (1, 3, 2))[i % 3], seed=i)
 
 
 def rows(c):
-    """The Carrot Rows: what the bear farmer planted in spring. The hares and the boars take turns, and neither closes the gate."""
+    """The Carrot Rows: what the bear farmer planted in spring. Radishes came up between the carrots that nobody had sown, and they don't stay where they are. Hedgehogs clear away the rest."""
     for i, (dx, dy, w, h) in enumerate(((-226, -126, 168, 50), (52, -136, 164, 52), (-196, 92, 150, 48), (70, 96, 150, 46))):       # four pieces of field round the trodden middle
         c.L.field(c.x + dx, c.y + dy, w, h)
         for y in range(c.y + dy + 14, c.y + dy + h, 17):
@@ -53,22 +58,27 @@ def rows(c):
     c.strew(ROOTS, 15, 0.15, 0.9)
     for a, q in ((180, 0.94), (2, 0.96)):
         c.put(K.carrot_crate(a), a, q, (28, 10))
-    c.put(P.SCARE, 270, 0.98, (10, 6))
-    c.fire(80, 0.1, 104)
+    c.put(P.SCARE, 262, 0.60, (10, 6))
+    for i, (a, q) in enumerate(((212, 0.98), (328, 0.98))):
+        c.den('mound', a, q, i + 2)
+    for i, (a, q) in enumerate(((148, 0.98), (34, 0.98))):
+        c.den('hole', a, q, i + 1)
 
 
 def fold(c):
-    """The Crooked Fold: a sheepfold, with the wolves inside. The sheep left over the wall, and most of the wall went with them."""
-    c.earth(0.84)
+    """The Crooked Fold: a sheepfold that nobody has mended for three winters. The sheep left over the wall. Then the geese moved in, and now it is theirs."""
+    c.earth(0.56)
     for i, (a, q) in enumerate(((206, 0.92), (246, 0.98), (318, 0.96), (128, 0.98))):       # what still stands of it: four pieces, and between them one runs in and out
         im = K.dry_wall(i, 3 - i % 2)
         c.put(im, a, q, (im.width - 6, 11), form='flat')
-    c.strew(WOOL, 30, 0.1, 1.2)
-    c.strew(TEAR, 8, 0.3, 1.2)
-    c.stack(40, 0.98, 2)
-    for a, q in ((200, 0.5), (20, 0.5), (96, 0.56)):
-        c.bed(a, q)
-    c.fire(270, 0.1, 110)
+    c.strew(WOOL, 24, 0.1, 1.2)
+    for i, (a, q) in enumerate(((282, 0.84), (20, 0.90))):
+        c.den('nest', a, q, i)
+    for i, (a, q) in enumerate(((176, 0.90), (84, 0.92))):
+        c.den('toadstools', a, q, i)
+    c.stack(46, 1.0, 2)
+    for i, (a, q) in enumerate(((228, 1.08), (300, 1.10), (150, 1.08))):
+        D.flowers(c, a, q, 9, ((0, 3, 1), (3, 0, 5), (1, 3, 2))[i % 3], seed=i + 4)
 
 
 def yard(c):
@@ -82,7 +92,7 @@ def yard(c):
         c.pour('dye', a, q, rx, ry)
     c.fire(40, 0.16, 108)
     c.light(C.cage(), 20, 0.84)
-    c.put(goods.basket(2), 320, 0.86, (26, 12))
+    c.put(T.basket(7), 320, 0.86, (26, 12))
     c.bed(80, 0.7)
     c.doors()
 
@@ -93,7 +103,7 @@ def cellars(c):
     for i, (a, q) in enumerate(((228, 0.86), (312, 0.88), (168, 0.84), (14, 0.82))):
         c.den('cellar', a, q, i)
     for i, (a, q) in enumerate(((256, 0.9), (284, 0.94), (146, 0.90), (36, 0.92))):
-        c.put((goods.barrel(), goods.crates(), goods.sacks(1), K.carrot_crate(2))[i], a, q)
+        c.put((T.cask(1), T.boxes(8), goods.sacks(1), K.carrot_crate(2))[i], a, q)
     c.strew([C.turnip(i) for i in range(3)], 11, 0.2, 0.9)
     for i in range(6):
         c.light(C.candle(i), i * 60 + 30, 0.42, 34, GLOOM, 8, 0.4)
@@ -103,14 +113,14 @@ def cellars(c):
 def moor(c):
     """The Peat Moor: bricks of it stand there to dry, and will not. Lanterns go about at night that nobody carries."""
     c.earth(0.72)
-    for i, (a, q) in enumerate(((212, 0.90), (330, 0.92), (140, 0.94))):
-        c.put(K.peat(i), a, q, (56, 15), form=16)
-    for a, rx, ry in ((254, 44, 18), (284, 40, 16), (100, 46, 19), (70, 38, 16)):
-        c.pour('flood', a, 0.74, rx, ry)
-    c.pour('ooze', 10, 0.62, 36, 15)
-    c.light(C.cage(), 186, 0.84)
-    c.light(C.cage(1), 44, 0.88)
-    for i, (a, q) in enumerate(((300, 1.14), (226, 1.16))):
+    for i, (a, q, n) in enumerate(((208, 0.66, 5), (338, 0.60, 4), (148, 0.72, 4), (24, 0.66, 5))):           # in two pairs, by the water it was cut from
+        im = M.peat(i, n, 3 - i % 2)
+        c.put(im, a, q, (im.width - 8, 15), form=16)
+    for i, (a, q) in enumerate(((190, 0.80), (52, 0.80))):
+        c.put((T.barrow(0), T.barrow(4))[i], a, q, (26, 9))
+    c.light(C.cage(), 232, 0.66)
+    c.light(C.cage(1), 62, 0.60)
+    for i, (a, q) in enumerate(((186, 1.20), (8, 1.24), (96, 1.06))):
         c.put(named('tree', C.ramped(C.roost(40 + i), ['#2c2430', '#4a4046', '#6a5e5a', '#8a7e6e'])), a, q, (20, 10))
 
 
@@ -129,9 +139,11 @@ def hollow(c):
 def giant(c):
     """The Fallen Giant: an oak as old as the hills. The storm that took it is long over, and what moved into it has not moved out."""
     c.earth(0.86)
-    x, y = c.p(262, 0.44)
-    c.L.put(K.giant(), x, y, (196, 26), form=30)
-    c.dens.append((int(x - 92), int(y + 14)))
+    x, y = c.p(214, 0.50)
+    for im, dx, dy, below in M.giant():                                             # (it lies slantwise: each strip of it stands on its own line of the ground)
+        q = c.L.put(im, x + dx, y + dy + below, None, form=30)
+        q['base'], q['feet'] = int(y + dy), c.L.footing('trunk', x + dx, y + dy, im.width + 2, 30)
+    c.dens.append((int(x + 30), int(y + 26)))
     for i, (a, q) in enumerate(((340, 0.92), (150, 0.94), (44, 0.96))):
         c.put(LOGS[i], a, q, (int(LOGS[i].width * 0.9), 12), form=10)
     for i, (a, q) in enumerate(((200, 0.86), (130, 0.84), (64, 0.86))):
@@ -150,7 +162,7 @@ def kites(c):
         c.L.move('kite-blue' if i % 2 else 'kite', x + 30, y + 4)
     c.roost(27, 268, 1.2)
     c.put(goods.rack(2), 20, 0.88, (44, 10))
-    c.put(goods.basket(1), 150, 0.9, (26, 12))
+    c.put(T.basket(6), 150, 0.9, (26, 12))
     c.fire(60, 0.12, 112)
     c.strew(BLACK, 18, 0.2, 1.3)
     c.doors()
@@ -162,12 +174,11 @@ def feast(c):
     x, y = c.p(270, 0.34)
     c.L.put(K.feast(), x, y, (142, 20), form=20, what='feast')
     for s in (-1, 1):
-        c.L.put(goods.bench(), x + s * 42, y + 20, (32, 8), form=6)
+        c.L.put(T.bench(0), x + s * 42, y + 20, (32, 8), form=6)
     for i, a in enumerate((212, 328)):
         c.put(goods.drum(i), a, 0.82, (32, 14), form=12)
     c.put(K.honey_pot(), 240, 0.88, (18, 8))
-    c.put(goods.barrel(), 254, 0.92, (12, 7))
-    c.put(goods.barrel(), 262, 0.96, (12, 7))
+    c.put(T.cask(3), 254, 0.92, (26, 9))
     c.put(goods.pot(), 300, 0.86, (26, 12))
     for i, (a, q) in enumerate(((180, 0.9), (2, 0.92))):
         c.L.move('banner-night', *c.p(a, q), block=(6, 4))
@@ -193,42 +204,51 @@ def king(c):
 
 
 def berries(c):
-    """The Berry Terraces: mossberries, as far as the foxes and the snakes have left any. They take the ripe ones, and your ankles."""
-    c.earth(0.8)
-    for i, (a, q) in enumerate(((200, 0.94), (228, 0.96), (258, 0.98), (288, 0.98), (316, 0.96), (346, 0.94), (134, 0.98), (52, 0.98))):       # one by one, and wide gaps between them
+    """The Berry Terraces: mossberries, one bush for everybody who comes by. The bumblebees were here first, and say so."""
+    c.earth(0.56)
+    for i, (a, q) in enumerate(((200, 0.98), (228, 0.98), (288, 1.0), (316, 0.98), (134, 0.98), (52, 0.98))):       # one by one, and wide gaps between them
         c.put(BERRY[i % 4], a, q, (34, 13))
-    for a, q in ((214, 0.80), (330, 0.80)):
-        c.put(goods.basket(1), a, q, (26, 12))
-    c.fire(30, 0.14, 104)
-    c.bed(150, 0.6)
+    for i, (a, q) in enumerate(((258, 0.92), (4, 0.94))):
+        c.den('hive', a, q, i + 2)
+    for i, (a, q) in enumerate(((168, 0.92), (92, 0.92))):
+        c.den('toadstools', a, q, i + 2)
+    for a, q in ((214, 0.84), (330, 0.86)):
+        c.put(T.basket(1), a, q, (26, 12))
+    for i, (a, q) in enumerate(((240, 1.08), (346, 1.06), (116, 1.08))):
+        D.flowers(c, a, q, 9, ((3, 0, 2), (0, 3, 1), (2, 0, 3))[i % 3], seed=i + 9)
 
 
 def honey(c):
-    """The Honey Meadow: Burr's hives. The slimes found them, and since then they are golden, and slower, and no better tempered."""
-    c.earth(0.78)
-    for i, (a, q) in enumerate(((222, 0.92), (270, 0.90), (318, 0.92))):
+    """The Honey Meadow: Burr's hives, flowers as far as one sees, and somebody who spilled half of the harvest. It was the slimes."""
+    c.earth(0.52)
+    for i, (a, q) in enumerate(((222, 0.94), (318, 0.94))):
         c.put(K.skeps(i), a, q, (84, 16), form=18)
-    for a, q, rx, ry in ((226, 0.60, 46, 19), (262, 0.58, 42, 17), (316, 0.62, 48, 19), (120, 0.66, 40, 17), (30, 0.72, 34, 15)):
+    for i, (a, q) in enumerate(((270, 0.90), (150, 0.92), (30, 0.92))):
+        c.den('hive', a, q, i)
+    D.pool(c, 92, 0.72, 58, 22, lilies=4, seed=2)
+    c.dens.append(tuple(int(v) for v in c.p(92, 0.72)))
+    for a, q, rx, ry in ((228, 0.60, 34, 14), (312, 0.62, 36, 15)):
         c.pour('honey', a, q, rx, ry)
-    for a, q in ((196, 0.86), (350, 0.88), (146, 0.92)):
+    for a, q in ((196, 0.90), (350, 0.90)):
         c.put(K.honey_pot(a), a, q, (18, 8))
-    c.roost(30, 294, 1.2)
-    c.strew(BLACK, 10, 0.3, 1.2)
+    for i in range(9):
+        D.flowers(c, i * 41 + 14, 1.10 + 0.05 * (i % 2), 11, ((0, 3, 1), (3, 0, 5), (2, 0, 3))[i % 3], 38, 16, i)
 
 
 def weir(c):
-    """The Weir: Fennel's racks stand there, and his boat, and none of his fish."""
-    c.earth(0.86, 'road')
-    for i, (a, q) in enumerate(((212, 0.88), (236, 0.96), (316, 0.90))):
+    """The Weir: Fennel's racks stand there, and his boat, and none of his fish. The frogs say they know nothing."""
+    c.earth(0.6)
+    for i, (a, q) in enumerate(((212, 0.90), (322, 0.92))):
         c.put(K.fish_rack(i), a, q, (66, 10), form='flat')
-    c.put(goods.boat(), 344, 0.66, (84, 18), form=18)
-    for a, q, rx, ry in ((100, 0.62, 44, 18), (76, 0.66, 40, 16), (200, 0.5, 34, 14)):
-        c.pour('ooze', a, q, rx, ry)
-    c.put(goods.basket(2), 192, 0.90, (26, 12))
-    c.put(goods.barrel(), 180, 0.92, (12, 7))
-    c.fire(20, 0.16, 110)
-    c.bed(140, 0.7)
-    c.doors()
+    c.put(goods.boat(), 352, 0.80, (84, 18), form=18)
+    for i, (a, q, rx, ry) in enumerate(((268, 0.62, 62, 24), (150, 0.66, 54, 22), (60, 0.70, 58, 22))):
+        D.pool(c, a, q, rx, ry, lilies=4, seed=i + 3)
+        c.dens.append(tuple(int(v) for v in c.p(a, q)))
+    c.den('nest', 184, 0.92, 3)
+    c.put(T.basket(3), 196, 0.96, (26, 12))
+    c.put(T.cask(5), 30, 0.96, (20, 8))
+    for i, (a, q) in enumerate(((240, 1.06), (106, 1.06), (296, 1.08))):
+        D.flowers(c, a, q, 8, ((0, 3, 1), (1, 3, 2), (3, 0, 5))[i % 3], seed=i + 12)
 
 
 def shells(c):
@@ -256,7 +276,7 @@ def kilns(c):
         c.put(goods.woodpile(i + 2), a, q, (51, 22), form=18)
     for a, q in ((190, 0.8), (184, 0.9), (352, 0.84), (4, 0.9), (140, 0.94)):
         c.put(goods.coal(), a, q, (18, 12))
-    c.put(goods.barrow(), 30, 0.9)
+    c.put(T.barrow(2), 30, 0.9)
     c.fire(90, 0.20, 120)
     c.bed(120, 0.72)
     c.doors()
@@ -314,7 +334,7 @@ def cold(c):
     """The Cold Camp: a tribe wintered here, and went to sleep by the fire. In the morning the frost had their tents. They got away; their kettle did not."""
     c.earth(0.84)
     for i, (a, q) in enumerate(((216, 0.86), (322, 0.88))):
-        h = K.yurt(7 + i, 104, band=i, leaf=0)
+        h = Lo.tent(7 + i, 46, (('rust', 'slate'), ('slate', 'ochre'))[i])
         x, y = c.p(a, q)
         c.L.put(h['im'], x, y, (h['im'].width - 16, 40), what='house')
         c.dens.append((int(x), int(y + 14)))
@@ -351,21 +371,24 @@ def watch(c):
     c.doors()
 
 
-SCENES = {'The Stolen Strip': strip, 'The Carrot Rows': rows, 'The Crooked Fold': fold, 'The Felt Yard': yard, 'The Root Cellars': cellars, 'The Peat Moor': moor, 'Bramble Hollow': hollow, 'The Fallen Giant': giant, 'Kite Hill': kites,
+SCENES = {'The Old Line': line, 'The Carrot Rows': rows, 'The Crooked Fold': fold, 'The Felt Yard': yard, 'The Root Cellars': cellars, 'The Peat Moor': moor, 'Bramble Hollow': hollow, 'The Fallen Giant': giant, 'Kite Hill': kites,
           'The Stolen Feast': feast, 'The Straw King': king, 'The Berry Terraces': berries, 'The Honey Meadow': honey, 'The Weir': weir, 'The Carved Shells': shells, 'The Kilns': kilns, 'The Stag Wood': stags, 'The Moon Stones': moon,
           'Signal Hill': signal, 'The Cold Camp': cold, 'The Watch on the Ridge': watch}
-FARM = [goods.sacks, goods.basket, goods.crates(), goods.barrel()]
+crates, barrel = lambda i=0: T.boxes((1, 0, 5, 2, 8, 7, 3)[int(i) % 7]), lambda i=0: T.cask((1, 4, 0, 2, 5)[int(i) % 5])
+FARM = [goods.sacks, T.basket, crates, barrel]
 STONES = [lambda i: F.stone(150 + i % 8, 26, 22)]
-HAVE = {'The Stolen Strip': (['burrow', 'tent'], [goods.crates(), goods.sacks, *STONES]), 'The Carrot Rows': (['burrow'], FARM), 'The Crooked Fold': (['burrow', 'thorns'], [goods.sacks, *WILD[2:]]), 'The Felt Yard': (['tent', 'burrow'], [goods.basket, goods.barrel(), goods.crates()]),
-        'The Root Cellars': (['cellar'], [goods.sacks, goods.barrel()]), 'The Peat Moor': (['ooze', 'burrow'], WILD), 'Bramble Hollow': (['burrow', 'thorns'], WILD), 'The Fallen Giant': (['burrow', 'roost'], WILD), 'Kite Hill': (['tent', 'roost'], WAR),
-        'The Stolen Feast': (['tent', 'burrow'], [goods.basket, goods.crates(), goods.barrel(), goods.sacks]), 'The Straw King': (['straw', 'roost'], FARM), 'The Berry Terraces': (['burrow', 'thorns'], [goods.basket, *WILD[1:]]), 'The Honey Meadow': (['ooze', 'roost'], [*WILD, goods.basket]),
-        'The Weir': (['ooze', 'burrow'], [goods.crates(), goods.barrel(), goods.basket]), 'The Carved Shells': (['tomb'], STONES), 'The Kilns': (['tent', 'burrow'], [goods.coal(), goods.crates(), goods.sacks]), 'The Stag Wood': (['thorns', 'burrow'], WILD),
-        'The Moon Stones': (['burrow', 'tomb'], STONES), 'Signal Hill': (['tent'], WAR), 'The Cold Camp': (['burrow', 'tent'], [goods.crates(), *STONES]), 'The Watch on the Ridge': (['tent', 'straw'], WAR)}
+FRIENDLY = [lambda i: F.stump(40 + i % 6), lambda i: F.stone(150 + i % 8, 26, 22)]
+HAVE = {'The Old Line': (['hole', 'mound'], FRIENDLY), 'The Carrot Rows': (['mound', 'hole'], [T.basket, crates]), 'The Crooked Fold': (['nest', 'toadstools'], FRIENDLY[1:]), 'The Berry Terraces': (['toadstools', 'hive'], [T.basket]),
+        'The Honey Meadow': (['hive'], FRIENDLY[:1]), 'The Weir': (['dew', 'nest'], [T.basket, barrel]),
+        'The Felt Yard': (['tent', 'burrow'], [T.basket, barrel, crates]), 'The Root Cellars': (['cellar'], [goods.sacks, barrel]), 'The Peat Moor': (['burrow'], WILD), 'Bramble Hollow': (['burrow', 'thorns'], WILD),
+        'The Fallen Giant': (['burrow', 'roost'], WILD), 'Kite Hill': (['tent', 'roost'], WAR), 'The Stolen Feast': (['tent', 'burrow'], [T.basket, crates, barrel, goods.sacks]), 'The Straw King': (['straw', 'roost'], FARM),
+        'The Carved Shells': (['tomb'], STONES), 'The Kilns': (['tent', 'burrow'], [lambda i: goods.coal(), crates, goods.sacks]), 'The Stag Wood': (['thorns', 'burrow'], WILD), 'The Moon Stones': (['burrow', 'tomb'], STONES),
+        'Signal Hill': (['tent'], WAR), 'The Cold Camp': (['burrow', 'tent'], [crates, *STONES]), 'The Watch on the Ridge': (['tent', 'straw'], WAR)}
 
 
 def lairs(L):
     """Where a boss waits."""
-    c = Camp(L, ('', 3060, 2476, 150))                                              # the Bramblebeast: the third farm
+    c = Camp(L, ('', 780, 2710, 150))                                               # the Bramblebeast: the third farm, or what it has left of it
     c.way = L.road
     c.strew(CLOD, 20, 0.2, 1.3)
     c.strew(ROOTS, 9, 0.3, 1.2)
@@ -378,6 +401,6 @@ def lairs(L):
     c = Camp(L, ('', 1110, 540, 110))                                               # the Mirror Knight, before the pool
     for i in range(6):
         c.light(C.candle(i), i * 36, 0.7, 34, GLOOM, 8, 0.4)
-    c = Camp(L, ('', 5790, 2456, 120))                                              # Pip, by the well, with what other children left there
+    c = Camp(L, ('', 5850, 330, 120))                                               # Pip, by the well, with what other children left there
     for i in range(6):
         c.light(C.candle(i), i * 36 + 4, 0.7, 34, GLOOM, 8, 0.4)

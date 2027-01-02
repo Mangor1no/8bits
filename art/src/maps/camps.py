@@ -207,8 +207,10 @@ class Camp:
                     x, y = self.p(a, q)
                     if math.hypot((x - self.x) / self.rx, (y - self.y) / self.ry) < 0.6 or not self.clear_of(x, y - 6, 34 + half):
                         continue
-                    if kinds[i % len(kinds)] == 'roost' and any(abs(p['pos'][0] + p['im'].width / 2 - x) < 48 + p['im'].width / 2 and y - 84 < p['base'] < y for p in self.L.props[self.first:]):
-                        continue                                                    # (its crown would hide what is behind it)
+                    if kinds[i % len(kinds)] in ('roost', 'tomb') and any(abs(p['pos'][0] + p['im'].width / 2 - x) < 46 + p['im'].width / 2 and y - 92 < p['base'] < y for p in self.L.props[self.first:]):
+                        continue                                                    # (its crown, or the crypt's roof, would hide what is behind it)
+                    if self.L.water[max(0, int(y) - 26):int(y) + 8, max(0, int(x - half) - 8):int(x + half) + 8].any():
+                        continue                                                    # (nobody digs in a pond)
                     k = min([math.hypot(x - u, (y - v) * 1.4) for u, v in self.dens] + [1.5 * math.hypot(x - u, (y - v) * 1.4) for u, v in ways] + [400])
                     best = max(best, (k, x, y))
             if best[0] < 70:

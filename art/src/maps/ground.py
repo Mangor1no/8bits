@@ -11,6 +11,8 @@ TROD = ['#878549', '#949050', '#9f9a5a', '#b0aa6c']                     # grass 
 UNDER = ['#46562f', '#263f2b']                                          # round a patch of tall grass, which shades it, and under it: a gap between two tufts looks deep (maps/grass.py)
 EARTH = ['#6c4028', '#926034', '#b38146', '#c49754', '#d0a862', '#e4c888']
 COBBLE = ['#4a3c44', '#6e5c5c', '#8a766c', '#a18c7c', '#b8a48e', '#cdbba2']
+FLAG = ['#423a40', '#675e5a', '#877e70', '#a1977f', '#bab095', '#d3cbae']                 # the beastkin's paving: flat stones as the hills give them,
+JOINT = ['#3d4a2c', '#566738', '#71833f', '#90a04e']                                      # laid in moss
 ROCK = ['#241a26', '#42301f', '#664828', '#8c6632', '#b18640', '#d2a850', '#eecb6c']
 SOIL = ['#4e2e2a', '#6b4232', '#83543c', '#9a6848']
 WOOD = ['#3c2430', '#6a4028', '#94602f', '#bc843e', '#dfae5c']
@@ -20,10 +22,11 @@ LIQUID = {'ooze': ['#24423a', '#3a6a4c', '#4b8155', '#5d945c', '#84b26c', '#dcf0
 
 
 GREEN, LIME, GLINT = LIGHT, '#bcc070', '#fff0c0'                          # what grows on the rocks; the bright rim of a cliff; the light on a pebble
-SUMMER = dict(LIGHT=LIGHT, SHADE=SHADE, TROD=TROD, UNDER=UNDER, EARTH=EARTH, COBBLE=COBBLE, ROCK=ROCK, SOIL=SOIL, WOOD=WOOD, GREEN=GREEN, LIME=LIME, GLINT=GLINT, LIQUID=LIQUID)
+SUMMER = dict(LIGHT=LIGHT, SHADE=SHADE, TROD=TROD, UNDER=UNDER, EARTH=EARTH, COBBLE=COBBLE, FLAG=FLAG, JOINT=JOINT, ROCK=ROCK, SOIL=SOIL, WOOD=WOOD, GREEN=GREEN, LIME=LIME, GLINT=GLINT, LIQUID=LIQUID)
 # under snow: the same land in another set of colours. The snow is blue in its hollows, trodden on the ways, and lies on every ledge
 WINTER = dict(LIGHT=['#c4d4f0', '#dbe6f8', '#ecf3fd', '#ffffff'], SHADE=['#9daad3', '#afb8da', '#bdc2df', '#cccce0'], TROD=['#aebcdc', '#bccae6', '#cad6ee', '#dee8f8'], UNDER=['#a9bedc', '#6f8cae'],
               EARTH=['#5c5474', '#857c98', '#a9a2b8', '#c4c0d0', '#d6d6e4', '#f2f4fc'], COBBLE=['#4a4660', '#6c6a86', '#8d8da6', '#a9abc2', '#c6cadc', '#eef2fb'],
+              FLAG=['#4a4660', '#6c6a86', '#8d8da6', '#a9abc2', '#c6cadc', '#eef2fb'], JOINT=['#aebcdc', '#bccae6', '#dbe6f8', '#ffffff'],
               ROCK=['#221c30', '#3c3444', '#5c5058', '#80727a', '#a89ca2', '#dce6f6', '#ffffff'], SOIL=['#5e5068', '#8c7e92', '#c0bccf', '#e4eaf6'],
               WOOD=['#3a2a3c', '#5e4642', '#8a6c5c', '#dfe8f6', '#ffffff'], GREEN=['#5a8a78', '#7eb0a0', '#c4d8ee', '#ffffff'], LIME='#ffffff', GLINT='#ffffff',
               LIQUID={**LIQUID, 'mud': ['#4a3f58', '#64566c', '#7c6d82', '#93849a', '#b8acc0', '#f2f4fc'], **dict.fromkeys(('suds', 'flood', 'dew'), ['#7088ba', '#93abd6', '#b4c8e6', '#c8d8ee', '#e4eefa', '#ffffff'])})
@@ -89,10 +92,13 @@ def edges(L):
     """The plan's areas take their final outlines, once and for both seasons."""
     solid = L.solid
     far = ndimage.distance_transform_edt(L.road & ~L.soil)                                        # wide earth has islets of grass in it
-    L.road &= ~((far > 26) & (L.wobble + 0.3 * L.ripple > 0.62) & ~L.soil)
+    border = (L.X < 80) | (L.X > L.w - 80) | (L.Y < 80) | (L.Y > L.h - 80)                        # (not where it runs over into the next region: maps/world.py)
+    L.road &= ~((far > 26) & (L.wobble + 0.3 * L.ripple > 0.62) & ~L.soil & ~border)
     L.road = scallop(L.road & ~L.soil, 7, 5, L.seed + 40) | L.soil | L.stairs
     L.road &= ~L.water & ~solid & ~(L.face & ~L.stairs)
     L.cobble &= ~L.water & ~solid
+    if L.flags:
+        _whole_flags(L)
     L.road |= L.cobble
     L.grove = scallop(L.grove, 13, 10, L.seed + 41) & ~L.water
 
@@ -114,7 +120,7 @@ def paint(L, colours=SUMMER):
     grass = ~L.road & ~L.water & ~solid & ~L.face
     _earth(L, g)
     if L.cobble.any():
-        _cobbles(L, g)
+        (_flags if L.flags else _cobbles)(L, g)
     if L.soil.any():
         _furrows(L, g)
     _fringe(L, g, grass)
@@ -278,6 +284,45 @@ def _liquids(L, g):
             out[m & (up <= 1) & (rip > -0.45)] = C[4]                                             # its near edge is wet
             line = ndimage.binary_dilation(m) & ~m
             out[line] = C[0]
+
+
+def _whole_flags(L):
+    """Which flat stones lie there: only whole ones, those that are more in than out. So a paved place has no cut edge, it peters out stone by stone, and the way up to a door is a row of them."""
+    near = ndimage.binary_dilation(L.cobble, iterations=13) & ~L.water & ~L.solid & ~(L.face & ~L.stairs)
+    ys, xs = np.nonzero(near)
+    n, far, u, v = stones(ys, xs, 20, 0.64, L.seed + 45, 0.36)
+    m = n.max() + 1
+    part = np.bincount(n, L.cobble[ys, xs], m) / np.maximum(1, np.bincount(n, minlength=m))
+    keep = part[n] > 0.52
+    L.cobble[:] = False
+    L.cobble[ys[keep], xs[keep]] = True
+    L.slabs = ys[keep], xs[keep], n[keep], far[keep], u[keep], v[keep]
+
+
+def _flags(L, g):
+    """Each stone has its own tone, light along its upper left edge and a dark one below, for it lies a finger's breadth over the moss; some are cracked, on some the moss has come further."""
+    C, J = ramp(FLAG), ramp(JOINT)
+    ys, xs, n, far, u, v = L.slabs
+    on = L.cobble[ys, xs] & ~L.water[ys, xs] & ~L.stairs[ys, xs]
+    ys, xs, n, far, u, v = ys[on], xs[on], n[on], far[on], u[on], v[on]
+    rng = np.random.default_rng(L.seed + 46)
+    m = n.max() + 1
+    own, turn, off = rng.integers(0, 100, m)[n], (rng.random(m) * np.pi)[n], ((rng.random(m) - 0.5) * 0.7)[n]
+    spot = (np.sin(xs * 12.9898 + ys * 78.233) * 43758.5453) % 1
+    k = 3 + (own > 76).astype(int) - (own < 24)
+    lean = -u * 0.75 - v * 1.15
+    rim = far < 4.3
+    k = np.where(rim & (lean > 0.35), k + 1, np.where(rim & (lean < -0.35), k - 1, k))
+    k = np.where((spot > 0.955) & ~rim, k - 1, k)
+    crack = (own % 11 == 3) & (np.abs(u * np.cos(turn) + v * np.sin(turn) - off) < 0.055)
+    k = np.where(crack, 1, k)
+    g[ys, xs] = C[np.clip(k, 1, 5)]
+    low = (far < 2.9) & (lean < 0)
+    g[ys[low], xs[low]] = C[0]
+    wet = (ndimage.zoom(rng.random((L.h // 14 + 2, L.w // 14 + 2)), 14, order=1)[:L.h, :L.w][ys, xs] + 0.35 * (1 - np.clip(far / 8, 0, 1)) + (spot - 0.5) * 0.2) > 1.02
+    gap = (far < 1.9) | wet & (far < 9)
+    tone = np.where(spot > 0.80, 3, np.where(spot > 0.42, 2, np.where(spot > 0.14, 1, 0)))
+    g[ys[gap], xs[gap]] = J[tone[gap]]
 
 
 def _cobbles(L, g):

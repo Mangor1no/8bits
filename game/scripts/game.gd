@@ -15,6 +15,7 @@ var return_at := Vector2.ZERO                         # where a lair's fight sen
 var tod := 0                                          # time of day: 0 day, 1 dusk, 2 blue hour, 3 night, 4 dawn
 var bag: Array = []                                   # item indices into extras.json ui.items
 var crt: CanvasLayer
+var arrives := {}                                     # where he comes into the next region over its border, and which way he looks (cross)
 var return_area := "mae-house"                     # where a lair fight sends him back to
 ## The UI font: Planes_ValMore, a pixel font drawn on a grid of 68 units in 1000, so at 15 px one font pixel
 ## is one game pixel. Antialiasing, hinting and sub-pixel positioning are off (pixel-perfect rule 6).
@@ -198,7 +199,64 @@ func go(level: String, spawn: String, area := "", style := "iris") -> void:
 	_busy = false
 
 
-func _iris(from: float, to: float) -> void:
+func cross(from: String, e: Dictionary, hero: Hero, light := Color.WHITE) -> void:
+	## Over the border on the road (art/src/maps/world.py): he comes into the next region at the height at which he left this one, with the same step, and while it is fetched one sees him walk on along the road
+	## (ui/road.gd). A region that is still small has no border yet: into it one goes as before.
+	if _busy:
+		return
+	var to: String = e["to"]
+	if not e.has("side"):
+		visit(to, "start")
+		return
+	_busy = true
+	get_tree().paused = true
+	var way: Vector2 = {"west": Vector2.LEFT, "east": Vector2.RIGHT, "north": Vector2.UP, "south": Vector2.DOWN}[e["side"]]
+	var off := (hero.position.y if way.x != 0.0 else hero.position.x) - float(e["at"])
+	var facing := hero.dir
+	_cover.material = _dither
+	await _iris(0.0, 1.0, 16)
+	var there: Dictionary = data("overworld/%s.json" % to)
+	var back: Array = (there.get("exits", []) as Array).filter(func(x: Dictionary) -> bool: return x["to"] == from and x.has("side"))
+	if back.is_empty() or not there.has("piece"):
+		_busy = false
+		visit(to, "start")
+		return
+	var b: Dictionary = back[0]
+	var along := float(b["at"]) + clampf(off, -b["wide"] / 2.0 + 18.0, b["wide"] / 2.0 - 18.0)
+	var size := Vector2(there["size"][0], there["size"][1])
+	arrives = {"at": Vector2((size.x if way.x < 0 else 0.0) + way.x * 34.0, along) if way.x != 0.0 else Vector2(along, (size.y if way.y < 0 else 0.0) + way.y * 34.0), "dir": facing}
+	var main := get_tree().current_scene
+	for c in main.get_children():
+		c.queue_free()
+	await get_tree().process_frame
+	var road := RoadBetween.new()
+	road.to = to
+	road.name_ = there["name"]
+	var lv: Array = (there["grounds"] as Array).map(func(g: Dictionary) -> int: return int(g["level"]))
+	road.levels = "Level %d to %d" % [lv.min(), lv.max()]
+	road.way = way
+	road.light = light
+	road.paths = Region.needs(to, arrives["at"])
+	add_child(road)
+	await get_tree().process_frame
+	await _iris(1.0, 0.0, 16)
+	while not road.all_there():
+		road.fetch()
+		await get_tree().process_frame
+	await _iris(0.0, 1.0, 16)
+	var node := Region.new()
+	node.spawn_name = "border"
+	node.area_id = to
+	main.add_child(node)
+	await get_tree().process_frame
+	road.queue_free()
+	await _iris(1.0, 0.0, 16)
+	_cover.visible = false
+	get_tree().paused = false
+	_busy = false
+
+
+func _iris(from: float, to: float, steps := 33) -> void:
 	## The cover: an iris closing on the hero, or (style "dither") a Bayer dither in 2 x 2 game-pixel blocks.
 	_cover.visible = true
 	var mat: ShaderMaterial = _cover.material
@@ -208,8 +266,8 @@ func _iris(from: float, to: float) -> void:
 		c = hero.get_global_transform_with_canvas().origin / view()
 	mat.set_shader_parameter("center", c)
 	mat.set_shader_parameter("view", view())
-	for i in range(34):
-		mat.set_shader_parameter("progress", lerpf(from, to, i / 33.0))
+	for i in range(steps + 1):
+		mat.set_shader_parameter("progress", lerpf(from, to, i / float(steps)))
 		if mat == _iris_mat:
 			mat.set_shader_parameter("center", c)
 		await get_tree().process_frame

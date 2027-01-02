@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "region", "folk", "folk_more", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "colossus", "look", "herald", "council", "bargain", "throne", "hud", "arts", "arts_fights", "arts_fights_more"]
+const PARTS := ["road", "places", "region", "border", "mossback", "folk", "folk_more", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "colossus", "look", "herald", "council", "bargain", "throne", "hud", "arts", "arts_fights", "arts_fights_more"]
 
 var fails := 0
 var l: Node
@@ -291,6 +291,8 @@ func places() -> void:
 	await frames(2)
 	check(not get_tree().paused, "'Stay here' closes the travel menu")
 	for a in Game.data("overworld/areas.json"):
+		if Game.data("overworld/%s.json" % a["id"]).has("piece"):
+			continue                                   # (a huge map: it has a part of its own here)
 		Game.go("overworld", "post", a["id"])
 		check(await wait_for("overworld.gd", 900) and level().area_id == a["id"], "travelled to %s" % a["name"])
 		await frames(10)
@@ -484,6 +486,110 @@ func town_life(g: Region) -> void:
 	hero.position = dove.position + Vector2(-20, 6)
 	await frames(70)
 	check(dove.up > 12.0 and dove.kind == "dove-fly", "a dove flies up when he comes near (%d px)" % dove.up)
+
+
+func border() -> void:
+	## From Wickhaven into Mossback Hills and back, on foot and on the road: there he comes in where he went out, and in between one sees him walk on (ui/road.gd).
+	Game.purse = Purse.new()
+	Game.hero_hp = 100
+	Game.go("region", "start", "wickhaven")
+	check(await wait_for("region.gd", 900), "Wickhaven opens")
+	await until(func(): return not Game._busy)
+	var ways := [["wickhaven", "mossback", "left"], ["mossback", "wickhaven", "right"]]
+	for w in ways:
+		var g: Region = level()
+		hero = get_tree().get_first_node_in_group("hero")
+		var e: Dictionary = (g.d["exits"] as Array).filter(func(x): return x["to"] == w[1])[0]
+		var there: Dictionary = Game.data("overworld/%s.json" % w[1])
+		var b: Dictionary = (there["exits"] as Array).filter(func(x): return x["to"] == w[0])[0]
+		check(e["at"] == b["at"] and e["wide"] == b["wide"], "the road leaves %s where it comes into %s (%d, %d wide)" % [w[0], w[1], e["at"], e["wide"]])
+		check(float(g.d["size"][1]) == float(there["size"][1]), "both are as high as each other")
+		# a dozen px beside the middle of the road, so that one sees that he keeps his line
+		var into := -1.0 if w[2] == "left" else 1.0
+		hero.position = Vector2(float(g.d["size"][0]) / 2.0 * (1.0 + into) - into * 150.0, float(e["at"]) + 22.0)
+		await frames(50)
+		var line := hero.position.y
+		Input.action_press(w[2])
+		var gone := await until(func(): return Game._busy, 400)
+		check(gone, "he walks out of %s on the road" % w[0])
+		line = hero.position.y if is_instance_valid(hero) else line
+		var seen := [0, 0.0, 0, true]                     # [pictures of the road, how far he walked there, lanterns, does he stand still on the glass]
+		var at := [null]
+		var left := 1500
+		while Game._busy and left > 0:
+			left -= 1
+			for c in Game.get_children():
+				if c is RoadBetween and is_instance_valid(c) and not c.is_queued_for_deletion():
+					seen[0] += 1
+					seen[1] = absf(c.ground.position.x - (at[0].x if at[0] != null else c.ground.position.x)) if at[0] != null else 0.0
+					if at[0] == null:
+						at[0] = c.ground.position
+					seen[2] = maxi(seen[2], int(c.part() * RoadBetween.LIGHTS + 0.001))
+					seen[3] = seen[3] and c.lio.position == (Game.view() / 2.0).round() + Vector2(0, 6)
+			await get_tree().process_frame
+		Input.action_release(w[2])
+		check(seen[0] > 60 and seen[1] > 90.0 and seen[3], "on the way one sees him walk on along the road (%d pictures, %d px)" % [seen[0], seen[1]])
+		check(seen[2] == RoadBetween.LIGHTS, "and one lantern after the other burns (%d)" % seen[2])
+		check(await wait_for("region.gd", 300) and level().area_id == w[1], "then he is in %s" % w[1])
+		await frames(4)
+		hero = get_tree().get_first_node_in_group("hero")
+		var edge := absf(hero.position.x - float(there["size"][0]) / 2.0 * (1.0 - into))
+		check(absf(hero.position.y - line) < 4.0 and edge < 90.0, "at the same height on the other side (%d and %d, %d px from the edge)" % [line, hero.position.y, edge])
+		check(not hero.dead and not Game._busy, "and can go on")
+		await frames(30)
+		check(level().area_id == w[1] and not Game._busy, "nothing throws him back")
+	# and there is road, or paving, or a stair, all the way from the one village into the other
+	for id in ["wickhaven", "mossback"]:
+		var s: Dictionary = Game.data("overworld/%s.json" % id)["spawns"]
+		check(s.has("village"), "%s has its village" % id)
+
+
+func mossback() -> void:
+	## The second huge region: its village, its camps, its bosses' lairs.
+	Region.went = 0.0
+	Game.purse = Purse.new()
+	Game.hero_hp = 100
+	Game.go("region", "village", "mossback")
+	check(await wait_for("region.gd", 900), "Mossback Hills open as a huge map")
+	await until(func(): return not Game._busy)
+	var g: Region = level()
+	hero = get_tree().get_first_node_in_group("hero")
+	var d: Dictionary = g.d
+	check(d["size"][0] >= 6144 and d["size"][1] >= 2880 and g.grounds.size() == 21, "6144 x 2880 px, with %d hunting grounds" % g.grounds.size())
+	check(g.grounds.filter(func(c): return c["tame"]).size() == 6, "six of them of harmless creatures")
+	check((d["lairs"] as Array).map(func(q): return q["boss"]) == ["bramblebeast", "mirror-knight", "pip"], "and the lairs of its three bosses")
+	check(g.grounds.all(func(c): return c["doing"].size() == c["foes"].size()), "every creature of every camp has something to do")
+	# one can stand wherever one comes in, and get out from there
+	for name_ in d["spawns"]:
+		hero.position = Vector2(d["spawns"][name_][0], d["spawns"][name_][1])
+		await frames(40)
+		var from: Vector2 = hero.position
+		var most := 0.0
+		for a in ["left", "right", "up", "down"]:
+			hero.position = from
+			Input.action_press(a)
+			await frames(20)
+			Input.action_release(a)
+			most = maxf(most, hero.position.distance_to(from))
+			if Game._busy:
+				break
+		check(most > 15.0, "one comes in at '%s' and can go on (%d px)" % [name_, most])
+	# a camp fills, and its shadows come
+	var camp: Dictionary = g.grounds.filter(func(c): return c["name"] == "The Felt Yard")[0]
+	hero.position = camp["at"] + Vector2(0, 30)
+	hero.max_hp = 100000
+	hero.hp = 100000
+	await frames(240)
+	var live: int = (camp["foes"] as Array).filter(func(f): return f != null and is_instance_valid(f)).size()
+	check(live >= 12, "the Felt Yard is full (%d)" % live)
+	check(g.hunters > 0, "and they come to him (%d)" % g.hunters)
+	# by night and in the snow, all its pictures are there
+	for sky in [["night", "snow"], ["afternoon", "rain"], ["day", "clear"]]:
+		Region.asked = sky[1]
+		Region.went = {"day": 10.0, "afternoon": 250.0, "night": 430.0}[sky[0]]
+		await frames(420)
+		check(g.time == sky[0], "it is %s" % sky[0])
+	Region.asked = ""
 
 
 func region() -> void:
@@ -10800,7 +10906,7 @@ func look() -> void:
 	lm.free()
 
 	# the dithered travel, the CRT look, the title screen
-	Game.go("overworld", "post", "mossback", "dither")
+	Game.go("overworld", "post", "saltmere", "dither")
 	await frames(3)
 	check(Game._cover.material == Game._dither, "lantern travel covers the screen with the Bayer dither")
 	await wait_for("overworld.gd", 900)
