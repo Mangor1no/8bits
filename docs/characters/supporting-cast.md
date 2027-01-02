@@ -199,6 +199,40 @@ Wolf-folk (tall, lean, grey/brown), fox-folk (small, quick, rust-red), bear-folk
 | **Fox Trader** | Older fox, grey in the muzzle, wide felt hat with a feather, strings of beads, many-pocketed vest, a huge pack, a coin purse. |
 | **Tortoise Elder** | Wrinkled olive head, heavy lids, knitted orange cap with a cream pom, grass shawl, small mossy shell, crooked walking stick. |
 
+### Who fills the village
+Thirty-two more who have no part in the story, each with a round of their own by the hours and two lines for Lio: slow to trust a human, and dry about it (`art/src/cast/hillfolk.py`, their rounds in `folk()` of
+`art/src/maps/mossback.py`). The last sixteen came on 2027-01-02 ("Add a few more NPCs for Mossback so it looks less empty comparing to Wickhaven"), and with them three more folks: **hares** (long ears that stand behind the head and lag as
+they hop; one ear may flop), **badgers** (a white crown, a dark stripe over each eye) and **otters** (a flat sleek crown, a broad nose, whiskers, a long tail). By day some thirty people are about in the village, by night some fourteen, as many to
+a screen as in Wickhaven.
+
+| Who | What they do | Says |
+|---|---|---|
+| **Bracken**, **Senna**, **Rowan** | wolves with ash spears: two at the border to Wickhaven, one at the western gate, day and night | "You may pass. Nobody said welcome." |
+| **Garrow** | wolf; sets the border posts back into their old holes | "Forty posts. I have done three." |
+| **Nettle** | wolf; weaves the felt | "Felt keeps the rain out. And the questions." |
+| **Tarn** | the oldest wolf, by the fire | "I knew a Keeper. He was taller." |
+| **Ulric** | wolf; drums at the fire when the lamps are lit | "The drums on the ridge are out of time. It hurts." |
+| **Lark** | wolf; sings to it | "I am learning a song. It has no end yet." |
+| **Sorrel** | fox; has seven kits | "Seven kits. You see two. That is the trouble." |
+| **Juniper** | fox; cooks for everybody | "Somebody took my table. The whole table!" |
+| **Dart**, **Wink** | fox kits with kites | "You can't catch me! Nobody can!" |
+| **Russet** | fox; makes the kites | "A kite is a letter to the wind. Mine are mostly complaints." |
+| **Vesper** | fox; the night watch, with a lantern on a pole | "All doors shut, all windows warm. Good." |
+| **Burr** | bear; keeps the bees | "Slimes in the honey. Slimes! In the honey!" |
+| **Hazel** | bear; the honey shop | "You are thin. Humans are all so thin." |
+| **Bumble**, **Maple** | bear cubs | "I can go down the stairs in three jumps. Look!" |
+| **Orsa** | bear; wool, at the market | "Wool. It itches until you need it." |
+| **Clover** | hare of the turf row; hangs out everybody's washing | "If it rains on my sheets, I blame the human." |
+| **Thistle** | hare; roots, at the market | "Roots. Good for the eyes. Ask me how I saw you coming." |
+| **Skip**, **Fern** | two of their five | "One ear is enough when you are this fast!" |
+| **Brock** | badger; lays the stones of the ways | "Step on the stone, not on the moss. The moss was first." |
+| **Tibb** | badger; stacks the wood | "Bark side up. Bark side UP." |
+| **Willa** | badger; mushrooms, at the market | "No, not those. Those are for the healer." |
+| **Otto** | otter; fishes by his boat, always | "Shh. You are scaring my supper." |
+| **Minnow** | otter; runs the fish up to the market | "Father catches. I run. That is the deal." |
+| **Mallow**, **Pebble**, **Fennel** | tortoises by the lake | "Sit. The lake does the talking." |
+| **Basil** | tortoise; the bench behind the hall is his | "This bench and I have an agreement." |
+
 ---
 
 ## Saltmere and the Coral Court (Merfolk)

@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2027-01-02, brought up to date with page 83.
+Note of 2027-01-02, brought up to date with page 84.
 
 ## The task
 
@@ -32,7 +32,8 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 | **79** | **Mossback Hills anew, and the road that leads into it from Wickhaven** | "Shadow of the statue is blocky which is incorrect", six pictures of bugs, "The beehive on the left is flat, the right one is ok", and two more bugs |
 | **80** | Mossback's village tidied | the same walk through it |
 | **81** | **Your bugs, and a rule against each kind of them that every map is checked by** | "Next build, check the props that have bold black border and reduce theirs (flowers, beehives, etc)" |
-| **82** | **No thick black borders any more, and what the double check of your list still found** | open |
+| **82**, **83** | **No thick black borders any more, and what the double check of your list still found** | "Add a few more NPCs for Mossback so it looks less empty comparing to Wickhaven"; "Bug in waterfall in Wickhaven" |
+| **84** | **Sixteen more people in Mossback, three new folks among them; the foot of the waterfalls** | open |
 
 ## What comes now
 
@@ -40,7 +41,14 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 it gets all that was learnt on Wickhaven: 25 degrees, everything winds, no house at a street, friendly creatures near the village and the shadows far off, open camps, shops and carts of its own, guards, one kind of stone, light borders on what one walks through,
 several kinds of every small thing. Then the other seven regions, each on your word.
 
-## What page 82 brings
+## What page 84 brings
+
+- **Mossback is as lively as Wickhaven** ("Add a few more NPCs for Mossback so it looks less empty comparing to Wickhaven"): sixteen more people with rounds, lines and names of their own, 29 by day in the village (there were 15; 2.5 to a screen,
+  Wickhaven has 2.2) and 14 by night (there were 8). Three new folks: hares of the turf row, badgers, otters by the river. The stalls have keepers; at night a drum and a song at the fire, and a night watch with a lantern on its round.
+  Twice as many animals about the houses. Everybody is listed in `docs/characters/supporting-cast.md`.
+- "Bug in waterfall in Wickhaven": beside a fall the wall is rock right down to its foot now; water had stood under it, painted as if it fell, and a splinter of rock between the two (`Land.fall`). Mossback had the same in small.
+
+## What page 82 brought
 
 - **No border is black, and none is thicker than one pixel** (your words of 2027-01-02: "check the props that have bold black border and reduce theirs (flowers, beehives, etc)"). Measured on all 1,080 kinds of things on both maps: flowers had two dark
   rings, the stacks of wood, the tents and the hives two rows of black. Now each line is a dark shade of the thing itself; round what stops one still clearly darker than round what one can walk through (`kit.slim`).

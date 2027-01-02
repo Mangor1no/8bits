@@ -725,13 +725,14 @@ def nature(L, rng, group):
 
 def beasts():
     """[kind, x, y, how far it strays]"""
-    got = [dict(kind=k, at=[x, y], r=r) for k, x, y, r in (('sheep', 4900, 1540, 40), ('sheep', 5400, 1560, 40), ('sheep', 5560, 1880, 40), ('hen', 4560, 2260, 30), ('hen', 5230, 2560, 30), ('rooster', 4900, 2640, 30), ('chick', 5250, 2570, 20), ('cat-white', 5270, 2060, 0), ('cat-dark', 4690, 2540, 0))]
+    got = [dict(kind=k, at=[x, y], r=r) for k, x, y, r in (('sheep', 4900, 1540, 40), ('sheep', 5400, 1560, 40), ('sheep', 5560, 1880, 40), ('hen', 4560, 2260, 30), ('hen', 5230, 2560, 30), ('rooster', 4900, 2640, 30), ('chick', 5250, 2570, 20), ('cat-white', 5270, 2060, 0), ('cat-dark', 4690, 2540, 0),
+                                                           ('hen', 5400, 2640, 30), ('chick', 5416, 2652, 20), ('chick', 5388, 2656, 20), ('cat-red', 4610, 1900, 0), ('cat-white', 4864, 1462, 0), ('sheep', 5080, 1590, 40))]
     got += [dict(kind=k, at=[x, y], r=r) for k, x, y, r in (('sheep', 4690, 1340, 40), ('sheep', 1660, 1880, 40), ('sheep', 1620, 1830, 40), ('rooster', 4360, 2560, 30), ('hen', 4400, 2580, 30), ('hen', 4300, 2590, 30), ('hen', 4480, 2570, 30), ('chick', 4380, 2590, 20),
                                                             ('chick', 4410, 2596, 20), ('cat-red', 1290, 1820, 0), ('cat-red', 5810, 470, 0))]
-    for x, y, n in ((5180, 2160, 5), (4760, 2180, 4), (3170, 320, 4), (1110, 560, 5)):
+    for x, y, n in ((5180, 2160, 5), (4760, 2180, 4), (3170, 320, 4), (1110, 560, 5), (5000, 2210, 5), (5430, 2190, 4), (5130, 1452, 4), (4900, 2510, 4), (5120, 1850, 3)):
         got += [dict(kind='dove', at=[x + int(26 * math.sin(i * 2.4)), y + int(15 * math.cos(i * 2.4))], r=12) for i in range(n)]
     got += [dict(kind='duck', at=[x, y], r=r, swims=True) for x, y, r in ((4010, 1500, 20), (4040, 2000, 20), (3300, 2200, 20), (900, 2160, 60), (1000, 2280, 60), (560, 2300, 60), (480, 2200, 50), (3840, 220, 50), (4590, 1332, 16), (3980, 2642, 16))]
-    got += [dict(kind='butterfly-' + c, at=[x, y], r=40) for c, x, y in (('gold', 5440, 2120), ('blue', 5020, 1850), ('gold', 2560, 1720), ('gold', 4240, 1330), ('blue', 1250, 1830), ('gold', 4640, 2480), ('blue', 1230, 470), ('blue', 5600, 1300), ('gold', 5680, 1720))]
+    got += [dict(kind='butterfly-' + c, at=[x, y], r=40) for c, x, y in (('gold', 5440, 2120), ('blue', 5020, 1850), ('gold', 2560, 1720), ('gold', 4240, 1330), ('blue', 1250, 1830), ('gold', 4640, 2480), ('blue', 1230, 470), ('blue', 5600, 1300), ('gold', 5680, 1720), ('gold', 4940, 1580), ('blue', 5320, 1580), ('gold', 5100, 2650), ('blue', 4700, 2280))]
     at = {g[0]: g for g in GROUNDS}                                                  # crows circle over a camp: one sees them from afar
     for n, many in (('The Straw King', 3), ('Kite Hill', 3), ('The Fallen Giant', 2)):
         got += [dict(kind='crow', at=[at[n][1] + i * 26 - 20, at[n][2] - 10 + i * 14], r=56 + i * 17) for i in range(many)]
@@ -774,6 +775,32 @@ def folk():
         p('bumble', [[5180, 2390, 2500, 'down'], [5060, 2200, 1500, 'up'], [5290, 2180, 2500, 'right'], [4900, 2180, 1500, 'left']], ['I\'m a boulder. You can\'t move me.', 'Grrr! Were you scared? Say yes.'], light, 56, True),
         p('hazel', [[*front('honey'), 30000, 'down'], [5070, 2156, 20000, 'up']], ['He only sleeps when he is told not to.'], [EVE], 20),
         still('juniper', 5206, 2084, 'left', ['Second helpings are for those who ask twice.'], when=[EVE]),
+        # the market: whose stall it is stands before it
+        still('thistle', 5094, 2306, 'down', ['Roots. Good for the eyes. Ask me how I saw you coming.', 'Pull your own? Then mind the ones that bite.'], when=light),
+        still('orsa', 5006, 2302, 'down', ['Wool. It itches until you need it.', 'Red is for the Hearth. Blue is for nobody yet.'], when=light),
+        still('willa', 4762, 2342, 'down', ['Ring a tree with these and it hears you.', 'No, not those. Those are for the healer.'], when=light),
+        p('minnow', [[5266, 2314, 5000, 'right'], [4712, 2156, 900, 'left'], [4066, 2240, 9000, 'left']], ['Fish! Fresh! Mind, it is still looking at you!', 'Father catches. I run. That is the deal.'], light, 58),
+        # the turf row and the houses in the south
+        p('clover', [[*front('row'), 9000, 'down'], [4682, 2448, 7000, 'up'], [4704, 2808, 15000, 'up']], ['Five of mine, seven of hers. I wash for the whole hill.', 'If it rains on my sheets, I blame the human.'], light, 26),
+        still('thistle', *front('row', 34), 'down', ['Shh. All five asleep. Do you know how rare that is?'], when=[EVE]),
+        p('skip', [[4760, 2502, 900, 'left'], [4984, 2520, 1200, 'right'], [5190, 2440, 900, 'up'], [5184, 2610, 1400, 'down']], ['One ear is enough when you are this fast!', 'Bumble is a boulder. I can jump boulders.'], light, 70, True),
+        p('tibb', [[5176, 2790, 9000, 'right'], [*front('long', 44), 8000, 'up'], [*front('bears', -40), 8000, 'up']], ['Bark side up. Bark side UP.', 'A cold winter is coming. They are all cold winters.'], light, 24),
+        p('russet', [[*front('kites'), 12000, 'down'], [5604, 2366, 7000, 'up'], [5390, 2506, 7000, 'right']], ['A kite is a letter to the wind. Mine are mostly complaints.', 'The crows took the big one. I want it back.'], light, 26),
+        # the street of the tents, and the gardens behind the hall
+        p('brock', [[4950, 1462, 14000, 'down'], [5250, 1460, 14000, 'down'], [4708, 1604, 9000, 'right']], ['Step on the stone, not on the moss. The moss was first.', 'Your town glues its stones. Ours like each other.'], light, 20),
+        p('lark', [[*front('tent2'), 10000, 'down'], [5050, 1456, 7000, 'left'], [5340, 1446, 8000, 'left']], ['I am learning a song. It has no end yet.', 'They sang the Hearth awake, once. Nobody knows the tune.'], light, 28),
+        p('fern', [[4952, 1640, 5000, 'up'], [5010, 1640, 3000, 'right'], [5262, 1656, 5000, 'up'], [5120, 1566, 2500, 'down']], ['I counted the blue ones. There are many.', 'Do you have flowers in your town? Real ones?'], light, 40, True),
+        still('basil', 5192, 1570, 'right', ['This bench and I have an agreement.', 'I was here before the hall. So was the bench.']),
+        # the knoll
+        p('ulric', [[*front('guests'), 11000, 'down'], [5206, 1858, 9000, 'down'], [5036, 1858, 7000, 'down']], ['The drums on the ridge are out of time. It hurts.', 'Tonight, at the fire. Bring your own ears.'], light, 24),
+        p('maple', [[5120, 1880, 1500, 'down'], [5172, 2012, 1200, 'left'], [4984, 1852, 1600, 'right'], [5068, 2010, 1200, 'right']], ['I can go down the stairs in three jumps. Look!', 'Are you a hero? You are quite small for one.'], light, 54, True),
+        # when the lamps are lit: a drum, a song, and somebody who watches over them all
+        still('ulric', 5040, 2112, 'right', ['Sit. Clap if you must. Softly.'], when=[EVE]),
+        still('lark', 5174, 2120, 'left', ['This one is about a river that turned round.', 'You may hum. Humans hum, I have heard.'], when=[EVE]),
+        still('brock', 5122, 2168, 'up', ['Forty stones today. My back counted each one.'], when=[EVE]),
+        p('vesper', [[5610, 2110, 6000, 'right'], [5232, 2490, 5000, 'down'], [4690, 2504, 5000, 'left'], [4660, 1700, 6000, 'up'], [5090, 1456, 6000, 'down']], ['All doors shut, all windows warm. Good.', 'I carry it low. The Night likes to look one in the eye.'], [EVE], 30),
+        # by the river
+        still('otto', 4030, 2122, 'left', ['Shh. You are scaring my supper.', 'The boat is not for hire. It is for sitting in.']),
         # the warren
         still('fox-kit', 4500, 1180, 'down', ['Is that the human who\'s gonna steal our hill?', 'He doesn\'t look like he could carry it.'], when=light),
         p('dart', [[4560, 1236, 900, 'left'], [4370, 1240, 800, 'up'], [4440, 1330, 900, 'right'], [4640, 1260, 1400, 'left']], ['You can\'t catch me! Nobody can!', 'I have six brothers and sisters. I lose them all the time.'], light, 72, True),
@@ -792,4 +819,4 @@ def folk():
         still('fennel', 1160, 2090, 'down', ['Nothing yet. Since spring.', 'The weir was mine. They eat well there now.'])]
 
 
-TALKERS = {'fox-trader', 'bracken', 'senna', 'rowan', 'juniper', 'ashfang', 'hazel'}
+TALKERS = {'fox-trader', 'bracken', 'senna', 'rowan', 'thistle', 'orsa', 'willa', 'lark', 'ulric', 'brock', 'juniper', 'ashfang', 'hazel'}

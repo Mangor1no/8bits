@@ -945,7 +945,21 @@ class Land:
         edge = lambda v: (face if v < high else rows)[int(min(max(v + 16, 0), len(rows) - 1))] - left
         for y in range(top + 2, foot):                                              # along both its sides the wet rock shows between the last threads of water
             a, b = face[y - top + 16]
-            self.water[y, a:a + 7] = self.water[y, b - 7:b] = False
+            for x0, x1 in ((a, a + 7), (b - 7, b)):
+                self.water[y, x0:x1] &= ~self.face[y, x0:x1]                        # (only where there is a wall: or a crumb of bank is left in the pool)
+        low, high_ = max(0, left - 90), min(self.w, int(rows.max()) + 126)               # beside it the wall is rock right down to its foot, whatever line that takes (water had stood under it there, painted as if it fell, and a
+        for y in range(top + 2, min(self.h, foot + 60)):                            # splinter of rock between that and the fall: "Bug in waterfall in Wickhaven")
+            a, b = face[min(y - top + 16, 15 + high)]
+            if y >= foot:                                                           # (below the fall itself the pool begins, though the wall beside it may reach lower)
+                self.face[y, a:b] &= ~self.water[y, a:b]
+            for x0, x1 in ((low, max(low, a + 7)), (b - 7, high_)):
+                self.water[y, x0:x1] &= ~self.face[y, x0:x1]
+        here = np.s_[foot - 26:foot + 30, low:high_]                                # no thin spur of rock hangs down into the pool
+        whole = np.pad(self.face[here], 12, mode='edge')
+        spur = self.face[here] & ~ndimage.binary_opening(whole, np.ones((7, 13)))[12:-12, 12:-12]
+        spur &= ndimage.binary_dilation(self.water[here] & ~self.face[here], iterations=6)
+        self.face[here] &= ~spur
+        self.water[here] |= spur
         ims, _ = cascade.cascade(edge, foot - top, int(rows.max()) + side - left, reach, [(a - left, r) for a, r in rocks], run, seed)
         w, h = ims[0].size
         wet = ndimage.binary_erosion(self.water, iterations=2)[top - 16:top - 16 + h, left:left + w]          # no foam lies on the land
