@@ -1283,36 +1283,6 @@ def dry_wall(seed=0, n=3):
     return Image.fromarray(a, 'RGBA').copy()
 
 
-def skeps(seed=0):
-    """Three beehives of straw on a board, under a little roof."""
-    p = Pad(88, 62)
-    for x in (6, 76):
-        p.box(x, 14, x + 5, 60, WOOD[2])
-        p.box(x, 14, x + 2, 60, WOOD[3])
-    p.box(3, 44, 85, 50, WOOD[3])
-    p.box(3, 44, 85, 46, WOOD[4])
-    p.box(3, 49, 85, 50, WOOD[1])
-    for i, cx in enumerate((20, 44, 68)):
-        for y in range(20, 45):
-            half = 10.5 * math.sqrt(max(0, 1 - ((45 - y) / 25) ** 2)) + 0.5
-            for x in range(int(cx - half), int(cx + half)):
-                u = (x - cx) / half
-                p.dot(x, y, HAY[0 if y % 5 == 0 else 5 if u < -0.35 and y < 34 else 4 if u < 0.1 else 3 if u < 0.6 else 2])
-        p.disc(cx, 40, 3, 2.6, '#33222e')
-    for y in range(13):                                                                # the roof
-        for x in range(0, 88):
-            p.dot(x, 4 + y, WOOD[4 if y < 2 else 3 if y % 5 < 3 else 2])
-    p.box(0, 16, 88, 18, WOOD[1])
-    im = C.ink(p.im)
-    q = Pad(im.width, im.height)
-    q.im.alpha_composite(im)
-    for x, y, n in ((33, 46, 9), (57, 46, 12), (71, 46, 6)):                            # honey runs over the board
-        for j in range(n):
-            q.box(x, y + j, x + 3 - (j > n - 3), y + j + 1, HONEY[3 if j < n - 2 else 2])
-        q.dot(x, y, HONEY[5])
-    return q.im
-
-
 def honey_pot(seed=0):
     """A big pot of clay, full to the brim, and a little over it."""
     from maps.slant import Pad as Slanted
@@ -1660,5 +1630,5 @@ SHEETS = {'bramble': (bramble, 420), 'kite': (kite, 130), 'kite-blue': (lambda: 
 
 
 makers(globals(), totem='idol', drum='stones', standing_stone='menhir', border_post='fence', border_rail='fence', heaped_posts='log', yurt='house', cliff_door='house', straw_king='idol', trilithon='menhir', stone_shell='shell',
-       giant='trunk', pyre='woodpile', peat='woodpile', berry_bush='bush', carrot_top=None, carrot_crate='crates', dry_wall='wall', skeps='hive', honey_pot='pot', feast='table', fish_rack='rack', felt='washing', vat='tub',
+       giant='trunk', pyre='woodpile', peat='woodpile', berry_bush='bush', carrot_top=None, carrot_crate='crates', dry_wall='wall', honey_pot='pot', feast='table', fish_rack='rack', felt='washing', vat='tub',
        cellar='den', lamp='lamp')

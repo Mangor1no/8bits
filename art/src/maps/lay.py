@@ -223,6 +223,7 @@ def bed(L, x, y, rx, ry, kinds, seed=0, tall=None):
     here = np.s_[y - ry - 10:y + ry + 10, x - rx - 10:x + rx + 10]
     L.free[here] = True
     L.planted[here] |= np.hypot((L.X[here] - x) / (rx + 3), (L.Y[here] - y) / (ry + 3)) < 1
+    L.beds.append((x, y, rx, ry))
     n = max(2, round(ry * 1.5 / 10) + 1)
     for j in range(n):
         v = -0.62 + 1.2 * j / (n - 1)                                            # (the stones before them stay free)

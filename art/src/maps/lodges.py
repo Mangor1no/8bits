@@ -317,16 +317,27 @@ def paw_banner(c='rust'):
 
 
 @functools.lru_cache(None)
-def firewood(w=30, h=20, seed=0):
-    """Logs stacked against the wall under the eaves, their ends to us."""
-    from maps.slant import log_end
-    p = Pad(w, h)
-    p.box(0, 0, w, h, '#33222e')
-    for j in range(h // 6 + 1):
-        for i in range(-1, w // 7 + 2):
-            r = 3.1 + 0.5 * Q._hash(i, j, seed)
-            log_end(p, i * 7 + (j % 2) * 3.5 + 2, h - 4 - j * 6, r, i + j + seed)
-    return p.im
+def firewood(n=5, rows=3, seed=0):
+    """Firewood in a stack before the wall, between two stakes: cut ends that look at us, and of the upper row the bark, running back to the wall. (Until 2027-01-02 it was log ends painted on the wall: "Bug", the user.)"""
+    from maps.flora import BARK
+    from maps.slant import log_end, pole
+    d, back = 6.6, 8                                                                         # how thick a log is; how far back the stack goes, as one sees it from above
+    w, high = round(n * d) + 8, back + round(rows * 5.6) + 8
+    p, foot = Pad(w, high), high - 5
+    for x in (1, w - 4):                                                                     # the stakes behind
+        p.box(x, foot - rows * 5.6 - back - 2, x + 3, foot - back, CARVED[2])
+    for j in range(rows):
+        m = n if j % 2 == 0 else n - 1
+        for i in range(m):
+            x, y = 4 + d / 2 + (j % 2) * d / 2 + i * d, foot - j * 5.6
+            pole(p, x, y - back - int(2 * Q._hash(i, j, seed)), y, d / 2, BARK, seed * 5 + i + j * 7)
+        for i in range(m):
+            log_end(p, 4 + d / 2 + (j % 2) * d / 2 + i * d, foot - j * 5.6, d / 2 - 0.3, i * 3 + j + seed)
+    for x in (1, w - 4):                                                                     # and in front
+        p.box(x, foot - rows * 5.6 - 3, x + 3, foot + 4, CARVED[3])
+        p.box(x, foot - rows * 5.6 - 3, x + 1, foot + 4, CARVED[5])
+        p.box(x, foot - rows * 5.6 - 4, x + 3, foot - rows * 5.6 - 3, CARVED[5])
+    return p.ink()
 
 
 @functools.lru_cache(None)
@@ -647,7 +658,7 @@ def longhouse(s=0, c=MOSS, w=230, wall='logs', heads='wolf', dormers=3, rise=38,
     h.smokestack(one, 26, eave + rise + 13)
     d = -w // 5
     h.door(d)
-    h.pic(firewood(36, 24, s), d + 31, 9, 'firewood', 1)
+    h.carve(firewood(4, 3, s), d + 32, 0, -11)
     x0, x1 = d + 88, b - 27
     return h.shuttered([x0, x1] if x1 - x0 > 37 else [(x0 + x1) // 2 + 2], 18, shut).shuttered([a + 21] if d - a > 62 else [], 18, shut).done()
 

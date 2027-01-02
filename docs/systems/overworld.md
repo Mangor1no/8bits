@@ -156,6 +156,11 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
 - **Tombs** (`art/src/maps/tombs.py`; shades come out of them) are three: a crypt whose door stands open on steps that go down, a chest of stone with its lid pushed across, a grave dug open with the heap and the spade beside it. Violet light comes up out of all three.
 - **What lies at a slant** (a log, a boat, a mound: `kit.LYING`) throws its shadow from its own foot line, column by column. **Nobody is drawn behind what he stands before**: `Land.untangle` finds such pairs (a toadstool at the end of a mound) and
   moves the smaller one aside.
+- **No two things stand in one another** (`Land.apart`, the last word of every bake, for every region): of what people have put there, whatever can be carried (a lantern, a bench, a cart, a drum, a banner, crates, washing) goes to the
+  nearest place where it stands by itself, or goes altogether. Nothing stands before the front of a house but what belongs to it (tubs of flowers, a board, barrels at its corner), nothing in a flower bed or right before one; a lantern's foot
+  is beside the road, never on its edge, and no two lanterns stand side by side; no stone lies in a crate, no tree before a fence. What belongs together says so (`with`, `pile`). A house stands on level ground with its whole
+  front, posts included (`Land.crowded`). The bake prints what still touches.
+- **No two people stop at the same spot, and nobody's round leads behind a statue, a stall or a roof** if there is a way on the near side (`Paths.behind`): a name over nobody is a riddle.
 - **Nothing stands on a road, and nothing hides one** (the user: "please do not put any prop to block the roads, both basically and visually UNLESS it's intentional for the gameplay"). `Land.core` knows where people walk (every road and street; the market is a place, not a
   road), and `Land.uncover` keeps it free: trees, bushes and rails before a road go, lamp posts, carts, signs, tables and bales move to its side, and the bake says what is still in the way. Bridges and gates belong to the road.
 - **Names and levels** stand over the heads of creatures and people: the level in gold, the name in white, a slim bar of health only for who has been hit. Small letters of our own, 6 px high. Where two would lie over each other one sees that of the nearer one.
@@ -244,6 +249,9 @@ page a click where a road leaves the map follows it into the next region. Region
 
 ### Mossback Hills (page 79)
 
+- **A shadow has the shape of what throws it.** What stands on a round foot throws a round shadow: the base of Aldric's statue, the towers of the gate, tubs, drums, wells, a toadstool house ("Shadow of the statue
+  is blocky which is incorrect", the user, 2027-01-02). `kit._shadow` sees an arc at a thing's foot by itself (`round_foot`); what is made of several bodies says which (`form=(middle, solids)`, as the statue: three round steps and
+  his own outline over them).
 - **The village of the beastkin** lies in the south-east corner, on the road from Wickhaven: some twenty-five houses round a square with the council fire, the chief's hall over it on a knoll, a market, the foxes' warren in the cliff, the bears' farm. The user on the
   first version, all of green mounds: "it's houses and props quality are low, remake them until they reach the level of Wickhaven".
 - **How they build** (`maps/lodges.py`): whole logs on a foot of fieldstone, round doors in a ring of stones, steep roofs of moss, rust-red heather, silver or cedar shakes and reed, and over every gable two boards that cross and end in carved heads. One tells the

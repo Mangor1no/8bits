@@ -172,9 +172,9 @@ def feast(c):
     """The Stolen Feast: Juniper's long table, with all that was on it. They drum on it, they sing, they have not washed a plate."""
     c.earth(0.94, 'road')
     x, y = c.p(270, 0.34)
-    c.L.put(K.feast(), x, y, (142, 20), form=20, what='feast')
+    c.L.put(K.feast(), x, y, (142, 20), form=20, what='feast')['with'] = 'feast'
     for s in (-1, 1):
-        c.L.put(T.bench(0), x + s * 42, y + 20, (32, 8), form=6)
+        c.L.put(T.bench(0), x + s * 42, y + 20, (32, 8), form=6)['with'] = 'feast'          # (they stand at the table: that is no bug)
     for i, a in enumerate((212, 328)):
         c.put(goods.drum(i), a, 0.82, (32, 14), form=12)
     c.put(K.honey_pot(), 240, 0.88, (18, 8))
@@ -222,7 +222,7 @@ def honey(c):
     """The Honey Meadow: Burr's hives, flowers as far as one sees, and somebody who spilled half of the harvest. It was the slimes."""
     c.earth(0.52)
     for i, (a, q) in enumerate(((222, 0.94), (318, 0.94))):
-        c.put(K.skeps(i), a, q, (84, 16), form=18)
+        c.put(M.skeps(i), a, q, (86, 16), form=18)
     for i, (a, q) in enumerate(((270, 0.90), (150, 0.92), (30, 0.92))):
         c.den('hive', a, q, i)
     D.pool(c, 92, 0.72, 58, 22, lilies=4, seed=2)

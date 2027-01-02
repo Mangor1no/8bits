@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2027-01-02, brought up to date with page 80.
+Note of 2027-01-02, brought up to date with page 81.
 
 ## The task
 
@@ -28,12 +28,31 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 | **75** | **Flowers and carts on the green, and shops that one knows as shops from afar** | "Continue with mossback hill. Also need to update the visual of thorn boar, dusk hare, rot stag, dusk fox, fox wolf, rot treant,"; "Btw the chickens are walking backward in wickhaven, need fix too"; "Bug in potion house window , the wheel is not circle around (the center part animation got only 2 frames)" |
 | **76** | Those three bugs in Wickhaven | your walk through it: twenty-nine notes, word for word below |
 | **77** | **Seven beasts drawn anew, every sprite on a small indexed palette, and your twenty-nine notes on Wickhaven** | open |
+| **78** | The HUD for a phone, with ability buttons for all six classes | open |
+| **79** | **Mossback Hills anew, and the road that leads into it from Wickhaven** | "Shadow of the statue is blocky which is incorrect", six pictures of bugs, "The beehive on the left is flat, the right one is ok", and two more bugs |
+| **80** | Mossback's village tidied | the same walk through it |
+| **81** | **Your bugs, and a rule against each kind of them that every map is checked by** | open |
 
 ## What comes now
 
 **Mossback Hills** ("Continue with mossback hill"): `art/src/maps/mossback.py`, `mosscamps.py`, `mosskit.py`, `art/src/cast/hillfolk.py` (its 15 people are drawn); nothing of it is in the game or on the **Maps** tab yet. It was planned before pages 72 to 77, so first
 it gets all that was learnt on Wickhaven: 25 degrees, everything winds, no house at a street, friendly creatures near the village and the shadows far off, open camps, shops and carts of its own, guards, one kind of stone, light borders on what one walks through,
 several kinds of every small thing. Then the other seven regions, each on your word.
+
+## What page 81 brings
+
+Your walk through Mossback with the phone (2027-01-02, 10:31 to 11:06), point by point, each put right as a **rule of the builder**, so that no later map can have it again (`Land.apart`, `Land.crowded`, `Paths.behind`, `_shadow` in `art/src/maps/kit.py`):
+
+- "Shadow of the statue is blocky which is incorrect": what stands on a round foot throws a round shadow. Aldric's statue, the towers of the gate, the turtle, tubs, drums, wells, toadstool houses.
+- A bench in a lantern before the fox's house, a drum in a tent, a wash tub behind a flower bed with a bush before it: no two things stand in one another any more, nothing stands in or right before a bed, no lantern before a house. On both maps
+  a good hundred things went a step aside, some twenty had no place of their own and are gone.
+- The guests' house with a post on the cliff's edge: a house stands on level ground with its whole front. (The rule found two more, one of them in Wickhaven.)
+- The pointed post in a hole with a toadstool and a second hole behind it: the old border is a row of holes now, nothing grows in them, and no tree grows into the new fence.
+- The pyre's square shadow; the boulders in the waterfall's lip and on the wall beside it: gone, as in Wickhaven.
+- "The beehive on the left is flat": the shelf of hives has a roof that one sees from above, a deep bench and round hives (`mossgoods.skeps`).
+- The log ends painted on the long house's wall: a real stack of firewood stands before it now (`lodges.firewood`).
+- Found on the way: Hollis walked behind the statue, Abel stood in Greta. Nobody's round leads behind things now, and no two people stop at one spot. Banners have shadows.
+- On the phone: the line under the map fits, and the small map has no empty strip below it.
 
 ## What page 79 brings
 

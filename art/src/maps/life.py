@@ -388,14 +388,14 @@ def flags():
     return got
 
 
-CASTS = {'fountain': 'round', 'washing': 'flat', 'washing-2': 'flat', 'bunting': 'flat'}
+CASTS = {'fountain': 'round', 'washing': 'flat', 'washing-2': 'flat', 'bunting': 'flat', 'banner-night': 'flat', 'banner-paw': 'flat'}
 
 
 @functools.lru_cache(None)
 def still(kind):
     """One drawing of it, its foot, and what body it has: for its shadow."""
-    from maps import goods
-    im = {'fountain': goods.fountain, 'washing': washing, 'washing-2': lambda n: washing(n, 1), 'bunting': bunting}[kind](1)[0]
+    from maps import campkit, goods, mosskit
+    im = {'fountain': goods.fountain, 'washing': washing, 'washing-2': lambda n: washing(n, 1), 'bunting': bunting, 'banner-night': campkit.banner, 'banner-paw': mosskit.banner}[kind](1)[0]
     if kind == 'fountain':                                                       # (its water throws none)
         a = np.array(im)
         a[:20] = 0

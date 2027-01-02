@@ -294,7 +294,7 @@ def homes():
         ('wing5', Q.wing(5, MOSS, 150, 'stone', 'rose'), 5112, 585, None), ('timber2', Q.long(5, BROWN, 180, 'planks', 34, 2, True), 5312, 540, None),
         # over the river
         ('letter', Q.narrow(3, RED, 74, 'rose', 3), 5686, 976, 'letter'), ('wing7', Q.wing(7, TEAL, 146, 'cobble', 'cream'), 5894, 992, None), ('narrow12', Q.narrow(12, PLUM, 74, 'ochre', 2, 'cobble'), 5984, 1276, None),
-        ('cot12', Q.cot(12, BROWN, 114, 'sage', fire=-1), 5764, 1364, None), ('hut7', Q.hut(7, RED, 66), 5718, 1494, None), ('cott3', Q.wing(14, SLATE, 156, 'cobble', 'cream', -1), 5944, 1592, None),
+        ('cot12', Q.cot(12, BROWN, 114, 'sage', fire=-1), 5764, 1364, None), ('hut7', Q.hut(7, RED, 66), 5718, 1494, None), ('cott3', Q.wing(14, SLATE, 144, 'cobble', 'cream', -1), 5936, 1592, None),
         # on the cliff: the shepherd's barn and his hut, a row of cottages that have the best view of all, and the windmill between them
         ('barn2', Q.barn(2, STRAW, 130, 'grey'), 3846, 198, None), ('hut1', Q.hut(1), 4012, 172, None), ('cott2', Q.wing(11, RED, 160, 'stone', 'cream', -1), 4838, 170, None), ('cot8', Q.cot(8, TEAL, 108, 'cobble', False), 5126, 178, None),
         ('windmill', Q.windmill(), 5276, 238, None), ('wing6', Q.wing(6, SLATE, 160, 'brick', 'cream', -1), 5447, 171, None), ('round2', Q.round_house(2, TEAL, 43, 100), 5966, 206, None),
@@ -339,7 +339,8 @@ def town_hills(L):
 def gates(L):
     """The great gate stands between the shoulders of rock. In the west there is none: two piers with a lantern, and somebody who looks who comes."""
     gx, gy = GATE
-    L.put(P.great_gate(False), gx, gy + 2, None, lit=P.PANES, form=28)
+    towers = [(s * 80, r, None, lo, hi) for s in (-1, 1) for r, lo, hi in ((33, 0, 138), (26, 138, 160), (17, 160, 182), (8, 182, 200))]
+    L.put(P.great_gate(False), gx, gy + 2, None, lit=P.PANES, form=(15, (*towers, (0, 54, 46, 74, 138))))          # two round towers, and the room over the arch between them
     L.blocks += [[gx - 113, gy - 30, 66, 32], [gx + 47, gy - 30, 66, 32]]
     L.door(P.great_gate(), gx, gy + 2, ['night'], [gx - 50, gy - 28, 100, 16], P.PANES)
     L.free[gy - 40:gy + 96, gx - 170:gx + 170] = True                              # no tree before it
@@ -481,7 +482,8 @@ def village(L, rng):
         return put(im, *p, block, **k) if p else None
     # before the hall: Aldric, twice as tall as a door, where the street from the gate looks straight up at him. He has the place to himself
     ax, ay = 4974, 1108
-    put(goods.monument(), ax, ay, (116, 54), lit=lambda a: (a[..., 0] > 236) & (a[..., 1] > 160) & (a[..., 2] < 200) & (a[..., 0].astype(int) - a[..., 2] > 55), form=60)
+    put(goods.monument(), ax, ay, (116, 54), lit=lambda a: (a[..., 0] > 236) & (a[..., 1] > 160) & (a[..., 2] < 200) & (a[..., 0].astype(int) - a[..., 2] > 55),
+        form=(29, ((0, 59, None, 0, 6), (0, 46, None, 6, 12), (0, 34, None, 12, 46), 46)))          # two steps, a drum, and he himself as he stands there
     L.lamp(ax - 33, ay - 8, 128, up=142)                                           # what he holds up lights the place, and himself
     L.lamp(ax - 26, ay - 125, 104, strong=0.72)
     L.move('dove', ax - 3, ay - 169, foot=ay + 2, when=['day', 'afternoon'], dry=True)                                 # there is always one on his head

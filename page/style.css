@@ -170,7 +170,7 @@ label { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); 
 /* ---- Maps */
 #mapCanvas { cursor: grab; touch-action: none; }
 #mapCanvas:active { cursor: grabbing; }
-#mapSmall { display: block; width: 100%; max-width: 320px; aspect-ratio: 16 / 9; margin-bottom: 10px; border-radius: 4px; cursor: crosshair; touch-action: none; image-rendering: pixelated; }
+#mapSmall { display: block; width: 100%; max-width: 320px; aspect-ratio: 32 / 15; margin-bottom: 10px; border-radius: 4px; cursor: crosshair; touch-action: none; image-rendering: pixelated; }
 #mapSkyL { min-width: 210px; }
 #mapHead { margin-bottom: 8px; }
 #mapcard h3 { margin-top: 14px; }

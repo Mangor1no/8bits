@@ -215,6 +215,7 @@ class Land:
         self.still = z()                                # ponds and lakes
         self.pads = []                                  # lily pads: [(picture, x, y)]
         self.town, self.lanes = z(), []                 # inside the walls; the lanes' lines
+        self.beds = []                                  # flower beds: (x, y, half as wide, half as deep)
         self.flags, self.slabs = False, None            # paved with flat stones in moss (ground._flags), not with cobbles
         self.streets, self.paths = None, z()            # the paved streets alone, without the ways up to the doors; and such ways of earth
         self.market = None                              # the outline of the market place, if there is one: on it things may stand though it is paved
@@ -530,12 +531,12 @@ class Land:
             thing['feet'] = self.footing(what, x + beside, base, wide, deep)
         return thing
 
-    def core(self):
-        """Where people go: the roads and streets, 5 px inside their edges. Not the market, which is a place to stand on, nor the paths up to the doors."""
+    def core(self, inside=5):
+        """Where people go: the roads and streets, `inside` px within their edges. Not the market, which is a place to stand on, nor the paths up to the doors."""
         from PIL import ImageDraw
         m = np.zeros((self.h, self.w), bool)
         for points, wide in self.courses:
-            pts, r = self._curve(points), wide / 2 - 5
+            pts, r = self._curve(points), wide / 2 - inside
             for (ax, ay), (bx, by) in zip(pts, pts[1:]) if wide >= 40 else ():
                 x0, x1, y0, y1 = max(0, int(min(ax, bx) - r)), min(self.w, int(max(ax, bx) + r + 2)), max(0, int(min(ay, by) - r)), min(self.h, int(max(ay, by) + r + 2))
                 if x0 < x1 and y0 < y1:
@@ -708,6 +709,151 @@ class Land:
         print(f'  nobody is drawn before who stands nearer: {len(moved)} moved ({", ".join(moved[:30])}), {len(gone)} left out')
         self.props = [p for i, p in enumerate(self.props) if i not in gone]
 
+    def apart(self, far=120):
+        """Of what people have put there no two things stand in one another: no bench against a lamp, no drum in a tent, and no lamp, bench or cart before the front of a house ("Bugs", the user, 2027-01-02, with a circle
+        round each of them). Whatever can be carried goes to the nearest place where it stands by itself, beside the road and not on it; if there is none, it goes. Its light goes with it."""
+        things = self.props + [c for c in self.casts if c.get('sun')]
+        mask = functools.lru_cache(None)(lambda i: np.asarray(things[i]['im'])[..., 3] > 0)
+        area = functools.lru_cache(None)(lambda i: int(mask(i).sum()))
+        room_round = functools.lru_cache(None)(lambda i: ndimage.binary_dilation(np.pad(mask(i), 3), iterations=3))
+        BIG = {'tent', 'den', 'burrow', 'mound', 'watchtower', 'kiln', 'idol', 'stall', 'straw', 'shrine', 'altar', 'mine', 'tomb', 'trunk', 'wagon'}            # beside these there is some air
+        built = [i for i, p in enumerate(things) if p.get('what') not in PLANTS | NATURE | {'grave', 'candle', 'snow', 'rubble', 'wall', 'fence'} and not p.get('tree')
+                 and (i >= len(self.props) or p['feet'] or p['what'] in ('house', 'pier', 'sign'))]                  # (a shop's sign hangs in the air: no lantern behind it)
+        cell, at = 128, {}
+
+        def lay(i, x, y):
+            m = mask(i)
+            for cy in range(int(y) // cell, (int(y) + m.shape[0]) // cell + 1):
+                for cx in range(int(x) // cell, (int(x) + m.shape[1]) // cell + 1):
+                    at.setdefault((cx, cy), set()).add(i)
+        for i in built:
+            lay(i, *things[i]['pos'])
+        # so much of a house's front each may cover (px2): a lantern, a cart, a rack none at all; barrels, crates and benches stand at the walls, tubs of flowers and a board with news before them
+        BEFORE = {**dict.fromkeys(('lamp', 'lamp_post', 'cart', 'rack', 'drum', 'hay', 'table', 'banner'), 24), 'planter': 9e9, 'board': 9e9}
+        gone, moved, body = set(), [], self.core(0)
+        lanterns = [i for i, p in enumerate(self.props) if p['what'] in ('lamp', 'lamp_post')]
+        rails = [i for i, p in enumerate(self.props) if p['what'] == 'fence' and p['feet']]
+
+        def both(i, j, dx=0, dy=0, air=False):                                      # so many px do two pictures share (`air`: with 3 px round the first)
+            (x, y), (u, v), m, a = (int(things[i]['pos'][0]) + dx, int(things[i]['pos'][1]) + dy), (int(c) for c in things[j]['pos']), mask(i), mask(j)
+            if air:
+                x, y, m = x - 3, y - 3, room_round(i)
+            x0, x1, y0, y1 = max(x, u), min(x + m.shape[1], u + a.shape[1]), max(y, v), min(y + m.shape[0], v + a.shape[0])
+            return int((m[y0 - y:y1 - y, x0 - x:x1 - x] & a[y0 - v:y1 - v, x0 - u:x1 - u]).sum()) if x0 < x1 and y0 < y1 else 0
+
+        def in_bed(i, dx=0, dy=0):                                                  # does it stand in a flower bed, behind its flowers or right before it?
+            p, m = things[i], mask(i)
+            x, y, (h, w) = int(p['pos'][0]) + dx, int(p['pos'][1]) + dy, m.shape
+            for a, b, rx, ry in self.beds:
+                x0, x1, y0, y1 = max(x, a - rx - 5), min(x + w, a + rx + 5), max(y, b - ry - 20), min(y + h, b + ry + 6)
+                if x0 < x1 and y0 < y1 and m[y0 - y:y1 - y, x0 - x:x1 - x].sum() > 16:
+                    return True
+            return False
+
+        def stuck(i, dx=0, dy=0):
+            p, m = things[i], mask(i)
+            (h, w), x, y = m.shape, int(p['pos'][0]) + dx, int(p['pos'][1]) + dy
+            if in_bed(i, dx, dy):
+                return True
+            if p['what'] in ('lamp', 'lamp_post') and p['feet']:                    # its foot stands beside the way, not on its edge
+                a, b, c, d = p['feet']
+                if body[max(0, b + dy):b + dy + d, max(0, a + dx):a + dx + c].any():
+                    return True
+            by = set().union(*(at.get((cx, cy), ()) for cy in range(y // cell, (y + h) // cell + 1) for cx in range(x // cell, (x + w) // cell + 1)))
+            for j in by:
+                q = things[j]
+                if j == i or j in gone or p.get('pile') and q.get('pile') or p.get('with') and p.get('with') == q.get('with'):
+                    continue
+                n = both(i, j, dx, dy, q.get('what') in BIG or p['what'] == 'banner')
+                if q.get('what') == 'house':                                        # (what stands at its front may cover some of it; what stands behind it is not to be hidden)
+                    if n > (BEFORE.get(p['what'], area(i) * 0.35) if p['base'] + dy >= q['base'] - 6 else max(12, area(i) * 0.03)):
+                        return True
+                elif n > 12 and n > 0.015 * min(area(i), area(j)):
+                    return True
+            return False
+        shut, core, ways = self.water | self.face | self.solid | self.stairs | self.soil, self.core(), self.road | self.cobble
+        beside = ndimage.binary_dilation(ways, iterations=15)
+
+        def room(i, dx, dy):
+            p, m = things[i], mask(i)
+            x, y, w, h = p['feet']
+            here = np.s_[max(0, y + dy):y + dy + h, max(0, x + dx):x + dx + w]
+            if not shut[here].size or shut[here].any() or ways[here].any():
+                return False
+            if p['what'] in ('lamp', 'lamp_post') and not beside[min(self.h - 1, max(0, p['base'] + dy)), min(self.w - 1, max(0, x + dx + w // 2))]:
+                return False
+            a, b = int(p['pos'][0]) + dx, int(p['pos'][1]) + dy
+            if i in lanterns and any(j != i and j not in gone and math.hypot(things[j]['pos'][0] + things[j]['im'].width / 2 - a - m.shape[1] / 2, (things[j]['base'] - p['base'] - dy) * 1.4) < 80 for j in lanterns):
+                return False                                                        # (no two of them side by side)
+            x0, x1, y0, y1 = max(0, a), min(self.w, a + m.shape[1]), max(0, b), min(self.h, b + m.shape[0])
+            if x0 >= x1 or y0 >= y1 or (core[y0:y1, x0:x1] & m[y0 - b:y1 - b, x0 - a:x1 - a]).sum() > 12:
+                return False
+            if any(f is not p['feet'] and f[0] < x + dx + w + 4 and f[0] + f[2] > x + dx - 4 and f[1] < y + dy + h + 3 and f[1] + f[3] > y + dy - 3 for f in self.blocks + self.thin):
+                return False
+            lamps, self.lamps = self.lamps, [l for l in self.lamps if l not in own(i)]
+            no = self.hides(p['im'], p['pos'][0] + dx + p['im'].width / 2, p['base'] + dy)
+            self.lamps = lamps
+            return not no
+        own = lambda i: [l for l in self.lamps if l[4] and things[i]['lit'] is not None and abs(l[0] - things[i]['pos'][0] - things[i]['im'].width / 2) < 20 and abs(l[1] - things[i]['base']) < 8]
+        fenced = {}
+        for j in rails:
+            for cy in range(things[j]['pos'][1] // cell, (things[j]['pos'][1] + things[j]['im'].height) // cell + 1):
+                for cx in range(things[j]['pos'][0] // cell, (things[j]['pos'][0] + things[j]['im'].width) // cell + 1):
+                    fenced.setdefault((cx, cy), set()).add(j)
+
+        def in_the_way(i):                                                          # a tree or a bush that stands before what people built, a stone or a log that lies in it
+            p, rock = things[i], things[i]['what'] in NATURE
+            (x, y), (h, w) = p['pos'], mask(i).shape
+            cells = [(cx, cy) for cy in range(y // cell, (y + h) // cell + 1) for cx in range(x // cell, (x + w) // cell + 1)]
+            for j in set().union(*(at.get(c, ()) for c in cells), *(fenced.get(c, ()) for c in cells)):
+                if j in gone or things[j].get('what') in ('pier', 'watchtower') or not rock and things[j]['base'] > p['base']:
+                    continue
+                n = both(i, j)
+                if n > 24 and n > (0.04 * min(area(i), area(j)) if rock else 0.16 * area(j)):
+                    return True
+            return False
+        wild = 0
+        for i, p in enumerate(self.props):                                          # what grows there or lies there gives way: it goes
+            if p['what'] in ('bush', 'tree', 'fern', 'tuft', 'twig', 'log', 'stone', 'boulder', 'stump') and not p.get('wet') and not p.get('tree') and not p.get('pile') and (in_bed(i) or p['feet'] and in_the_way(i)):
+                gone.add(i)
+                wild += 1
+                for feet in (self.blocks, self.thin):
+                    feet[:] = [f for f in feet if f is not p['feet']]
+        carried = LOOSE - NATURE | {'hay', 'lantern', 'cart', 'washing', 'banner', 'trellis', 'woodpile', 'scarecrow', 'menhir', 'hives'}
+        for i in sorted((i for i in built if things[i].get('what') in carried and things[i].get('feet')), key=area):
+            if not stuck(i):
+                continue
+            p, lights = things[i], own(i)
+            place = next(((dx, dy) for r in range(6, far, 6) for k in range(20) for dx, dy in [(round(math.cos(k * math.tau / 20) * r), round(math.sin(k * math.tau / 20) * r * 0.8))]
+                          if room(i, dx, dy) and not stuck(i, dx, dy)), None)
+            if place is None:
+                gone.add(i)
+                self.lamps = [l for l in self.lamps if l not in lights]
+                for feet in (self.blocks, self.thin):
+                    feet[:] = [f for f in feet if f is not p['feet']]
+                continue
+            dx, dy = place
+            p['pos'], p['base'] = [p['pos'][0] + dx, p['pos'][1] + dy], p['base'] + dy
+            for l in lights:
+                l[0], l[1] = l[0] + dx, l[1] + dy
+            round_ = tuple(p['feet']) in self.round
+            p['feet'][0], p['feet'][1] = p['feet'][0] + dx, p['feet'][1] + dy
+            if round_:
+                self.round.add(tuple(p['feet']))
+            if p.get('of'):                                                         # (it moves: the page and the game draw it)
+                p['of']['at'], p['of']['base'] = [p['of']['at'][0] + dx, p['of']['at'][1] + dy], p['of']['base'] + dy
+            lay(i, *p['pos'])
+            moved.append(f"{p['what']} {p['pos'][0] + p['im'].width // 2}, {p['base']}")
+        still = {tuple(sorted((i, j))) for i in built if i not in gone for j in built if j > i and j not in gone and abs(things[i]['pos'][0] - things[j]['pos'][0]) < 300 and abs(things[i]['pos'][1] - things[j]['pos'][1]) < 300
+                 and things[i].get('what') != 'pier' != things[j].get('what') and not (things[i].get('pile') and things[j].get('pile')) and both(i, j) > max(24, 0.04 * min(area(i), area(j)))}
+        name = lambda i: f"{things[i]['what']} ({things[i]['pos'][0] + things[i]['im'].width // 2}, {things[i]['base']})"
+        print(f'  no two in one another: {len(moved)} moved ({", ".join(moved)}), {len(gone) - wild} left out ({", ".join(name(i) for i in sorted(gone) if things[i]["what"] not in PLANTS | NATURE)}), {wild} plants and stones in the way')
+        print(f'  STILL in one another: {"; ".join(f"{name(i)} and {name(j)}, {both(i, j)} px2" for i, j in sorted(still)) or "none"}')
+        drop = {id(things[i]) for i in gone}
+        self.moving = [q for q in self.moving if not any(id(c) in drop and c.get('of') is q for c in self.casts)]
+        self.casts = [c for c in self.casts if id(c) not in drop]
+        self.props = [p for p in self.props if id(p) not in drop]
+
     def crowded(self, least=22, hides=600, grass=8):
         """What is wrong with how the houses stand, as the user saw it on 2027-01-01 ("2 houses are stuck together", "Bugged houses", "House bugged out on the road"): two whose pictures come nearer to each other than
         `least` px; one with less than `grass` px between its foot and a street (`self.streets`: what is paved without the ways up to the doors; roads of earth, too); one that stands or hangs over the water, or on a
@@ -728,6 +874,9 @@ class Land:
                 for what, m, most in (('a wall', self.solid, 0.02), *([] if p.get('rock') else [('a cliff', self.face, 0.02)]), *([] if p.get('wet') else [('the water', self.water, 0.0)])):
                     if m[here].mean() > most:
                         got.append(f'{where} stands on {what}: {m[here].mean():.0%}')
+                front = self.face[max(0, p['base'] - 22):p['base'] + 9, max(0, x + 2):x + w - 2]
+                if not p.get('rock') and front.sum() > 30:                        # (a post of its gallery, too)
+                    got.append(f'{where} hangs over a cliff: {int(front.sum())} px2')
             x0, x1, top, foot = max(0, x), min(self.w, x + w), max(0, y), min(self.h, y + h)
             b = a[top - y:foot - y, x0 - x:x1 - x]
             if not p.get('wet'):
@@ -792,12 +941,11 @@ class Land:
         """Something that moves where it stands (maps/life.py), its foot at x, base. `foot`: the line that it is drawn on, if that is another one."""
         q = {'kind': kind, 'at': [int(x), int(base)], 'base': int(foot or base), 'phase': int(x * 37 + base * 11) % 1000 if phase is None else phase}
         self.moving.append({**q, **({'when': when} if when else {}), **({'dry': True} if dry else {})})
-        if block:
-            self.footing(kind, x, base, *block)
+        box = self.footing(kind, x, base, *block) if block else None
         from maps import life
         if kind in life.CASTS:
             im, (fx, fy), form = life.still(kind)
-            self.casts.append({'im': im, 'pos': [int(x) - fx, int(base) - fy], 'base': int(foot or base), 'sun': True, 'form': form})
+            self.casts.append({'im': im, 'pos': [int(x) - fx, int(base) - fy], 'base': int(foot or base), 'sun': True, 'form': form, 'what': None if kind == 'bunting' else kind.split('-')[0], 'feet': box, 'lit': None, 'of': self.moving[-1]})
 
     # ---- the ground
     def pave(self, x0, y0, x1, y1):
@@ -946,9 +1094,9 @@ class Land:
                 continue
             base = p.get('foot', p['base'])
             up = base - p['pos'][1] - p['im'].height
-            key = p['im'].size, hash(p['im'].tobytes()), up, p.get('box', p.get('form'))
+            key = p['im'].size, hash(p['im'].tobytes()), up, str(p.get('box', p.get('form'))), p.get('what')
             if key not in laid:
-                laid[key] = _box_shadow(p['im'], *p['box'], k) if 'box' in p else _shadow(p['im'], up, p['form'], k)
+                laid[key] = _box_shadow(p['im'], *p['box'], k) if 'box' in p else _shadow(p['im'], up, p['form'], k, p.get('what'))
             s, ox, oy = laid[key]
             x, y = p['pos'][0] + ox, base + oy
             x0, y0, x1, y1 = max(0, x), max(0, y), min(self.w, x + s.shape[1]), min(self.h, y + s.shape[0])
@@ -1186,11 +1334,64 @@ def _runs(row, gap):
 BACK = 0.09                                                                      # of its height: so far each shadow lies back under what throws it
 
 
-def _shadow(im, up, form, k):
+ROUNDED = {'barrel', 'basket', 'planter', 'pot', 'tub', 'well', 'idol', 'drum', 'monument', 'den', 'kiln', 'hearth', 'thorns', 'straw', 'stump', 'nest', 'tent', 'mine', 'post', 'table', 'totem', 'menhir', 'shell', 'hive'}
+
+
+def round_foot(a):
+    """Does it stand on something round? Then the lowest edge of its picture is an arc: its middle reaches further down than its sides. -> so many px over its lowest row the middle of its foot lies, or 0 if it
+    stands on a straight edge. ("Shadow of the statue is blocky which is incorrect", the user, 2027-01-02: whoever had put it there had said how deep it is, and a depth makes a box)"""
+    h, w = a.shape
+    wide = []
+    for r in range(h - 1, max(-1, h - 4 - int(w * 0.34)), -1):
+        on = np.nonzero(a[r])[0]
+        wide.append(on[-1] - on[0] + 1 if len(on) else 0)
+    most = max(wide)
+    if most < 6:
+        return 0
+    at = next(i for i, n in enumerate(wide) if n >= most * 0.97)
+    first = next(n for n in wide if n)
+    return int(min(at, most * 0.25)) if at >= max(2, most * 0.06) and most - first >= most * 0.22 else 0
+
+
+def _solid_shadow(a, mid, solids, k):
+    """The shadow of what one knows better than its picture tells: bodies that stand side by side and one on the other. `a`: its picture, as a mask; `mid`: how far over its lowest row the middle of its foot lies;
+    `solids`: [(how far beside the middle, half its width, its depth on the ground or None if it is round, from which height, to which)]; instead of one of them a height: what its picture shows over that is thrown down
+    row by row, as it is drawn (a figure on its stone)."""
+    from maps.slant import SLANT
+    h, w = a.shape
+    tall = max([h - mid] + [s[4] for s in solids if isinstance(s, tuple)])
+    back, slide = mid * 2 + 10, k - BACK
+    m = np.zeros((back + int(tall * slide) + 16, w + 40), np.uint8)
+    Y, X = np.mgrid[0:m.shape[0], 0:m.shape[1]]
+    Y, X = Y + 0.5 - back + mid, X + 0.5 - 20 - w / 2
+    for s in solids:
+        if not isinstance(s, tuple):
+            for u in range(s + mid, h):
+                for l, e in _runs(a[h - 1 - u], 2):
+                    rx = (e - l) / 2
+                    m[np.hypot((X + w / 2 - l - rx) / rx, (Y - (u - mid) * slide) / max(1.6, rx * 0.34)) < 1] = 1
+            continue
+        dx, rx, deep, lo, hi = s
+        for z in np.arange(lo, hi + 1, 2.0):
+            y = Y - z * slide
+            m[np.hypot((X - dx) / rx, y / (rx * SLANT)) < 1 if deep is None else (abs(X - dx) < rx) & (abs(y) < deep * SLANT / 2)] = 1
+    for dx, rx, deep, lo, hi in (s for s in solids if isinstance(s, tuple) and s[3] == 0):       # right at its foot it is darkest
+        g = max(2.5, rx * 0.085)
+        ring = lambda g: np.hypot((X - dx) / (rx + g), Y / ((rx + g) * SLANT)) < 1 if deep is None else (abs(X - dx) < rx + g) & (abs(Y) < deep * SLANT / 2 + g)
+        m[ring(g) & ~ring(0) & (Y > -rx * SLANT * 0.2)] = 2
+    return m, -20, -back
+
+
+def _shadow(im, up, form, k, what=None):
     """The shadow of one thing: a mask, and where its corner lies from the left edge of the picture and from the foot. `form`: 'round' (a tree, a barrel), 'flat'
     (a fence, washing), or how many px deep it is (a crate, a stall)."""
     a = np.array(im)[..., 3] > 120
     h, w = a.shape
+    if isinstance(form, tuple):
+        return _solid_shadow(a, *form, k)
+    arc = round_foot(a) if what in ROUNDED and up == 0 else 0
+    if (arc or what == 'straw') and not isinstance(form, str):                                       # (a number says how deep a box is; this is none)
+        form = 'round'
     if form == 'lies':                                                           # a log, a boat, a mound: each column of it touches the ground at a place of its own, and throws its shadow from there
         top = np.where(a.any(0), np.argmax(a, 0), h)
         foot = ndimage.median_filter(np.where(a.any(0), h - np.argmax(a[::-1], 0), 0), 5)
@@ -1205,7 +1406,7 @@ def _shadow(im, up, form, k):
     rows = [(up + h - 1 - r, _runs(a[r], 1 if small else 4)) for r in range(h - 1, -1, -1)]              # how high, and what is there: the lowest first
     wide = [max((e - l for l, e in q), default=0) for _, q in rows]
     lean = (h + up) * BACK
-    back = int(lean) + (int(w * 0.35) + 8 if form == 'round' else 6 if form == 'flat' else form + 3)
+    back = int(lean) + (int(w * 0.35) + 8 + arc if form == 'round' else 6 if form == 'flat' else form + 3)
     m = np.zeros((back + int((h + up) * k + w * 0.35) + 8, w + 10), np.uint8)
     Y, X = np.mgrid[0:m.shape[0], 0:m.shape[1]]
     Y, X = Y + 0.5 - back, X + 0.5 - 4                                           # from the foot, from the left edge
@@ -1225,11 +1426,11 @@ def _shadow(im, up, form, k):
         pool((l + e) / 2, 0, (e - l) / 2 + 3, 3, 2)
         return m, -4, -back
     low = [n for n in wide[:min(14, int(h * 0.3) + 1)] if n]
-    lift = 1.0 if form != 'round' or small or not low else min(9.0, max(low) * 0.19)          # a round foot: its middle lies behind its lowest pixel
+    lift = 1.0 if form != 'round' or small or not low else arc or min(9.0, max(low) * 0.19)          # a round foot: its middle lies behind its lowest pixel
     for u, q in rows:
         for l, e in q:
             near = u < 5 and not small
-            sy = back + u * k - (0 if near else lean)
+            sy = back + max(0, u - arc) * k - (0 if near or u < arc else lean)           # (what lies lower than the middle of the foot is the foot itself, and no height)
             if form == 'round':
                 rx, cy = (e - l) / 2, sy - lift
                 ry = max(0.7, rx * (0.2 if small else 0.38))
@@ -1372,8 +1573,26 @@ class Paths:
         parts, _ = ndimage.label(is_open)                # only what hangs together with the rest of the land
         self.open = parts == np.bincount(parts[is_open]).argmax()
         self.near = ndimage.distance_transform_edt(~self.open, return_distances=False, return_indices=True)
-        self.cost = np.where(street, 1.0, 2.6)
         self.shape = h, w
+        self.cost = np.where(street, 1.0, 2.6) + 8.0 * self.behind(land)
+
+    def behind(self, land, wide=14, high=28):
+        """Where somebody is half hidden or more by what stands before the place (a statue, a stall, a roof): one rather goes round it on the near side. A name over nobody is a riddle."""
+        c, (h, w) = self.CELL, self.shape
+        got = np.zeros((h, w), bool)
+        for p in land.props:
+            im = p['im']
+            if im.width < 12 or im.height < 14 or p['what'] in SWAYS | {'twig'}:
+                continue
+            a = np.pad(np.asarray(im)[..., 3] > 0, ((high + 1, 1), (wide + 1, wide + 1))).astype(np.int32).cumsum(0).cumsum(1)
+            (px, py), (ah, aw) = p['pos'], a.shape
+            for cy in range(max(0, py // c), min(h, (p['base'] - 2) // c)):
+                cx = np.arange(max(0, px // c - 1), min(w, (px + im.width) // c + 2))
+                y1 = min(ah - 1, cy * c + c // 2 - py + high)                         # (the row under his feet, in the padded picture)
+                x0 = np.clip(cx * c + c // 2 - wide // 2 - px + wide, 0, aw - 1)
+                x1, y0 = np.clip(x0 + wide, 0, aw - 1), max(0, y1 - high)
+                got[cy, cx] |= a[y1, x1] - a[y0, x1] - a[y1, x0] + a[y0, x0] > 0.4 * wide * high
+        return got
 
     def cell(self, p):
         y, x = min(self.shape[0] - 1, max(0, int(p[1]) // self.CELL)), min(self.shape[1] - 1, max(0, int(p[0]) // self.CELL))
@@ -1468,12 +1687,27 @@ def settle(land, stop, extra):
                 q['to'] = at(q['to'])
     for c in extra['chests']:
         c['pos'] = seen(c['pos'], 22, 18, 'a chest')
+    places = []                                          # where somebody stands: nobody else does (Greta stood in Abel)
+
+    def alone(q, who, find):
+        for far in range(0, 120, 6):
+            for k in range(12 if far else 1):
+                a = k * math.tau / 12
+                p = find((q[0] + math.cos(a) * far, q[1] + math.sin(a) * far * 0.7))
+                if all(o is who or abs(p[0] - x) >= 26 or abs(p[1] - y) >= 48 for o, x, y in places) and (not far or land.hidden(land.standing(p[0], p[1] + 90, 190, 160), *p, 14, 33) < 0.1):
+                    if far:
+                        moved.append(f"{who['sheet'].split('/')[-1][:-4]} away from somebody at {tuple(int(v) for v in q[:2])}")
+                    places.append((who, *p))
+                    return list(p)
+        raise SystemExit(f"{who['sheet']} at {q} stands in somebody")
     for c in extra['people']:
         if 'pos' in c:
             c['pos'] = at(c['pos'], c['sheet'].split('/')[-1])
+            if 'stops' not in c:
+                c['pos'] = alone(c['pos'], c, at)
         if 'stops' in c:                                 # his round: from stop to stop and back to the first, by the streets
             planned = c.pop('stops')
-            stops = [(*paths.at(s), *s[2:]) for s in planned]
+            stops = [(*alone(paths.at(s), c, paths.at), *s[2:]) for s in planned]
             for s, q in zip(planned, stops):
                 if math.dist(s[:2], q[:2]) > 14:
                     moved.append(f"{c['sheet'].split('/')[-1][:-4]} {s[:2]} {math.dist(s[:2], q[:2]):.0f} px")
@@ -1618,7 +1852,8 @@ def bake(mid, name, land, sky, extra):
     t0 = time.time()
     say = lambda what: print(f'  {time.time() - t0:5.1f} s  {what}', flush=True)
     land.untangle()
-    land.uncover()                                                                # (the last word: nothing hidden, nothing on a road)
+    land.uncover()                                                                # (nothing hidden, nothing on a road)
+    land.apart()                                                                  # (the last word: no two things in one another)
     from maps import ground as painter
     painter.edges(land)
     say('the edges')

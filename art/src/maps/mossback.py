@@ -159,7 +159,7 @@ def terraces(L):
         L.hill(winding(points), face)
 
 
-KNOLL = [(4850, 1600), (5400, 1600), (5474, 1680), (5474, 1800), (5404, 1872), (4870, 1872), (4798, 1800), (4798, 1690)]
+KNOLL = [(4834, 1600), (5430, 1600), (5508, 1680), (5508, 1800), (5436, 1872), (4854, 1872), (4780, 1800), (4780, 1690)]
 LEDGES = [(KNOLL, 50),
           ([(1960, 880), (1960, 990), (2030, 1040), (2180, 1040), (2250, 1000), (2400, 1000), (2460, 950), (2460, 880)], 44),                     # over the berries
           ([(3300, 1180), (3300, 1260), (3360, 1310), (3560, 1310), (3620, 1260), (3620, 1180)], 42),                                            # over the felt yard
@@ -212,18 +212,14 @@ def mirror(L):
 
 
 def the_fall(L):
-    """The river comes down from the ridge."""
-    top, foot, left, right = L.fall(3840, rocks=((3818, 13), (3874, 10)))
+    """The river comes down from the ridge between the stones of the cliff itself: nothing stands in its lip, and no loose boulders lie on the wall beside it (the user on Wickhaven's: "These rocks should not be here", "the
+    rocks are not matched with the rock wall"; I had put them here all the same). Two lie in the pool below."""
+    top, foot, left, right = L.fall(3840)
     wet = ['#1a1c2a', '#2f3038', '#47463f', '#63604a', '#847f58', '#a8a26e', '#d0ca94']
-    for i, (x, y, w, h, w_) in enumerate(((3818, top + 9, 30, 25, True), (3874, top + 7, 22, 18, True),
-                                          (left - 6, top + 16, 42, 38, False), (left - 36, top + 4, 32, 27, False), (right + 8, top + 18, 46, 40, False), (right + 42, top + 6, 34, 29, False),
-                                          (left - 4, top + 56, 30, 28, True), (right + 6, top + 60, 28, 26, True),
-                                          (left - 14, foot + 12, 52, 44, False), (left - 52, foot + 26, 36, 29, False), (right + 16, foot + 14, 54, 46, False), (right + 54, foot + 28, 34, 27, False),
-                                          (3784, foot + 48, 26, 20, True), (3896, foot + 44, 22, 17, True))):
-        if i > 11:                                                                 # it stands in the pool: a little island, and so the water has a white line round it
-            L.island(x, y - h * 0.24, w * 0.46, h * 0.30)
-        L.put(F.boulder(170 + i, w, h, wet if w_ else None, wet=w_), x, y, (int(w * 0.8), 10))
-    for i, (x, y) in enumerate(((left - 66, top - 8), (right + 64, top - 6), (left - 92, foot + 30), (right + 92, foot + 36))):
+    for i, (x, y, w, h) in enumerate(((3778, foot + 50, 28, 21), (3902, foot + 44, 23, 17))):           # each on a little island of its own: so the water has a white line round it
+        L.island(x, y - h * 0.24, w * 0.46, h * 0.30)
+        L.put(F.boulder(183 + i, w, h, wet, wet=True), x, y, (int(w * 0.8), 10))
+    for i, (x, y) in enumerate(((left - 60, top - 10), (right + 58, top - 8), (left - 92, foot + 30), (right + 92, foot + 36))):
         L.put((BUSH + DARK_BUSH)[i], x, y, (34, 13))
     L.clear(3840, foot + 40, 180, 90)
     L.clear(3840, top - 70, 170, 60)
@@ -318,7 +314,7 @@ def crossings(L):
 PAVED = [([(5646, 2128), (5560, 2158), (5450, 2172), (5340, 2140), (5240, 2104), (5120, 2096)], STREET - 8),                          # from the gate in the east to the council fire,
          ([(5120, 2096), (5000, 2112), (4890, 2160), (4780, 2186), (4660, 2160), (4540, 2102), (4430, 2042), (4340, 1992)], STREET - 8),       # and on to the other one in the west
          ([(5120, 2030), (5120, 1940)], STREET),                                                                                        # up to the hall
-         ([(4764, 2180), (4716, 2070), (4746, 1950), (4722, 1810), (4756, 1670), (4716, 1540), (4752, 1410), (4800, 1290), (4886, 1222), (4980, 1172), (4980, 1094)], LANE + 2),      # past it to the warren
+         ([(4764, 2180), (4716, 2070), (4736, 1950), (4720, 1810), (4738, 1670), (4712, 1540), (4752, 1410), (4800, 1290), (4886, 1222), (4980, 1172), (4980, 1094)], LANE + 2),      # past it to the warren
          ([(4800, 1262), (4660, 1226), (4520, 1232), (4390, 1214), (4300, 1222)], LANE - 6),                                             # before the foxes' doors
          ([(4746, 1430), (4860, 1446), (5010, 1430), (5170, 1458), (5330, 1424)], LANE - 2),                                            # to the winter tents
          ([(5130, 2150), (5176, 2260), (5196, 2380), (5176, 2500), (5186, 2600), (5170, 2700), (5166, 2790)], LANE + 8),                                            # down to the lower quarter,
@@ -336,7 +332,7 @@ def foot_of(L, x):
     return 900 + int(ys[-1]) + 1
 
 
-def home(L, h, x, base, lit=P.PANES, lamp=True, garden=0, paved=True, rock=False):
+def home(L, h, x, base, lit=P.PANES, lamp=True, garden=0, paved=True, rock=False, far=True):
     """One of their houses, with a light at its door, a path of flat stones to the nearest way and flowers under its windows."""
     im, deep = h['im'], h.get('deep', 44)
     L.put(im, x, base, (im.width - 16, deep), lit=lit, what='house').update(roof=True, box=(min(deep, 50), 0), rock=rock)          # (rock: a door in the cliff itself)
@@ -351,7 +347,9 @@ def home(L, h, x, base, lit=P.PANES, lamp=True, garden=0, paved=True, rock=False
             L.lamp(d, base + 2, 80, '#ffcc8c', strong=0.62)
         y0, x0 = base + 2, d - 110
         ys, xs = np.nonzero((L.road | L.cobble)[y0:y0 + 150, x0:x0 + 220])
-        if len(ys):
+        if not far:                                                                # (a few stones before the door; the next way lies behind a roof)
+            L.pave_way([(d, base + 2), (d, base + 20)], DOOR, rough=2)
+        elif len(ys):
             i = np.argmin(np.hypot(xs - 110, (ys + 4) * 0.8))
             points = [(d, base + 2), (d + (xs[i] - 110) * 0.4, base + 6 + ys[i] * 0.5), (x0 + int(xs[i]), y0 + int(ys[i]) + 6)]
             if paved:
@@ -373,9 +371,9 @@ def homes():
     """[name, house, x, foot, flowers beside its door]. No two are alike and none stands in a row: as the ways wind, some back, some near, each with its yard."""
     l = Lo
     return [
-        ('hall', l.hall(), 5120, 1810, 0), ('guests', l.loft(2, l.MOSS, 104, 'wolf', 'field', 'tarred', 'rust'), 5392, 1822, 1), ('store', l.store(1), 4864, 1808, 0),
+        ('hall', l.hall(), 5120, 1810, 0), ('guests', l.loft(2, l.MOSS, 104, 'wolf', 'field', 'tarred', 'rust'), 5382, 1818, 1), ('store', l.store(1), 4872, 1800, 0),
         # the two shops at the foot of its stair, and a third by the gate
-        ('honey', l.honey(1), 4906, 2000, 0), ('healer', l.healer(2), 5314, 2000, 0), ('carver', l.carver(3), 5530, 2066, 0),
+        ('honey', l.honey(1), 4906, 2000, 0), ('healer', l.healer(2), 5328, 2000, 0), ('carver', l.carver(3), 5530, 2066, 0),
         # along the lane to the warren
         ('wolves', l.cabin(4, l.MOSS, 100, 'logs', 'boards', 'wolf', 1, 46, 'rust'), 4592, 2028, 2), ('nettle', l.cabin(3, l.HEATHER, 96, 'field', 'boards', 'fox', 1, 44, 'cream'), 4440, 1966, 2),
         ('porch', l.porched(1), 4586, 1858, 2), ('balcony', l.loft(1), 4598, 1664, 1),
@@ -413,7 +411,7 @@ def village(L, rng):
     L.town = inside = np.array(im)
     L.free |= inside
     for name, h, x, base, flowers in homes():
-        home(L, h, x, base, garden=flowers, lamp=name != 'barn')
+        home(L, h, x, base, garden=flowers, lamp=name != 'barn', far=name not in ('store', 'guests'))
     put, move = L.put, L.move
     fx, fy = FIRE
     # the council fire in its ring of stones, and round it what one sits on
@@ -426,7 +424,7 @@ def village(L, rng):
         put(im, fx + dx, fy + dy, (32, 8) if way in ('up', 'down') else (14, 26), form=8)
     # at the foot of the stair, and at both gates: who lives here
     for x, folk_, wings in ((5036, ('wolf', 'fox', 'bear'), True), (5204, ('owl', 'tortoise', 'bear'), True)):
-        put(M.totem(*folk_, wings=wings), x, 1976, (20, 12))
+        put(M.totem(*folk_, wings=wings), x, 1976, (20, 12))                        # (both in full view, beside the stair)
     for (x, y), pair in ((GATES['east'], (('wolf', 'bear'), ('bear', 'wolf'))), (GATES['west'], (('fox', 'owl'), ('owl', 'fox')))):
         at = beside(L, x + 4, y - 56, 20, 12)                                       # (a high one on the far side; before the road a low one, or it would stand over it)
         put(M.totem(*pair[0], seed=x, wings=True), *at, (20, 12))
@@ -440,7 +438,7 @@ def village(L, rng):
         L.lamp(x, y + 2, 74, '#ffcc8c', up=36, strong=0.8)
     # what each shop has before its door
     for im, name, dx, dy, b in ((K.honey_pot(1), 'honey', -44, 2, (18, 8)), (goods.pot(), 'healer', -52, 6, (26, 12)), (T.basket(5), 'healer', 44, 6, (22, 10)),
-                                (M.totem('owl', seed=6), 'carver', -74, 0, (18, 12)), (M.blankets(1), 'felt', 96, 6, (74, 8))):
+                                (M.totem('owl', seed=6), 'carver', -106, 4, (18, 12)), (M.blankets(1), 'felt', 96, 6, (74, 8))):
         x, y = front(name, dx, dy)
         put(im, *beside(L, x, y, *b), b, form='flat' if im.what in ('washing', 'rack') else 10)
     # gardens: beds in a ring of stones, as in Wickhaven, but of what grows in the hills
@@ -556,7 +554,7 @@ def shells(L):
 
 def farm(L, rng):
     """The bears' farm, above the rows: its yard, bees, and what the rows gave."""
-    for im, x, y, b in ((K.skeps(), 4560, 2560, (74, 16)), (T.barrow(4), 4340, 2472, (26, 9)), (K.carrot_crate(1), 4318, 2460, (28, 10)), (K.carrot_crate(2), 4530, 2540, (28, 10)), (T.cart(6), 4150, 2520, (60, 18, -14)),
+    for im, x, y, b in ((M.skeps(), 4566, 2692, (86, 16)), (T.barrow(4), 4340, 2472, (26, 9)), (K.carrot_crate(1), 4318, 2460, (28, 10)), (K.carrot_crate(2), 4530, 2540, (28, 10)), (T.cart(6), 4150, 2520, (60, 18, -14)),
                         (T.well(0), 4330, 2400, (24, 12)), (goods.sacks(2), 4140, 2470, (24, 10)), (T.long_table(0), 4480, 2566, (50, 10)), (goods.hay(2), 4290, 2540, (32, 12)), (goods.hay(1), 4170, 2560, (32, 12))):
         L.put(im, *beside(L, x, y, *b[:2]), b, form='round' if im.what in ('well', 'barrel') else 10)
     for x, y in ((4344, 2460), (4572, 2446)):                                       # one between barn and house, one at the corner to the village
@@ -567,13 +565,14 @@ FENCE, HOLES = 5904, 6050                                                       
 
 
 def border(L):
-    """The fence as it stands, and a hundred steps to the east of it the holes where it stood before. In places somebody has already begun to put it back."""
+    """The fence as it stands, and a hundred steps to the east of it the holes where it stood before. (Three of its posts stood in them again, one behind the other with a toadstool between: "Bugs".)"""
     line = lambda y: FENCE + 21 * math.sin(y * 0.0151) + 9 * math.sin(y * 0.034 + 1)                    # it winds, as the land lies
     for y0, y1 in ((1440, 1900), (2104, 2300), (2404, 2700), (2780, 2890)):
         for y in range(y0, y1, 40):
             x, back = round(line(y)), round(line(y - 40))
             if not (L.road | L.water | L.face | L.cobble)[y - 36:y + 6, min(x, back) - 10:max(x, back) + 10].any():
                 L.put(M.paling(back - x, y // 40, y > y0), x, y, (12 + abs(back - x), 40, (back - x) // 2) if y > y0 else (12, 10), form='flat')
+                L.clear(x, y + 14, 56, 74)                                          # (no tree grows into the fence)
     at = beside(L, FENCE, 1910, 20, 12)                                             # the way through: a high post on the far side, a low one before the road
     L.put(M.totem('wolf', 'wolf', wings=True), *at, (20, 12))
     L.move('banner-paw', at[0] - 36, at[1] - 2, block=(6, 4))
@@ -583,8 +582,7 @@ def border(L):
         here = np.s_[y - 10:y + 10, x - 14:x + 14]
         if not (L.road | L.water | L.face | L.soil | L.stairs)[here].any():
             L.stamp(K.old_hole(i), x - 12, y - 8)
-            if i in (16, 18, 22):                                                    # these are back where they belong
-                L.put(K.border_post(i, False), x, y + 1, (12, 10))
+            L.free[y - 14:y + 14, x - 20:x + 20] = True                                  # (nothing grows in them: one is to see what they are)
     for i, (x, y) in enumerate(((5976, 1860), (5990, 2110), (5980, 2460))):
         L.put(K.heaped_posts(i), *beside(L, x, y, 62, 18), (62, 18), form=10)
     L.put(T.barrow(0), *beside(L, 6090, 2060, 26, 9), (26, 9), form=10)
@@ -644,7 +642,7 @@ def hearth(L):
     x, y = HEARTH
     L.stamp(K.dais(), x - 150, y - 64)
     L.put(K.hearth(), x, y + 24, (122, 44), form='round')
-    for i, (s, dx, dy, kind) in enumerate(((-1, 96, -24, 'bear'), (1, 96, -24, 'tortoise'), (-1, 108, 38, 'wolf'), (1, 108, 38, 'fox'))):
+    for i, (s, dx, dy, kind) in enumerate(((-1, 92, -30, 'bear'), (1, 92, -30, 'tortoise'), (-1, 130, 34, 'wolf'), (1, 130, 34, 'fox'))):
         L.put(K.standing_stone(34, 74, 60 + i, kind), x + s * dx, y + dy, (26, 12))
     for i, (dx, dy) in enumerate(((-52, 44), (-36, 52), (-14, 47), (30, 53), (50, 45), (62, 52), (-70, 50))):
         L.put(K.candle(6 + i * 3 % 4), x + dx, y + dy, None, lit=K.SUN)
@@ -663,7 +661,8 @@ def bramble(L):
     L.move('bramble', x, y)
     L.footing('bramble', x + 8, y - 2, 142, 44)
     still = K.bramble(1)[0]
-    L.casts.append({'im': still, 'pos': [x - still.width // 2, y - still.getbbox()[3]], 'base': y, 'sun': True, 'form': 46})
+    L.casts.append({'im': still, 'pos': [x - still.width // 2, y - still.getbbox()[3]], 'base': y, 'sun': True,
+                    'form': (30, tuple((14, round(66 * math.sqrt(max(0.05, 1 - (z / 112) ** 2))), None, z, z + 14) for z in range(0, 100, 14)) + ((-62, 20, None, 0, 24),))})          # his shell, and his head beside it
     L.spread(x - 90, y + 62, 92, 34)
     L.move('campfire', x - 96, y + 56, block=(18, 8))
     L.lamp(x - 96, y + 52, 128, '#ffc070', 12, 0.8)

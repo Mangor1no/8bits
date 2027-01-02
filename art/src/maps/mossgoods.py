@@ -162,6 +162,54 @@ def stall(kind='berries', s=0):
     return named('stall', im)
 
 
+# ---- the bees
+
+@functools.lru_cache(None)
+def _skep(seed=0):
+    """A hive of straw, as round as it is: ropes of straw one on the other, each a bow that hangs lower in front, its door at the foot."""
+    d = Pad(26, 34)
+    for y in range(30):
+        r = 10.4 * math.sqrt(max(0, 1 - ((15 - y) / 15.0) ** 2)) if y < 15 else 10.4
+        for x in range(-11, 12):
+            if abs(x) < r:
+                bow = 4.8 * (math.sqrt(max(0, 1 - (x / 11) ** 2)) - 1)
+                if y <= 27 + bow:
+                    v = (y - bow + seed * 2) % 5
+                    d.dot(12 + x, 1 + y, K.HAY[max(0, min(5, (4 if x < 0 and y < 15 else 3 if x < 5 else 2) + (y < 7) - (v < 1) * 2))])
+    d.disc(12, 23, 2.8, 2.6, LINE)
+    return d.ink()
+
+
+def skeps(seed=0):
+    """Three hives on a bench, and over them a roof against the rain: one looks on the roof from above, and on the boards that the hives stand on ("The beehive on the left is flat", the user, 2027-01-02, of the one
+    that was drawn from in front; the three on their stools beside it were "ok")."""
+    h = Lodge(seed + 40)
+    h.at(29).wall(-43, 43, 12, 42, 'boards', plinth=False, ends=False)                      # boards behind them, in the shade
+    h._dim(h.part == h.now, 0.50)
+    for x in (-43, 43):                                                                     # four posts carry it all
+        for y in (28, 1):
+            h.solid(x - 2, x + 2, y, y + 4, 0, 57, CARVED[3], CARVED[4])
+            z = h.V - S * y
+            h._put((h.U > x - 2) & (h.U < x - 1) & (z > 0) & (z < 57), CARVED[5], y - 0.1)
+    h.at(0).solid(-45, 45, 0, 27, 9, 14, CARVED[2], CARVED[4], CARVED[5])                   # the bench: its boards seen from above
+    y = (h.V - 14) / S
+    on = (abs(h.U) < 45) & (y >= 0) & (y <= 27)
+    h._put(on & (abs(y - 6.5) < 1.1), CARVED[2], y - 0.05)                                    # (the joint between two of them)
+    h._put(on & (abs(y - 1) < 1.1), CARVED[5], y - 0.05)
+    h._put((abs(h.U) < 45) & (h.V > 9) & (h.V < 10.2), CARVED[1], -0.1)
+    for i, x in enumerate((-28, 0, 28)):
+        im = _skep((seed + i) % 3)
+        h._put(on & (((h.U - x) / 13) ** 2 + ((y - 13) / 11) ** 2 < 1), CARVED[2], y - 0.1)  # its shade on the boards
+        h.carve(im, x - im.width // 2, 12, 12)
+    for x, n in ((-15, 6), (12, 9), (36, 5)):                                               # honey runs over the edge
+        run = (h.U > x) & (h.U < x + 3) & (h.V > 14 - n) & (h.V < 17)
+        h._put(run, K.HONEY[3], -0.3)
+        h._put(run & (h.U < x + 1), K.HONEY[5], -0.4)
+    h.at(1)
+    h.long_roof(-43, 43, 60, 31, 9, (REED, CEDAR, SHAKES)[seed % 3], over=4)
+    return named('hives', h.done()['im'])
+
+
 # ---- carved posts
 
 FACES = {   # the left half of each, to its middle; P p: the paint and its light, e: the eye, k: dark
@@ -607,4 +655,4 @@ def giant():
     return got
 
 
-makers(globals(), paling='fence', totem='idol', lamp='lamp', blankets='rack', runestone='menhir', fire_ring='stones', peat='woodpile', pile=None, roots=None, rolls=None, yarn=None, caps=None, fish=None, face=None, head=None, _giant=None, giant=None, _sealed=None, _jar=None, stall='stall')
+makers(globals(), skeps='hives', _skep=None, paling='fence', totem='idol', lamp='lamp', blankets='rack', runestone='menhir', fire_ring='stones', peat='woodpile', pile=None, roots=None, rolls=None, yarn=None, caps=None, fish=None, face=None, head=None, _giant=None, giant=None, _sealed=None, _jar=None, stall='stall')
