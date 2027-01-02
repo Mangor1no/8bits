@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2027-01-02, brought up to date with page 79.
+Note of 2027-01-02, brought up to date with page 80.
 
 ## The task
 
@@ -50,6 +50,12 @@ with other maps in the future too." Your verdict is open.
 - "This section is weird" (the Peat Moor): one bog with tussocks, reeds and a plank walk over it, no more ponds of two colours side by side.
 - "Remember the 25 deg top-down rule", "Remember the color palettes rule": everything new is built as solids from 25 degrees; every thing on the map has a palette of its own (12 colours up to 24 px, 16 up to 48, 32 above), and the check now counts each
   one of them.
+
+**Page 80** tidies it after a look at double size: two flower beds, a well, a cart and a rack of hives stood half behind other things, four lanterns before the farm's windows, the pyre on Signal Hill threw a square shadow, and the hedgehogs' camp reached
+onto the paved lane.
+
+**What is open:** your verdict on Mossback, the HUD and the pages since 72. After that the next region on your word (Saltmere, Frostpeak, Ember Mines, Concord, Sylvanreach, Wickhaven at Night, Heart of Night): each has its border in `art/src/maps/world.py`
+first. And: something to spend gold on, gear that drops, bodies and Arts for the other five classes.
 
 ## What page 78 brought
 

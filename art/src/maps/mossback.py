@@ -37,7 +37,7 @@ W, H = 6144, 2880
 # hunting grounds: name, x, y, half its width, the level of those who live there, who, how many of them at once
 GROUNDS = [
     # round the village: small creatures, none of the Night's
-    ('The Old Line', 5636, 2590, 214, 8, ['hedgehog', 'radishling'], 18),
+    ('The Old Line', 5680, 2622, 200, 8, ['hedgehog', 'radishling'], 18),
     ('The Weir', 3690, 2490, 220, 8, ['frog', 'dew-slime'], 20),
     ('The Honey Meadow', 5650, 1270, 224, 9, ['bumblebee', 'dew-slime'], 20),
     ('The Carrot Rows', 4370, 2690, 250, 9, ['radishling', 'hedgehog'], 22),
@@ -295,7 +295,7 @@ def ways(L):
     lane([(5640, 2110), (5650, 1990), (5600, 1860), (5692, 1716)], TRAIL - 8)
     lane([(5340, 1430), (5480, 1490), (5530, 1600), (5692, 1716)], TRAIL - 10)
     lane([(4716, 1560), (4560, 1590), (4316, 1630)], TRAIL - 8)
-    lane([(5200, 2640), (5400, 2770), (5540, 2680), (5636, 2590)], TRAIL - 6)
+    lane([(5200, 2640), (5400, 2790), (5560, 2720), (5680, 2622)], TRAIL - 6)
     lane([(4160, 2560), (4010, 2500), (3860, 2530), (3690, 2490)], TRAIL - 6)
     for x, y0, y1, wide in STAIRS:
         L.stair(x, y0, y1, wide)
@@ -439,12 +439,12 @@ def village(L, rng):
         put(M.stall(kind), x, y, (80, 24), form=20)
         L.lamp(x, y + 2, 74, '#ffcc8c', up=36, strong=0.8)
     # what each shop has before its door
-    for im, name, dx, dy, b in ((K.honey_pot(1), 'honey', -44, 2, (18, 8)), (K.skeps(), 'honey', 128, 4, (74, 16)), (goods.pot(), 'healer', -52, 6, (26, 12)), (T.basket(5), 'healer', 44, 6, (22, 10)),
-                                (M.totem('fox', seed=5), 'carver', 110, 2, (18, 12)), (M.totem('owl', seed=6), 'carver', -74, 0, (18, 12)), (M.blankets(1), 'felt', 96, 6, (74, 8))):
+    for im, name, dx, dy, b in ((K.honey_pot(1), 'honey', -44, 2, (18, 8)), (goods.pot(), 'healer', -52, 6, (26, 12)), (T.basket(5), 'healer', 44, 6, (22, 10)),
+                                (M.totem('owl', seed=6), 'carver', -74, 0, (18, 12)), (M.blankets(1), 'felt', 96, 6, (74, 8))):
         x, y = front(name, dx, dy)
         put(im, *beside(L, x, y, *b), b, form='flat' if im.what in ('washing', 'rack') else 10)
     # gardens: beds in a ring of stones, as in Wickhaven, but of what grows in the hills
-    for x, y, rx, ry, kinds, seed in ((4990, 1960, 30, 15, ((C.bells, S.SKY), (C.daisies, S.CREAM)), 3), (5250, 1958, 30, 15, ((C.daisies, S.AMBER), (C.roses, S.RUBY)), 4), (4940, 1596, 52, 20, ((C.daisies, S.CREAM), (C.bells, S.SKY), (C.daisies, S.AMBER)), 1),
+    for x, y, rx, ry, kinds, seed in ((4940, 1596, 52, 20, ((C.daisies, S.CREAM), (C.bells, S.SKY), (C.daisies, S.AMBER)), 1),
                                       (5320, 1596, 50, 19, ((C.roses, S.RUBY), (C.daisies, S.CREAM), (C.daisies, S.AMBER)), 2), (4700, 2290, 36, 16, ((C.tulips, S.AMBER), (C.bells, S.SKY)), 6), (5104, 2660, 34, 16, ((C.daisies, S.CREAM), (C.tulips, S.RUBY)), 7)):
         bed(L, x, y, rx, ry, kinds, seed)
     room = Room(L, (4180, 1180, 5700, 2840))
@@ -453,17 +453,17 @@ def village(L, rng):
         q = trim(im)
         at = room.near(x, y, *block, high=q.height, broad=q.width)
         return put(im, *at, block, **k) if at else None
-    for im, x, y, b in ((T.well(1), 5010, 2236 - 200, (24, 12)), (T.well(0), 4700, 2420, (24, 12)), (M.runestone(1), 4690, 1976, (26, 12)), (M.runestone(4, 30, 44), 5452, 1900, (24, 12)), (M.runestone(2, 38, 60), 5000, 1560, (28, 12)),
+    for im, x, y, b in ((T.well(1), 4836, 2074, (24, 12)), (T.well(0), 4700, 2420, (24, 12)), (M.runestone(1), 4690, 1976, (26, 12)), (M.runestone(4, 30, 44), 5452, 1900, (24, 12)), (M.runestone(2, 38, 60), 5000, 1560, (28, 12)),
                         (M.blankets(0), 5108, 1390, (74, 8)), (M.blankets(3), 4470, 2120, (74, 8)), (goods.pot(), 5262, 1400, (26, 12)), (goods.woodpile(1), 4500, 1870, (50, 16)), (goods.woodpile(3), 5212, 2724, (50, 16)),
-                        (T.cart(3), 4704, 2470, (60, 18, -14)), (T.cart(5), 5420, 2640, (60, 18, -14)), (T.barrow(1), 4930, 2464, (26, 9)), (T.barrow(4), 4680, 1560, (26, 9)),
-                        (T.boxes(8), 5440, 2290, (24, 8)), (T.boxes(5), 5016, 2280, (20, 8)), (T.boxes(6), 4520, 1680, (20, 8)), (goods.sacks(1), 5334, 2282, (24, 10)), (goods.sacks(), 4666, 2040, (24, 10)), (K.carrot_crate(), 5228, 2270, (28, 10)),
+                        (T.cart(3), 4566, 2256, (60, 18, -14)), (T.barrow(1), 4706, 2478, (26, 9)), (T.barrow(4), 4680, 1560, (26, 9)),
+                        (T.boxes(8), 5440, 2290, (24, 8)),  (goods.sacks(1), 5334, 2282, (24, 10)), (K.carrot_crate(), 5228, 2270, (28, 10)),
                         (T.cask(5), 5120, 2300, (18, 7)), (T.cask(1), 4964, 2440, (12, 7)), (T.cask(2), 4650, 2720, (22, 8)), (T.basket(1), 4908, 2280, (22, 10)), (T.basket(6), 5530, 2280, (22, 10)), (T.table(0), 4870, 2270, (22, 10)),
-                        (K.fish_rack(), 4230, 2240, (60, 10)), (goods.boat(1, False), 4166, 2262, (60, 16)), (T.bench(3, 'right'), 4690, 1870, (14, 26)), (T.bench(0, 'left'), 5470, 1990, (14, 26)), (T.bench(3, 'down'), 4860, 1410, (32, 8)),
-                        (T.bench(0, 'up'), 4900, 2560, (32, 8)), (T.bench(0, 'down'), 5230, 1600, (32, 8)), (T.signpost(2), 5600, 2090, (8, 6)), (T.signpost(1), 4700, 2120, (8, 6)), (goods.tub(1), 5150, 2660, (32, 13)), (T.luggage(1), 5270, 1470, (20, 8)) if hasattr(T, 'luggage') else (T.boxes(3), 5270, 1470, (20, 8))):
+                        (goods.boat(1, False), 4170, 2274, (60, 16)), (T.bench(3, 'right'), 4690, 1870, (14, 26)), (T.bench(0, 'left'), 5470, 1990, (14, 26)), (T.bench(3, 'down'), 4860, 1410, (32, 8)),
+                        (T.bench(0, 'down'), 5230, 1600, (32, 8)), (T.signpost(2), 5600, 2090, (8, 6)), (T.signpost(1), 4700, 2120, (8, 6)), (T.luggage(1), 5270, 1470, (20, 8)) if hasattr(T, 'luggage') else (T.boxes(3), 5270, 1470, (20, 8))):
         stand(im, x, y, b, form='flat' if im.what in ('washing', 'rack') else 10)
     burns = []
-    for x, y in ((4870, 2110), (5370, 2090), (5010, 2190), (5240, 2190), (5480, 2110), (4680, 2110), (4540, 2050), (4690, 1780), (4690, 1900), (4700, 1630), (4690, 1480), (4800, 1470), (4960, 1390), (5100, 1480), (5260, 1420), 
-                 (4590, 2330), (4620, 2530), (4760, 2490), (4980, 2470), (5140, 2400), (5240, 2540), (5400, 2480), (5570, 2370), (5230, 2640), (4900, 2760), (5110, 2780), (4880, 1290)):
+    for x, y in ((4870, 2110), (5370, 2090), (5010, 2190), (5240, 2190), (5480, 2110), (4680, 2110), (4540, 2050), (4690, 1780), (4690, 1900), (4700, 1630), (4690, 1480), (4800, 1470), (4960, 1390), (5260, 1420), 
+                 (4590, 2330), (4760, 2490), (4980, 2470), (5140, 2400), (5240, 2540), (5400, 2480), (5570, 2370), (5230, 2640), (4900, 2760), (5110, 2780), (4880, 1290)):
         at = room.near(x, y, 8, 6, high=70, along=y > 1480)
         if at and all(math.dist(at, q) > 84 for q in burns):
             lamp(L, *at, left=at[0] > x + 6 or x in (5370, 5240, 5480, 5260, 5570))
@@ -544,7 +544,7 @@ def shells(L):
     l = Lo.shellhouse
     for q, x, y in ((l(31), 1268, 1776), (l(32, 42, 60, 46, 'logs'), 1012, 1712), (l(33, 50, 64, 54, 'field'), 1462, 1806), (l(34, 54, 66, 58, 'logs'), 826, 1796), (l(35, 40, 60, 44), 1400, 2156)):
         home(L, q, x, y, garden=2, paved=False)
-    for im, x, y, b in ((K.fish_rack(), 1060, 1960, (60, 10)), (K.fish_rack(1), 960, 1960, (60, 10)), (T.basket(3), 1110, 1970, (22, 10)), (T.bench(3, 'left'), 1220, 1990, (14, 26)), (M.runestone(5, 36, 58), 1170, 1706, (26, 12)), (goods.barrel(), 1340, 1830, (12, 7)),
+    for im, x, y, b in ((K.fish_rack(), 1060, 1960, (60, 10)), (K.fish_rack(1), 960, 1960, (60, 10)), (T.basket(3), 1110, 1970, (22, 10)), (T.bench(3, 'left'), 1236, 1960, (14, 26)), (M.runestone(5, 36, 58), 1170, 1706, (26, 12)), (goods.barrel(), 1340, 1830, (12, 7)),
                         (goods.tub(1), 930, 1846, (32, 13)), (T.barrow(4), 1510, 1846, (26, 9)), (M.totem('tortoise', 'tortoise', seed=8), 1080, 1790, (20, 12)), (M.blankets(1), 1330, 1950, (74, 8))):
         L.put(im, *beside(L, x, y, *b), b, form='flat' if im.what == 'rack' else 10)
     for x, y in ((1180, 1870), (1040, 1830), (1290, 1900), (1206, 1986), (900, 1920)):
@@ -557,10 +557,10 @@ def shells(L):
 def farm(L, rng):
     """The bears' farm, above the rows: its yard, bees, and what the rows gave."""
     for im, x, y, b in ((K.skeps(), 4560, 2560, (74, 16)), (T.barrow(4), 4340, 2472, (26, 9)), (K.carrot_crate(1), 4318, 2460, (28, 10)), (K.carrot_crate(2), 4530, 2540, (28, 10)), (T.cart(6), 4150, 2520, (60, 18, -14)),
-                        (T.cask(2), 4350, 2440, (22, 8)), (T.well(0), 4330, 2400, (24, 12)), (goods.sacks(2), 4140, 2470, (24, 10)), (T.long_table(0), 4480, 2566, (50, 10)), (goods.hay(2), 4290, 2540, (32, 12)), (goods.hay(1), 4170, 2560, (32, 12))):
+                        (T.well(0), 4330, 2400, (24, 12)), (goods.sacks(2), 4140, 2470, (24, 10)), (T.long_table(0), 4480, 2566, (50, 10)), (goods.hay(2), 4290, 2540, (32, 12)), (goods.hay(1), 4170, 2560, (32, 12))):
         L.put(im, *beside(L, x, y, *b[:2]), b, form='round' if im.what in ('well', 'barrel') else 10)
-    for x, y in ((4390, 2540), (4560, 2530), (4220, 2530)):
-        lamp(L, *beside(L, x, y, 8, 6))
+    for x, y in ((4344, 2460), (4572, 2446)):                                       # one between barn and house, one at the corner to the village
+        lamp(L, x, y)
 
 
 FENCE, HOLES = 5904, 6050                                                       # where the border runs, and where it ran

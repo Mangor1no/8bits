@@ -317,7 +317,7 @@ def signal(c):
     """Signal Hill: the fire that should have warned the ridge. Nobody lit it; the watch that stands beside it now takes care of that."""
     c.earth(0.9, 'road')
     x, y = c.p(270, 0.34)
-    c.L.put(K.pyre(), x, y, (84, 26), form=30)
+    c.L.put(K.pyre(), x, y, (84, 26), form='round')
     c.put(goods.rack(), 212, 0.86, (44, 10))
     c.put(goods.rack(2), 330, 0.86, (44, 10))
     c.den('tent', 188, 0.84, 1)
