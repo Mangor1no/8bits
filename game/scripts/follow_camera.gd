@@ -1,61 +1,75 @@
 class_name FollowCamera
 extends Camera2D
-## Dead-zone follow with frame-rate-independent easing, clamped to the level, centred on any axis where
-## the level is smaller than the view; drawn at whole pixels plus the shake (camera-and-screen skill).
-## Look-ahead: up to 32 px the way he moves (rate 3.4). Points of interest (lantern posts, a boss) pull it
-## by 0.6 x smoothstep from 0 at 60 px to 1 at 24 px (rate 3.5).
+## It goes with Lio and does nothing else. In the middle of the picture he moves about without it stirring (a dead zone); at the edge of that it goes along with him, and it comes to rest just after him,
+## the way he went. It never moves against him and never by itself: "After moving the character in game, the scene got pulled back which causing the player nausia" (the user, 2027-01-02). It had run up to
+## 32 px ahead of him and slid back whenever he stopped, and lantern posts drew it to them as he passed.
+## Clamped to the level, centred on any axis where the level is smaller than the view; drawn at whole pixels plus the shake. Its pixels and his fall together (`_apply`): walking, he stands still in the
+## picture and the land goes by; rounded each for itself, he had trembled by a pixel.
+
+const DEAD := Vector2(22, 18)                          # px: so far from the middle he walks before it goes along
+const RATE := 12.0                                     # a second: so fast it closes up. Walking it is some 8 px behind, and a fifth of a second after him it stands
 
 var target: Node2D
 var bounds := Rect2()
-var dead_zone := Vector2(22, 18)
-var rate := 8.0
 var goal := Vector2.ZERO
 var pos := Vector2.ZERO
-var lead := Vector2.ZERO
-var pull := Vector2.ZERO
-var last := Vector2.ZERO
-var pois: Array = []                                  # Vector2 or Node2D
+var _drawn := Vector2.ZERO                             # where it is drawn, in whole px
+var _was := Vector2.ZERO                               # `pos` in the level, a frame ago
+var _his := Vector2.ZERO                               # and his pixel then
 
 
 func _ready() -> void:
 	Game.camera = self
 	process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	if target:
-		pos = target.global_position
-		goal = pos
-		last = pos
-	_apply()
+		jump(target.global_position)
+	else:
+		_apply(true)
 	make_current()
+
+
+func jump(to: Vector2) -> void:
+	## It is there at once (a new level, a journey by lantern).
+	goal = to
+	pos = to
+	_apply(true)
 
 
 func _physics_process(dt: float) -> void:
 	if target and is_instance_valid(target):
-		var tp := target.global_position
-		var d := tp - goal
-		goal.x += signf(d.x) * maxf(0.0, absf(d.x) - dead_zone.x)
-		goal.y += signf(d.y) * maxf(0.0, absf(d.y) - dead_zone.y)
-		var moved := tp - last
-		last = tp
-		var want := moved.normalized() * 32.0 if moved.length() > 0.2 else Vector2.ZERO
-		lead += (want - lead) * (1.0 - exp(-3.4 * dt))
-		var p_goal := Vector2.ZERO
-		for poi in pois:
-			if typeof(poi) == TYPE_OBJECT and not is_instance_valid(poi):
-				continue
-			var at: Vector2 = poi.global_position if poi is Node2D else poi
-			var dist := at.distance_to(tp)
-			var u := clampf((60.0 - dist) / (60.0 - 24.0), 0.0, 1.0)
-			p_goal += 0.6 * u * u * (3.0 - 2.0 * u) * (at - tp)
-		pull += (p_goal - pull) * (1.0 - exp(-3.5 * dt))
-	pos += (goal + lead + pull - pos) * (1.0 - exp(-rate * dt))
+		var d := target.global_position - goal
+		goal.x += signf(d.x) * maxf(0.0, absf(d.x) - DEAD.x)
+		goal.y += signf(d.y) * maxf(0.0, absf(d.y) - DEAD.y)
+	pos += (goal - pos) * (1.0 - exp(-RATE * dt))
 	_apply()
 
 
-func _apply() -> void:
+func _in_level() -> Vector2:
 	var view := get_viewport_rect().size
 	var p := pos
 	for axis in 2:
 		var lo := bounds.position[axis] + view[axis] / 2.0
 		var hi := bounds.end[axis] - view[axis] / 2.0
 		p[axis] = (bounds.position[axis] + bounds.end[axis]) / 2.0 if lo > hi else clampf(p[axis], lo, hi)
-	global_position = p.round() + Game.shake_offset()
+	return p
+
+
+func _apply(at_once := false) -> void:
+	var p := _in_level()
+	var his := target.global_position.round() if target and is_instance_valid(target) else p.round()
+	for axis in 2:
+		var way := p[axis] - _was[axis]
+		var to := roundf(p[axis])
+		if not at_once:
+			if absf(way) < 0.02:                       # it lies still
+				to = _drawn[axis] if absf(_drawn[axis] - p[axis]) <= 0.75 else to
+			else:                                      # it goes along: by as many px as he does, if that is where it is
+				var along := _drawn[axis] + his[axis] - _his[axis]
+				if absf(along - p[axis]) <= 1.0:
+					to = along
+				if (to - _drawn[axis]) * way < 0.0:    # never a step back
+					to = _drawn[axis]
+		_drawn[axis] = to
+	_was = p
+	_his = his
+	global_position = _drawn + Game.shake_offset()

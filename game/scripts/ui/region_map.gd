@@ -88,10 +88,7 @@ func do(what: Variant) -> void:
 	queue_free()
 	if what is Vector2:
 		region.hero.position = what + Vector2(0, 26)
-		region.camera.pos = region.hero.position
-		region.camera.goal = region.camera.pos
-		region.camera.last = region.camera.pos
-		region.camera._apply()
+		region.camera.jump(region.hero.position)
 		region.first = true                              # all that is there, at once
 		region._stream()
 		region.first = false

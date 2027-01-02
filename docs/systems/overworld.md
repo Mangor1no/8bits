@@ -158,6 +158,9 @@ A region is one map of about **6144 x 2880 px**, 77 screens, made for exploring 
 - **Tombs** (`art/src/maps/tombs.py`; shades come out of them) are three: a crypt whose door stands open on steps that go down, a chest of stone with its lid pushed across, a grave dug open with the heap and the spade beside it. Violet light comes up out of all three.
 - **What lies at a slant** (a log, a boat, a mound: `kit.LYING`) throws its shadow from its own foot line, column by column. **Nobody is drawn behind what he stands before**: `Land.untangle` finds such pairs (a toadstool at the end of a mound) and
   moves the smaller one aside.
+- **Whoever stands beside something stands beside it** ("bug, player got clipped here", the user, 2027-01-02, at the steps of Aldric's statue). What is drawn over what goes by one line, a thing's foot. What is broad and stands on a round foot, or lies
+  at a slant, meets the ground further back at its sides: it is cut into upright strips, each on the line where it stands there (`kit.upright`; the fountain and the turtle, too, `cut` in `moving`). And what stops him is as broad as one sees it
+  stand there (`foot_of`), plus the 3 px by which he is broader than his feet (`ARM`).
 - **No two things stand in one another** (`Land.apart`, the last word of every bake, for every region): of what people have put there, whatever can be carried (a lantern, a bench, a cart, a drum, a banner, crates, washing) goes to the
   nearest place where it stands by itself, or goes altogether. Nothing stands before the front of a house but what belongs to it (tubs of flowers, a board, barrels at its corner), nothing in a flower bed or right before one; a lantern's foot
   is beside the road, never on its edge, and no two lanterns stand side by side; no stone lies in a crate, no tree before a fence. What belongs together says so (`with`, `pile`). A house stands on level ground with its whole

@@ -305,7 +305,7 @@ func _thing(q: Array) -> Node2D:
 		return p
 	var s := prop(white if snowed else sheet, Rect2(r[0], r[1], r[2], r[3]), Vector2(q[1], q[2]), q[3])
 	if r[3] >= 40:
-		tall[s] = Rect2(q[1], q[2], r[2], r[3])
+		tall[s] = Rect2(q[1], q[2], r[2], r[3]) if q.size() < 6 else Rect2(q[4], q[2], q[5], r[3])          # (a strip of something: all of it)
 	return s
 
 

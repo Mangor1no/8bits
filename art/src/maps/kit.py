@@ -545,6 +545,10 @@ class Land:
         self.props.append(thing)
         if block:
             wide, deep, beside = (*block, 0)[:3]
+            if what in HITBOX and what not in PLANTS | {'fence', 'gate', 'pier', 'wall', 'house'}:          # as broad as one sees it stand there: nobody walks into the wall of a tent
+                a, b = foot_of(im)
+                if b - a - 4 > wide:
+                    wide, beside = b - a - 4, round((a + b) / 2 - im.width / 2)
             thing['feet'] = self.footing(what, x + beside, base, wide, deep)
         return thing
 
@@ -1256,9 +1260,13 @@ class Land:
         s = (self.water | (self.face & ~self.road)) & ~self.free_way
         ways = self.road & ~self.soil | self.trod | self.cobble                 # (a field is of earth too, but no way: a row of beans is one thing)
         trunks, feet = np.zeros_like(s), np.zeros_like(s)
+        broad = {tuple(q['feet']) for q in self.props if q['feet'] and q['what'] in HITBOX and q['what'] not in PLANTS | {'fence', 'gate', 'pier', 'wall', 'trellis'}}
         for x, y, w, h in self.blocks:
+            round_ = (x, y, w, h) in self.round
+            if (x, y, w, h) in broad:
+                x, w = x - ARM, w + 2 * ARM                                         # (his feet are 12 px broad, he himself 20: he keeps his arm out of what he stands beside)
             here = np.s_[max(0, y):y + h, max(0, x):x + w]
-            feet[here] |= ((self.X[here] + 0.5 - x - w / 2) / w) ** 2 + ((self.Y[here] + 0.5 - y - h / 2) / h) ** 2 < 0.26 if (x, y, w, h) in self.round else True
+            feet[here] |= ((self.X[here] + 0.5 - x - w / 2) / w) ** 2 + ((self.Y[here] + 0.5 - y - h / 2) / h) ** 2 < 0.26 if round_ else True
         for q in self.props:
             if q.get('tree') and q['feet']:
                 x, y, w, h = q['feet']
@@ -1273,6 +1281,7 @@ class Land:
         return keep[lab]
 
 
+ARM = 3                                                  # px: so much broader than his feet he is, on either side
 CRUMB = 110                                              # px^2: what filling the gaps leaves over in the corners
 GAP, GROVE = (10, 7), (28, 20)                           # half the width and half the depth of what one can still walk through: between two things (he is 20 px broad), and between two trees
 
@@ -1367,6 +1376,42 @@ BACK = 0.09                                                                     
 
 
 ROUNDED = {'barrel', 'basket', 'planter', 'pot', 'tub', 'well', 'idol', 'drum', 'monument', 'den', 'kiln', 'hearth', 'thorns', 'straw', 'stump', 'nest', 'tent', 'mine', 'post', 'table', 'totem', 'menhir', 'shell', 'hive'}
+
+
+@functools.lru_cache(None)
+def _foot_of(data, w, h):
+    a = np.frombuffer(data, np.uint8).reshape(h, w) > 0
+    low = a[max(0, h - max(10, round(min(w, h) * 0.32))):]
+    on = np.nonzero(low.sum(0) >= 5)[0]                                                      # (no guy rope, no blade of grass)
+    return (int(on[0]), int(on[-1]) + 1) if len(on) else (0, 0)
+
+
+def foot_of(im):
+    """From where to where a thing stands on the ground, in px of its picture."""
+    return _foot_of(np.asarray(im.convert('RGBA'))[..., 3].tobytes(), im.width, im.height)
+
+
+def upright(q, a=None, feet=None):
+    """What is broad and stands on a round foot, or lies at a slant, meets the ground further back at its sides than in its middle. So it is cut into upright strips, each on the line where it stands there. As one picture on one line,
+    whoever stood beside it stood behind it, and lost a slice: "bug, player got clipped here" (the user, 2027-01-02, at the steps of Aldric's statue). -> [(from, to, its line)] in px of its picture, or None"""
+    from maps.slant import SLANT
+    what, feet = q.get('what'), feet or q.get('feet')
+    if a is None:
+        if not feet or what not in HITBOX or what in PLANTS | {'fence', 'gate', 'pier', 'wall'} or 'when' in q:
+            return None
+        a = np.asarray(q['im'])[..., 3] > 0
+    h, w = a.shape
+    if w < 40 or what in {'hives', 'stall', 'woodpile', 'feast', 'watchtower', 'sawbench', 'trellis', 'thorns'} or not round_foot(a) and what not in LYING:          # (these stand on legs, or straight)
+        return None
+    rise = np.where(a.any(0), np.argmax(a[::-1], 0), 99)                                     # so far over its lowest px it ends in each column,
+    rise = ndimage.median_filter(np.minimum(rise, min(46, feet[2] / 2 * SLANT)), 5)          # but no further than its foot goes back: what reaches out over that hangs in the air
+    if rise.max() < 5:
+        return None
+    cuts = [0]
+    for c in range(2, w - 1):
+        if c - cuts[-1] >= 2 and abs(rise[c] - rise[cuts[-1]]) > 3:
+            cuts.append(c)
+    return [(x0, x1, int(q['base'] - round(float(rise[x0:x1].mean())))) for x0, x1 in zip(cuts, cuts[1:] + [w])]
 
 
 def round_foot(a):
@@ -1968,6 +2013,26 @@ def bake(mid, name, land, sky, extra):
                 raise SystemExit('a layer failed: see above')
     layers = {n: got[n] for n in jobs}
     from maps import cascade, grass
+    places, things, cut_ = [list(at[i]) for i in range(len(ims))], [], {}
+    for q in land.props:
+        if 'when' in q:
+            continue
+        i, (x, y), strips = q['i'], q['pos'], upright(q)
+        for x0, x1, line in strips or ():
+            if (i, x0, x1) not in cut_:
+                cut_[i, x0, x1] = len(places)
+                places.append([at[i][0] + x0, at[i][1], x1 - x0, at[i][3]])
+            things.append([cut_[i, x0, x1], x + x0, y - HEAD, line, x, q['im'].width])                                  # (and where the whole of it is: Region.tall)
+        if not strips:
+            things.append([i, x, y - HEAD, q['base']])
+    moving = []
+    for q in land.moving:
+        strips = None
+        if q['kind'] in ('fountain', 'bramble'):
+            from maps import life, mosskit
+            im = life.still('fountain')[0] if q['kind'] == 'fountain' else mosskit.bramble(1)[0]
+            strips = upright({**q, 'what': 'boat'}, np.asarray(im)[..., 3] > 0, [0, 0, 75 if q['kind'] == 'fountain' else 142, 0])
+        moving += [{**q, 'base': line, 'cut': [x0, x1 - x0]} for x0, x1, line in strips] if strips else [q]
     falls = []
     for i, q in enumerate(land.falls):
         cascade.sheet(q['ims']).save(out('sprites', 'overworld', mid, f'fall-{i}.png'), optimize=True)
@@ -1977,11 +2042,12 @@ def bake(mid, name, land, sky, extra):
     say('snow, shadows, lamps and water')
     d = {'id': mid, 'name': name, 'size': [land.w, land.h], 'piece': list(PIECE), 'layers': layers, 'props_sheet': f'overworld/{mid}/props.png',
          'props_snow': f'overworld/{mid}/props-snow.png', 'water_colours': land.WATER,
-         'kinds': [at[i] for i in range(len(ims))],         # each picture's place on the sheet
-         'things': [[q['i'], q['pos'][0], q['pos'][1] - HEAD, q['base']] for q in sorted(land.props, key=lambda q: q['base']) if 'when' not in q],
+         'kinds': places,                                   # each picture's place on the sheet, and the strips of those that are cut (`upright`)
+         'whole': len(ims),                                 # so many of them are whole things; the strips of them come after
+         'things': sorted(things, key=lambda q: q[3]),
          'sways': sorted({q['i'] for q in land.props if q['what'] in SWAYS and not q['feet']}),         # which of them give way to whoever walks in them
          'doors': [{'thing': [q['i'], q['pos'][0], q['pos'][1] - HEAD, q['base']], 'when': q['when'], 'block': b} for q, b in land.doors],
-         'moving': sorted(land.moving, key=lambda q: q['base']), 'walls': rings(stop), 'falls': falls, 'lamps': land.lamps, 'small': f'overworld/{mid}/small.png',
+         'moving': sorted(moving, key=lambda q: q['base']), 'walls': rings(stop), 'falls': falls, 'lamps': land.lamps, 'small': f'overworld/{mid}/small.png',
          'sky': {**sky, 'times': TIMES, 'weathers': WEATHERS},
          'source': 'CraftPix packs, laid out for this map; licence: use in the game, no raw files'}
     d['tall'] = grass.lay(land, [g['at'] for g in extra['grounds'] + extra['lairs']])

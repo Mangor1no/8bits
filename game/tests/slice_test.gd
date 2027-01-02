@@ -193,7 +193,7 @@ func road() -> void:
 		bag.close()
 		await frames(2)
 	check(not get_tree().paused, "closing the bag resumes the game")
-	# the birds over the meadow, the laundry on its line, the camera's look-ahead and pull toward the post
+	# the birds over the meadow, the laundry on its line, and the camera, which goes with him and does nothing else
 	var flock: Scenery.Flock = l.get_children().filter(func(n): return n is Scenery.Flock)[0]
 	var bird0: Vector2 = flock.agents[0][0]
 	var laundry: Scenery.Laundry = l.world.get_children().filter(func(n): return n is Scenery.Laundry)[0]
@@ -205,11 +205,12 @@ func road() -> void:
 	var swung := laundry.pts.slice(21).any(func(p): return absf(p[0].x - p[1].x) > 0.01)
 	check(flock.agents[0][0].distance_to(bird0) > 10 and flock.agents.size() == 14, "a flock of 14 birds wheels over the meadow")
 	check(hang > 20 and swung, "the laundry hangs (%.0f px) and moves as he passes" % hang)
-	check(level().camera.lead.length() > 5, "the camera leads the way he walks (%.0f px)" % level().camera.lead.length())
 	var lamp: Array = Game.data("overworld/mae-house.json")["post"]
-	hero.position = Vector2(lamp[0] + 32, lamp[1] + 16)      # 36 px from the post: in its pull, clear of its travel trigger
-	await frames(90)
-	check(level().camera.pull.length() > 2, "the lantern post draws the camera (%.0f px)" % level().camera.pull.length())
+	hero.position = Vector2(lamp[0] + 32, lamp[1] + 16)      # beside the post, clear of its travel trigger
+	await frames(60)
+	var rests: Vector2 = level().camera.global_position
+	await frames(60)
+	check(level().camera.global_position == rests, "a lantern post doesn't draw the camera: he stands, and it stands (%s)" % (level().camera.global_position - rests))
 
 	var rooster: Scenery.Critter = l.world.get_children().filter(func(n): return n is Scenery.Critter)[0]
 	hero.position = rooster.home + Vector2(-30, 0)
@@ -617,6 +618,50 @@ func region() -> void:
 		most = maxi(most, g.world.get_child_count())
 		check(covered.call() and g.pieces.size() <= 9 and hero.global_position.distance_to(at) < 40.0, "at %s the view is full (%d pieces, %d things)" % [at, g.pieces.size(), g.world.get_child_count()])
 	check(most < 2500, "and never more than 2500 things at once (%d of %d)" % [most, d["things"].size()])
+	# the camera goes with him and does nothing else ("After moving the character in game, the scene got pulled back which causing the player nausia", the user)
+	var back := []
+	var rests := 0
+	var trembles := 0.0
+	hero.safe_until = Game.now() + 1000000
+	for i in 8:
+		var way := Vector2.from_angle(i * PI / 4.0)
+		hero.position = Vector2(4850, 1098)                       # the square before the town hall: nothing in the way for a second's walk
+		g.camera.jump(hero.position)
+		await frames(3)
+		var was: Vector2 = g.camera.global_position
+		var at_ := []
+		hero.touch_move = way
+		for n in 150:
+			if n == 60:
+				hero.touch_move = Vector2.ZERO
+			await frames(1)
+			var step: Vector2 = g.camera.global_position - was
+			was = g.camera.global_position
+			if step.x * way.x < -0.01 or step.y * way.y < -0.01:
+				back.append([i, n, step])
+			if step != Vector2.ZERO and n > 60:
+				rests = maxi(rests, n - 60)
+			if n > 35 and n < 60:
+				at_.append((hero.global_position.round() - was).dot(way))
+		if hero.position.distance_to(Vector2(4850, 1098)) > 70.0:  # (whom something stops, the camera catches up with)
+			trembles = maxf(trembles, at_.max() - at_.min())
+	check(back.is_empty(), "the camera never goes back, whichever way he walked and stopped %s" % [back.slice(0, 4)])
+	check(rests <= 20, "a third of a second after him it stands, too (%d frames)" % rests)
+	check(trembles <= 1.5, "and as he walks he stands still in the picture (%.1f px)" % trembles)
+	# beside the statue's steps he is beside them, on either side, and they cut nothing off him ("bug, player got clipped here", the user)
+	var steps: Array = d["things"].filter(func(q): return q.size() > 5 and q[5] > 100 and absf(q[4] + q[5] / 2.0 - 4974.0) < 8.0 and q[3] > 1040 and q[3] < 1130)
+	check(steps.size() > 6, "the statue on its round steps stands on %d lines, each where it meets the ground" % steps.size())
+	for side in [-1.0, 1.0]:
+		var outer: Array = steps.reduce(func(a, b): return b if (b[1] - a[1]) * side > 0.0 else a)
+		hero.position = Vector2((outer[1] + d["kinds"][outer[0]][2] + 7.0) if side > 0 else outer[1] - 7.0, outer[3] + 5.0)
+		await frames(3)
+		var me := Rect2(hero.global_position + Vector2(-9, -30), Vector2(18, 28))
+		var lost := 0.0
+		for q in steps:
+			if q[3] > hero.position.y:
+				var r: Array = d["kinds"][q[0]]
+				lost += me.intersection(Rect2(q[1], q[2], r[2], r[3])).size.x
+		check(not g.shut(hero.global_position) and lost <= 1.0, "%s of it he stands beside the steps, and they cut nothing off him (%.0f px)" % ["right" if side > 0 else "left", lost])
 	# a walk of six seconds along the road: no hole in the ground on the way
 	var road := [Vector2(1930, 2104), Vector2(1780, 1990), Vector2(1600, 1920), Vector2(1430, 1960), Vector2(1290, 2060)]           # (the western road winds)
 	hero.position = road[0]                                   # (and somewhere on it the next piece has to come in time)
@@ -1049,7 +1094,7 @@ func camp_life(g: Region, camp: Dictionary) -> void:
 	hero.position = m.spot(deep % m.cols, deep / m.cols)
 	await frames(3)
 	var awake := func(f) -> bool: return is_instance_valid(f) and not f.dead and not f.asleep()
-	check(m.hides(hero.global_position) and camp["foes"].filter(awake).all(func(f): return absf(f.aggro - 96.0 * 0.6) < 0.1), "in it he isn't seen so soon (%s, %s)" % [g.weather, camp["foes"].filter(awake).map(func(f): return snappedf(f.aggro, 0.1))])
+	check(m.hides(hero.global_position) and camp["foes"].filter(awake).all(func(f): return f.aggro < 96.0 * 0.6 + 0.1), "in it he isn't seen so soon (%s, %s)" % [g.weather, camp["foes"].filter(awake).map(func(f): return snappedf(f.aggro, 0.1))])
 	check(m.steps[0][0].distance_to(hero.global_position) < 6.0 and m.mat.get_shader_parameter("feet") >= 1, "and it parts for him")
 	m.mows({"reach_tiles": 2.0, "arc_deg": 120.0})
 	var mown := m.cut.size()

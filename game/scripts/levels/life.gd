@@ -51,6 +51,8 @@ func setup(r: Region) -> void:
 		m.phase = q["phase"]
 		m.when = q.get("when", Region.TIMES)
 		m.dry = q.get("dry", false)
+		if q.has("cut"):
+			m.cut = Vector2(q["cut"][0], q["cut"][1])
 		r.world.add_child(m)
 		moving.append(m)
 	var over := CanvasLayer.new()                      # what somebody says is over everything: lamps, lit windows, rain and snow, and what the HUD shows; only what stops the game lies over it
@@ -115,6 +117,7 @@ class Piece extends Sprite2D:
 	var when: Array = Region.TIMES
 	var dry := false
 	var there := false
+	var cut := Vector2.ZERO                            # only this strip of it: from where, how wide (kit.upright)
 	var q: Dictionary
 
 	func _init() -> void:
@@ -132,6 +135,10 @@ class Piece extends Sprite2D:
 		var w: float = q["size"][0]
 		region_rect = Rect2(q["at"][0] + ((t + phase) / int(q["ms"])) % int(q["frames"]) * w, q["at"][1], w, q["size"][1])
 		offset = Vector2(-(w - q["foot"][0]) if flip_h else -q["foot"][0], roundf(-q["foot"][1] - up))
+		if cut.y > 0.0:
+			region_rect.position.x += cut.x
+			region_rect.size.x = cut.y
+			offset.x += cut.x
 
 
 class Beast extends Piece:

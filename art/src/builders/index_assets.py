@@ -140,7 +140,7 @@ def rects(p):
             out.append([(x + i * w, y, w, h) for i in range(k['frames'])])
         return out
     j = load('overworld', re.match(r'overworld/([\w-]+?)(/|-props)', p).group(1) + '.json')
-    return [tuple(k) for k in j['kinds']] if 'kinds' in j else list(dict.fromkeys(tuple(q['rect']) for q in j['props']))
+    return [tuple(k) for k in j['kinds'][:j.get('whole')]] if 'kinds' in j else list(dict.fromkeys(tuple(q['rect']) for q in j['props']))
 
 
 # ---- the work
@@ -387,7 +387,7 @@ def things():
             continue
         for sheet in (d['props_sheet'], d['props_snow']):
             im = Image.open(os.path.join(SPRITES, sheet)).convert('RGBA')
-            for i, (x, y, w, h) in enumerate(k[:4] for k in d['kinds']):
+            for i, (x, y, w, h) in enumerate(k[:4] for k in d['kinds'][:d.get('whole')]):
                 n = sum(1 for _, c in im.crop((x, y, x + w, y + h)).getcolors(1 << 20) if c[3])
                 most = BUSY if max(w, h) <= 24 else CHARACTER if max(w, h) <= 48 else BIG
                 if n > most:

@@ -12,6 +12,31 @@ func shot(name: String) -> void:
 	print("SHOT " + name)
 
 
+func beside() -> void:
+	## Lio beside what is broad and round: the statue, the fountain, a tent, the turtle.
+	await get_tree().create_timer(1.6).timeout
+	var n := 0
+	for where in ["wickhaven", "mossback"]:
+		Game.go("region", "start", where)
+		await get_tree().create_timer(3.0).timeout
+		var g: Region = get_tree().current_scene.get_child(0)
+		for q in ([[Vector2(5060, 1083), Vector2.LEFT, 500.0, "snow"], [Vector2(4840, 1083), Vector2.RIGHT, 500.0, "clear"], [Vector2(4990, 1030), Vector2.DOWN, 1.0, "clear"], [Vector2(5470, 1172), Vector2.LEFT, 1.0, "clear"], [Vector2(5306, 1172), Vector2.RIGHT, 1.0, "clear"]] if where == "wickhaven" else
+				[[Vector2(2690, 1782), Vector2.LEFT, 1.0, "clear"], [Vector2(2430, 1782), Vector2.RIGHT, 1.0, "clear"], [Vector2(5130, 1366), Vector2.LEFT, 1.0, "clear"], [Vector2(5150, 2440), Vector2.LEFT, 1.0, "clear"]]):
+			Region.went = q[2]
+			Region.asked = q[3]
+			g.hero.position = q[0]
+			g.hero.safe_until = Game.now() + 100000
+			g.camera.jump(q[0])
+			g._day(true)
+			await get_tree().create_timer(0.8).timeout
+			g.hero.touch_move = q[1]
+			await get_tree().create_timer(0.9).timeout
+			g.hero.touch_move = Vector2.ZERO
+			await get_tree().create_timer(0.5).timeout
+			await shot("beside-%d" % n)
+			n += 1
+
+
 func region() -> void:
 	## The huge map, at every time of the day and in every weather.
 	await get_tree().create_timer(1.6).timeout
@@ -28,7 +53,6 @@ func region() -> void:
 		g.hero.safe_until = Game.now() + 100000
 		g.camera.pos = q[0]
 		g.camera.goal = q[0]
-		g.camera.last = q[0]
 		g._day(true)
 		await get_tree().create_timer(1.3).timeout
 		if n == 3:
@@ -62,7 +86,6 @@ func hud() -> void:
 		g.hero.position = p
 		g.camera.pos = p
 		g.camera.goal = p
-		g.camera.last = p
 		g._day(true)
 		h.title = ""
 		await get_tree().create_timer(1.3).timeout
@@ -138,7 +161,6 @@ func arts() -> void:
 		hero.position = p
 		g.camera.pos = p
 		g.camera.goal = p
-		g.camera.last = p
 		g._day(true)
 		g.hud.title = ""
 		await get_tree().create_timer(1.3).timeout
@@ -275,6 +297,10 @@ func _ready() -> void:
 		return
 	if "border" in OS.get_cmdline_user_args():
 		await border()
+		return
+	if "beside" in OS.get_cmdline_user_args():
+		await beside()
+		get_tree().quit()
 		return
 	if "region" in OS.get_cmdline_user_args():
 		await region()

@@ -119,10 +119,10 @@ function strays(o, t) {
   const [ax, ay] = spot(n - 1), [bx, by] = spot(n), need = Math.hypot(bx - ax, by - ay) / PACE[kind] * 1000, f = Math.min(1, (T % P) / Math.max(1, need));
   return { k: f < 1 && MAPS.life[kind + '-walk'] ? kind + '-walk' : kind, x: ax + (bx - ax) * f, y: ay + (by - ay) * f, up: 0, left: bx < ax };
 }
-function drawPiece(g, k, x, y, t, left) {                              // a picture of life.png, its foot at x, y
+function drawPiece(g, k, x, y, t, left, cut) {                              // a picture of life.png, its foot at x, y
   const L = MAPS.life[k], im = img('overworld/life.png'); if (!ready(im)) return;
   const [w, h] = L.size, sx = L.at[0] + Math.floor(t / L.ms) % L.frames * w; x = Math.round(x); y = Math.round(y);
-  if (!left) { g.drawImage(im, sx, L.at[1], w, h, x - L.foot[0], y - L.foot[1], w, h); return; }
+  if (!left) { const [a, n] = cut || [0, w]; g.drawImage(im, sx + a, L.at[1], n, h, x - L.foot[0] + a, y - L.foot[1], n, h); return; }        // (`cut`: one strip of it, kit.upright)
   g.save(); g.translate(x, 0); g.scale(-1, 1); g.drawImage(im, sx, L.at[1], w, h, -L.foot[0], y - L.foot[1], w, h); g.restore();
 }
 // no two animals keep time: each is a little quicker or slower than the next, and now and then it only stands there and looks (Life.Beast)
@@ -183,7 +183,7 @@ function drawLive(g, o, t) {
   } else if (o.kind === 'fall') {                                       // where the river comes down a cliff: a loop of pictures
     const q = o.q, im = img(q.sheet), i = Math.floor(t / q.ms) % q.frames, [w, h] = q.size;
     if (ready(im)) g.drawImage(im, i % q.cols * w, Math.floor(i / q.cols) * h, w, h, q.pos[0], q.pos[1], w, h);
-  } else if (o.kind === 'moving') drawPiece(g, o.q.kind, o.x, o.y, t + o.q.phase);
+  } else if (o.kind === 'moving') drawPiece(g, o.q.kind, o.x, o.y, t + o.q.phase, false, o.q.cut);
   else if (o.kind === 'beast') {
     const q = o.now, small = !o.q.kind.startsWith('sheep');
     if (o.q.kind !== 'duck') groundShadow(g, q.x, q.y, q.up ? 2.5 : small ? 4.5 : 9, q.up ? 1 : small ? 1.5 : 2.5);

@@ -810,7 +810,7 @@ def folk():
         p('fox-scout', [[4330, 1440, 8000, 'down'], [4400, 1260, 6000, 'up'], [4760, 1470, 9000, 'right']], ['I saw you at the fence. I saw you before the fence.', 'Boots on the ridge. Not paws. Boots.'], None, 40),
         # the farm
         p('bear-farmer', [[*front('farm'), 9000, 'down'], [4250, 2530, 12000, 'down'], [4410, 2556, 9000, 'down']], ['That thing\'s eaten three farms.', 'Carrots don\'t grow back overnight. I checked.'], light, 22),
-        still('burr', 4590, 2590, 'up', ['The bees are cross. So would I be.', 'Slimes in the honey. Slimes! In the honey!'], when=light),
+        still('burr', 4642, 2568, 'left', ['The bees are cross. So would I be.', 'Slimes in the honey. Slimes! In the honey!'], when=light),
         still('bear-farmer', *front('farm', 30), 'down', ['Shh. I am guarding the last row.'], when=[EVE]),
         # by the lake
         still('tortoise-elder', 1130, 1900, 'down', ['You run a lot, young one.', 'What is the hurry? The night is long. It says so itself.']),

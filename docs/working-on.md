@@ -1,6 +1,6 @@
 # What is being worked on
 
-Note of 2027-01-02, brought up to date with page 84.
+Note of 2027-01-02, brought up to date with page 85.
 
 ## The task
 
@@ -33,7 +33,8 @@ percentage, so this note is brought up to date with every page. Tell me when it 
 | **80** | Mossback's village tidied | the same walk through it |
 | **81** | **Your bugs, and a rule against each kind of them that every map is checked by** | "Next build, check the props that have bold black border and reduce theirs (flowers, beehives, etc)" |
 | **82**, **83** | **No thick black borders any more, and what the double check of your list still found** | "Add a few more NPCs for Mossback so it looks less empty comparing to Wickhaven"; "Bug in waterfall in Wickhaven" |
-| **84** | **Sixteen more people in Mossback, three new folks among them; the foot of the waterfalls** | open |
+| **84** | **Sixteen more people in Mossback, three new folks among them; the foot of the waterfalls** | "Next map"; "After moving the character in game, the scene got pulled back which causing the player nausia. need to be fixed" |
+| **85** | **The camera goes with Lio and does nothing else**: no running ahead, no sliding back, no pull to lantern posts. And **nothing cuts a slice off him** when he stands beside it ("bug, player got clipped here", at the statue's steps) | open |
 
 ## What comes now
 

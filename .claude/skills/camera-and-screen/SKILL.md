@@ -13,7 +13,7 @@ https://www.spritecook.ai/blog/crt-shader-pixel-art. Follow `pixel-perfect`. The
 the prompts.
 
 ## In the game now (2026-12-10)
-- `FollowCamera`: dead zone, look-ahead (32 px, rate 3.4), points of interest (lantern posts, bosses: 0.6 x smoothstep 60 -> 24 px), rounded, shake added.
+- `FollowCamera` **goes with Lio and does nothing else** (since 2027-01-02): a dead zone of 22 x 18 px, closing up at 12 a second, at rest a third of a second after him. **No look-ahead, no points of interest, no aim offset**: "After moving the character in game, the scene got pulled back which causing the player nausia" (the user). It had run 32 px ahead and slid back at every stop, and lantern posts drew it aside. It never steps against the way he goes, and its whole pixels fall together with his, so he doesn't tremble in the picture. The region test walks in eight directions and holds it to that.
 - Transitions: the iris for lairs and level changes, the **Bayer dither** for lantern travel (`shaders/dither.gdshader`).
 - **Title screen** (`levels/title.gd`): six parallax layers baked by `extras.py` (sky 0.03 ... ground 1.0, tiling 720 px), the far ones hazed toward the sky behind their rows and stepped into bands.
 - **CRT** (V): `shaders/crt.gdshader` at the window's real pixels (the stretch switches to canvas_items while it is on); only from 2x up.
@@ -42,8 +42,8 @@ the prompts.
   (`Temple.bare`) and gets its share of the dark afterwards (`darker`), or it goes dark twice.
 
 ## Our choices
-- Camera: the article's view is 128 × 128. Scale to ours (below). The overworld uses a dead zone plus look-ahead; boss fights use a
-  point of interest. Round the camera when drawing, add shake to the offset, and **don't zoom by
+- Camera: the article's view is 128 × 128. Scale to ours (below). The overworld uses a dead zone (look-ahead and
+  points of interest made the user's players sick: never again). Round the camera when drawing, add shake to the offset, and **don't zoom by
   fractions** (whole steps or none).
 - Transitions: the **iris** into lairs and nests and for lantern-post fast travel (centred on the
   post), and the **Bayer dither** for area changes. Plain and stepped fades add colours, so avoid

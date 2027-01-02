@@ -115,8 +115,6 @@ func _ready() -> void:
 		layer.add_child(w)
 		add_child(layer)
 	add_camera(Rect2(Vector2.ZERO, Vector2(d["size"][0], d["size"][1])), d.get("name", ""))
-	if d.has("post"):                                  # the lantern post draws the camera a little
-		camera.pois.append(Vector2(d["post"][0], d["post"][1]))
 
 
 func _prop(p: Dictionary, atlas: Texture2D) -> void:
